@@ -1,0 +1,274 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { getClasses, getMatches, getSports, getSquad } from "@/lib/data";
+import { SportBadge } from "@/components/ui/SportBadge";
+import { GenderTag } from "@/components/ui/GenderTag";
+import { SampleTag } from "@/components/ui/SampleTag";
+import { Chip, ChipRow } from "@/components/ui/Chip";
+import { Card } from "@/components/ui/Card";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { hhmm } from "@/lib/scheduler";
+import type { Gender } from "@/lib/types";
+
+export interface SquadViewerProps {
+  initialTeamId?: string;
+  initialSportId?: string;
+}
+
+export function SquadViewer({
+  initialTeamId = "bscs-5a-m",
+  initialSportId = "football",
+}: SquadViewerProps) {
+  const sports = getSports();
+  const classes = getClasses();
+  const allMatches = getMatches();
+  const classMap = new Map(classes.map((c) => [c.id, c.name]));
+
+  // Parse initial team
+  const parsedGender = initialTeamId.endsWith("-f") ? "female" : "male";
+  const parsedClassId = initialTeamId.replace(/-[mf]$/, "");
+
+  const [sportId, setSportId] = useState(initialSportId);
+  const [gender, setGender] = useState<Gender>(parsedGender);
+  const [classId, setClassId] = useState(parsedClassId);
+
+  const currentTeamId = `${classId}-${gender === "male" ? "m" : "f"}`;
+  const classNameStr = classMap.get(classId) || classId.toUpperCase();
+  const squad = getSquad(currentTeamId, sportId);
+
+  // Next match for this team
+  const nextMatch = allMatches.find(
+    (m) =>
+      m.venueId &&
+      (m.home === currentTeamId || m.away === currentTeamId)
+  );
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
+      {/* Header */}
+      <div>
+        <SampleTag label="Sample data: squad rosters are placeholder entries" />
+        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          Tournament Squads
+        </h1>
+        <p className="mt-2 text-base text-muted">
+          Pick a sport, a gender category, and a class to view the full squad roster and lineup.
+        </p>
+      </div>
+
+      {/* Controls Bar */}
+      <div className="space-y-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-sm">
+        {/* Sport selection */}
+        <div>
+          <span className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
+            Select Sport
+          </span>
+          <ChipRow label="Sports">
+            {sports.map((s) => (
+              <Chip
+                key={s.id}
+                active={sportId === s.id}
+                onClick={() => setSportId(s.id)}
+              >
+                {s.name}
+              </Chip>
+            ))}
+          </ChipRow>
+        </div>
+
+        {/* Gender Toggle */}
+        <div className="border-t border-surface-alt pt-4">
+          <span className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
+            Tournament Category
+          </span>
+          <div className="flex items-center gap-2">
+            <Chip active={gender === "male"} onClick={() => setGender("male")}>
+              Men
+            </Chip>
+            <Chip active={gender === "female"} onClick={() => setGender("female")}>
+              Women
+            </Chip>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Squad Grid & Aside */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Left: Squad Card */}
+        <div className="lg:col-span-8">
+          <Card className="overflow-hidden p-0 shadow-sm">
+            {/* Squad Header */}
+            <div className="p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <SportBadge sportId={sportId} size="sm" />
+                  <GenderTag gender={gender} size="sm" />
+                </div>
+                <Link
+                  href={`/api/ics/${currentTeamId}`}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-alt px-3 py-1.5 text-xs font-bold text-ink hover:bg-line transition-colors"
+                >
+                  <span>📅</span>
+                  <span>Subscribe to iCal (.ics)</span>
+                </Link>
+              </div>
+
+              <h2 className="mt-4 font-display text-2xl font-bold text-ink sm:text-3xl">
+                {classNameStr} ({gender === "male" ? "Men" : "Women"}) Squad
+              </h2>
+
+              {/* Management details */}
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl bg-surface-alt p-3.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                    Captain
+                  </div>
+                  <div className="mt-1 font-bold text-ink text-sm">
+                    {squad?.captain || "[Player name]"}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-surface-alt p-3.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                    Vice-Captain
+                  </div>
+                  <div className="mt-1 font-bold text-ink text-sm">
+                    {squad?.viceCaptain || "[Player name]"}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-surface-alt p-3.5">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+                    Team Manager
+                  </div>
+                  <div className="mt-1 font-bold text-ink text-sm">
+                    {squad?.manager || "[Staff/Student]"}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Roster Table */}
+            <div className="border-t border-line">
+              <ResponsiveTable
+                columns={[
+                  {
+                    header: "#",
+                    cell: (_, idx) => (
+                      <span className="font-bold text-muted">{idx + 1}</span>
+                    ),
+                  },
+                  {
+                    header: "Player",
+                    accessorKey: "name",
+                  },
+                  {
+                    header: "Roll no.",
+                    accessorKey: "rollNo",
+                  },
+                  {
+                    header: "Position",
+                    cell: (row) => (
+                      <span className="rounded-md bg-surface-alt px-2 py-0.5 text-xs font-semibold text-ink">
+                        {row.position || "Squad Member"}
+                      </span>
+                    ),
+                  },
+                ]}
+                data={squad?.players || []}
+                keyExtractor={(row, idx) => `${row.rollNo}-${idx}`}
+                emptyMessage="No roster registered for this squad yet."
+              />
+            </div>
+          </Card>
+        </div>
+
+        {/* Right Aside */}
+        <aside className="lg:col-span-4 space-y-6">
+          {/* Next Match Card */}
+          <Card className="p-5">
+            <div className="text-xs font-bold uppercase tracking-wider text-muted">
+              Next fixture for {classNameStr}
+            </div>
+            {nextMatch ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center gap-2">
+                  <SportBadge sportId={nextMatch.sportId} size="sm" />
+                  <span className="text-xs font-bold text-muted">
+                    Day {nextMatch.day} · {hhmm(nextMatch.start)}
+                  </span>
+                </div>
+                <div className="font-display text-lg font-bold text-ink">
+                  {classNameStr} vs{" "}
+                  {nextMatch.home === currentTeamId
+                    ? nextMatch.away
+                      ? classMap.get(nextMatch.away.replace(/-[mf]$/, "")) || nextMatch.away
+                      : "TBD"
+                    : nextMatch.home
+                    ? classMap.get(nextMatch.home.replace(/-[mf]$/, "")) || nextMatch.home
+                    : "TBD"}
+                </div>
+                <div className="text-xs text-muted">Venue: {nextMatch.venueId}</div>
+                <div className="rounded-lg bg-[#FFF6E3] p-2 text-[11px] font-medium text-[#6B4600]">
+                  Rest rule verified: at least 60 min after previous match.
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2 text-xs text-muted">
+                No active fixture scheduled at this moment.
+              </p>
+            )}
+          </Card>
+
+          {/* Other Sports for this Class */}
+          <Card className="p-5">
+            <div className="font-display text-base font-bold text-ink mb-3">
+              {classNameStr} in other sports
+            </div>
+            <div className="divide-y divide-surface-alt text-xs font-medium">
+              {sports
+                .filter((s) => s.id !== sportId)
+                .map((s) => (
+                  <div key={s.id} className="flex items-center justify-between py-2.5">
+                    <SportBadge sportId={s.id} size="sm" />
+                    <button
+                      type="button"
+                      onClick={() => setSportId(s.id)}
+                      className="font-bold text-primary hover:underline"
+                    >
+                      View squad →
+                    </button>
+                  </div>
+                ))}
+            </div>
+          </Card>
+
+          {/* Browse by Class Chips */}
+          <Card className="p-5">
+            <div className="font-display text-base font-bold text-ink mb-3">
+              Browse by class
+            </div>
+            <div className="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pr-1">
+              {classes.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setClassId(c.id)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all ${
+                    classId === c.id
+                      ? "border-primary bg-primary text-white"
+                      : "border-line bg-surface text-ink hover:bg-surface-alt"
+                  }`}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}

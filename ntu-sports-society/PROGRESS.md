@@ -47,7 +47,7 @@ Status tracking across all build phases for the NTU Sports Society portal and da
   - Comparison with `docs/design/html` and `docs/design/png` at 390px and 1280px
   - Gate check
 
-- [ ] **Phase 5: Tournament Pages**
+- [x] **Phase 5: Tournament Pages**
   - Schedule page (`/schedule`): Day tabs (Days 1–5), Men/Women toggle, Class picker, Sport chips, Agenda table with Confirmed/Provisional badges, Rest rule aside with ScheduleCheck ("0 rule violations in 360 matches"), Finals Day table
   - Squads page (`/squads`, `/squads/[team]`): Sport chips, Men/Women toggle, Class chips, Squad card (Captain, Vice-captain, Manager, Roster table), Aside (next match, team's other sports, browse by class)
   - Results & Bracket page (`/results`): Live banner, 4-round bracket (Round of 16, QF, SF, Final) with sideways scroll on mobile, latest results table
