@@ -1,0 +1,488 @@
+# NTU Sports Society Portal: Build Specification
+
+> Website and dashboards for the **Sports Society, Department of Computer Science, National Textile University (NTU), Faisalabad**. A 5-day tournament in six sports, **men's and women's tournaments separate**, for **31 classes**. Public site, team dashboard, admin dashboard, and a **dynamic, rule-checked schedule**.
+>
+> Written so an AI coding agent (Google Antigravity) can build the project phase by phase. A working reference scheduler and its generated data are included in `reference/`.
+
+![Next.js](https://img.shields.io/badge/Next.js-App%20Router-black) ![React](https://img.shields.io/badge/React-19-61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6) ![Tailwind](https://img.shields.io/badge/Tailwind-v4-38BDF8) ![License](https://img.shields.io/badge/License-MIT-green)
+
+## Contents
+
+0. [How to use this bundle with Antigravity](#0-how-to-use-this-bundle-with-antigravity)
+1. [Mission and fixed decisions](#1-mission-and-fixed-decisions)
+2. [Tournament facts](#2-tournament-facts)
+3. [Scheduling specification (core)](#3-scheduling-specification-core)
+4. [Data contracts and database](#4-data-contracts-and-database)
+5. [Design system and responsive rules](#5-design-system-and-responsive-rules)
+6. [Page specifications](#6-page-specifications)
+7. [Roles, auth and permissions](#7-roles-auth-and-permissions)
+8. [Component inventory](#8-component-inventory)
+9. [Repository structure and routes](#9-repository-structure-and-routes)
+10. [Setup, scripts and environment](#10-setup-scripts-and-environment)
+11. [Testing and quality gates](#11-testing-and-quality-gates)
+12. [Build phases for the agent](#12-build-phases-for-the-agent)
+13. [Content the committee must provide](#13-content-the-committee-must-provide)
+14. [Assumptions and open questions](#14-assumptions-and-open-questions)
+15. [Research, deployment, license](#15-research-deployment-license)
+
+---
+
+## 0. How to use this bundle with Antigravity
+
+**Bundle contents**
+
+| Path | What it is |
+|---|---|
+| `README.md` | This build specification |
+| `AGENTS.md` | Standing rules every agent follows (Antigravity reads it from the project root) |
+| `START_HERE.md` | **One prompt that builds everything**, plus a resume prompt |
+| `STEPS_ROMAN_URDU.md` | Full step-by-step guide in Roman Urdu: install, commands, settings, checks, deploy |
+| `PROMPTS.md` | Copy-paste prompt for every phase and for design reviews |
+| `reference/scheduler/config.ts` | The 31 classes, the 6 sports, venues, durations, rest rules |
+| `reference/scheduler/engine.ts` | Bracket builder, slot placer, validator, dynamic-schedule simulator |
+| `reference/scheduler/run.ts` | Generates the data below and runs 300 simulated tournaments per rest policy |
+| `reference/data/schedule.generated.json` | The 5-day plan: 360 matches, 62 teams, 0 rule violations |
+| `reference/data/rest-policy-scenarios.json` | Simulation results for 60 / 45 / 30 / 15 / 0 minute rest |
+| `reference/data/simulation-*.json` | One simulated tournament and a sample of auto-resolved matches |
+| `docs/design/html/` | **The design as 10 live, resizable pages** (`index.html` lists them; fonts are included, works offline) |
+| `docs/design/png/` | The same design as 14 images (desktop and phone). Read `docs/design/README.md` first |
+
+**Steps**
+
+1. Put `README.md`, `AGENTS.md` and `reference/` in the root of an empty folder and open it in Antigravity.
+2. Use **Planning mode** so the agent writes an implementation plan you approve before code changes. Keep the review policy on "Request Review".
+3. Build **one phase at a time** ([section 12](#12-build-phases-for-the-agent)).
+4. First prompt to paste:
+
+   > Read README.md, AGENTS.md and docs/design/README.md completely, then read reference/scheduler/*.ts. Open docs/design/html/index.html in the browser and look at every page at 1280 px and 390 px wide. Do not write code yet. Produce an implementation plan for **Phase 0 only**, list every dependency you intend to add, then wait for my approval.
+
+5. After each phase ask for a **walkthrough with screenshots at 360, 768 and 1280 px**, and run the gate yourself: `pnpm lint && pnpm typecheck && pnpm test && pnpm schedule:validate && pnpm build`.
+
+---
+
+## 1. Mission and fixed decisions
+
+Any student finds their team's matches in under 10 seconds, on a phone, in sunlight. The committee runs the whole tournament from an admin dashboard. **No team is ever scheduled in a way that breaks a rule**, and later rounds are scheduled automatically as results arrive.
+
+| Area | Decision |
+|---|---|
+| Framework | Next.js App Router, React 19, TypeScript `strict` |
+| Styling | Tailwind CSS v4 with the tokens in section 5; **light theme only**; **responsive from 360 px** |
+| Package manager | pnpm; Node 20+ |
+| Data, phases 1 to 5 | Typed JSON in `src/data/`, validated with Zod. Public site works with **no database** |
+| Data, phase 6 | **Supabase** (Postgres, Auth, Realtime) for dashboards, live scores, dynamic scheduling |
+| Scheduler | Pure TypeScript in `src/lib/scheduler/`. **Start from `reference/scheduler/`**, do not rewrite from scratch |
+| Time zone | `Asia/Karachi` (UTC+5, no daylight saving); scheduler uses whole minutes from midnight |
+| Tests | Vitest (unit, property), Playwright (end to end, mobile and desktop) |
+| Hosting | Vercel |
+| Fonts | `next/font/google`: Sora (headings), DM Sans (body) |
+| Icons | Inline SVG or `lucide-react`; no emoji as icons |
+
+**Agent rules:** never invent real data (use `[Placeholder]` and `"_sample": true`, shown with a "Sample data" tag); never hand-edit generated schedule files; a schedule failing `pnpm schedule:validate` fails the build; no dependency outside the approved plan; no gradients, no colour-only meaning.
+
+---
+
+## 2. Tournament facts
+
+### 2.1 Classes (31) and teams (62)
+
+Every class enters a **men's team** and a **women's team**: 31 x 2 = **62 teams**. Class naming: `PROGRAM semester+section`, for example `BSCS 3B`; classes with no section letter are `AI 5` and `AI 7`.
+
+| Semester | BSCS | SE | AI | CET | Classes |
+|---|---|---|---|---|---|
+| 1st | A to E (5) | A, B (2) | A, B (2) | A (1) | 10 |
+| 3rd | A to C (3) | A to C (3) | A to C (3) | A, B (2) | 11 |
+| 5th | A, B (2) | A, B (2) | single (1) | none | 5 |
+| 7th | A, B (2) | A, B (2) | single (1) | none | 5 |
+
+### 2.2 Sports, durations and venues
+
+| Sport | Match | Changeover | Venues (men / women) | Format |
+|---|---|---|---|---|
+| Cricket | **40 min** | 5 | Ground A / Ground B | Single elimination |
+| Football | **30 min** | 5 | Pitch 1 / Pitch 2 | Single elimination |
+| Basketball | **25 min** | 5 | Court 1 / Court 2 | Single elimination |
+| Badminton | **20 min** | 5 | Courts 1 and 2, shared | Single elimination |
+| Tug of War | **10 min** | 5 | One arena, shared | Single elimination |
+| Table Tennis | **10 min** | 5 | Tables 1 and 2, shared | Single elimination |
+
+Each sport and gender is a separate **single-elimination bracket of 31 teams** (one first-round bye): 15 + 8 + 4 + 2 + 1 = **30 matches**; 6 sports x 2 genders x 30 = **360 matches**, 180 of them first-round.
+
+### 2.3 The 5 days
+
+Daily window **10:00 AM to 4:20 PM**. Cricket runs **Day 1 to Day 4 with its finals on Day 5**, as required. The other sports are staggered around it. Tug of war and table tennis finals are on Day 4 so Finals Day is not overloaded.
+
+| Sport (men + women) | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Total |
+|---|---|---|---|---|---|---|
+| Cricket | 16 (R32) | 14 (R32) | 16 (R16) | 12 (QF, SF) | 2 (Final) | 60 |
+| Football | 18 | 18 | 18 | 4 | 2 | 60 |
+| Basketball | 0 | 23 | 23 | 12 | 2 | 60 |
+| Badminton | 23 | 22 | 9 | 4 | 2 | 60 |
+| Tug of War | 0 | 20 | 24 | 16 | 0 | 60 |
+| Table Tennis | 21 | 18 | 19 | 2 | 0 | 60 |
+| **All sports** | **78** | **115** | **109** | **50** | **8** | **360** |
+
+These counts are the generated plan for seed `2026` (`reference/data/schedule.generated.json`). Day 4 ends at 2:45 PM; Day 5 ends at 10:40 AM, which leaves room for the closing ceremony.
+
+---
+
+## 3. Scheduling specification (core)
+
+### 3.1 Hard rules (invalid if broken)
+
+| # | Rule | Default |
+|---|---|---|
+| H1 | **No overlap:** a team is never in two matches at once, across all sports | |
+| H2 | **Rest:** between two matches of the same team, `restSameSport` (winner rest between rounds) and `restCrossSport` (different sports) | 60 and **60** |
+| H3 | **Venue exclusivity** with a changeover buffer | 5 min |
+| H4 | **Day window** | 10:00 to 16:20 |
+| H5 | **Sport window (optional)** | none, see section 14 |
+| H6 | **Blackouts (optional):** prayer, lunch, Friday break, ceremony | none |
+| F1 | **Winner rest:** a later-round match starts at least `restSameSport` after both feeder matches end | 60 |
+
+A **team** is one class and one gender (`bscs-3b-m`). Men's and women's teams of the same class are different teams.
+
+### 3.2 Plan, then resolve (the dynamic schedule)
+
+We first tried pre-booking exact times for every match. Simulation showed this is brittle: when the teams of a later match are unknown, any slot can later clash with another sport, and fixes cascade (median shift over a day). The design that works:
+
+1. **Round 1 is concrete.** Both teams are known, so the generator places it with every rule checked. Times are published and stay fixed.
+2. **Later rounds are provisional.** Each has a *planned* day and slot (`provisional: true`, teams shown as "Winner of R32 M05"). The UI says "Time set after previous round".
+3. **Resolve on result.** When a match finishes, the winner advances. As soon as a later match has **both** teams, the engine places it in the earliest slot that satisfies H1 to H6 and F1, on or after that round's earliest day. It notifies both teams.
+4. The admin can **Validate**, **Resolve next round** (manual trigger), **Move** a match (re-validated before saving), and enable a **reserve Day 6**.
+5. Every placement is written to the audit log. Admin sees the "Dynamic scheduling log".
+
+### 3.3 Rest policy: simulated result (decision needed)
+
+A strong class that wins everything plays about 25 matches. With 60 minutes of rest between *any* two of its matches, that run cannot finish inside five days. We replayed **300 random tournaments** per policy with `reference/scheduler/run.ts`:
+
+| Rest between matches in different sports | Finish by Day 5 | Avg matches pushed past Day 5 | Later rounds on planned day | Median shift vs plan |
+|---|---|---|---|---|
+| **60 min (current rule)** | **9%** | 4.0 | 45% | 20 h |
+| 45 min | 87% | 0.2 | 70% | 150 min |
+| 30 min | **100%** | 0 | 88% | 60 min |
+| 15 min | 100% | 0 | 95% | 25 min |
+| 0 (no overlap only) | 100% | 0 | 98% | 10 min |
+
+Every policy produced **0 rule violations** after replay. With the 60-minute rule the plan stays valid but needs a **reserve Day 6** in about 9 of 10 tournaments, and exact later-round times move. **Recommendation:** keep 60 minutes between rounds of the same sport and use 30 to 45 minutes between different sports, or keep 60 and plan the reserve day. `restCrossSport` is a setting in the admin dashboard; the default in this bundle is 60 (your rule).
+
+### 3.4 Capacity and feasibility
+
+- Venue minutes are not enough: a knockout also needs the **chain** (winner rests before the next round) and the **team limit** (a team can play at most `floor((W + R) / (D + R))` matches a day).
+- `checkFeasibility()` must report, before generating: matches per venue-day, the longest chain per bracket, and the worst-case team load, and warn when a plan needs a reserve day.
+- Venue capacity per venue-day at 10:00 to 16:20: cricket 8, football 11, basketball 12, badminton 15, tug of war 25, table tennis 25 matches.
+
+### 3.5 Reference implementation (start here)
+
+`reference/scheduler/engine.ts` already provides, with comments:
+
+| Function | Purpose |
+|---|---|
+| `buildBracket(sport, gender, teamIds, rng)` | Seeded draw, single elimination with byes, feeder links |
+| `Schedule.placeAll()` | Places Round 1 concretely and plans later rounds |
+| `Schedule.findSlot(match, notBefore)` | Earliest valid slot (rest, venue, window, round gate) |
+| `Schedule.validate()` | Returns `H1`, `H2`, `H3`, `H4`, `F1` violations; `[]` means valid |
+| `simulateLive(plan, seed)` | Replays a tournament with random winners using plan-then-resolve |
+
+**Port it into `src/lib/scheduler/`, add types and Zod validation, read data from `src/data/*.json`, and keep the behaviour.** Do not change the algorithm without approval.
+
+### 3.6 Required API and golden tests
+
+```ts
+export function checkFeasibility(cfg, sports, entries): FeasibilityReport;
+export function generatePlan(cfg, sports, entries, opts?: { seed?: number }): Match[];
+export function validateSchedule(matches: Match[], cfg): Violation[];          // [] means valid
+export function resolveMatch(schedule, matchId): Placement | null;             // dynamic placement
+export type Violation = { rule: "H1"|"H2"|"H3"|"H4"|"H5"|"H6"|"F1"; matchIds: string[]; message: string };
+```
+
+| ID | Test | Expected |
+|---|---|---|
+| G1 | Team played 10:00 to 10:40; candidate start 11:39 / 11:40 | invalid / valid |
+| G2 | Same team in overlapping matches in two sports | H1 |
+| G3 | Seed 2026 plan | 360 matches, 62 teams, **0 violations** |
+| G4 | Cricket: men's rounds on Day 1 to 4, final Day 5; women's the same; men and women never share a cricket ground | holds |
+| G5 | Every sport's match length equals the table in 2.2 | holds |
+| G6 | `simulateLive` with 300 seeds | 0 violations, 0 unplaced, and `finishedByDay5Pct` within 5 points of the table in 3.3 |
+| G7 | Changing `restCrossSport` to 30 | all 300 simulations finish by Day 5 |
+| G8 | Property test: random team counts (2 to 40) | plan validates, or `checkFeasibility` reported the problem |
+
+---
+
+## 4. Data contracts and database
+
+Types in `src/lib/types.ts`, Zod schemas in `src/lib/schemas.ts`, loaders in `src/lib/data.ts` (throw on invalid data).
+
+```ts
+type Gender = "male" | "female";
+interface SchoolClass { id: string; program: "BSCS"|"SE"|"AI"|"CET"; semester: 1|3|5|7; section: string; name: string }
+interface Team { id: string; classId: string; gender: Gender; name: string }              // "bscs-3b-m"
+interface Venue { id: string; name: string }
+interface Sport { id: string; name: string; minutes: number; buffer: number;
+  venues: Record<Gender, Venue[]>; startDay: [number, number, number, number, number];   // earliest day per round
+  enabled: Record<Gender, boolean> }
+interface Match {
+  id: string; sportId: string; gender: Gender; round: number; rounds: number; roundName: string; index: number;
+  feeders: [Feed, Feed]; home: string | null; away: string | null;                        // null until known
+  venueId: string; day: number; start: number; end: number;                               // minutes from midnight
+  provisional: boolean; status: "scheduled"|"live"|"finished"|"postponed";
+  score?: { home: number; away: number; note?: string }; winner: string | null }
+type Feed = { team: string } | { match: string };
+interface Squad { teamId: string; sportId: string; captain: string; viceCaptain?: string; manager?: string;
+  players: { name: string; rollNo: string; position?: string }[]; _sample?: boolean }
+interface ChampionRecord { year: number; sportId: string; gender: Gender; championClassId: string; runnerUpClassId?: string; _sample?: boolean }
+interface Announcement { id: string; title: string; date: string; summary: string }
+interface CommitteeMember { name: string; role: string; photo?: string }
+interface Settings { dayStart: string; dayEnd: string; days: number; reserveDays: number;
+  restSameSport: number; restCrossSport: number; blackouts: { day?: number; start: string; end: string; label: string }[] }
+```
+
+Standings, brackets, "most titles" are **derived**, never stored.
+
+**Phase 6 database (Supabase):** tables `profiles` (id, role, team_ids), `classes`, `teams`, `sports`, `venues`, `settings`, `matches`, `squads`, `players`, `announcements`, `placements_log` (match, from, to, reason, at), `audit_log`. **Row-level security:** public can read published `matches`, `squads` (names only), `announcements`, `champions`; `team_rep` can edit only their own team's `squads`; `scorer` can update `score` and `status`; `admin` can write everything except `profiles.role`; `superadmin` manages roles. Writes to `matches` go through a server action that runs `validateSchedule()` first.
+
+---
+
+## 5. Design system and responsive rules
+
+Light theme, one brand colour (deep green), one soft colour per sport, rest rule made visible with amber chips, every badge shows the sport name as text.
+
+### 5.1 Tokens
+
+| Token | Hex | Use |
+|---|---|---|
+| `bg` / `surface` / `surface-alt` / `line` | `#F7F9F6` / `#FFFFFF` / `#F1F5F2` / `#DDE7E1` | Page, cards, table headers, borders |
+| `ink` / `muted` | `#0F2A24` / `#53675F` | Text |
+| `primary` / `primary-soft` | `#0B7A5E` / `#E2F3EC` | Buttons, links, active nav, soft sections |
+| `rest` | `#FFF6E3` on `#6B4600` | Rest chips and notes |
+| `sample` | `#FDE9C0` on `#6B4600` | "Sample data", "Up next" |
+| `gold` | `#F2A93B` (text `#3D2800`) | Champion medal |
+| cricket | `#0B6A52` on `#E2F3EC` | |
+| football | `#1D5FD1` on `#E4EDFC` | |
+| basketball | `#A64B0B` on `#FCEBDD` | |
+| badminton | `#6D3FC4` on `#EEE8FA` | |
+| tug of war | `#B4235A` on `#FBE6EE` | |
+| table tennis | `#00708A` on `#E0F4F9` | |
+
+All text pairs meet WCAG AA (4.5:1+). Type: Sora 600 to 800 headings, DM Sans body; fluid sizes with `clamp()` (h1 `clamp(30px, 5vw, 48px)`). Cards 16 px radius, 1 px `line` border; buttons 12 px radius, 44 px minimum height; 8 px spacing grid; content max width 1200 px.
+
+```css
+/* src/styles/globals.css */
+@import "tailwindcss";
+@theme {
+  --color-bg:#F7F9F6; --color-surface:#FFFFFF; --color-surface-alt:#F1F5F2; --color-line:#DDE7E1;
+  --color-ink:#0F2A24; --color-muted:#53675F; --color-primary:#0B7A5E; --color-primary-soft:#E2F3EC;
+  --color-rest-bg:#FFF6E3; --color-rest-ink:#6B4600; --color-sample-bg:#FDE9C0; --color-gold:#F2A93B;
+  --color-cricket:#0B6A52;     --color-cricket-soft:#E2F3EC;
+  --color-football:#1D5FD1;    --color-football-soft:#E4EDFC;
+  --color-basketball:#A64B0B;  --color-basketball-soft:#FCEBDD;
+  --color-badminton:#6D3FC4;   --color-badminton-soft:#EEE8FA;
+  --color-tugofwar:#B4235A;    --color-tugofwar-soft:#FBE6EE;
+  --color-tabletennis:#00708A; --color-tabletennis-soft:#E0F4F9;
+  --font-display: var(--font-sora), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+}
+```
+
+### 5.2 Responsive rules (mobile first, minimum 360 px)
+
+| Breakpoint | Behaviour |
+|---|---|
+| **Below 720 px** | Page padding 16 px. Header nav becomes a horizontally scrolling row under the logo. **Tables become stacked cards**: each cell shows its column name (`data-label` attribute), header row hidden. Buttons full width where they stand alone |
+| **Below 860 px** | Two-column layouts stack. **Dashboard sidebar becomes a horizontally scrolling tab bar** at the top |
+| **860 px and up** | Two-column layouts; dashboard sidebar 232 px |
+| **1200 px and up** | Content capped at 1200 px |
+
+Always: no horizontal page scroll (only the **bracket** and genuinely wide data may scroll inside their own container, with a "swipe" hint); tap targets 44 px; filter chips scroll sideways instead of wrapping into many rows; day tabs, gender toggle and sport chips are sticky under the header on the schedule page; real `<button>`, `<a>`, `<label>`, `<select>`; visible focus ring; `prefers-reduced-motion` respected. Verify at **360, 390, 768, 1024, 1280, 1440 px**.
+
+---
+
+## 6. Page specifications
+
+Each board is included as an image in `docs/design/png/` and as a live page in `docs/design/html/` (same base name: `home.png` and `home.html`). The mobile images show the same pages at 390 px.
+
+| Board | File | Route |
+|---|---|---|
+| Home (+ mobile) | `home.png`, `home-mobile.png` | `/` |
+| Schedule (+ mobile) | `schedule.png`, `schedule-mobile.png` | `/schedule` |
+| Squads | `squads.png` | `/squads` |
+| Results and bracket | `results.png` | `/results` |
+| Champions | `champions.png` | `/champions` |
+| About and contact | `about.png` | `/about`, `/contact` |
+| Team dashboard (+ mobile) | `team.png`, `team-mobile.png` | `/dashboard` |
+| Admin overview (+ mobile) | `admin.png`, `admin-mobile.png` | `/admin` |
+| Admin schedule manager | `admin-schedule.png` | `/admin/schedule` |
+| Admin rules and settings | `admin-settings.png` | `/admin/settings` |
+
+**Shared header:** logo tile "NTU", "Sports Society", nav (Home, About, Squads, Schedule, Results, Champions, Contact), active link green and bold, **Sign in** button (becomes "Dashboard" when signed in). **Shared footer:** society line and contact placeholders. A global **Men / Women** toggle persists in the URL (`?g=male|female`).
+
+### Public pages
+
+- **Home:** hero ("Every class plays. Every match is fair.", 5-day line, two buttons) with **Up-next card** (sport, gender tag, teams, venue, time, rest note computed from data); **tournament at a glance** table (sport x Day 1 to 5, counts and round codes); six sport cards (name, match length); **Day 1 matches** table; **Defending champions** (Men / Women chips); announcements beside gallery tiles; about strip; footer.
+- **Schedule:** "Sample draw" tag until the real draw; day tabs (Day 1 to 5); Men / Women; class select; sport chips. Agenda table (time, sport, match, venue, round) with "Confirmed" badge for Round 1 and "Provisional" for later rounds. Aside: rest rule with green **ScheduleCheck** ("0 rule violations in 360 matches"), match lengths per sport. **Finals Day** table. `.ics` export per team. Later rounds show "Winner of R32 M05".
+- **Squads:** sport chips, Men / Women, class chips; squad card (captain, vice-captain, manager, roster table); aside with next match and rest note, the team's other sports, browse-by-class.
+- **Results:** sport chips, Men / Women; **Live banner**; **Bracket** (Round of 16, Quarter-finals, Semi-finals, Final; winner bold green, loser muted; swipe on phones); latest results table.
+- **Champions:** defending champions for Men and Women (six sport cards each); past winners tables per gender; **Most titles** leaderboard (computed); records and awards.
+- **About and contact:** mission, four pillars (five days six sports; men and women separately; all 31 classes; fair clash-free play), committee cards, FAQ (`<details>`), contact card and message form.
+
+### Dashboards (sign-in required)
+
+- **Team dashboard** (team rep): team switcher and Men / Women; **Next match** card (add to calendar, directions); **My day** timeline with amber rest chips between matches; **My tournament path** table (sport, round 1 match, "If you win" planned day, status; bye shown); alerts; squad completeness bar with "Edit squads".
+- **Admin overview:** KPI tiles (matches today, live now, awaiting score, rule violations, teams); **Live control** (score steppers with 44 px buttons, "Finish match"); **Dynamic scheduling log** (planned vs placed, reason); **Rest between matches** card (policy table from section 3.3, "Current" marker); quick actions (announcement, squad, postpone, export, reserve Day 6); buttons **Validate schedule** and **Resolve next round**.
+- **Admin schedule manager:** validation banner; day tabs; Both / Men / Women; table (ID, time, sport, team, match, venue, status, Edit, Move) with every change re-validated; **Regenerate draft**, **Publish changes**.
+- **Admin rules and settings:** sports table (length, changeover, venues, format); tournament rules (window, days, reserve day, rest rules, changeover, teams); **Tournaments enabled** matrix (sport x Men / Women checkboxes).
+
+**States for every data view:** empty, loading (skeleton), error (retry), sample data (visible tag), offline-friendly (last known schedule).
+
+---
+
+## 7. Roles, auth and permissions
+
+| Role | Can do |
+|---|---|
+| Visitor | Read all public pages |
+| `team_rep` | Sign in; see own team dashboard; edit own team's squads; get alerts |
+| `scorer` | Enter scores and status for matches |
+| `admin` (committee) | Generate, validate, move, publish schedule; announcements; settings; squads of any team |
+| `superadmin` | Manage users and roles |
+
+Auth: Supabase Auth (email magic link), optionally restricted to an email-domain allowlist `ALLOWED_EMAIL_DOMAINS`. Every admin write is logged in `audit_log`. Never expose the service-role key to the browser.
+
+---
+
+## 8. Component inventory
+
+| Group | Components |
+|---|---|
+| Layout | `SiteHeader`, `SiteFooter`, `DashShell` (sidebar becomes tab bar), `PageSection` |
+| Primitives | `SportBadge`, `GenderTag`, `SampleTag`, `NoteCallout`, `StatusPill`, `Chip`, `ChipRow` (scrolls), `Button`, `ResponsiveTable` (cards below 720 px) |
+| Schedule | `DayTabs`, `GenderToggle`, `ClassPicker`, `SportChips`, `AgendaTable`, `RestGap`, `ScheduleCheck`, `GlanceTable`, `FinalsDay` |
+| Teams | `SquadCard`, `RosterTable`, `MyDay`, `PathTable`, `NextMatchCard` |
+| Results | `Bracket`, `BracketColumn`, `BracketMatch`, `LiveBanner`, `ScoreStepper` |
+| Champions | `ChampionCard`, `WinnersTable`, `MostTitles`, `RecordCard` |
+| Admin | `KpiTile`, `LiveControl`, `DynamicLog`, `RestPolicyCard`, `ScheduleManager`, `SettingsForm`, `EnabledMatrix` |
+| Society | `AnnouncementList`, `GalleryGrid`, `CommitteeCard`, `FaqList`, `ContactCard`, `ContactForm` |
+
+Dev-only `/styleguide` route renders every component, each at mobile and desktop width. Components in `ui/` never fetch data.
+
+---
+
+## 9. Repository structure and routes
+
+```
+ntu-sports-society/
+├─ AGENTS.md  README.md
+├─ reference/                       # provided: scheduler + generated data (read-only reference)
+├─ docs/design/                     # exported design images
+├─ src/
+│  ├─ app/
+│  │  ├─ (public)/ page.tsx  about/  committee/  contact/  champions/  results/  gallery/
+│  │  │            schedule/page.tsx  squads/page.tsx  squads/[team]/page.tsx  sports/[sport]/page.tsx
+│  │  ├─ dashboard/                 # team rep
+│  │  ├─ admin/  schedule/  live/  squads/  announcements/  settings/  users/
+│  │  ├─ api/ics/[team]/route.ts  api/schedule/resolve/route.ts
+│  │  ├─ styleguide/  sitemap.ts  robots.ts  layout.tsx
+│  ├─ components/{ui,layout,schedule,teams,results,champions,admin}/
+│  ├─ lib/scheduler/{constraints,bracket,feasibility,plan,resolve,validate,simulate}.ts + tests
+│  ├─ lib/{types,schemas,data,standings,champions,time,ics}.ts   lib/supabase/
+│  ├─ data/{classes,sports,venues,settings,committee,announcements,gallery,champions}.json
+│  │        squads/<sport>/<team>.json  schedule.generated.json
+│  └─ styles/globals.css
+├─ scripts/{generate-schedule,validate-schedule,simulate,check-content}.ts
+├─ tests/e2e/*.spec.ts   supabase/migrations/   .github/workflows/ci.yml
+```
+
+| Route | Page | Access |
+|---|---|---|
+| `/` `/about` `/committee` `/contact` `/champions` `/gallery` | Society pages | Public |
+| `/schedule` `/squads` `/results` `/sports/[sport]` | Tournament pages (`?g=male&day=1&sport=football&team=...`) | Public |
+| `/api/ics/[team]` | Calendar file | Public |
+| `/dashboard` | Team dashboard | `team_rep` |
+| `/admin` `/admin/schedule` `/admin/live` `/admin/squads` `/admin/announcements` `/admin/settings` `/admin/users` | Admin | `admin`, `scorer` (live only), `superadmin` (users) |
+
+---
+
+## 10. Setup, scripts and environment
+
+```bash
+pnpm create next-app@latest ntu-sports-society --ts --tailwind --eslint --app --src-dir --use-pnpm
+cd ntu-sports-society
+pnpm add zod
+pnpm add -D vitest tsx @playwright/test prettier husky lint-staged
+pnpm dev                     # http://localhost:3000
+```
+
+| Script | Purpose |
+|---|---|
+| `pnpm schedule:generate` | Read `src/data/*`, write `schedule.generated.json` (seeded, deterministic) |
+| `pnpm schedule:validate` | Check H1 to H6 and F1; non-zero exit on any violation; runs inside `pnpm build` |
+| `pnpm schedule:simulate` | Replay N random tournaments (default 300) and print the table in section 3.3 |
+| `pnpm check:content` | List `[placeholders]` and `_sample` records; `--strict` fails (before launch) |
+| `pnpm test` / `pnpm test:e2e` / `pnpm lint` / `pnpm typecheck` | Quality checks |
+
+Reference scripts: `cd reference && npm i -D tsx typescript && npx tsx scheduler/run.ts` (set `CROSS_REST=30` to try another policy).
+
+Environment (phase 6 only): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `ALLOWED_EMAIL_DOMAINS`, `ADMIN_EMAILS`.
+
+---
+
+## 11. Testing and quality gates
+
+Gate for every phase: `pnpm lint && pnpm typecheck && pnpm test && pnpm schedule:validate && pnpm build`.
+
+- **Unit and property:** scheduler (G1 to G8), standings, champion derivation, time helpers, ICS output.
+- **End to end (Playwright):** run each at **390 px (mobile)** and **1280 px (desktop)**: home loads; Men / Women toggle changes the schedule; day tabs; class select shows the team's day with rest gaps; squads page; bracket scrolls inside its container; `.ics` downloads; keyboard-only navigation; sign-in redirects; admin score entry updates the bracket and resolves the next match; moving a match that breaks a rule is rejected.
+- **Responsive:** no horizontal page scroll at 360 px on any route; tables render as cards below 720 px.
+- **Accessibility:** axe on every route has no serious or critical issues; contrast AA.
+- **Performance:** Lighthouse mobile 90+ (Performance, Accessibility, Best Practices, SEO) for `/`, `/schedule`, `/champions`.
+- **CI:** the gate on every pull request.
+
+---
+
+## 12. Build phases for the agent
+
+Each phase: do the tasks, run the gate, stop, report with screenshots. Prompt: "Execute Phase N of README section 12."
+
+| Phase | Tasks | Done when |
+|---|---|---|
+| **0 Foundation** | Scaffold, ESLint, Prettier, Husky, Vitest, Playwright, CI; tokens in `globals.css`; fonts; `SiteHeader` (scrolling nav), `SiteFooter`, root layout | Blank layout is correct at 360, 768, 1280 px |
+| **1 Data** | Types, Zod schemas, loaders, seed JSON from `reference/` (31 classes, 62 teams, 6 sports, venues, settings), placeholder squads and content, `check-content` | Invalid JSON fails the build with a readable message |
+| **2 Scheduler** | Port `reference/scheduler` to `src/lib/scheduler/`, add `checkFeasibility`, `resolveMatch`, scripts, tests G1 to G8 | `schedule:generate` then `schedule:validate` exits 0; G6 and G7 pass |
+| **3 UI kit** | All primitives, `ResponsiveTable`, `ChipRow`, `DashShell`, `/styleguide` at both widths | Every component and state shown; axe clean |
+| **4 Society pages** | Home, About, Committee, Contact, Champions | Match the design boards at desktop and mobile |
+| **5 Tournament pages** | Schedule (day tabs, gender, class, finals day), Squads, Results with bracket, `sports/[sport]`, `.ics`, URL-synced filters | Choosing a team shows its day with correct rest gaps; e2e at 390 and 1280 px pass |
+| **6 Auth and dashboards** | Supabase schema and RLS (section 4), auth, roles, team dashboard, admin overview, schedule manager, settings, live control, dynamic resolve, audit log, realtime | A scorer enters a result and the next round is placed automatically, validated, with both teams notified |
+| **7 Polish** | Metadata, sitemap, Open Graph, gallery, empty and error states, performance and accessibility pass | Lighthouse and axe targets met |
+| **8 Launch** | Real content, real draw, `check:content --strict`, deploy to Vercel, dry run on phones | Committee runs a rehearsal day without a developer |
+
+---
+
+## 13. Content the committee must provide
+
+- Confirmation of the class list, which classes enter which sports, and whether women's teams enter every sport
+- Number of grounds, courts and tables per sport, and which are used by women
+- The rest policy decision (section 3.3), prayer and Friday break times, the 5 tournament dates
+- Squads (captain, vice-captain, manager, players, roll numbers, positions) per team and sport
+- Society story, mission, committee names, roles and contacts
+- Previous champions and runners-up by year, sport and gender; records and awards
+- Photos with permission, announcements, social links, email, address; university email domain for sign-in
+
+---
+
+## 14. Assumptions and open questions
+
+**Decide first (they change the schedule):**
+
+1. **Rest rule.** Kept at 60 minutes between any two matches of a team, as you specified. Simulation (section 3.3) shows it needs a reserve Day 6 in about 90% of tournaments. Do you prefer 60 and a reserve day, or 30 to 45 minutes between different sports?
+2. **2:00 PM to 4:40 PM window** from the earlier brief conflicts with the 4:20 PM day end. Assumed day is 10:00 to 16:20; per-sport windows are off by default.
+3. **Venues.** Assumed: separate ground, pitch and court for women in cricket, football and basketball; shared hall, arena and tables elsewhere. Counts are inputs.
+
+**Other assumptions:** "SE" and "BSSE" are the same program; "AI 5th" and "AI 7th" have one section each and no CET in the 5th and 7th semesters; every class enters every sport in both genders; each sport is a 31-team single-elimination bracket with one bye; draw is random (seeded) and replaced by the real draw; badminton, tug of war and table tennis are one class-vs-class tie per match; day names are Day 1 to 5 until dates are set; prayer and Friday breaks are configured as blackouts (H6); champions, squads, scores and alerts in the design are **sample data**.
+
+---
+
+## 15. Research, deployment, license
+
+**Patterns borrowed:** [MatchMaster](https://github.com/Astrasv/MatchMaster) (scheduler module apart from UI), [Olympole](https://github.com/mohaneddz/Olympole) (Next.js + Supabase with protected admin routes), [LacrosseBoss](https://github.com/LewS/LacrosseBoss) (draft then confirm fixtures), [techfourgood](https://github.com/TimsTittus/techfourgood) (standings derived from results), [Goal template](https://wrapmarket.com/item/goal-next-js-football-tournament-sports-streaming-template-WFR08K8X0) (static content-driven pages), [Kick Summit app](https://dev.classmethod.jp/en/articles/kick-summit-app/) ("when is my next match" first; permissioned score entry), [SOCS-style school sites](https://home.scotch.wa.edu.au/iltblog/2018/11/26/sports-fixtures-management-with-socs-sports/) and [West Island School](https://sportshandbook.wis.edu.hk/competitive-sports/sports-website-and-faqs) (filters, calendar subscription), [Playwaze at Edinburgh](https://www.eusu.ed.ac.uk/pageassets/intramural/createateam/Using-Playwaze-guide.pdf) (captains enter results), [Aston Cup](https://www.astonsu.com/activities/astoncup) (pick a sport, one fixtures table per sport), [rest-difference research](https://doi.org/10.1007/s11750-022-00637-1) and [round-robin scheduling overview](https://cactusware.com/blog/round-robin-scheduling-algorithms) (fair rest, constraint solvers as the upgrade path).
+
+**Deploy:** push to GitHub, import in Vercel (Next.js preset), each merge to `main` deploys, each pull request gets a preview URL. **Contributing:** branch `feat/<name>`; small commits; run the gate before a pull request; re-run `pnpm schedule:generate` whenever classes, sports or settings change; another committee member reviews every pull request. **License:** MIT.

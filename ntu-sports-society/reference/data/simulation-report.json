@@ -1,0 +1,379 @@
+{
+ "crossRestMinutes": 60,
+ "simulations": 300,
+ "planRuleViolations": 0,
+ "ruleViolationsAfterReplay": 0,
+ "unresolved": 0,
+ "finishedByDay5Pct": 9,
+ "lastDayDistribution": {
+  "5": 27,
+  "6": 269,
+  "7": 4
+ },
+ "avgMatchesPastDay5": 4,
+ "laterRoundsOnPlannedDayPct": 45.4,
+ "medianShiftMinutes": 1205,
+ "p90ShiftMinutes": 1575,
+ "sampleResolutions": [
+  {
+   "matchId": "tabletennis-f-r2-m02",
+   "plannedDay": 2,
+   "plannedStart": 630,
+   "day": 3,
+   "start": 615,
+   "venueId": "tt-1",
+   "deltaMinutes": 1425
+  },
+  {
+   "matchId": "badminton-m-r2-m03",
+   "plannedDay": 2,
+   "plannedStart": 650,
+   "day": 3,
+   "start": 685,
+   "venueId": "badminton-1",
+   "deltaMinutes": 1475
+  },
+  {
+   "matchId": "football-f-r2-m01",
+   "plannedDay": 2,
+   "plannedStart": 770,
+   "day": 2,
+   "start": 920,
+   "venueId": "football-2",
+   "deltaMinutes": 150
+  },
+  {
+   "matchId": "football-m-r2-m01",
+   "plannedDay": 2,
+   "plannedStart": 825,
+   "day": 3,
+   "start": 685,
+   "venueId": "football-1",
+   "deltaMinutes": 1300
+  },
+  {
+   "matchId": "badminton-m-r2-m04",
+   "plannedDay": 2,
+   "plannedStart": 650,
+   "day": 2,
+   "start": 950,
+   "venueId": "badminton-1",
+   "deltaMinutes": 300
+  },
+  {
+   "matchId": "cricket-f-r2-m02",
+   "plannedDay": 3,
+   "plannedStart": 645,
+   "day": 3,
+   "start": 685,
+   "venueId": "cricket-b",
+   "deltaMinutes": 40
+  },
+  {
+   "matchId": "cricket-m-r2-m02",
+   "plannedDay": 3,
+   "plannedStart": 645,
+   "day": 3,
+   "start": 715,
+   "venueId": "cricket-a",
+   "deltaMinutes": 70
+  },
+  {
+   "matchId": "football-f-r2-m02",
+   "plannedDay": 2,
+   "plannedStart": 805,
+   "day": 3,
+   "start": 815,
+   "venueId": "football-2",
+   "deltaMinutes": 1450
+  },
+  {
+   "matchId": "tabletennis-f-r2-m03",
+   "plannedDay": 2,
+   "plannedStart": 645,
+   "day": 2,
+   "start": 825,
+   "venueId": "tt-1",
+   "deltaMinutes": 180
+  },
+  {
+   "matchId": "badminton-m-r2-m02",
+   "plannedDay": 2,
+   "plannedStart": 625,
+   "day": 3,
+   "start": 775,
+   "venueId": "badminton-1",
+   "deltaMinutes": 1590
+  },
+  {
+   "matchId": "tabletennis-m-r2-m03",
+   "plannedDay": 2,
+   "plannedStart": 615,
+   "day": 3,
+   "start": 615,
+   "venueId": "tt-2",
+   "deltaMinutes": 1440
+  },
+  {
+   "matchId": "football-f-r2-m03",
+   "plannedDay": 2,
+   "plannedStart": 840,
+   "day": 3,
+   "start": 850,
+   "venueId": "football-2",
+   "deltaMinutes": 1450
+  },
+  {
+   "matchId": "cricket-f-r2-m03",
+   "plannedDay": 3,
+   "plannedStart": 690,
+   "day": 3,
+   "start": 730,
+   "venueId": "cricket-b",
+   "deltaMinutes": 40
+  },
+  {
+   "matchId": "cricket-m-r2-m03",
+   "plannedDay": 3,
+   "plannedStart": 690,
+   "day": 3,
+   "start": 775,
+   "venueId": "cricket-a",
+   "deltaMinutes": 85
+  },
+  {
+   "matchId": "badminton-m-r2-m05",
+   "plannedDay": 2,
+   "plannedStart": 705,
+   "day": 2,
+   "start": 950,
+   "venueId": "badminton-2",
+   "deltaMinutes": 245
+  },
+  {
+   "matchId": "football-m-r2-m02",
+   "plannedDay": 2,
+   "plannedStart": 860,
+   "day": 3,
+   "start": 720,
+   "venueId": "football-1",
+   "deltaMinutes": 1300
+  },
+  {
+   "matchId": "badminton-f-r2-m05",
+   "plannedDay": 2,
+   "plannedStart": 820,
+   "day": 3,
+   "start": 730,
+   "venueId": "badminton-1",
+   "deltaMinutes": 1350
+  },
+  {
+   "matchId": "tabletennis-m-r2-m01",
+   "plannedDay": 2,
+   "plannedStart": 600,
+   "day": 3,
+   "start": 725,
+   "venueId": "tt-1",
+   "deltaMinutes": 1565
+  },
+  {
+   "matchId": "badminton-f-r2-m01",
+   "plannedDay": 2,
+   "plannedStart": 770,
+   "day": 3,
+   "start": 700,
+   "venueId": "badminton-2",
+   "deltaMinutes": 1370
+  },
+  {
+   "matchId": "cricket-f-r2-m04",
+   "plannedDay": 3,
+   "plannedStart": 735,
+   "day": 3,
+   "start": 830,
+   "venueId": "cricket-b",
+   "deltaMinutes": 95
+  },
+  {
+   "matchId": "cricket-m-r2-m04",
+   "plannedDay": 3,
+   "plannedStart": 735,
+   "day": 3,
+   "start": 820,
+   "venueId": "cricket-a",
+   "deltaMinutes": 85
+  },
+  {
+   "matchId": "badminton-m-r2-m08",
+   "plannedDay": 2,
+   "plannedStart": 880,
+   "day": 3,
+   "start": 600,
+   "venueId": "badminton-1",
+   "deltaMinutes": 1160
+  },
+  {
+   "matchId": "tabletennis-m-r2-m04",
+   "plannedDay": 2,
+   "plannedStart": 630,
+   "day": 2,
+   "start": 845,
+   "venueId": "tt-1",
+   "deltaMinutes": 215
+  },
+  {
+   "matchId": "badminton-f-r2-m04",
+   "plannedDay": 2,
+   "plannedStart": 795,
+   "day": 3,
+   "start": 905,
+   "venueId": "badminton-1",
+   "deltaMinutes": 1550
+  },
+  {
+   "matchId": "tabletennis-f-r2-m07",
+   "plannedDay": 2,
+   "plannedStart": 645,
+   "day": 2,
+   "start": 810,
+   "venueId": "tt-1",
+   "deltaMinutes": 165
+  },
+  {
+   "matchId": "football-f-r2-m06",
+   "plannedDay": 3,
+   "plannedStart": 600,
+   "day": 3,
+   "start": 715,
+   "venueId": "football-2",
+   "deltaMinutes": 115
+  },
+  {
+   "matchId": "tabletennis-m-r2-m02",
+   "plannedDay": 2,
+   "plannedStart": 615,
+   "day": 3,
+   "start": 815,
+   "venueId": "tt-1",
+   "deltaMinutes": 1640
+  },
+  {
+   "matchId": "badminton-m-r2-m01",
+   "plannedDay": 2,
+   "plannedStart": 680,
+   "day": 3,
+   "start": 600,
+   "venueId": "badminton-2",
+   "deltaMinutes": 1360
+  },
+  {
+   "matchId": "badminton-m-r2-m07",
+   "plannedDay": 2,
+   "plannedStart": 770,
+   "day": 2,
+   "start": 915,
+   "venueId": "badminton-1",
+   "deltaMinutes": 145
+  },
+  {
+   "matchId": "football-f-r2-m04",
+   "plannedDay": 2,
+   "plannedStart": 915,
+   "day": 3,
+   "start": 885,
+   "venueId": "football-2",
+   "deltaMinutes": 1410
+  },
+  {
+   "matchId": "football-m-r2-m05",
+   "plannedDay": 3,
+   "plannedStart": 705,
+   "day": 3,
+   "start": 920,
+   "venueId": "football-1",
+   "deltaMinutes": 215
+  },
+  {
+   "matchId": "tabletennis-f-r2-m08",
+   "plannedDay": 2,
+   "plannedStart": 825,
+   "day": 2,
+   "start": 910,
+   "venueId": "tt-1",
+   "deltaMinutes": 85
+  },
+  {
+   "matchId": "badminton-f-r2-m02",
+   "plannedDay": 2,
+   "plannedStart": 795,
+   "day": 3,
+   "start": 845,
+   "venueId": "badminton-1",
+   "deltaMinutes": 1490
+  },
+  {
+   "matchId": "football-f-r2-m05",
+   "plannedDay": 2,
+   "plannedStart": 950,
+   "day": 3,
+   "start": 920,
+   "venueId": "football-2",
+   "deltaMinutes": 1410
+  },
+  {
+   "matchId": "cricket-m-r2-m05",
+   "plannedDay": 3,
+   "plannedStart": 780,
+   "day": 3,
+   "start": 865,
+   "venueId": "cricket-a",
+   "deltaMinutes": 85
+  },
+  {
+   "matchId": "tabletennis-m-r2-m08",
+   "plannedDay": 2,
+   "plannedStart": 875,
+   "day": 3,
+   "start": 920,
+   "venueId": "tt-1",
+   "deltaMinutes": 1485
+  },
+  {
+   "matchId": "badminton-f-r2-m08",
+   "plannedDay": 3,
+   "plannedStart": 600,
+   "day": 3,
+   "start": 725,
+   "venueId": "badminton-2",
+   "deltaMinutes": 125
+  },
+  {
+   "matchId": "basketball-m-r2-m03",
+   "plannedDay": 3,
+   "plannedStart": 780,
+   "day": 3,
+   "start": 795,
+   "venueId": "basketball-1",
+   "deltaMinutes": 15
+  },
+  {
+   "matchId": "tabletennis-f-r2-m05",
+   "plannedDay": 2,
+   "plannedStart": 770,
+   "day": 2,
+   "start": 970,
+   "venueId": "tt-2",
+   "deltaMinutes": 200
+  },
+  {
+   "matchId": "basketball-f-r2-m01",
+   "plannedDay": 3,
+   "plannedStart": 690,
+   "day": 3,
+   "start": 805,
+   "venueId": "basketball-2",
+   "deltaMinutes": 115
+  }
+ ]
+}

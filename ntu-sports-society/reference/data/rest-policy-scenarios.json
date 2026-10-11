@@ -1,0 +1,80 @@
+[
+ {
+  "crossRestMinutes": 60,
+  "simulations": 300,
+  "planRuleViolations": 0,
+  "ruleViolationsAfterReplay": 0,
+  "unresolved": 0,
+  "finishedByDay5Pct": 9,
+  "lastDayDistribution": {
+   "5": 27,
+   "6": 269,
+   "7": 4
+  },
+  "avgMatchesPastDay5": 4,
+  "laterRoundsOnPlannedDayPct": 45.4,
+  "medianShiftMinutes": 1205,
+  "p90ShiftMinutes": 1575
+ },
+ {
+  "crossRestMinutes": 45,
+  "simulations": 300,
+  "planRuleViolations": 0,
+  "ruleViolationsAfterReplay": 0,
+  "unresolved": 0,
+  "finishedByDay5Pct": 87,
+  "lastDayDistribution": {
+   "5": 261,
+   "6": 39
+  },
+  "avgMatchesPastDay5": 0.2,
+  "laterRoundsOnPlannedDayPct": 70,
+  "medianShiftMinutes": 150,
+  "p90ShiftMinutes": 1415
+ },
+ {
+  "crossRestMinutes": 30,
+  "simulations": 300,
+  "planRuleViolations": 0,
+  "ruleViolationsAfterReplay": 0,
+  "unresolved": 0,
+  "finishedByDay5Pct": 100,
+  "lastDayDistribution": {
+   "5": 300
+  },
+  "avgMatchesPastDay5": 0,
+  "laterRoundsOnPlannedDayPct": 87.5,
+  "medianShiftMinutes": 60,
+  "p90ShiftMinutes": 1140
+ },
+ {
+  "crossRestMinutes": 15,
+  "simulations": 300,
+  "planRuleViolations": 0,
+  "ruleViolationsAfterReplay": 0,
+  "unresolved": 0,
+  "finishedByDay5Pct": 100,
+  "lastDayDistribution": {
+   "5": 300
+  },
+  "avgMatchesPastDay5": 0,
+  "laterRoundsOnPlannedDayPct": 95.2,
+  "medianShiftMinutes": 25,
+  "p90ShiftMinutes": 125
+ },
+ {
+  "crossRestMinutes": 0,
+  "simulations": 300,
+  "planRuleViolations": 0,
+  "ruleViolationsAfterReplay": 0,
+  "unresolved": 0,
+  "finishedByDay5Pct": 100,
+  "lastDayDistribution": {
+   "5": 300
+  },
+  "avgMatchesPastDay5": 0,
+  "laterRoundsOnPlannedDayPct": 98,
+  "medianShiftMinutes": 10,
+  "p90ShiftMinutes": 60
+ }
+]
