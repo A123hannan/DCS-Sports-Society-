@@ -1,0 +1,374 @@
+[
+  {
+    "id": "bscs-1a-m",
+    "classId": "bscs-1a",
+    "gender": "male",
+    "name": "BSCS 1A"
+  },
+  {
+    "id": "bscs-1a-f",
+    "classId": "bscs-1a",
+    "gender": "female",
+    "name": "BSCS 1A"
+  },
+  {
+    "id": "bscs-1b-m",
+    "classId": "bscs-1b",
+    "gender": "male",
+    "name": "BSCS 1B"
+  },
+  {
+    "id": "bscs-1b-f",
+    "classId": "bscs-1b",
+    "gender": "female",
+    "name": "BSCS 1B"
+  },
+  {
+    "id": "bscs-1c-m",
+    "classId": "bscs-1c",
+    "gender": "male",
+    "name": "BSCS 1C"
+  },
+  {
+    "id": "bscs-1c-f",
+    "classId": "bscs-1c",
+    "gender": "female",
+    "name": "BSCS 1C"
+  },
+  {
+    "id": "bscs-1d-m",
+    "classId": "bscs-1d",
+    "gender": "male",
+    "name": "BSCS 1D"
+  },
+  {
+    "id": "bscs-1d-f",
+    "classId": "bscs-1d",
+    "gender": "female",
+    "name": "BSCS 1D"
+  },
+  {
+    "id": "bscs-1e-m",
+    "classId": "bscs-1e",
+    "gender": "male",
+    "name": "BSCS 1E"
+  },
+  {
+    "id": "bscs-1e-f",
+    "classId": "bscs-1e",
+    "gender": "female",
+    "name": "BSCS 1E"
+  },
+  {
+    "id": "se-1a-m",
+    "classId": "se-1a",
+    "gender": "male",
+    "name": "SE 1A"
+  },
+  {
+    "id": "se-1a-f",
+    "classId": "se-1a",
+    "gender": "female",
+    "name": "SE 1A"
+  },
+  {
+    "id": "se-1b-m",
+    "classId": "se-1b",
+    "gender": "male",
+    "name": "SE 1B"
+  },
+  {
+    "id": "se-1b-f",
+    "classId": "se-1b",
+    "gender": "female",
+    "name": "SE 1B"
+  },
+  {
+    "id": "ai-1a-m",
+    "classId": "ai-1a",
+    "gender": "male",
+    "name": "AI 1A"
+  },
+  {
+    "id": "ai-1a-f",
+    "classId": "ai-1a",
+    "gender": "female",
+    "name": "AI 1A"
+  },
+  {
+    "id": "ai-1b-m",
+    "classId": "ai-1b",
+    "gender": "male",
+    "name": "AI 1B"
+  },
+  {
+    "id": "ai-1b-f",
+    "classId": "ai-1b",
+    "gender": "female",
+    "name": "AI 1B"
+  },
+  {
+    "id": "cet-1a-m",
+    "classId": "cet-1a",
+    "gender": "male",
+    "name": "CET 1A"
+  },
+  {
+    "id": "cet-1a-f",
+    "classId": "cet-1a",
+    "gender": "female",
+    "name": "CET 1A"
+  },
+  {
+    "id": "bscs-3a-m",
+    "classId": "bscs-3a",
+    "gender": "male",
+    "name": "BSCS 3A"
+  },
+  {
+    "id": "bscs-3a-f",
+    "classId": "bscs-3a",
+    "gender": "female",
+    "name": "BSCS 3A"
+  },
+  {
+    "id": "bscs-3b-m",
+    "classId": "bscs-3b",
+    "gender": "male",
+    "name": "BSCS 3B"
+  },
+  {
+    "id": "bscs-3b-f",
+    "classId": "bscs-3b",
+    "gender": "female",
+    "name": "BSCS 3B"
+  },
+  {
+    "id": "bscs-3c-m",
+    "classId": "bscs-3c",
+    "gender": "male",
+    "name": "BSCS 3C"
+  },
+  {
+    "id": "bscs-3c-f",
+    "classId": "bscs-3c",
+    "gender": "female",
+    "name": "BSCS 3C"
+  },
+  {
+    "id": "se-3a-m",
+    "classId": "se-3a",
+    "gender": "male",
+    "name": "SE 3A"
+  },
+  {
+    "id": "se-3a-f",
+    "classId": "se-3a",
+    "gender": "female",
+    "name": "SE 3A"
+  },
+  {
+    "id": "se-3b-m",
+    "classId": "se-3b",
+    "gender": "male",
+    "name": "SE 3B"
+  },
+  {
+    "id": "se-3b-f",
+    "classId": "se-3b",
+    "gender": "female",
+    "name": "SE 3B"
+  },
+  {
+    "id": "se-3c-m",
+    "classId": "se-3c",
+    "gender": "male",
+    "name": "SE 3C"
+  },
+  {
+    "id": "se-3c-f",
+    "classId": "se-3c",
+    "gender": "female",
+    "name": "SE 3C"
+  },
+  {
+    "id": "ai-3a-m",
+    "classId": "ai-3a",
+    "gender": "male",
+    "name": "AI 3A"
+  },
+  {
+    "id": "ai-3a-f",
+    "classId": "ai-3a",
+    "gender": "female",
+    "name": "AI 3A"
+  },
+  {
+    "id": "ai-3b-m",
+    "classId": "ai-3b",
+    "gender": "male",
+    "name": "AI 3B"
+  },
+  {
+    "id": "ai-3b-f",
+    "classId": "ai-3b",
+    "gender": "female",
+    "name": "AI 3B"
+  },
+  {
+    "id": "ai-3c-m",
+    "classId": "ai-3c",
+    "gender": "male",
+    "name": "AI 3C"
+  },
+  {
+    "id": "ai-3c-f",
+    "classId": "ai-3c",
+    "gender": "female",
+    "name": "AI 3C"
+  },
+  {
+    "id": "cet-3a-m",
+    "classId": "cet-3a",
+    "gender": "male",
+    "name": "CET 3A"
+  },
+  {
+    "id": "cet-3a-f",
+    "classId": "cet-3a",
+    "gender": "female",
+    "name": "CET 3A"
+  },
+  {
+    "id": "cet-3b-m",
+    "classId": "cet-3b",
+    "gender": "male",
+    "name": "CET 3B"
+  },
+  {
+    "id": "cet-3b-f",
+    "classId": "cet-3b",
+    "gender": "female",
+    "name": "CET 3B"
+  },
+  {
+    "id": "bscs-5a-m",
+    "classId": "bscs-5a",
+    "gender": "male",
+    "name": "BSCS 5A"
+  },
+  {
+    "id": "bscs-5a-f",
+    "classId": "bscs-5a",
+    "gender": "female",
+    "name": "BSCS 5A"
+  },
+  {
+    "id": "bscs-5b-m",
+    "classId": "bscs-5b",
+    "gender": "male",
+    "name": "BSCS 5B"
+  },
+  {
+    "id": "bscs-5b-f",
+    "classId": "bscs-5b",
+    "gender": "female",
+    "name": "BSCS 5B"
+  },
+  {
+    "id": "se-5a-m",
+    "classId": "se-5a",
+    "gender": "male",
+    "name": "SE 5A"
+  },
+  {
+    "id": "se-5a-f",
+    "classId": "se-5a",
+    "gender": "female",
+    "name": "SE 5A"
+  },
+  {
+    "id": "se-5b-m",
+    "classId": "se-5b",
+    "gender": "male",
+    "name": "SE 5B"
+  },
+  {
+    "id": "se-5b-f",
+    "classId": "se-5b",
+    "gender": "female",
+    "name": "SE 5B"
+  },
+  {
+    "id": "ai-5-m",
+    "classId": "ai-5",
+    "gender": "male",
+    "name": "AI 5"
+  },
+  {
+    "id": "ai-5-f",
+    "classId": "ai-5",
+    "gender": "female",
+    "name": "AI 5"
+  },
+  {
+    "id": "bscs-7a-m",
+    "classId": "bscs-7a",
+    "gender": "male",
+    "name": "BSCS 7A"
+  },
+  {
+    "id": "bscs-7a-f",
+    "classId": "bscs-7a",
+    "gender": "female",
+    "name": "BSCS 7A"
+  },
+  {
+    "id": "bscs-7b-m",
+    "classId": "bscs-7b",
+    "gender": "male",
+    "name": "BSCS 7B"
+  },
+  {
+    "id": "bscs-7b-f",
+    "classId": "bscs-7b",
+    "gender": "female",
+    "name": "BSCS 7B"
+  },
+  {
+    "id": "se-7a-m",
+    "classId": "se-7a",
+    "gender": "male",
+    "name": "SE 7A"
+  },
+  {
+    "id": "se-7a-f",
+    "classId": "se-7a",
+    "gender": "female",
+    "name": "SE 7A"
+  },
+  {
+    "id": "se-7b-m",
+    "classId": "se-7b",
+    "gender": "male",
+    "name": "SE 7B"
+  },
+  {
+    "id": "se-7b-f",
+    "classId": "se-7b",
+    "gender": "female",
+    "name": "SE 7B"
+  },
+  {
+    "id": "ai-7-m",
+    "classId": "ai-7",
+    "gender": "male",
+    "name": "AI 7"
+  },
+  {
+    "id": "ai-7-f",
+    "classId": "ai-7",
+    "gender": "female",
+    "name": "AI 7"
+  }
+]

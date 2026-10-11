@@ -1,0 +1,180 @@
+[
+  {
+    "id": "cricket",
+    "name": "Cricket",
+    "minutes": 40,
+    "buffer": 5,
+    "startDay": [
+      1,
+      3,
+      4,
+      4,
+      5
+    ],
+    "venues": {
+      "male": [
+        {
+          "id": "cricket-a",
+          "name": "Cricket Ground A"
+        }
+      ],
+      "female": [
+        {
+          "id": "cricket-b",
+          "name": "Cricket Ground B"
+        }
+      ]
+    }
+  },
+  {
+    "id": "football",
+    "name": "Football",
+    "minutes": 30,
+    "buffer": 5,
+    "startDay": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "venues": {
+      "male": [
+        {
+          "id": "football-1",
+          "name": "Football Pitch 1"
+        }
+      ],
+      "female": [
+        {
+          "id": "football-2",
+          "name": "Football Pitch 2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "basketball",
+    "name": "Basketball",
+    "minutes": 25,
+    "buffer": 5,
+    "startDay": [
+      2,
+      3,
+      4,
+      4,
+      5
+    ],
+    "venues": {
+      "male": [
+        {
+          "id": "basketball-1",
+          "name": "Basketball Court 1"
+        }
+      ],
+      "female": [
+        {
+          "id": "basketball-2",
+          "name": "Basketball Court 2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "badminton",
+    "name": "Badminton",
+    "minutes": 20,
+    "buffer": 5,
+    "startDay": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "venues": {
+      "male": [
+        {
+          "id": "badminton-1",
+          "name": "Badminton Court 1"
+        },
+        {
+          "id": "badminton-2",
+          "name": "Badminton Court 2"
+        }
+      ],
+      "female": [
+        {
+          "id": "badminton-1",
+          "name": "Badminton Court 1"
+        },
+        {
+          "id": "badminton-2",
+          "name": "Badminton Court 2"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tugofwar",
+    "name": "Tug of War",
+    "minutes": 10,
+    "buffer": 5,
+    "startDay": [
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "venues": {
+      "male": [
+        {
+          "id": "tugofwar-1",
+          "name": "Tug of War Arena"
+        }
+      ],
+      "female": [
+        {
+          "id": "tugofwar-1",
+          "name": "Tug of War Arena"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tabletennis",
+    "name": "Table Tennis",
+    "minutes": 10,
+    "buffer": 5,
+    "startDay": [
+      1,
+      2,
+      3,
+      3,
+      4
+    ],
+    "venues": {
+      "male": [
+        {
+          "id": "tt-1",
+          "name": "Table 1"
+        },
+        {
+          "id": "tt-2",
+          "name": "Table 2"
+        }
+      ],
+      "female": [
+        {
+          "id": "tt-1",
+          "name": "Table 1"
+        },
+        {
+          "id": "tt-2",
+          "name": "Table 2"
+        }
+      ]
+    }
+  }
+]

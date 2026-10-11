@@ -1,0 +1,219 @@
+[
+  {
+    "id": "bscs-1a",
+    "program": "BSCS",
+    "semester": 1,
+    "section": "A",
+    "name": "BSCS 1A"
+  },
+  {
+    "id": "bscs-1b",
+    "program": "BSCS",
+    "semester": 1,
+    "section": "B",
+    "name": "BSCS 1B"
+  },
+  {
+    "id": "bscs-1c",
+    "program": "BSCS",
+    "semester": 1,
+    "section": "C",
+    "name": "BSCS 1C"
+  },
+  {
+    "id": "bscs-1d",
+    "program": "BSCS",
+    "semester": 1,
+    "section": "D",
+    "name": "BSCS 1D"
+  },
+  {
+    "id": "bscs-1e",
+    "program": "BSCS",
+    "semester": 1,
+    "section": "E",
+    "name": "BSCS 1E"
+  },
+  {
+    "id": "se-1a",
+    "program": "SE",
+    "semester": 1,
+    "section": "A",
+    "name": "SE 1A"
+  },
+  {
+    "id": "se-1b",
+    "program": "SE",
+    "semester": 1,
+    "section": "B",
+    "name": "SE 1B"
+  },
+  {
+    "id": "ai-1a",
+    "program": "AI",
+    "semester": 1,
+    "section": "A",
+    "name": "AI 1A"
+  },
+  {
+    "id": "ai-1b",
+    "program": "AI",
+    "semester": 1,
+    "section": "B",
+    "name": "AI 1B"
+  },
+  {
+    "id": "cet-1a",
+    "program": "CET",
+    "semester": 1,
+    "section": "A",
+    "name": "CET 1A"
+  },
+  {
+    "id": "bscs-3a",
+    "program": "BSCS",
+    "semester": 3,
+    "section": "A",
+    "name": "BSCS 3A"
+  },
+  {
+    "id": "bscs-3b",
+    "program": "BSCS",
+    "semester": 3,
+    "section": "B",
+    "name": "BSCS 3B"
+  },
+  {
+    "id": "bscs-3c",
+    "program": "BSCS",
+    "semester": 3,
+    "section": "C",
+    "name": "BSCS 3C"
+  },
+  {
+    "id": "se-3a",
+    "program": "SE",
+    "semester": 3,
+    "section": "A",
+    "name": "SE 3A"
+  },
+  {
+    "id": "se-3b",
+    "program": "SE",
+    "semester": 3,
+    "section": "B",
+    "name": "SE 3B"
+  },
+  {
+    "id": "se-3c",
+    "program": "SE",
+    "semester": 3,
+    "section": "C",
+    "name": "SE 3C"
+  },
+  {
+    "id": "ai-3a",
+    "program": "AI",
+    "semester": 3,
+    "section": "A",
+    "name": "AI 3A"
+  },
+  {
+    "id": "ai-3b",
+    "program": "AI",
+    "semester": 3,
+    "section": "B",
+    "name": "AI 3B"
+  },
+  {
+    "id": "ai-3c",
+    "program": "AI",
+    "semester": 3,
+    "section": "C",
+    "name": "AI 3C"
+  },
+  {
+    "id": "cet-3a",
+    "program": "CET",
+    "semester": 3,
+    "section": "A",
+    "name": "CET 3A"
+  },
+  {
+    "id": "cet-3b",
+    "program": "CET",
+    "semester": 3,
+    "section": "B",
+    "name": "CET 3B"
+  },
+  {
+    "id": "bscs-5a",
+    "program": "BSCS",
+    "semester": 5,
+    "section": "A",
+    "name": "BSCS 5A"
+  },
+  {
+    "id": "bscs-5b",
+    "program": "BSCS",
+    "semester": 5,
+    "section": "B",
+    "name": "BSCS 5B"
+  },
+  {
+    "id": "se-5a",
+    "program": "SE",
+    "semester": 5,
+    "section": "A",
+    "name": "SE 5A"
+  },
+  {
+    "id": "se-5b",
+    "program": "SE",
+    "semester": 5,
+    "section": "B",
+    "name": "SE 5B"
+  },
+  {
+    "id": "ai-5",
+    "program": "AI",
+    "semester": 5,
+    "section": "",
+    "name": "AI 5"
+  },
+  {
+    "id": "bscs-7a",
+    "program": "BSCS",
+    "semester": 7,
+    "section": "A",
+    "name": "BSCS 7A"
+  },
+  {
+    "id": "bscs-7b",
+    "program": "BSCS",
+    "semester": 7,
+    "section": "B",
+    "name": "BSCS 7B"
+  },
+  {
+    "id": "se-7a",
+    "program": "SE",
+    "semester": 7,
+    "section": "A",
+    "name": "SE 7A"
+  },
+  {
+    "id": "se-7b",
+    "program": "SE",
+    "semester": 7,
+    "section": "B",
+    "name": "SE 7B"
+  },
+  {
+    "id": "ai-7",
+    "program": "AI",
+    "semester": 7,
+    "section": "",
+    "name": "AI 7"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "dayStart": 600,
+  "dayEnd": 980,
+  "days": 5,
+  "maxDay": 7,
+  "minRest": 60,
+  "crossRest": 60,
+  "step": 5,
+  "seed": 2026,
+  "blackouts": []
+}

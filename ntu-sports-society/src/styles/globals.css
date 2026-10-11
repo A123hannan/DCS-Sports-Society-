@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #F7F9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F1F5F2;
+  --color-line: #DDE7E1;
+  --color-ink: #0F2A24;
+  --color-muted: #53675F;
+  --color-primary: #0B7A5E;
+  --color-primary-soft: #E2F3EC;
+  --color-rest-bg: #FFF6E3;
+  --color-rest-ink: #6B4600;
+  --color-sample-bg: #FDE9C0;
+  --color-gold: #F2A93B;
+
+  --color-cricket: #0B6A52;
+  --color-cricket-soft: #E2F3EC;
+  --color-football: #1D5FD1;
+  --color-football-soft: #E4EDFC;
+  --color-basketball: #A64B0B;
+  --color-basketball-soft: #FCEBDD;
+  --color-badminton: #6D3FC4;
+  --color-badminton-soft: #EEE8FA;
+  --color-tugofwar: #B4235A;
+  --color-tugofwar-soft: #FBE6EE;
+  --color-tabletennis: #00708A;
+  --color-tabletennis-soft: #E0F4F9;
+
+  --font-display: var(--font-sora), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/sora-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/sora-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/sora-latin-800-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-sora: "Sora", system-ui, sans-serif;
+  --font-dm-sans: "DM Sans", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessible focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

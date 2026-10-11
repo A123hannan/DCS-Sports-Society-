@@ -1,0 +1,6 @@
+[
+  { "id": "gal-1", "label": "[Photo]", "sport": "cricket", "color": "#E2F3EC" },
+  { "id": "gal-2", "label": "[Photo]", "sport": "football", "color": "#E4EDFC" },
+  { "id": "gal-3", "label": "[Photo]", "sport": "basketball", "color": "#FCEBDD" },
+  { "id": "gal-4", "label": "[Photo]", "sport": "badminton", "color": "#EEE8FA" }
+]
