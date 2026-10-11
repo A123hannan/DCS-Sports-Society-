@@ -18,7 +18,7 @@ Status tracking across all build phases for the NTU Sports Society portal and da
   - Script: `scripts/check-content.ts` (`pnpm check:content`)
   - Gate check
 
-- [ ] **Phase 2: Scheduler Engine & Tests**
+- [x] **Phase 2: Scheduler Engine & Tests**
   - Port reference scheduler to `src/lib/scheduler/`: `constraints.ts`, `bracket.ts`, `feasibility.ts`, `plan.ts`, `resolve.ts`, `validate.ts`, `simulate.ts`, `index.ts`
   - Scripts: `scripts/generate-schedule.ts`, `scripts/validate-schedule.ts`, `scripts/simulate.ts`
   - Vitest test suite covering Golden Tests G1 to G8:
