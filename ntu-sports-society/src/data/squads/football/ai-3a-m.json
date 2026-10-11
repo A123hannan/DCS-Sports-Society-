@@ -1,0 +1,50 @@
+{
+  "teamId": "ai-3a-m",
+  "sportId": "football",
+  "captain": "[Player name]",
+  "viceCaptain": "[Player name]",
+  "manager": "[Player name]",
+  "players": [
+    {
+      "name": "[Player name 1]",
+      "rollNo": "[Roll no. 1]",
+      "position": "Goalkeeper"
+    },
+    {
+      "name": "[Player name 2]",
+      "rollNo": "[Roll no. 2]",
+      "position": "Defender"
+    },
+    {
+      "name": "[Player name 3]",
+      "rollNo": "[Roll no. 3]",
+      "position": "Midfielder"
+    },
+    {
+      "name": "[Player name 4]",
+      "rollNo": "[Roll no. 4]",
+      "position": "Forward"
+    },
+    {
+      "name": "[Player name 5]",
+      "rollNo": "[Roll no. 5]",
+      "position": "Substitute"
+    },
+    {
+      "name": "[Player name 6]",
+      "rollNo": "[Roll no. 6]",
+      "position": "Goalkeeper"
+    },
+    {
+      "name": "[Player name 7]",
+      "rollNo": "[Roll no. 7]",
+      "position": "Defender"
+    },
+    {
+      "name": "[Player name 8]",
+      "rollNo": "[Roll no. 8]",
+      "position": "Midfielder"
+    }
+  ],
+  "_sample": true
+}

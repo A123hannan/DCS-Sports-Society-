@@ -1,0 +1,40 @@
+{
+  "teamId": "se-3b-m",
+  "sportId": "badminton",
+  "captain": "[Player name]",
+  "viceCaptain": "[Player name]",
+  "manager": "[Player name]",
+  "players": [
+    {
+      "name": "[Player name 1]",
+      "rollNo": "[Roll no. 1]",
+      "position": "Singles"
+    },
+    {
+      "name": "[Player name 2]",
+      "rollNo": "[Roll no. 2]",
+      "position": "Doubles"
+    },
+    {
+      "name": "[Player name 3]",
+      "rollNo": "[Roll no. 3]",
+      "position": "Reserve"
+    },
+    {
+      "name": "[Player name 4]",
+      "rollNo": "[Roll no. 4]",
+      "position": "Singles"
+    },
+    {
+      "name": "[Player name 5]",
+      "rollNo": "[Roll no. 5]",
+      "position": "Doubles"
+    },
+    {
+      "name": "[Player name 6]",
+      "rollNo": "[Roll no. 6]",
+      "position": "Reserve"
+    }
+  ],
+  "_sample": true
+}

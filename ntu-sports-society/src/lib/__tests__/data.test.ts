@@ -1,0 +1,96 @@
+import { describe, it, expect } from "vitest";
+import {
+  getClasses,
+  getTeams,
+  getSports,
+  getVenues,
+  getSettings,
+  getMatches,
+  getChampions,
+  getCommittee,
+  getAnnouncements,
+  validateAllData,
+} from "../data";
+import { SchoolClassSchema } from "../schemas";
+
+describe("Phase 1 Data Layer", () => {
+  it("loads 31 classes exactly matching tournament spec", () => {
+    const classes = getClasses();
+    expect(classes).toHaveLength(31);
+    expect(classes.every((c) => ["BSCS", "SE", "AI", "CET"].includes(c.program))).toBe(true);
+  });
+
+  it("loads 62 teams (31 classes x 2 genders)", () => {
+    const teams = getTeams();
+    expect(teams).toHaveLength(62);
+    const maleTeams = teams.filter((t) => t.gender === "male");
+    const femaleTeams = teams.filter((t) => t.gender === "female");
+    expect(maleTeams).toHaveLength(31);
+    expect(femaleTeams).toHaveLength(31);
+  });
+
+  it("loads 6 sports with their durations and venues", () => {
+    const sports = getSports();
+    expect(sports).toHaveLength(6);
+    const sportNames = sports.map((s) => s.id);
+    expect(sportNames).toContain("cricket");
+    expect(sportNames).toContain("football");
+    expect(sportNames).toContain("basketball");
+    expect(sportNames).toContain("badminton");
+    expect(sportNames).toContain("tugofwar");
+    expect(sportNames).toContain("tabletennis");
+
+    const cricket = sports.find((s) => s.id === "cricket")!;
+    expect(cricket.minutes).toBe(40);
+    expect(cricket.buffer).toBe(5);
+
+    const venues = getVenues();
+    expect(venues.length).toBeGreaterThan(0);
+  });
+
+  it("loads 360 matches from schedule", () => {
+    const matches = getMatches();
+    expect(matches).toHaveLength(360);
+    expect(matches.every((m) => m.id && m.sportId)).toBe(true);
+  });
+
+  it("loads valid settings with 5 tournament days", () => {
+    const settings = getSettings();
+    expect(settings.days).toBe(5);
+    expect(settings.dayStart).toBe(600); // 10:00 AM
+    expect(settings.dayEnd).toBe(980);   // 4:20 PM
+    expect(settings.restSameSport).toBe(60);
+    expect(settings.restCrossSport).toBe(60);
+  });
+
+  it("loads historical champions, committee, and announcements", () => {
+    expect(getChampions().length).toBeGreaterThan(0);
+    expect(getCommittee().length).toBe(4);
+    expect(getAnnouncements().length).toBe(3);
+  });
+
+  it("validates all data successfully", () => {
+    const res = validateAllData();
+    expect(res.valid).toBe(true);
+    expect(res.summary.classes).toBe(31);
+    expect(res.summary.teams).toBe(62);
+    expect(res.summary.sports).toBe(6);
+  });
+
+  it("fails with readable error message when data is invalid", () => {
+    const invalidClass = {
+      id: "invalid-1",
+      program: "INVALID_PROGRAM", // not BSCS/SE/AI/CET
+      semester: 1,
+      section: "A",
+      name: "Invalid",
+    };
+
+    const parsed = SchoolClassSchema.safeParse(invalidClass);
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) {
+      const msg = parsed.error.errors.map((e) => `${e.path.join(".")}: ${e.message}`).join(", ");
+      expect(msg).toContain("program");
+    }
+  });
+});

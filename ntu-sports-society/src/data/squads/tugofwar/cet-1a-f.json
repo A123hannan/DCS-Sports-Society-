@@ -1,0 +1,40 @@
+{
+  "teamId": "cet-1a-f",
+  "sportId": "tugofwar",
+  "captain": "[Player name]",
+  "viceCaptain": "[Player name]",
+  "manager": "[Player name]",
+  "players": [
+    {
+      "name": "[Player name 1]",
+      "rollNo": "[Roll no. 1]",
+      "position": "Anchor"
+    },
+    {
+      "name": "[Player name 2]",
+      "rollNo": "[Roll no. 2]",
+      "position": "Puller"
+    },
+    {
+      "name": "[Player name 3]",
+      "rollNo": "[Roll no. 3]",
+      "position": "Puller"
+    },
+    {
+      "name": "[Player name 4]",
+      "rollNo": "[Roll no. 4]",
+      "position": "Reserve"
+    },
+    {
+      "name": "[Player name 5]",
+      "rollNo": "[Roll no. 5]",
+      "position": "Anchor"
+    },
+    {
+      "name": "[Player name 6]",
+      "rollNo": "[Roll no. 6]",
+      "position": "Puller"
+    }
+  ],
+  "_sample": true
+}

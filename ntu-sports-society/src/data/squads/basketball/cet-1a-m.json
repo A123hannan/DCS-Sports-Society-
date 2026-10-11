@@ -1,0 +1,40 @@
+{
+  "teamId": "cet-1a-m",
+  "sportId": "basketball",
+  "captain": "[Player name]",
+  "viceCaptain": "[Player name]",
+  "manager": "[Player name]",
+  "players": [
+    {
+      "name": "[Player name 1]",
+      "rollNo": "[Roll no. 1]",
+      "position": "Point Guard"
+    },
+    {
+      "name": "[Player name 2]",
+      "rollNo": "[Roll no. 2]",
+      "position": "Shooting Guard"
+    },
+    {
+      "name": "[Player name 3]",
+      "rollNo": "[Roll no. 3]",
+      "position": "Small Forward"
+    },
+    {
+      "name": "[Player name 4]",
+      "rollNo": "[Roll no. 4]",
+      "position": "Power Forward"
+    },
+    {
+      "name": "[Player name 5]",
+      "rollNo": "[Roll no. 5]",
+      "position": "Center"
+    },
+    {
+      "name": "[Player name 6]",
+      "rollNo": "[Roll no. 6]",
+      "position": "Point Guard"
+    }
+  ],
+  "_sample": true
+}

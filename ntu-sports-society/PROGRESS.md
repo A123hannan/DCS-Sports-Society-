@@ -10,7 +10,7 @@ Status tracking across all build phases for the NTU Sports Society portal and da
   - Gate check: passed `pnpm lint && pnpm typecheck && pnpm test && pnpm schedule:validate && pnpm build`
   - Responsive verification at 360px, 768px, 1280px
 
-- [ ] **Phase 1: Data Architecture & Contracts**
+- [x] **Phase 1: Data Architecture & Contracts**
   - Data contracts: `src/lib/types.ts`
   - Zod schemas: `src/lib/schemas.ts`
   - JSON data store in `src/data/`: `classes.json`, `teams.json`, `sports.json`, `venues.json`, `settings.json`, `committee.json`, `announcements.json`, `gallery.json`, `champions.json`, `squads/`

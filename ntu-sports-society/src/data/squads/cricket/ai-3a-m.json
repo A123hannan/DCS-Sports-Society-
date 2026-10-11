@@ -1,0 +1,65 @@
+{
+  "teamId": "ai-3a-m",
+  "sportId": "cricket",
+  "captain": "[Player name]",
+  "viceCaptain": "[Player name]",
+  "manager": "[Player name]",
+  "players": [
+    {
+      "name": "[Player name 1]",
+      "rollNo": "[Roll no. 1]",
+      "position": "Batsman"
+    },
+    {
+      "name": "[Player name 2]",
+      "rollNo": "[Roll no. 2]",
+      "position": "Bowler"
+    },
+    {
+      "name": "[Player name 3]",
+      "rollNo": "[Roll no. 3]",
+      "position": "All-rounder"
+    },
+    {
+      "name": "[Player name 4]",
+      "rollNo": "[Roll no. 4]",
+      "position": "Wicket-keeper"
+    },
+    {
+      "name": "[Player name 5]",
+      "rollNo": "[Roll no. 5]",
+      "position": "Batsman"
+    },
+    {
+      "name": "[Player name 6]",
+      "rollNo": "[Roll no. 6]",
+      "position": "Bowler"
+    },
+    {
+      "name": "[Player name 7]",
+      "rollNo": "[Roll no. 7]",
+      "position": "All-rounder"
+    },
+    {
+      "name": "[Player name 8]",
+      "rollNo": "[Roll no. 8]",
+      "position": "Wicket-keeper"
+    },
+    {
+      "name": "[Player name 9]",
+      "rollNo": "[Roll no. 9]",
+      "position": "Batsman"
+    },
+    {
+      "name": "[Player name 10]",
+      "rollNo": "[Roll no. 10]",
+      "position": "Bowler"
+    },
+    {
+      "name": "[Player name 11]",
+      "rollNo": "[Roll no. 11]",
+      "position": "All-rounder"
+    }
+  ],
+  "_sample": true
+}

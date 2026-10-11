@@ -47,7 +47,7 @@ export interface Match {
   day: number;
   start: number; // minutes from midnight
   end: number;   // minutes from midnight
-  provisional: boolean;
+  provisional?: boolean;
   status: "scheduled" | "live" | "finished" | "postponed";
   score?: { home: number; away: number; note?: string };
   winner: string | null;
@@ -103,9 +103,14 @@ export interface Settings {
   dayStart: number;
   dayEnd: number;
   days: number;
-  reserveDays: number;
-  restSameSport: number;
-  restCrossSport: number;
+  reserveDays?: number;
+  restSameSport?: number;
+  restCrossSport?: number;
+  minRest?: number;
+  crossRest?: number;
+  step?: number;
+  seed?: number;
+  maxDay?: number;
   blackouts: Blackout[];
 }
 
