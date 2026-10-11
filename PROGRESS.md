@@ -32,7 +32,7 @@ Status tracking across all build phases for the NTU Sports Society portal and da
     - G8: Property tests across arbitrary team sizes
   - Gate check
 
-- [ ] **Phase 3: UI Kit & Primitives**
+- [x] **Phase 3: UI Kit & Primitives**
   - Primitives: `SportBadge`, `GenderTag`, `SampleTag`, `NoteCallout`, `StatusPill`, `Chip`, `ChipRow`, `Button`, `Card`
   - Layout & Data: `ResponsiveTable` (converts to stacked cards with `data-label` below 720px), `DashShell` (sidebar converts to tab bar below 860px)
   - Styleguide route: `/styleguide` displaying all components, variants, and responsive states
