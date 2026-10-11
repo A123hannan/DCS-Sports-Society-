@@ -1,17 +1,430 @@
+import React from "react";
+import Link from "next/link";
+import {
+  getAnnouncements,
+  getChampions,
+  getClasses,
+  getGallery,
+  getMatches,
+  getSports,
+} from "@/lib/data";
+import { SportBadge } from "@/components/ui/SportBadge";
+import { GenderTag } from "@/components/ui/GenderTag";
+import { SampleTag } from "@/components/ui/SampleTag";
+import { NoteCallout } from "@/components/ui/NoteCallout";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { Medal } from "@/components/ui/Medal";
+import { Card } from "@/components/ui/Card";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { hhmm } from "@/lib/scheduler";
+
 export default function HomePage() {
+  const sports = getSports();
+  const allMatches = getMatches();
+  const champions = getChampions();
+  const announcements = getAnnouncements();
+  const gallery = getGallery();
+  const classes = getClasses();
+  const classMap = new Map(classes.map((c) => [c.id, c.name]));
+
+  // Day 1 matches (first 8)
+  const day1Matches = allMatches.filter((m) => m.day === 1).slice(0, 8);
+
+  // 2025 Champions
+  const menChamps = champions.filter((c) => c.year === 2025 && c.gender === "male");
+
+  // Glance stats
+  const glanceData = sports.map((s) => {
+    const sMatches = allMatches.filter((m) => m.sportId === s.id);
+    return {
+      sportId: s.id,
+      name: s.name,
+      day1: sMatches.filter((m) => m.day === 1).length,
+      day2: sMatches.filter((m) => m.day === 2).length,
+      day3: sMatches.filter((m) => m.day === 3).length,
+      day4: sMatches.filter((m) => m.day === 4).length,
+      day5: sMatches.filter((m) => m.day === 5).length,
+    };
+  });
+
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-8">
-      <span className="inline-block rounded-full bg-[#E2F3EC] px-3 py-1 text-xs font-bold whitespace-nowrap text-[#0B6A52]">
-        5-day tournament · 10:00 AM – 4:20 PM daily
-      </span>
-      <h1 className="mt-3.5 mb-3 font-display text-[clamp(32px,5.4vw,54px)] font-bold tracking-tight text-[#0F2A24]">
-        Every class plays. Every match is fair.
-      </h1>
-      <p className="max-w-[540px] text-[18px] leading-[1.6] text-[#53675F]">
-        Cricket, football, basketball, badminton, tug of war and table tennis
-        for all 31 classes. Men&apos;s and women&apos;s tournaments run separately,
-        with a clash-free schedule.
-      </p>
+    <div className="space-y-16 pb-16">
+      {/* Hero Section */}
+      <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          {/* Left Hero copy */}
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+              <span>📅</span>
+              <span>5-day tournament · 10:00 AM – 4:20 PM daily</span>
+            </div>
+            <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl">
+              Every class plays. <br />
+              <span className="text-primary">Every match is fair.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+              Cricket, football, basketball, badminton, tug of war and table tennis
+              for all 31 classes. Men&apos;s and women&apos;s tournaments run separately,
+              with a clash-free schedule.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/schedule"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-6 py-3 font-sans text-sm font-bold text-white shadow-sm transition-all hover:bg-[#09664E] active:scale-98"
+              >
+                See today&apos;s matches
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-surface px-6 py-3 font-sans text-sm font-bold text-ink transition-all hover:bg-surface-alt active:scale-98"
+              >
+                Find my team
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Up-Next Card */}
+          <div className="lg:col-span-5">
+            <Card className="p-6 shadow-[0_16px_40px_rgba(15,42,36,0.08)]">
+              <div className="flex items-center justify-between border-b border-surface-alt pb-3">
+                <span className="rounded-md border border-[#E6C687] bg-[#FFF6E3] px-2.5 py-0.5 text-xs font-bold text-[#6B4600]">
+                  Up next
+                </span>
+                <span className="text-xs text-muted">Day 1 · Sample draw</span>
+              </div>
+
+              <div className="mt-4 flex items-center gap-2">
+                <SportBadge sportId="badminton" size="sm" />
+                <GenderTag gender="male" size="sm" />
+              </div>
+
+              <div className="mt-3 font-display text-2xl font-bold text-ink">
+                BSCS 5B <span className="text-muted font-normal text-lg">vs</span> SE 5B
+              </div>
+              <p className="mt-1 text-sm text-muted">
+                Badminton Court 1 · 10:00 AM – 10:20 AM
+              </p>
+
+              <NoteCallout variant="rest" className="mt-5">
+                Rest rule: neither team can play again before <b>11:20 AM</b>.
+              </NoteCallout>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Tournament at a glance */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-4">
+          <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+            The tournament at a glance
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            Men&apos;s and women&apos;s matches combined. Days 1 to 4 run the rounds; Day 5 is Finals Day.
+          </p>
+        </div>
+
+        <Card className="overflow-hidden p-0">
+          <ResponsiveTable
+            columns={[
+              {
+                header: "Sport",
+                cell: (row) => <SportBadge sportId={row.sportId} name={row.name} size="sm" />,
+              },
+              {
+                header: "Day 1",
+                cell: (row) =>
+                  row.day1 > 0 ? (
+                    <span className="font-bold text-ink">{row.day1} <span className="text-xs text-muted font-normal">matches</span></span>
+                  ) : (
+                    <span className="text-muted">–</span>
+                  ),
+              },
+              {
+                header: "Day 2",
+                cell: (row) =>
+                  row.day2 > 0 ? (
+                    <span className="font-bold text-ink">{row.day2} <span className="text-xs text-muted font-normal">matches</span></span>
+                  ) : (
+                    <span className="text-muted">–</span>
+                  ),
+              },
+              {
+                header: "Day 3",
+                cell: (row) =>
+                  row.day3 > 0 ? (
+                    <span className="font-bold text-ink">{row.day3} <span className="text-xs text-muted font-normal">matches</span></span>
+                  ) : (
+                    <span className="text-muted">–</span>
+                  ),
+              },
+              {
+                header: "Day 4",
+                cell: (row) =>
+                  row.day4 > 0 ? (
+                    <span className="font-bold text-ink">{row.day4} <span className="text-xs text-muted font-normal">matches</span></span>
+                  ) : (
+                    <span className="text-muted">–</span>
+                  ),
+              },
+              {
+                header: "Day 5",
+                cell: (row) =>
+                  row.day5 > 0 ? (
+                    <span className="font-bold text-primary">{row.day5} <span className="text-xs font-semibold">Finals</span></span>
+                  ) : (
+                    <span className="text-muted">–</span>
+                  ),
+              },
+            ]}
+            data={glanceData}
+            keyExtractor={(row) => row.sportId}
+          />
+        </Card>
+      </section>
+
+      {/* Six sports grid */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl mb-6">
+          Six sports, two tournaments each
+        </h2>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {sports.map((s) => (
+            <Card key={s.id} hover className="flex flex-col justify-between">
+              <div>
+                <SportBadge sportId={s.id} name={s.name} size="md" />
+                <h3 className="mt-4 font-display text-xl font-bold text-ink">
+                  {s.name}
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  {s.minutes} min per match · {s.buffer} min buffer<br />
+                  Knockout · Men and Women
+                </p>
+              </div>
+              <div className="mt-5 border-t border-surface-alt pt-3">
+                <Link
+                  href={`/sports/${s.id}`}
+                  className="inline-flex items-center text-xs font-bold text-primary hover:underline"
+                >
+                  Squads and fixtures →
+                </Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Day 1 featured matches */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+              Day 1 matches
+            </h2>
+            <p className="mt-0.5 text-sm text-muted">
+              First round fixtures across all featured grounds and courts.
+            </p>
+          </div>
+          <SampleTag label="Sample draw" />
+        </div>
+
+        <Card className="overflow-hidden p-0">
+          <ResponsiveTable
+            columns={[
+              {
+                header: "Time",
+                cell: (row) => (
+                  <span className="font-bold text-ink">{hhmm(row.start)}</span>
+                ),
+              },
+              {
+                header: "Sport",
+                cell: (row) => <SportBadge sportId={row.sportId} size="sm" />,
+              },
+              {
+                header: "Category",
+                cell: (row) => <GenderTag gender={row.gender} size="sm" />,
+              },
+              {
+                header: "Match",
+                cell: (row) => {
+                  const h = row.home ? classMap.get(row.home.replace(/-[mf]$/, "")) || row.home : "TBD";
+                  const a = row.away ? classMap.get(row.away.replace(/-[mf]$/, "")) || row.away : "TBD";
+                  return (
+                    <span className="font-semibold text-ink">
+                      {h} <span className="font-normal text-muted">vs</span> {a}
+                    </span>
+                  );
+                },
+              },
+              {
+                header: "Venue",
+                accessorKey: "venueId",
+              },
+              {
+                header: "Round",
+                accessorKey: "roundName",
+              },
+              {
+                header: "Status",
+                cell: (row) => (
+                  <StatusPill status={row.status} provisional={row.provisional} />
+                ),
+              },
+            ]}
+            data={day1Matches}
+            keyExtractor={(row) => row.id}
+          />
+        </Card>
+
+        <div className="mt-4">
+          <Link
+            href="/schedule"
+            className="inline-flex items-center text-sm font-bold text-primary hover:underline"
+          >
+            Full tournament schedule →
+          </Link>
+        </div>
+      </section>
+
+      {/* Defending champions strip */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <SampleTag label="Sample records" />
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+              Defending champions · 2025
+            </h2>
+          </div>
+          <Link
+            href="/champions"
+            className="hidden text-sm font-bold text-primary hover:underline sm:inline-block"
+          >
+            Hall of Fame →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {menChamps.map((c) => {
+            const champName = classMap.get(c.championClassId) || c.championClassId.toUpperCase();
+            const runnerName = c.runnerUpClassId
+              ? classMap.get(c.runnerUpClassId) || c.runnerUpClassId.toUpperCase()
+              : null;
+            return (
+              <Card key={`${c.sportId}-${c.gender}`} className="p-4">
+                <div className="flex items-center justify-between">
+                  <SportBadge sportId={c.sportId} size="sm" />
+                  <Medal rank={1} size="sm" />
+                </div>
+                <div className="mt-3 font-display text-xl font-bold text-ink">
+                  {champName}
+                </div>
+                {runnerName && (
+                  <div className="text-xs text-muted mt-1">
+                    Runner-up: {runnerName}
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 sm:hidden">
+          <Link
+            href="/champions"
+            className="inline-flex items-center text-sm font-bold text-primary hover:underline"
+          >
+            Hall of Fame →
+          </Link>
+        </div>
+      </section>
+
+      {/* Announcements & Gallery */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Announcements */}
+          <div className="lg:col-span-6">
+            <Card className="h-full p-6">
+              <div className="flex items-center justify-between border-b border-surface-alt pb-3 mb-4">
+                <h3 className="font-display text-xl font-bold text-ink">
+                  Announcements & Notices
+                </h3>
+                <SampleTag label="Notice Board" />
+              </div>
+              <div className="divide-y divide-line/60">
+                {announcements.map((item) => (
+                  <div key={item.id} className="py-3.5 first:pt-0 last:pb-0">
+                    <h4 className="font-bold text-sm text-ink">{item.title}</h4>
+                    <p className="mt-1 text-xs text-muted leading-relaxed">
+                      {item.date} · {item.summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+
+          {/* Gallery Highlights */}
+          <div className="lg:col-span-6">
+            <Card className="h-full p-6">
+              <div className="flex items-center justify-between border-b border-surface-alt pb-3 mb-4">
+                <h3 className="font-display text-xl font-bold text-ink">
+                  From the last tournament
+                </h3>
+                <span className="text-xs font-bold text-primary">Photos</span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {gallery.map((g) => (
+                  <div
+                    key={g.id}
+                    className="flex h-28 flex-col justify-end rounded-xl border border-line p-3 font-display text-xs font-bold text-ink"
+                    style={{ backgroundColor: g.color }}
+                  >
+                    <span>{g.label}</span>
+                    <span className="text-[10px] font-normal text-muted capitalize">
+                      {g.sport}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* About Strip Banner */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-primary/20 bg-primary-soft p-8 sm:p-10">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+                About the Sports Society
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#27413A] sm:text-base">
+                Run by students of the Department of Computer Science, National Textile
+                University, Faisalabad. Dedicated to promoting athletic excellence, fair play,
+                and departmental unity.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/about"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#09664E]"
+              >
+                About us
+              </Link>
+              <Link
+                href="/about#committee"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-primary/30 bg-white px-5 py-2.5 text-sm font-bold text-primary transition-all hover:bg-surface-alt"
+              >
+                Committee
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

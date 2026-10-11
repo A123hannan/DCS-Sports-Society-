@@ -39,7 +39,7 @@ Status tracking across all build phases for the NTU Sports Society portal and da
   - Axe accessibility compliance
   - Gate check
 
-- [ ] **Phase 4: Society Pages**
+- [x] **Phase 4: Society Pages**
   - Home page (`/`): Hero, Up-Next card, 5-day tournament at a glance table, 6 sport cards, Day 1 matches table, defending champions, announcements, gallery, about strip, footer
   - About page (`/about`): Mission, four pillars, committee cards, FAQs, contact form
   - Champions page (`/champions`): Defending champions (Men/Women), past winners tables, Most titles leaderboard, records and awards
