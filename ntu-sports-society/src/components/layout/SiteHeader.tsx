@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth/auth-context";
+import { RoleSwitcher } from "./RoleSwitcher";
 
-interface SiteHeaderProps {
-  userRole?: string | null;
-  onOpenSignIn?: () => void;
-}
-
-export function SiteHeader({ userRole, onOpenSignIn }: SiteHeaderProps) {
+export function SiteHeader() {
   const pathname = usePathname();
+  const { role, setIsRoleModalOpen } = useAuth();
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -63,19 +61,27 @@ export function SiteHeader({ userRole, onOpenSignIn }: SiteHeaderProps) {
           })}
         </nav>
 
-        <div className="order-2 flex items-center gap-3 sm:order-3">
-          {userRole && userRole !== "visitor" ? (
+        <div className="order-2 flex items-center gap-2.5 sm:order-3">
+          <RoleSwitcher />
+          {role === "admin" ? (
             <Link
-              href={userRole === "admin" ? "/admin" : "/dashboard"}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0B7A5E] px-5 py-2.5 text-[15px] font-bold text-white transition-opacity hover:opacity-90"
+              href="/admin"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0B7A5E] px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+            >
+              Admin
+            </Link>
+          ) : role === "team_rep" ? (
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0B7A5E] px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
             >
               Dashboard
             </Link>
           ) : (
             <button
               type="button"
-              onClick={onOpenSignIn}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0B7A5E] px-5 py-2.5 text-[15px] font-bold text-white transition-opacity hover:opacity-90 cursor-pointer"
+              onClick={() => setIsRoleModalOpen(true)}
+              className="inline-flex min-h-[44px] items-center rounded-xl bg-[#0B7A5E] px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90 cursor-pointer"
             >
               Sign in
             </button>

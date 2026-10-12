@@ -57,7 +57,7 @@ Status tracking across all build phases for the NTU Sports Society portal and da
   - Visual comparison at 390px and 1280px
   - Gate check
 
-- [ ] **Phase 6: Auth, Dashboards & Dynamic Scheduling (with Dev Adapter)**
+- [x] **Phase 6: Auth, Dashboards & Dynamic Scheduling (with Dev Adapter)**
   - Repository interface `TournamentRepository` with DevAdapter (in-memory, seeded from `src/data/`, stateful during session/dev) and SupabaseAdapter
   - SQL migrations (`supabase/migrations/`) & Row Level Security (RLS) policies
   - Demo sign-in modal/role switcher: Visitor, Team Rep, Scorer, Admin
