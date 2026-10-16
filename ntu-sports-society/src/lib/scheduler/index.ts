@@ -5,3 +5,7 @@ export * from "./plan";
 export * from "./validate";
 export * from "./resolve";
 export * from "./simulate";
+export * from "./tournament-scheduler";
+export * from "./tournament-config";
+export * from "./tournament-draw";
+export * from "./tournament-placement";

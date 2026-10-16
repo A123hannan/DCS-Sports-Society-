@@ -2,7 +2,7 @@ import type { Match, Settings, Sport } from "../types";
 import { abs } from "./constraints";
 
 export interface Violation {
-  rule: "H1" | "H2" | "H3" | "H4" | "F1";
+  rule: "H1" | "H2" | "H3" | "H4" | "H5" | "F1";
   ids: string[];
   message: string;
 }
@@ -18,16 +18,35 @@ export function validateSchedule(
 
   const minRest = config.minRest ?? config.restSameSport ?? 60;
   const crossRest = config.crossRest ?? config.restCrossSport ?? 60;
+  const dayWindows = new Map((config.dayWindows ?? []).map((window) => [window.day, window]));
 
-  // H4: Day window check
+  // H4: Per-day window check
   for (const m of matches) {
     if (!m.venueId) continue;
-    if (m.start < config.dayStart || m.end > config.dayEnd || m.day < 1) {
+    const window = dayWindows.get(m.day);
+    const start = window?.start ?? config.dayStart;
+    const end = window?.end ?? config.dayEnd;
+    if (m.start < start || m.end > end || m.day < 1 || m.day > (config.maxDay ?? config.days)) {
       violations.push({
         rule: "H4",
         ids: [m.id],
-        message: `${m.id} outside the day window (${config.dayStart}-${config.dayEnd}) on day ${m.day}: ${m.start}-${m.end}`,
+        message: `${m.id} outside the day window (${start}-${end}) on day ${m.day}: ${m.start}-${m.end}`,
       });
+    }
+    for (const blackout of config.blackouts) {
+      const blackoutStart = typeof blackout.start === "number" ? blackout.start : Number(blackout.start);
+      const blackoutEnd = typeof blackout.end === "number" ? blackout.end : Number(blackout.end);
+      if (
+        (blackout.day === undefined || blackout.day === m.day) &&
+        m.start < blackoutEnd &&
+        blackoutStart < m.end
+      ) {
+        violations.push({
+          rule: "H5",
+          ids: [m.id],
+          message: `${m.id} overlaps blackout "${blackout.label}" on day ${m.day}`,
+        });
+      }
     }
   }
 

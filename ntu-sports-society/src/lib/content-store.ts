@@ -1,0 +1,672 @@
+import fs from "fs";
+import path from "path";
+import { z } from "zod";
+import announcementsJson from "@/data/announcements.json";
+import committeeJson from "@/data/committee.json";
+import galleryJson from "@/data/gallery.json";
+import championsJson from "@/data/champions.json";
+
+export interface StoredChampion {
+  id: string;
+  year: number;
+  sportId: string;
+  gender: "male" | "female";
+  championClassId: string;
+  runnerUpClassId?: string;
+  notes?: string;
+  updatedAt: string;
+}
+
+export interface TournamentRule {
+  id: string;
+  category: "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
+  sportId?: string;
+  title: string;
+  content: string;
+  updatedAt: string;
+}
+
+export interface StoredAnnouncement {
+  id: string;
+  title: string;
+  date: string;
+  summary: string;
+  category?: string;
+  priority?: "normal" | "high";
+  updatedAt: string;
+}
+
+export interface StoredCommitteeMember {
+  id: string;
+  name: string;
+  role: string;
+  image: string;
+  phone?: string;
+  email?: string;
+  department?: string;
+}
+
+export interface ContactDetails {
+  email: string;
+  instagram: string;
+  whatsapp: string;
+  phone: string;
+  office: string;
+  timings: string;
+  aboutDescription: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  label: string;
+  sport: string;
+  color: string;
+  imageUrl?: string;
+}
+
+export interface TournamentConfig {
+  id: string;
+  name: string;
+  session: string;
+  edition: string;
+  status: "upcoming" | "live" | "completed";
+  startDate: string;
+  endDate: string;
+  days: number;
+  dayStartTime: string;
+  dayEndTime: string;
+  dayTimings: Array<{ day: number; startTime: string; endTime: string }>;
+  timing: string;
+  venue: string;
+  description: string;
+  announcementNotice: string;
+  updatedAt: string;
+}
+
+const DateSchema = z.string().refine(isValidDate, "Enter a valid calendar date.");
+const TimeSchema = z.string().refine(isValidTime, "Enter a valid 24-hour time.");
+
+export const TournamentConfigUpdateSchema = z
+  .object({
+    id: z.string().optional(),
+    name: z.string().trim().min(1).optional(),
+    session: z.string().optional(),
+    edition: z.string().optional(),
+    status: z.enum(["upcoming", "live", "completed"]).optional(),
+    startDate: DateSchema.optional(),
+    endDate: DateSchema.optional(),
+    days: z.number().int().min(2).max(30).optional(),
+    dayStartTime: TimeSchema.optional(),
+    dayEndTime: TimeSchema.optional(),
+    dayTimings: z.array(z.object({
+      day: z.number().int().positive(),
+      startTime: TimeSchema,
+      endTime: TimeSchema,
+    })).optional(),
+    timing: z.string().optional(),
+    venue: z.string().optional(),
+    description: z.string().optional(),
+    announcementNotice: z.string().optional(),
+    updatedAt: z.string().optional(),
+  })
+  .passthrough()
+  .superRefine((config, context) => {
+    if (config.dayStartTime && config.dayEndTime && config.dayStartTime >= config.dayEndTime) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["dayEndTime"],
+        message: "Daily end time must be later than the start time.",
+      });
+    }
+    if (config.dayTimings) {
+      if (config.days !== undefined && config.dayTimings.length !== config.days) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["dayTimings"],
+          message: "Configure one time window for every tournament day.",
+        });
+      }
+      config.dayTimings.forEach((timing, index) => {
+        if (timing.day !== index + 1) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["dayTimings", index, "day"],
+            message: "Tournament days must be consecutive, starting at Day 1.",
+          });
+        }
+        if (timing.startTime >= timing.endTime) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["dayTimings", index, "endTime"],
+            message: `Day ${timing.day} end time must be later than its start time.`,
+          });
+        }
+      });
+    }
+  });
+
+export interface PortalContentData {
+  tournament: TournamentConfig;
+  rules: TournamentRule[];
+  announcements: StoredAnnouncement[];
+  committee: StoredCommitteeMember[];
+  contact: ContactDetails;
+  gallery: GalleryItem[];
+  champions: StoredChampion[];
+}
+
+const CONTENT_PATH = path.join(process.cwd(), "src", "data", "portal-content.json");
+
+function dateAfterDays(startDate: string, days: number): string {
+  const date = new Date(`${startDate}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+function isValidDate(dateValue: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return false;
+  const date = new Date(`${dateValue}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === dateValue;
+}
+
+function isValidTime(timeValue: string): boolean {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(timeValue);
+}
+
+function daysBetween(startDate: string, endDate: string): number {
+  if (!isValidDate(startDate) || !isValidDate(endDate)) return Number.NaN;
+  const start = new Date(`${startDate}T00:00:00.000Z`);
+  const end = new Date(`${endDate}T00:00:00.000Z`);
+  return Math.floor((end.getTime() - start.getTime()) / 86_400_000) + 1;
+}
+
+function displayTime(time: string): string {
+  const [hourText, minute] = time.split(":");
+  const hour = Number(hourText);
+  const period = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${minute} ${period}`;
+}
+
+function normalizeDayTimings(
+  value: unknown,
+  days: number,
+  fallbackStart: string,
+  fallbackEnd: string
+): Array<{ day: number; startTime: string; endTime: string }> {
+  if (Array.isArray(value) && value.length === days) {
+    const timings = value as Array<{
+      day?: unknown;
+      startTime?: unknown;
+      endTime?: unknown;
+    }>;
+    if (
+      timings.every(
+        (timing, index) =>
+          timing.day === index + 1 &&
+          typeof timing.startTime === "string" &&
+          isValidTime(timing.startTime) &&
+          typeof timing.endTime === "string" &&
+          isValidTime(timing.endTime) &&
+          timing.startTime < timing.endTime
+      )
+    ) {
+      return timings.map((timing, index) => ({
+        day: index + 1,
+        startTime: timing.startTime as string,
+        endTime: timing.endTime as string,
+      }));
+    }
+  }
+
+  return Array.from({ length: days }, (_, index) => ({
+    day: index + 1,
+    startTime: fallbackStart,
+    endTime: fallbackEnd,
+  }));
+}
+
+function getDefaultData(): PortalContentData {
+  const defaultAnnouncements: StoredAnnouncement[] = (announcementsJson as Array<Record<string, string>>).map((a, i) => ({
+    id: a.id || `ann-${i + 1}`,
+    title: a.title && !a.title.includes("[") ? a.title : (i === 0 ? "2026 Annual Sports Gala Registrations Open" : i === 1 ? "Mandatory Team Captains & Managers Briefing" : "Cricket & Football Kit Regulations"),
+    date: a.date && !a.date.includes("[") ? a.date : "Oct 14, 2026",
+    summary: a.summary && !a.summary.includes("[") ? a.summary : (i === 0 ? "All class representatives must submit squad rosters before Day 1." : i === 1 ? "Chief Referee briefing scheduled for 9:00 AM at the DCS Main Seminar Hall." : "Official departmental kits with university cards are strictly required."),
+    category: i === 0 ? "Registration" : i === 1 ? "Meeting" : "General",
+    priority: i === 0 ? "high" : "normal",
+    updatedAt: new Date().toISOString(),
+  }));
+
+  const defaultCommittee: StoredCommitteeMember[] = (committeeJson as Array<Record<string, string>>).map((c, i) => ({
+    id: `comm-${i + 1}`,
+    name: c.name,
+    role: c.role,
+    image: c.image || c.photo || "/Images/DCS Sports society Logo.jpg",
+    department: "Department of Computer Science",
+    email: `${c.name.toLowerCase().replace(/\s+/g, ".")}@sports.ntu.edu.pk`,
+  }));
+
+  const defaultRules: TournamentRule[] = [];
+
+  const defaultContact: ContactDetails = {
+    email: "sports.society@dcs.ntu.edu.pk",
+    instagram: "@ntu_dcs_sports",
+    whatsapp: "+92 300 8654321",
+    phone: "+92 41 9230081 Ext. 142",
+    office: "DCS Sports Society Desk, Room 204, Department of Computer Science, National Textile University, Faisalabad.",
+    timings: "Monday – Friday: 9:00 AM – 5:00 PM",
+    aboutDescription: "Run by students of the Department of Computer Science, National Textile University, Faisalabad. Dedicated to promoting athletic excellence, fair play, healthy competition, and departmental unity across all academic cohorts.",
+  };
+
+  const defaultGallery: GalleryItem[] = (galleryJson as Array<Record<string, string>>).map((g, i) => ({
+    id: g.id || `gal-${i + 1}`,
+    label: g.label && !g.label.includes("[") ? g.label : `DCS Championship Moment ${i + 1}`,
+    sport: g.sport || "cricket",
+    color: g.color || "#1A6FBF",
+  }));
+
+  const defaultTournament: TournamentConfig = {
+    id: "tourn-2026",
+    name: "NTU DCS Annual Sports Gala 2026",
+    session: "Fall 2026",
+    edition: "Department of Computer Science Sports Gala",
+    status: "upcoming",
+    startDate: "2026-10-20",
+    endDate: "2026-10-25",
+    days: 6,
+    dayStartTime: "10:00",
+    dayEndTime: "16:20",
+    dayTimings: Array.from({ length: 6 }, (_, index) => ({
+      day: index + 1,
+      startTime: "10:00",
+      endTime: "16:20",
+    })),
+    timing: "10:00 AM – 4:20 PM daily",
+    venue: "NTU Main Sports Complex & Grounds",
+    description: "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
+    announcementNotice: "Tournament details and fixtures will be announced by the society.",
+    updatedAt: new Date().toISOString(),
+  };
+
+  const defaultChampions: StoredChampion[] = (championsJson as Array<Record<string, unknown>>).map((c, i) => ({
+    id: `champ-${i + 1}`,
+    year: Number(c.year) || 2025,
+    sportId: String(c.sportId || "cricket"),
+    gender: (c.gender as "male" | "female") || "male",
+    championClassId: String(c.championClassId || ""),
+    runnerUpClassId: c.runnerUpClassId ? String(c.runnerUpClassId) : undefined,
+    notes: c.notes ? String(c.notes) : undefined,
+    updatedAt: new Date().toISOString(),
+  }));
+
+  return {
+    tournament: defaultTournament,
+    rules: defaultRules,
+    announcements: defaultAnnouncements,
+    committee: defaultCommittee,
+    contact: defaultContact,
+    gallery: defaultGallery,
+    champions: defaultChampions,
+  };
+}
+
+export function loadPortalContent(): PortalContentData {
+  try {
+    if (fs.existsSync(CONTENT_PATH)) {
+      const raw = fs.readFileSync(CONTENT_PATH, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.rules && parsed.announcements && parsed.committee) {
+        let changed = false;
+        const defaults = getDefaultData().tournament;
+        if (!parsed.tournament) {
+          parsed.tournament = defaults;
+          changed = true;
+        }
+        const startDate = isValidDate(parsed.tournament.startDate)
+          ? parsed.tournament.startDate
+          : defaults.startDate;
+        const existingDays = Number(parsed.tournament.days);
+        const inferredDays = daysBetween(
+          startDate,
+          isValidDate(parsed.tournament.endDate) ? parsed.tournament.endDate : defaults.endDate
+        );
+        const days = Number.isInteger(existingDays) && existingDays >= 2 && existingDays <= 30
+          ? existingDays
+          : Number.isInteger(inferredDays) && inferredDays >= 2 && inferredDays <= 30
+            ? inferredDays
+            : defaults.days;
+        let dayStartTime = isValidTime(parsed.tournament.dayStartTime)
+          ? parsed.tournament.dayStartTime
+          : defaults.dayStartTime;
+        let dayEndTime = isValidTime(parsed.tournament.dayEndTime)
+          ? parsed.tournament.dayEndTime
+          : defaults.dayEndTime;
+        if (dayStartTime >= dayEndTime) {
+          dayStartTime = defaults.dayStartTime;
+          dayEndTime = defaults.dayEndTime;
+        }
+        const endDate = dateAfterDays(startDate, days);
+        const timing = `${displayTime(dayStartTime)} – ${displayTime(dayEndTime)} daily`;
+        if (
+          parsed.tournament.days !== days ||
+          parsed.tournament.dayStartTime !== dayStartTime ||
+          parsed.tournament.dayEndTime !== dayEndTime ||
+          parsed.tournament.endDate !== endDate ||
+          parsed.tournament.timing !== timing
+        ) {
+          changed = true;
+        }
+        const rawDayTimings: unknown = parsed.tournament.dayTimings;
+        const dayTimings = normalizeDayTimings(
+          rawDayTimings,
+          days,
+          dayStartTime,
+          dayEndTime
+        );
+        if (JSON.stringify(rawDayTimings) !== JSON.stringify(dayTimings)) {
+          changed = true;
+        }
+        parsed.tournament = {
+          ...defaults,
+          ...parsed.tournament,
+          startDate,
+          endDate,
+          days,
+          dayStartTime,
+          dayEndTime,
+          dayTimings,
+          timing,
+        };
+        if (!parsed.champions || !Array.isArray(parsed.champions)) {
+          parsed.champions = (championsJson as Array<Record<string, unknown>>).map((c, i) => ({
+            id: `champ-${i + 1}`,
+            year: Number(c.year) || 2025,
+            sportId: String(c.sportId || "cricket"),
+            gender: (c.gender as "male" | "female") || "male",
+            championClassId: String(c.championClassId || ""),
+            runnerUpClassId: c.runnerUpClassId ? String(c.runnerUpClassId) : undefined,
+            notes: c.notes ? String(c.notes) : undefined,
+            updatedAt: new Date().toISOString(),
+          }));
+          changed = true;
+        }
+        if (changed) {
+          savePortalContent(parsed);
+        }
+        return parsed;
+      }
+    }
+  } catch (err) {
+    console.error("Error reading portal content store:", err);
+  }
+
+  const defaults = getDefaultData();
+  savePortalContent(defaults);
+  return defaults;
+}
+
+export function savePortalContent(data: PortalContentData) {
+  try {
+    fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Error writing portal content store:", err);
+  }
+}
+
+// ── Rules CRUD ──
+export function addRule(rule: Omit<TournamentRule, "id" | "updatedAt">): TournamentRule {
+  const store = loadPortalContent();
+  const newRule: TournamentRule = {
+    ...rule,
+    id: `rule-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+  };
+  store.rules.push(newRule);
+  savePortalContent(store);
+  return newRule;
+}
+
+export function updateRule(id: string, updates: Partial<TournamentRule>): TournamentRule | null {
+  const store = loadPortalContent();
+  const idx = store.rules.findIndex((r) => r.id === id);
+  if (idx === -1) return null;
+  store.rules[idx] = {
+    ...store.rules[idx],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  savePortalContent(store);
+  return store.rules[idx];
+}
+
+export function deleteRule(id: string): boolean {
+  const store = loadPortalContent();
+  const len = store.rules.length;
+  store.rules = store.rules.filter((r) => r.id !== id);
+  if (store.rules.length !== len) {
+    savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+// ── Announcements CRUD ──
+export function addAnnouncement(ann: Omit<StoredAnnouncement, "id" | "updatedAt">): StoredAnnouncement {
+  const store = loadPortalContent();
+  const newAnn: StoredAnnouncement = {
+    ...ann,
+    id: `ann-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+  };
+  store.announcements.unshift(newAnn);
+  savePortalContent(store);
+  return newAnn;
+}
+
+export function updateAnnouncement(id: string, updates: Partial<StoredAnnouncement>): StoredAnnouncement | null {
+  const store = loadPortalContent();
+  const idx = store.announcements.findIndex((a) => a.id === id);
+  if (idx === -1) return null;
+  store.announcements[idx] = {
+    ...store.announcements[idx],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  savePortalContent(store);
+  return store.announcements[idx];
+}
+
+export function deleteAnnouncement(id: string): boolean {
+  const store = loadPortalContent();
+  const len = store.announcements.length;
+  store.announcements = store.announcements.filter((a) => a.id !== id);
+  if (store.announcements.length !== len) {
+    savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+// ── Committee Members CRUD ──
+export function addCommitteeMember(member: Omit<StoredCommitteeMember, "id">): StoredCommitteeMember {
+  const store = loadPortalContent();
+  const newMember: StoredCommitteeMember = {
+    ...member,
+    id: `comm-${Date.now()}`,
+  };
+  store.committee.push(newMember);
+  savePortalContent(store);
+  return newMember;
+}
+
+export function updateCommitteeMember(id: string, updates: Partial<StoredCommitteeMember>): StoredCommitteeMember | null {
+  const store = loadPortalContent();
+  const idx = store.committee.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  store.committee[idx] = {
+    ...store.committee[idx],
+    ...updates,
+  };
+  savePortalContent(store);
+  return store.committee[idx];
+}
+
+export function deleteCommitteeMember(id: string): boolean {
+  const store = loadPortalContent();
+  const len = store.committee.length;
+  store.committee = store.committee.filter((c) => c.id !== id);
+  if (store.committee.length !== len) {
+    savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+// ── Contact Info Update ──
+export function updateContactDetails(updates: Partial<ContactDetails>): ContactDetails {
+  const store = loadPortalContent();
+  store.contact = {
+    ...store.contact,
+    ...updates,
+  };
+  savePortalContent(store);
+  return store.contact;
+}
+
+// ── Gallery CRUD ──
+export function addGalleryItem(item: Omit<GalleryItem, "id">): GalleryItem {
+  const store = loadPortalContent();
+  const newItem: GalleryItem = {
+    ...item,
+    id: `gal-${Date.now()}`,
+  };
+  store.gallery.push(newItem);
+  savePortalContent(store);
+  return newItem;
+}
+
+export function deleteGalleryItem(id: string): boolean {
+  const store = loadPortalContent();
+  const len = store.gallery.length;
+  store.gallery = store.gallery.filter((g) => g.id !== id);
+  if (store.gallery.length !== len) {
+    savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+// ── Tournament Config CRUD ──
+export function getTournamentConfig(): TournamentConfig {
+  const store = loadPortalContent();
+  return store.tournament;
+}
+
+export function updateTournamentConfig(updates: Partial<TournamentConfig>): TournamentConfig {
+  const store = loadPortalContent();
+  const startDate = updates.startDate ?? store.tournament.startDate;
+  const days = updates.days ?? store.tournament.days;
+  const currentTimings = normalizeDayTimings(
+    store.tournament.dayTimings,
+    store.tournament.days,
+    store.tournament.dayStartTime,
+    store.tournament.dayEndTime
+  );
+  const dayTimings = updates.dayTimings
+    ? normalizeDayTimings(
+        updates.dayTimings,
+        days,
+        updates.dayStartTime ?? currentTimings[0]?.startTime ?? store.tournament.dayStartTime,
+        updates.dayEndTime ?? currentTimings[0]?.endTime ?? store.tournament.dayEndTime
+      )
+    : Array.from({ length: days }, (_, index) => ({
+        day: index + 1,
+        startTime: currentTimings[index]?.startTime ?? updates.dayStartTime ?? store.tournament.dayStartTime,
+        endTime: currentTimings[index]?.endTime ?? updates.dayEndTime ?? store.tournament.dayEndTime,
+      }));
+  const dayStartTime = dayTimings[0]?.startTime ?? store.tournament.dayStartTime;
+  const dayEndTime = dayTimings[0]?.endTime ?? store.tournament.dayEndTime;
+  if (!Number.isInteger(days) || days < 2 || days > 30) {
+    throw new Error("Tournament duration must be between 2 and 30 days.");
+  }
+  if (!isValidDate(startDate)) {
+    throw new Error("Tournament start date must be a valid date.");
+  }
+  if (
+    dayTimings.length !== days ||
+    dayTimings.some(
+      (timing, index) =>
+        timing.day !== index + 1 ||
+        !isValidTime(timing.startTime) ||
+        !isValidTime(timing.endTime) ||
+        timing.startTime >= timing.endTime
+    )
+  ) {
+    throw new Error("Configure a valid start and end time for each tournament day.");
+  }
+  store.tournament = {
+    ...store.tournament,
+    ...updates,
+    startDate,
+    endDate: dateAfterDays(startDate, days),
+    days,
+    dayStartTime,
+    dayEndTime,
+    dayTimings,
+    timing: dayTimings.every(
+      (timing) =>
+        timing.startTime === dayTimings[0].startTime &&
+        timing.endTime === dayTimings[0].endTime
+    )
+      ? `${displayTime(dayStartTime)} – ${displayTime(dayEndTime)} daily`
+      : `${days} individually configured tournament days`,
+    updatedAt: new Date().toISOString(),
+  };
+  savePortalContent(store);
+  return store.tournament;
+}
+
+// ── Champions & Hall of Fame CRUD ──
+export function getChampionsList(): StoredChampion[] {
+  const store = loadPortalContent();
+  return store.champions || [];
+}
+
+export function addChampion(champ: Omit<StoredChampion, "id" | "updatedAt">): StoredChampion {
+  const store = loadPortalContent();
+  if (!store.champions) store.champions = [];
+  const newChamp: StoredChampion = {
+    ...champ,
+    id: `champ-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+  };
+  store.champions.unshift(newChamp);
+  savePortalContent(store);
+  return newChamp;
+}
+
+export function updateChampion(id: string, updates: Partial<StoredChampion>): StoredChampion | null {
+  const store = loadPortalContent();
+  if (!store.champions) return null;
+  const idx = store.champions.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  store.champions[idx] = {
+    ...store.champions[idx],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  savePortalContent(store);
+  return store.champions[idx];
+}
+
+export function deleteChampion(id: string): boolean {
+  const store = loadPortalContent();
+  if (!store.champions) return false;
+  const len = store.champions.length;
+  store.champions = store.champions.filter((c) => c.id !== id);
+  if (store.champions.length !== len) {
+    savePortalContent(store);
+    return true;
+  }
+  return false;
+}

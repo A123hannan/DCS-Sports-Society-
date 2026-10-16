@@ -37,8 +37,30 @@ import type {
   CommitteeMember,
 } from "./types";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function validateData<T>(schema: z.ZodType<T, any, any>, data: unknown, sourceName: string): T {
+export interface TournamentRule {
+  id: string;
+  category: "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
+  sportId?: string;
+  title: string;
+  content: string;
+  updatedAt?: string;
+}
+
+export interface ContactDetails {
+  email: string;
+  instagram: string;
+  whatsapp: string;
+  phone: string;
+  office: string;
+  timings: string;
+  aboutDescription: string;
+}
+
+function validateData<T extends z.ZodTypeAny>(
+  schema: T,
+  data: unknown,
+  sourceName: string
+): z.infer<T> {
   const result = schema.safeParse(data);
   if (!result.success) {
     const errorDetails = result.error.errors
@@ -96,6 +118,22 @@ export function getCommittee(): CommitteeMember[] {
 
 export function getGallery(): Array<{ id: string; label: string; sport: string; color: string }> {
   return galleryJson;
+}
+
+export function getPortalRules(): TournamentRule[] {
+  return [];
+}
+
+export function getContactDetails(): ContactDetails {
+  return {
+    email: "sports.society@dcs.ntu.edu.pk",
+    instagram: "@ntu_dcs_sports",
+    whatsapp: "+92 300 8654321",
+    phone: "+92 41 9230081 Ext. 142",
+    office: "DCS Sports Society Desk, Room 204, Department of Computer Science, National Textile University, Faisalabad.",
+    timings: "Monday – Friday: 9:00 AM – 5:00 PM",
+    aboutDescription: "Run by students of the Department of Computer Science, National Textile University, Faisalabad.",
+  };
 }
 
 export function validateAllData(): { valid: boolean; summary: Record<string, number> } {

@@ -119,6 +119,7 @@ export const CommitteeMemberSchema = z.object({
   name: z.string(),
   role: z.string(),
   photo: z.string().optional(),
+  image: z.string().optional(),
 });
 
 export const BlackoutSchema = z.object({
@@ -132,6 +133,11 @@ export const SettingsSchema = z.object({
   dayStart: z.number(),
   dayEnd: z.number(),
   days: z.number(),
+  dayWindows: z.array(z.object({
+    day: z.number().int().positive(),
+    start: z.number().int().min(0).max(1439),
+    end: z.number().int().min(1).max(1440),
+  })).optional(),
   reserveDays: z.number().default(1),
   restSameSport: z.number().default(60),
   restCrossSport: z.number().default(60),

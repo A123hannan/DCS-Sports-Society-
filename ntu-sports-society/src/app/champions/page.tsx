@@ -12,12 +12,16 @@ export default function ChampionsPage() {
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
-  // Defending champions 2025
-  const men2025 = champions.filter((c) => c.year === 2025 && c.gender === "male");
-  const women2025 = champions.filter((c) => c.year === 2025 && c.gender === "female");
-
-  // Past winners data per year for Men
-  const years = [2025, 2024, 2023];
+  const latestYear = Math.max(...champions.map((champion) => champion.year), 0);
+  const menLatest = champions.filter(
+    (champion) => champion.year === latestYear && champion.gender === "male"
+  );
+  const womenLatest = champions.filter(
+    (champion) => champion.year === latestYear && champion.gender === "female"
+  );
+  const years = [...new Set(champions.map((champion) => champion.year))].sort(
+    (a, b) => b - a
+  );
 
   const getWinnerFor = (year: number, sportId: string, gender: "male" | "female") => {
     const rec = champions.find(
@@ -47,11 +51,25 @@ export default function ChampionsPage() {
     tabletennis: getWinnerFor(yr, "tabletennis", "female"),
   }));
 
-  const mostTitles = [
-    { rank: 1 as const, team: "BSCS 1B", gender: "female" as const, count: 4 },
-    { rank: 2 as const, team: "AI 3C", gender: "male" as const, count: 3 },
-    { rank: 3 as const, team: "CET 3B", gender: "male" as const, count: 2 },
-  ];
+  const titlesByTeam = new Map<string, { classId: string; gender: "male" | "female"; count: number }>();
+  for (const champion of champions) {
+    const key = `${champion.gender}:${champion.championClassId}`;
+    const current = titlesByTeam.get(key);
+    titlesByTeam.set(key, {
+      classId: champion.championClassId,
+      gender: champion.gender,
+      count: (current?.count ?? 0) + 1,
+    });
+  }
+  const mostTitles = [...titlesByTeam.values()]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 3)
+    .map((entry, index) => ({
+      rank: (index + 1) as 1 | 2 | 3,
+      team: classMap.get(entry.classId) || entry.classId.toUpperCase(),
+      gender: entry.gender,
+      count: entry.count,
+    }));
 
   return (
     <div className="space-y-16 pb-16">
@@ -63,18 +81,22 @@ export default function ChampionsPage() {
             Hall of Fame
           </h1>
           <p className="mt-3 text-base text-muted sm:text-lg">
-            Every champion class of the tournament, for men and for women.
-            Replace these sample records with the society&apos;s verified archives.
+            Verified championship records for the men&apos;s and women&apos;s tournaments.
           </p>
         </div>
       </section>
 
-      {/* Defending Champions 2025 */}
+      {/* Latest defending champions */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
           <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-            Defending champions · 2025
+            {latestYear ? `Defending champions · ${latestYear}` : "Defending champions"}
           </h2>
+          {champions.length === 0 && (
+            <p className="mt-3 text-sm text-muted">
+              No verified champion records have been published yet.
+            </p>
+          )}
           <div className="mt-4 flex items-center gap-2">
             <span className="font-display text-sm font-bold uppercase tracking-wider text-muted">
               Men&apos;s Tournaments
@@ -83,7 +105,7 @@ export default function ChampionsPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {men2025.map((c) => {
+            {menLatest.map((c) => {
               const champName = classMap.get(c.championClassId) || c.championClassId.toUpperCase();
               const runnerName = c.runnerUpClassId
                 ? classMap.get(c.runnerUpClassId) || c.runnerUpClassId.toUpperCase()
@@ -117,7 +139,7 @@ export default function ChampionsPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {women2025.map((c) => {
+            {womenLatest.map((c) => {
               const champName = classMap.get(c.championClassId) || c.championClassId.toUpperCase();
               const runnerName = c.runnerUpClassId
                 ? classMap.get(c.runnerUpClassId) || c.runnerUpClassId.toUpperCase()
@@ -168,6 +190,7 @@ export default function ChampionsPage() {
                   ]}
                   data={menTableData}
                   keyExtractor={(r) => String(r.year)}
+                  emptyMessage="No verified men's championship records are available yet."
                 />
               </Card>
             </div>
@@ -192,6 +215,7 @@ export default function ChampionsPage() {
                   ]}
                   data={womenTableData}
                   keyExtractor={(r) => String(r.year)}
+                  emptyMessage="No verified women's championship records are available yet."
                 />
               </Card>
             </div>
@@ -203,7 +227,11 @@ export default function ChampionsPage() {
               Most Titles Leaderboard
             </h3>
             <Card className="p-4 space-y-3">
-              {mostTitles.map((item) => (
+                  {mostTitles.length === 0 ? (
+                    <p className="text-sm text-muted">
+                      The leaderboard will appear when verified results are available.
+                    </p>
+                  ) : mostTitles.map((item) => (
                 <div
                   key={item.team}
                   className="flex items-center justify-between border-b border-surface-alt pb-3 last:border-b-0 last:pb-0"

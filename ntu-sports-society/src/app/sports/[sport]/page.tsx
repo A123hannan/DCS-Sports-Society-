@@ -1,7 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getClasses, getMatches, getSports } from "@/lib/data";
+import { getClasses, getSports } from "@/lib/data";
+import { loadPortalContent } from "@/lib/content-store";
+import { getStoredMatches } from "@/lib/schedule-store";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -27,7 +29,8 @@ export default async function SportDetailPage({
     notFound();
   }
 
-  const allMatches = getMatches();
+  const tournament = loadPortalContent().tournament;
+  const allMatches = tournament.status === "live" ? getStoredMatches() : [];
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
@@ -147,7 +150,7 @@ export default async function SportDetailPage({
       </div>
 
       {/* Featured Fixtures */}
-      <section className="space-y-4">
+      {tournament.status === "live" && <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl font-bold text-ink">
             {currentSport.name} Fixtures
@@ -209,7 +212,7 @@ export default async function SportDetailPage({
             keyExtractor={(row) => row.id}
           />
         </Card>
-      </section>
+      </section>}
     </div>
   );
 }

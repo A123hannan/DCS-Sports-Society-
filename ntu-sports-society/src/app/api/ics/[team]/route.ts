@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getMatches, getSports, getVenues } from "@/lib/data";
+import { getSports, getVenues } from "@/lib/data";
+import { loadPortalContent } from "@/lib/content-store";
+import { getStoredMatches } from "@/lib/schedule-store";
 
-function formatIcsDate(day: number, minutesFromMidnight: number): string {
-  // 5-day tournament anchored in 2026, Day 1 = 2026-10-12
-  const baseDate = new Date(Date.UTC(2026, 9, 11 + day)); // 2026-10-12 for day 1
-  const hours = Math.floor(minutesFromMidnight / 60);
-  const mins = minutesFromMidnight % 60;
-  baseDate.setUTCHours(hours, mins, 0, 0);
-
-  return baseDate.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+function formatIcsDate(startDate: string, day: number, minutesFromMidnight: number): string {
+  const tournamentDay = new Date(`${startDate}T00:00:00.000Z`);
+  tournamentDay.setUTCDate(tournamentDay.getUTCDate() + day - 1);
+  const utcTimestamp = tournamentDay.getTime() + (minutesFromMidnight - 300) * 60_000;
+  return new Date(utcTimestamp).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
 export async function GET(
@@ -18,7 +17,12 @@ export async function GET(
   const { team } = await params;
   const teamId = team.toLowerCase();
 
-  const allMatches = getMatches();
+  const tournament = loadPortalContent().tournament;
+  if (tournament.status !== "live") {
+    return NextResponse.json({ error: "Tournament schedule is not published." }, { status: 404 });
+  }
+
+  const allMatches = getStoredMatches();
   const sports = getSports();
   const venues = getVenues();
 
@@ -50,11 +54,11 @@ export async function GET(
     lines.push(
       "BEGIN:VEVENT",
       `UID:match-${m.id}@sports.ntu.edu.pk`,
-      `DTSTAMP:${formatIcsDate(1, 600)}`,
-      `DTSTART:${formatIcsDate(m.day, m.start)}`,
-      `DTEND:${formatIcsDate(m.day, m.end)}`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+      `DTSTART:${formatIcsDate(tournament.startDate, m.day, m.start)}`,
+      `DTEND:${formatIcsDate(tournament.startDate, m.day, m.end)}`,
       `SUMMARY:${sportName} vs ${opponent.toUpperCase()} (${m.roundName})`,
-      `DESCRIPTION:NTU Sports Society Tournament 2026\\nMatch ID: ${m.id}\\nSport: ${sportName}\\nRound: ${m.roundName}\\nStatus: ${m.status}`,
+      `DESCRIPTION:NTU Sports Society ${tournament.name}\\nMatch ID: ${m.id}\\nSport: ${sportName}\\nRound: ${m.roundName}\\nStatus: ${m.status}`,
       `LOCATION:${venueName}`,
       "STATUS:CONFIRMED",
       "END:VEVENT"
@@ -69,7 +73,7 @@ export async function GET(
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `attachment; filename="${teamId}-schedule.ics"`,
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "no-store",
     },
   });
 }

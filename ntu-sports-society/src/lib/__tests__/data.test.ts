@@ -63,10 +63,10 @@ describe("Phase 1 Data Layer", () => {
     expect(settings.restCrossSport).toBe(60);
   });
 
-  it("loads historical champions, committee, and announcements", () => {
-    expect(getChampions().length).toBeGreaterThan(0);
-    expect(getCommittee().length).toBe(4);
-    expect(getAnnouncements().length).toBe(3);
+  it("validates optional historical content without fabricating records", () => {
+    expect(getChampions().every((record) => typeof record.year === "number")).toBe(true);
+    expect(getCommittee().every((member) => Boolean(member.name && member.role))).toBe(true);
+    expect(getAnnouncements().every((announcement) => Boolean(announcement.title))).toBe(true);
   });
 
   it("validates all data successfully", () => {

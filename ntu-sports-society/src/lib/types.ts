@@ -90,6 +90,7 @@ export interface CommitteeMember {
   name: string;
   role: string;
   photo?: string;
+  image?: string;
 }
 
 export interface Blackout {
@@ -103,6 +104,7 @@ export interface Settings {
   dayStart: number;
   dayEnd: number;
   days: number;
+  dayWindows?: Array<{ day: number; start: number; end: number }>;
   reserveDays?: number;
   restSameSport?: number;
   restCrossSport?: number;
@@ -138,7 +140,7 @@ export interface AuditLogEntry {
   timestamp: string;
 }
 
-export type UserRole = "visitor" | "team_rep" | "scorer" | "admin" | "superadmin";
+export type UserRole = "visitor" | "class_rep" | "team_rep" | "scorer" | "admin" | "superadmin";
 
 export interface UserProfile {
   id: string;
@@ -146,4 +148,62 @@ export interface UserProfile {
   name: string;
   role: UserRole;
   teamIds?: string[];
+}
+
+export interface DayTiming {
+  day: number;            // 1-based (e.g. 1..5)
+  startMinutes: number;   // e.g. 690 = 11:30 AM
+  endMinutes: number;     // e.g. 980 = 4:20 PM
+  label?: string;
+}
+
+export interface TournamentSport {
+  sportId: string;
+  name: string;
+  maleEnabled: boolean;
+  femaleEnabled: boolean;
+  matchDurationMinutes: number;
+  bufferMinutes: number;
+  maxOvers?: number;       // cricket
+  halvesMinutes?: number;  // football
+  venues: { male: Venue[]; female: Venue[] };
+}
+
+export type TournamentStatus = "draft" | "registration" | "live" | "completed";
+
+export interface Tournament {
+  id: string;
+  name: string;           // e.g. "DCS Sports Gala 2026"
+  session: string;        // e.g. "Fall 2026"
+  status: TournamentStatus;
+  days: number;           // number of event days (default 5)
+  startDate: string;      // ISO date string
+  dayTimings: DayTiming[];
+  restSameSport?: number;
+  restCrossSport?: number;
+  blackouts?: Blackout[];
+  sports: TournamentSport[];
+  classes: string[];      // class IDs from pool
+  announcementText?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ClassPoolEntry {
+  id: string;           // e.g. "bscs-5a"
+  program: "BSCS" | "SE" | "AI" | "CET" | string;
+  semester: number;
+  section: string;
+  name: string;
+  addedAt: string;
+}
+
+export interface ClassRep {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  classId: string;
+  sportIds: string[];
+  createdAt: string;
 }

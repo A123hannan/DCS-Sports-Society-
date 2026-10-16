@@ -7,6 +7,12 @@ export interface SlotResult {
   venueId: string;
 }
 
+export interface PlacementWindow {
+  day: number;
+  start: number;
+  end: number;
+}
+
 export class Schedule {
   matches: Match[] = [];
   byId = new Map<string, Match>();
@@ -135,29 +141,40 @@ export class Schedule {
   /**
    * Earliest valid slot not before `notBefore` (absolute minutes).
    */
-  findSlot(m: Match, notBefore: number): SlotResult | null {
-    const sport = this.sports.get(m.sportId)!;
+  findSlot(m: Match, notBefore: number, latestDay?: number): SlotResult | null {
+    const sport = this.sports.get(m.sportId);
+    if (!sport) return null;
     const pool = sport.venues[m.gender] || [];
-    const minDay = Math.max(1, this.gate(m));
-    const maxDay = this.config.maxDay ?? 7;
     const step = this.config.step ?? 5;
+    const minDay = Math.max(1, this.gate(m));
+    const maxDay = latestDay ?? this.config.maxDay ?? this.config.days;
+    const windows: PlacementWindow[] = this.config.dayWindows?.length
+      ? this.config.dayWindows
+      : Array.from({ length: maxDay }, (_, index) => ({
+          day: index + 1,
+          start: this.config.dayStart,
+          end: this.config.dayEnd,
+        }));
 
-    for (let day = minDay; day <= maxDay; day++) {
+    for (const window of windows) {
+      const { day } = window;
+      if (day < minDay || day > maxDay) continue;
       for (
-        let start = this.config.dayStart;
-        start + sport.minutes <= this.config.dayEnd;
+        let start = window.start;
+        start + sport.minutes <= window.end;
         start += step
       ) {
         const end = start + sport.minutes;
-        if (abs(day, start) < notBefore || isBlocked(day, start, end, this.config.blackouts)) {
+        if (
+          abs(day, start) < notBefore ||
+          isBlocked(day, start, end, this.config.blackouts)
+        ) {
           continue;
         }
-        if (!this.teamsOk(m, day, start, end)) {
-          continue;
-        }
-        for (const v of pool) {
-          if (this.venueFree(v.id, m, day, start, end)) {
-            return { day, start, venueId: v.id };
+        if (!this.teamsOk(m, day, start, end)) continue;
+        for (const venue of pool) {
+          if (this.venueFree(venue.id, m, day, start, end)) {
+            return { day, start, venueId: venue.id };
           }
         }
       }
@@ -165,10 +182,8 @@ export class Schedule {
     return null;
   }
 
-  /**
-   * Places every match round by round in earliest valid slot.
-   */
-  placeAll(sportOrder: string[]): void {
+  /** Places every match round by round in its configured day window. */
+  placeAll(sportOrder: string[], latestDayByMatch: Map<string, number> = new Map()): void {
     const order = [...this.matches].sort(
       (a, b) =>
         a.round - b.round ||
@@ -178,7 +193,8 @@ export class Schedule {
     );
 
     for (const m of order) {
-      const s = this.findSlot(m, this.feederEnd(m));
+      const latestDay = latestDayByMatch.get(m.id);
+      const s = this.findSlot(m, this.feederEnd(m), latestDay);
       if (!s) {
         throw new Error(`cannot place match ${m.id}`);
       }

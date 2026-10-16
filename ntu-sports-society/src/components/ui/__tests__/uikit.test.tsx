@@ -22,10 +22,11 @@ describe("UI Kit Primitives", () => {
     expect(femaleHtml).toContain("Women");
   });
 
-  it("SampleTag clearly marks placeholder data", () => {
-    const html = renderToString(<SampleTag label="Test Placeholder" />);
-    expect(html).toContain("Test Placeholder");
-    expect(html).toContain("⚠️");
+  it("SampleTag clearly identifies unverified sample data", () => {
+    const html = renderToString(<SampleTag />);
+    expect(html).toContain("Sample data");
+    expect(html).toContain("not been verified");
+    expect(html).not.toContain("🏆");
   });
 
   it("StatusPill renders provisional and finished states", () => {

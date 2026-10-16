@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { getClasses, getMatches, getSports, getSquad } from "@/lib/data";
+import { getClasses, getSports, getSquad } from "@/lib/data";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { SampleTag } from "@/components/ui/SampleTag";
@@ -10,7 +10,7 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { hhmm } from "@/lib/scheduler";
-import type { Gender } from "@/lib/types";
+import type { Gender, Match } from "@/lib/types";
 
 export interface SquadViewerProps {
   initialTeamId?: string;
@@ -23,8 +23,22 @@ export function SquadViewer({
 }: SquadViewerProps) {
   const sports = getSports();
   const classes = getClasses();
-  const allMatches = getMatches();
+  const [allMatches, setAllMatches] = useState<Match[]>([]);
+  const [isTournamentLive, setIsTournamentLive] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
+  useEffect(() => {
+    fetch("/api/schedule", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load tournament schedule.");
+        setIsTournamentLive(data.tournament?.status === "live");
+        setAllMatches(Array.isArray(data.matches) ? (data.matches as Match[]) : []);
+      })
+      .catch((error: unknown) => {
+        setScheduleError(error instanceof Error ? error.message : "Could not load tournament schedule.");
+      });
+  }, []);
 
   // Parse initial team
   const parsedGender = initialTeamId.endsWith("-f") ? "female" : "male";
@@ -106,13 +120,15 @@ export function SquadViewer({
                   <SportBadge sportId={sportId} size="sm" />
                   <GenderTag gender={gender} size="sm" />
                 </div>
-                <Link
-                  href={`/api/ics/${currentTeamId}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-alt px-3 py-1.5 text-xs font-bold text-ink hover:bg-line transition-colors"
-                >
-                  <span>📅</span>
-                  <span>Subscribe to iCal (.ics)</span>
-                </Link>
+                {isTournamentLive && (
+                  <Link
+                    href={`/api/ics/${currentTeamId}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-alt px-3 py-1.5 text-xs font-bold text-ink hover:bg-line transition-colors"
+                  >
+                    <span>📅</span>
+                    <span>Subscribe to iCal (.ics)</span>
+                  </Link>
+                )}
               </div>
 
               <h2 className="mt-4 font-display text-2xl font-bold text-ink sm:text-3xl">
@@ -188,39 +204,43 @@ export function SquadViewer({
         {/* Right Aside */}
         <aside className="lg:col-span-4 space-y-6">
           {/* Next Match Card */}
-          <Card className="p-5">
+          {isTournamentLive && <Card className="p-5">
             <div className="text-xs font-bold uppercase tracking-wider text-muted">
               Next fixture for {classNameStr}
             </div>
-            {nextMatch ? (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-2">
-                  <SportBadge sportId={nextMatch.sportId} size="sm" />
-                  <span className="text-xs font-bold text-muted">
-                    Day {nextMatch.day} · {hhmm(nextMatch.start)}
-                  </span>
-                </div>
-                <div className="font-display text-lg font-bold text-ink">
-                  {classNameStr} vs{" "}
-                  {nextMatch.home === currentTeamId
-                    ? nextMatch.away
-                      ? classMap.get(nextMatch.away.replace(/-[mf]$/, "")) || nextMatch.away
-                      : "TBD"
-                    : nextMatch.home
-                    ? classMap.get(nextMatch.home.replace(/-[mf]$/, "")) || nextMatch.home
-                    : "TBD"}
-                </div>
-                <div className="text-xs text-muted">Venue: {nextMatch.venueId}</div>
-                <div className="rounded-lg bg-[#FFF6E3] p-2 text-[11px] font-medium text-[#6B4600]">
-                  Rest rule verified: at least 60 min after previous match.
-                </div>
-              </div>
+            {scheduleError ? (
+              <p role="alert" className="mt-2 text-xs text-muted">{scheduleError}</p>
             ) : (
-              <p className="mt-2 text-xs text-muted">
-                No active fixture scheduled at this moment.
-              </p>
+              nextMatch ? (
+                <div className="mt-3 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <SportBadge sportId={nextMatch.sportId} size="sm" />
+                    <span className="text-xs font-bold text-muted">
+                      Day {nextMatch.day} · {hhmm(nextMatch.start)}
+                    </span>
+                  </div>
+                  <div className="font-display text-lg font-bold text-ink">
+                    {classNameStr} vs{" "}
+                    {nextMatch.home === currentTeamId
+                      ? nextMatch.away
+                        ? classMap.get(nextMatch.away.replace(/-[mf]$/, "")) || nextMatch.away
+                        : "TBD"
+                      : nextMatch.home
+                      ? classMap.get(nextMatch.home.replace(/-[mf]$/, "")) || nextMatch.home
+                      : "TBD"}
+                  </div>
+                  <div className="text-xs text-muted">Venue: {nextMatch.venueId}</div>
+                  <div className="rounded-lg bg-[#FFF6E3] p-2 text-[11px] font-medium text-[#6B4600]">
+                    Rest rule verified: at least 60 min after previous match.
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 text-xs text-muted">
+                  No active fixture scheduled at this moment.
+                </p>
+              )
             )}
-          </Card>
+          </Card>}
 
           {/* Other Sports for this Class */}
           <Card className="p-5">

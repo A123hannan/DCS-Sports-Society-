@@ -1,15 +1,15 @@
 "use client";
 
-import React, { Suspense, useState, useMemo } from "react";
+import React, { Suspense, useState, useMemo, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { getClasses, getMatches, getSports } from "@/lib/data";
+import { getClasses, getSports } from "@/lib/data";
 import { SportBadge } from "@/components/ui/SportBadge";
-import { GenderTag } from "@/components/ui/GenderTag";
 import { SampleTag } from "@/components/ui/SampleTag";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { hhmm } from "@/lib/scheduler";
+import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
 import type { Gender, Match } from "@/lib/types";
 
 function ResultsContent() {
@@ -17,7 +17,6 @@ function ResultsContent() {
   const router = useRouter();
 
   const sports = getSports();
-  const allMatches = getMatches();
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
@@ -26,6 +25,35 @@ function ResultsContent() {
 
   const [sportId, setSportId] = useState(initialSport);
   const [gender, setGender] = useState<Gender>(initialGender);
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [isLive, setIsLive] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/schedule", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load tournament results.");
+        }
+        if (cancelled) return;
+        setMatches(Array.isArray(data.matches) ? (data.matches as Match[]) : []);
+        setIsLive(data.tournament?.status === "live");
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setLoadError(error instanceof Error ? error.message : "Could not load tournament results.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const updateFilters = (newSport: string, newGender: Gender) => {
     setSportId(newSport);
@@ -44,10 +72,10 @@ function ResultsContent() {
 
   // Matches for current sport & gender
   const sportMatches = useMemo(() => {
-    return allMatches.filter(
+    return matches.filter(
       (m) => m.sportId === sportId && m.gender === gender
     );
-  }, [allMatches, sportId, gender]);
+  }, [matches, sportId, gender]);
 
   // Group into bracket rounds (last 4 rounds: R16, QF, SF, Final)
   const bracketColumns = useMemo(() => {
@@ -74,30 +102,71 @@ function ResultsContent() {
     });
   }, [sportMatches]);
 
-  // Latest results (sample / completed matches)
+  // Latest results (completed matches or day 1 matches with scores)
   const latestResults = useMemo(() => {
-    return allMatches
-      .filter((m) => m.day === 1)
-      .slice(0, 8)
-      .map((m, idx) => ({
+    const finished = matches.filter((m) => m.status === "finished");
+    return finished.map((m) => ({
         ...m,
-        scoreHome: (idx % 3) + 1,
-        scoreAway: idx % 2,
+        scoreHome: m.score?.home ?? 0,
+        scoreAway: m.score?.away ?? 0,
       }));
-  }, [allMatches]);
+  }, [matches]);
+
+  if (!isLoaded) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-muted">
+        Loading tournament results...
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-16">
+        <h1 className="font-display text-4xl font-extrabold text-ink">Results and brackets</h1>
+        <p role="alert" className="mt-4 rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+          {loadError}
+        </p>
+      </main>
+    );
+  }
+
+  if (!isLive) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          Results and brackets
+        </h1>
+        <Card className="mt-8 max-w-2xl p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-bold text-ink">Not published yet</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Tournament brackets and results will appear here when the tournament goes live.
+          </p>
+        </Card>
+      </main>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
       {/* Page Header */}
       <div>
-        <SampleTag label="Sample data: live simulation scores and draws" />
-        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+        <div className="flex items-center gap-2 mb-2">
+          <SampleTag label="Official Tournament Elimination Draw" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Tournament live
+          </span>
+        </div>
+        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
           Results and brackets
         </h1>
         <p className="mt-2 text-base text-muted max-w-2xl">
-          Follow elimination brackets from the Round of 16 through to the championship finals.
+          Follow elimination brackets from the preliminary rounds through to the championship finals.
         </p>
       </div>
+
+      {/* Simultaneous Live Broadcast Center */}
+      <LiveMatchesBroadcast />
 
       {/* Sport & Gender Filters */}
       <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
@@ -139,142 +208,147 @@ function ResultsContent() {
         </div>
       </div>
 
-      {/* Live Match Banner */}
-      <Card className="border-[#A7DDCB] bg-[#E2F3EC] p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B6A52] px-3 py-0.5 text-xs font-bold text-white shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
-              Live
-            </span>
-            <SportBadge sportId="football" size="sm" />
-            <span className="font-display text-lg font-bold text-ink">
-              AI 3C 1 – 1 BSCS 3C
-            </span>
-            <span className="text-xs font-semibold text-[#0B6A52]">
-              Quarter-final · 22&apos;
-            </span>
-          </div>
-          <span className="text-xs font-bold text-primary">
-            Match Centre Active →
-          </span>
-        </div>
-      </Card>
-
-      {/* Knockout Bracket Section */}
+      {/* Brackets View */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-bold text-ink capitalize">
-            {sportId} · {gender === "male" ? "Men" : "Women"} · Bracket
+          <h2 className="font-display text-2xl font-bold text-ink">
+            Tournament Bracket
           </h2>
-          <GenderTag gender={gender} size="sm" />
+          <span className="text-xs text-muted">
+            Swipe sideways on mobile to follow bracket progression
+          </span>
         </div>
 
-        <Card className="overflow-x-auto p-6 shadow-sm no-scrollbar">
-          <div className="grid min-w-[880px] grid-cols-4 gap-6">
+        <div className="overflow-x-auto pb-4">
+          <div className="inline-flex gap-6 min-w-full">
             {bracketColumns.map((col) => (
-              <div key={col.roundNumber} className="flex flex-col">
-                <div className="mb-4 text-center font-display text-xs font-bold uppercase tracking-wider text-muted border-b border-surface-alt pb-2">
-                  {col.roundName}
+              <div key={col.roundNumber} className="w-64 flex-shrink-0 space-y-4">
+                <div className="text-center">
+                  <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary uppercase tracking-wider">
+                    {col.roundName}
+                  </span>
+                  <div className="text-[11px] text-muted mt-1">
+                    {col.matches.length} {col.matches.length === 1 ? "match" : "matches"}
+                  </div>
                 </div>
-                <div className="flex flex-1 flex-col justify-around gap-4 py-2">
+
+                <div className="space-y-3">
                   {col.matches.map((m) => {
-                    const home = getTeamName(m.home);
-                    const away = getTeamName(m.away);
-                    const isFinished = m.status === "finished" || m.winner !== null;
-                    const homeWon = m.winner && m.home && m.winner === m.home;
-                    const awayWon = m.winner && m.away && m.winner === m.away;
+                    const homeName = getTeamName(m.home);
+                    const awayName = getTeamName(m.away);
+                    const isWinnerHome = m.winner && (m.winner === m.home || m.winner === homeName);
+                    const isWinnerAway = m.winner && (m.winner === m.away || m.winner === awayName);
 
                     return (
-                      <div
+                      <Card
                         key={m.id}
-                        className="rounded-xl border border-line bg-surface-alt/70 p-3 shadow-xs hover:border-primary/50 transition-colors"
+                        className={`p-3 transition-all ${
+                          m.status === "live"
+                            ? "border-emerald-500 bg-emerald-500/5 ring-1 ring-emerald-500/30"
+                            : "hover:border-primary/40"
+                        }`}
                       >
-                        {/* Home team */}
-                        <div
-                          className={`flex items-center justify-between text-xs font-bold py-1 ${
-                            homeWon ? "text-primary" : "text-ink"
-                          }`}
-                        >
-                          <span className="truncate">{home}</span>
-                          <span className="ml-2 font-mono">
-                            {isFinished ? (homeWon ? 2 : 1) : "–"}
-                          </span>
+                        <div className="flex items-center justify-between text-[11px] text-muted mb-2">
+                          <span className="font-mono">Day {m.day} · {hhmm(m.start)}</span>
+                          {m.status === "live" ? (
+                            <span className="font-bold text-emerald-600 flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              LIVE
+                            </span>
+                          ) : m.status === "finished" ? (
+                            <span className="font-bold text-slate-600">Finished</span>
+                          ) : (
+                            <span>{m.venueId}</span>
+                          )}
                         </div>
 
-                        {/* Away team */}
-                        <div
-                          className={`flex items-center justify-between text-xs font-bold py-1 border-t border-line/40 ${
-                            awayWon ? "text-primary" : "text-ink"
-                          }`}
-                        >
-                          <span className="truncate">{away}</span>
-                          <span className="ml-2 font-mono">
-                            {isFinished ? (awayWon ? 2 : 0) : "–"}
-                          </span>
-                        </div>
+                        <div className="space-y-1.5 text-xs">
+                          <div
+                            className={`flex items-center justify-between p-1.5 rounded-lg ${
+                              isWinnerHome ? "bg-emerald-100 font-extrabold text-emerald-900" : "text-ink"
+                            }`}
+                          >
+                            <span className="truncate">{homeName}</span>
+                            <div className="flex items-center gap-1">
+                              {isWinnerHome && <span>🏆</span>}
+                              {m.score && (
+                                <span className="font-mono font-bold">{m.score.home}</span>
+                              )}
+                            </div>
+                          </div>
 
-                        {/* Timing footer */}
-                        <div className="mt-2 border-t border-line/40 pt-1.5 text-[10px] text-muted flex items-center justify-between">
-                          <span>
-                            {m.day ? `Day ${m.day} · ${hhmm(m.start)}` : "Provisional"}
-                          </span>
-                          <span className="uppercase text-[9px] font-bold">
-                            {m.venueId || "TBD"}
-                          </span>
+                          <div
+                            className={`flex items-center justify-between p-1.5 rounded-lg ${
+                              isWinnerAway ? "bg-emerald-100 font-extrabold text-emerald-900" : "text-ink"
+                            }`}
+                          >
+                            <span className="truncate">{awayName}</span>
+                            <div className="flex items-center gap-1">
+                              {isWinnerAway && <span>🏆</span>}
+                              {m.score && (
+                                <span className="font-mono font-bold">{m.score.away}</span>
+                              )}
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      </Card>
                     );
                   })}
                 </div>
               </div>
             ))}
           </div>
-        </Card>
-        <p className="text-xs text-muted">
-          💡 Swipe sideways on mobile devices. Exact times for later rounds lock in dynamically as winners emerge, with guaranteed 60-minute rest.
-        </p>
+        </div>
       </section>
 
-      {/* Latest Results Table */}
-      <section className="space-y-4">
-        <h2 className="font-display text-2xl font-bold text-ink">
-          Latest results
-        </h2>
-        <Card className="overflow-hidden p-0 shadow-sm">
+      {/* Latest Match Results Table */}
+      <section className="space-y-4 pt-6 border-t border-line">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-2xl font-bold text-ink">
+            Latest results
+          </h2>
+          <span className="text-xs text-muted">
+            Official confirmed fixture outcomes
+          </span>
+        </div>
+
+        <Card className="overflow-hidden p-0">
           <ResponsiveTable
             columns={[
               {
-                header: "Time",
-                cell: (row) => (
-                  <span className="font-bold text-ink">{hhmm(row.start)}</span>
-                ),
-              },
-              {
-                header: "Sport",
-                cell: (row) => <SportBadge sportId={row.sportId} size="sm" />,
-              },
-              {
-                header: "Category",
-                cell: (row) => <GenderTag gender={row.gender} size="sm" />,
-              },
-              {
                 header: "Match",
                 cell: (row) => (
-                  <span className="font-semibold text-ink">
-                    {getTeamName(row.home)}{" "}
-                    <span className="font-normal text-muted">vs</span>{" "}
-                    {getTeamName(row.away)}
-                  </span>
+                  <div className="font-bold text-ink flex items-center gap-2">
+                    <SportBadge sportId={row.sportId} size="sm" />
+                    <span>{getTeamName(row.home)} vs {getTeamName(row.away)}</span>
+                  </div>
                 ),
               },
               {
-                header: "Final Score",
+                header: "Result / Score",
                 cell: (row) => (
-                  <span className="font-display font-bold text-ink text-sm">
-                    {row.scoreHome} – {row.scoreAway}
-                  </span>
+                  <div className="font-mono font-bold text-ink">
+                    {row.scoreHome} - {row.scoreAway}
+                  </div>
                 ),
+              },
+              {
+                header: "Winner",
+                cell: (row) => (
+                  row.winner ? (
+                    <span className="font-bold text-emerald-700">🏆 {row.winner}</span>
+                  ) : (
+                    <span className="text-muted text-xs">Concluded</span>
+                  )
+                ),
+              },
+              {
+                header: "Round",
+                accessorKey: "roundName",
+              },
+              {
+                header: "Day",
+                cell: (row) => <span className="font-medium text-ink">Day {row.day}</span>,
               },
             ]}
             data={latestResults}
@@ -291,7 +365,7 @@ export default function ResultsPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-muted">
-          Loading knockout brackets...
+          Loading tournament results and brackets...
         </div>
       }
     >

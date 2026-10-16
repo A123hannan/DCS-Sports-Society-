@@ -1,0 +1,358 @@
+import fs from "fs";
+import path from "path";
+import { getTeams, getSports, getVenues } from "@/lib/data";
+import { loadPortalContent } from "@/lib/content-store";
+import { clearStoredMatches, getStoredMatches } from "@/lib/schedule-store";
+import type { Match } from "@/lib/types";
+
+export interface MatchAssignment {
+  matchId: string;
+  umpireId: string;
+  umpireName: string;
+  umpireEmail: string;
+  task: string;
+  rules: string;
+  updatedAt: string;
+}
+
+export interface LiveMatchState {
+  status: "scheduled" | "live" | "finished";
+  homeScore: number;
+  awayScore: number;
+  scoreNote: string;
+  currentOver?: string;
+  balls?: number;
+  wickets?: number;
+  battingTeam?: string;
+  winner?: string | null;
+  loser?: string | null;
+  recentEvents?: string[];
+  updatedAt: string;
+}
+
+interface ScoreRevision {
+  previousState: LiveMatchState;
+  timestamp: string;
+}
+
+interface ScoreAuditEntry {
+  matchId: string;
+  action: "score_update" | "undo" | "downstream_reset" | "schedule_reset" | "tournament_reset";
+  timestamp: string;
+  before?: LiveMatchState;
+  after?: LiveMatchState;
+}
+
+const STORE_PATH = path.join(process.cwd(), "src", "data", "live-matches-state.json");
+
+interface MatchStoreData {
+  assignments: Record<string, MatchAssignment>;
+  liveStates: Record<string, LiveMatchState>;
+  scoreHistory: Record<string, ScoreRevision[]>;
+  scoreAudit: ScoreAuditEntry[];
+}
+
+function loadStore(): MatchStoreData {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const raw = fs.readFileSync(STORE_PATH, "utf-8");
+      const parsed = JSON.parse(raw) as Partial<MatchStoreData>;
+      return {
+        assignments: parsed.assignments ?? {},
+        liveStates: parsed.liveStates ?? {},
+        scoreHistory: parsed.scoreHistory ?? {},
+        scoreAudit: parsed.scoreAudit ?? [],
+      };
+    }
+  } catch (err) {
+    console.error("Error loading match store:", err);
+  }
+  return { assignments: {}, liveStates: {}, scoreHistory: {}, scoreAudit: [] };
+}
+
+function saveStore(data: MatchStoreData) {
+  try {
+    fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Error saving match store:", err);
+  }
+}
+
+export function clearMatchOperationalData() {
+  const store = loadStore();
+  store.assignments = {};
+  store.liveStates = {};
+  store.scoreHistory = {};
+  store.scoreAudit.push({
+    matchId: "*",
+    action: "schedule_reset",
+    timestamp: new Date().toISOString(),
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  saveStore(store);
+}
+
+export function resetMatchProgressForLaunch() {
+  const store = loadStore();
+  store.liveStates = {};
+  store.scoreHistory = {};
+  store.scoreAudit.push({
+    matchId: "*",
+    action: "tournament_reset",
+    timestamp: new Date().toISOString(),
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  saveStore(store);
+}
+
+export function invalidateStoredSchedule() {
+  clearStoredMatches();
+  clearMatchOperationalData();
+}
+
+function formatGameTime(mins: number): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const period = h >= 12 ? "PM" : "AM";
+  const displayH = h % 12 === 0 ? 12 : h % 12;
+  return `${displayH}:${String(m).padStart(2, "0")} ${period}`;
+}
+
+export function getAllEnrichedMatches(
+  forceIncludeAll = false,
+  matches: Match[] = getStoredMatches()
+) {
+  const tournamentIsLive = loadPortalContent().tournament.status === "live";
+  if (!forceIncludeAll && !tournamentIsLive) return [];
+  const teams = getTeams();
+  const sports = getSports();
+  const venues = getVenues();
+  const store = loadStore();
+
+  const teamMap = new Map(teams.map((t) => [t.id, t.name]));
+  const sportMap = new Map(sports.map((s) => [s.id, s]));
+  const venueMap = new Map(venues.map((v) => [v.id, v.name]));
+
+  // Create a map of match winners to advance bracket feeders
+  const matchWinners = new Map<string, string>();
+  for (const m of matches) {
+    const live = tournamentIsLive ? store.liveStates[m.id] : undefined;
+    const win = tournamentIsLive ? live?.winner || m.winner : null;
+    if (win) {
+      matchWinners.set(m.id, win);
+    }
+  }
+
+  return matches.map((m) => {
+    const sport = sportMap.get(m.sportId);
+    const assignment = store.assignments[m.id];
+    const live = tournamentIsLive ? store.liveStates[m.id] : undefined;
+
+    // Dynamic resolution from feeders if home or away is not yet set
+    let homeTeamId = m.home;
+    let awayTeamId = m.away;
+
+    if (!homeTeamId && m.feeders && m.feeders[0]) {
+      const f0 = m.feeders[0];
+      if ("match" in f0 && matchWinners.has(f0.match)) {
+        homeTeamId = matchWinners.get(f0.match) || null;
+      }
+    }
+
+    if (!awayTeamId && m.feeders && m.feeders[1]) {
+      const f1 = m.feeders[1];
+      if ("match" in f1 && matchWinners.has(f1.match)) {
+        awayTeamId = matchWinners.get(f1.match) || null;
+      }
+    }
+
+    const currentStatus = tournamentIsLive
+      ? live?.status || m.status || "scheduled"
+      : "scheduled";
+    const winnerId = tournamentIsLive ? live?.winner || m.winner || null : null;
+    const loserId = live?.loser || (winnerId && homeTeamId && awayTeamId ? (winnerId === homeTeamId ? awayTeamId : homeTeamId) : null);
+
+    const startMinutes = m.start;
+    const endMinutes = m.end;
+
+    return {
+      id: m.id,
+      sportId: m.sportId,
+      sportName: sport?.name || m.sportId,
+      sportColor: (sport as { color?: string } | undefined)?.color || "#1A6FBF",
+      gender: m.gender,
+      roundName: m.roundName,
+      round: m.round,
+      rounds: m.rounds,
+      index: m.index,
+      homeTeamId,
+      homeTeamName: homeTeamId ? teamMap.get(homeTeamId) || homeTeamId : "TBD",
+      awayTeamId,
+      awayTeamName: awayTeamId ? teamMap.get(awayTeamId) || awayTeamId : "TBD",
+      venueId: m.venueId,
+      venueName: venueMap.get(m.venueId) || m.venueId,
+      day: m.day,
+      startMinutes,
+      endMinutes,
+      startTimeFormatted: formatGameTime(startMinutes),
+      status: currentStatus,
+      winner: winnerId,
+      loser: loserId,
+      score: !tournamentIsLive
+        ? undefined
+        : live
+          ? { home: live.homeScore, away: live.awayScore, note: live.scoreNote }
+          : m.score,
+      liveState: live
+        ? { ...live, canUndo: (store.scoreHistory[m.id]?.length ?? 0) > 0 }
+        : null,
+      assignment: assignment || null,
+    };
+  });
+}
+
+export function getDependentMatchIds(matches: Match[], sourceMatchId: string): string[] {
+  const dependentIds = new Set<string>();
+  const pending = [sourceMatchId];
+  while (pending.length > 0) {
+    const parentId = pending.pop();
+    if (!parentId) continue;
+    for (const match of matches) {
+      if (
+        !dependentIds.has(match.id) &&
+        match.feeders.some((feeder) => "match" in feeder && feeder.match === parentId)
+      ) {
+        dependentIds.add(match.id);
+        pending.push(match.id);
+      }
+    }
+  }
+  return [...dependentIds];
+}
+
+export function setMatchAssignment(
+  matchId: string,
+  assignment: Omit<MatchAssignment, "matchId" | "updatedAt">
+) {
+  const store = loadStore();
+  store.assignments[matchId] = {
+    ...assignment,
+    matchId,
+    updatedAt: new Date().toISOString(),
+  };
+  saveStore(store);
+  return store.assignments[matchId];
+}
+
+export function unassignMatch(matchId: string): boolean {
+  const store = loadStore();
+  if (store.assignments[matchId]) {
+    delete store.assignments[matchId];
+    saveStore(store);
+    return true;
+  }
+  return false;
+}
+
+export function updateMatchLiveScore(
+  matchId: string,
+  update: Partial<LiveMatchState>
+) {
+  const store = loadStore();
+  const current = store.liveStates[matchId] || {
+    status: "scheduled",
+    homeScore: 0,
+    awayScore: 0,
+    scoreNote: "",
+    updatedAt: new Date().toISOString(),
+  };
+  const updated: LiveMatchState = {
+    ...current,
+    ...update,
+    updatedAt: new Date().toISOString(),
+  };
+  const changed =
+    current.status !== updated.status ||
+    current.homeScore !== updated.homeScore ||
+    current.awayScore !== updated.awayScore ||
+    current.scoreNote !== updated.scoreNote ||
+    current.balls !== updated.balls ||
+    current.wickets !== updated.wickets ||
+    current.winner !== updated.winner ||
+    current.loser !== updated.loser;
+
+  if (changed) {
+    const history = store.scoreHistory[matchId] ?? [];
+    history.push({ previousState: current, timestamp: new Date().toISOString() });
+    store.scoreHistory[matchId] = history.slice(-100);
+    store.scoreAudit.push({
+      matchId,
+      action: "score_update",
+      timestamp: new Date().toISOString(),
+      before: current,
+      after: updated,
+    });
+    store.scoreAudit = store.scoreAudit.slice(-2000);
+  }
+
+  store.liveStates[matchId] = updated;
+  saveStore(store);
+  return updated;
+}
+
+export function undoLastMatchUpdate(matchId: string): LiveMatchState | null {
+  const store = loadStore();
+  const history = store.scoreHistory[matchId];
+  const revision = history?.pop();
+  if (!revision) return null;
+
+  const current = store.liveStates[matchId];
+  store.liveStates[matchId] = {
+    ...revision.previousState,
+    updatedAt: new Date().toISOString(),
+  };
+  if (history.length === 0) delete store.scoreHistory[matchId];
+
+  if (current?.winner && current.winner !== revision.previousState.winner) {
+    const dependentMatchIds = getDependentMatchIds(getStoredMatches(), matchId);
+    for (const dependentId of dependentMatchIds) {
+      delete store.liveStates[dependentId];
+      delete store.scoreHistory[dependentId];
+      store.scoreAudit.push({
+        matchId: dependentId,
+        action: "downstream_reset",
+        timestamp: new Date().toISOString(),
+        before: store.liveStates[dependentId],
+      });
+    }
+  }
+  store.scoreAudit.push({
+    matchId,
+    action: "undo",
+    timestamp: new Date().toISOString(),
+    before: current,
+    after: store.liveStates[matchId],
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  saveStore(store);
+  return store.liveStates[matchId];
+}
+
+export function finishMatch(
+  matchId: string,
+  winnerId: string,
+  loserId?: string,
+  homeScore?: number,
+  awayScore?: number,
+  note?: string
+) {
+  return updateMatchLiveScore(matchId, {
+    status: "finished",
+    winner: winnerId,
+    loser: loserId,
+    homeScore: homeScore !== undefined ? homeScore : undefined,
+    awayScore: awayScore !== undefined ? awayScore : undefined,
+    scoreNote: note || "",
+    recentEvents: [`Match finished! Winner: ${winnerId}`],
+  });
+}

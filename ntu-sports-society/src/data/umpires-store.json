@@ -1,0 +1,42 @@
+[
+  {
+    "id": "official-1",
+    "name": "Prof. Tariq Mahmood",
+    "email": "tariq@ntu.edu.pk",
+    "password": "Umpire@Tariq2026",
+    "role": "Chief Referee & Senior Umpire",
+    "phone": "+92 300 1234567",
+    "specialtySport": "Cricket",
+    "createdAt": "2026-10-15T10:16:29.291Z"
+  },
+  {
+    "id": "official-2",
+    "name": "Engr. Muhammad Bilal",
+    "email": "bilal@ntu.edu.pk",
+    "password": "Umpire@Bilal2026",
+    "role": "Field Umpire & Referee",
+    "phone": "+92 301 2345678",
+    "specialtySport": "Football",
+    "createdAt": "2026-10-15T10:16:29.292Z"
+  },
+  {
+    "id": "official-3",
+    "name": "Ali Hassan",
+    "email": "alihassan@dcs.ntu.edu.pk",
+    "password": "Umpire@Ali2026",
+    "role": "Head Scorer & Timekeeper",
+    "phone": "+92 302 3456789",
+    "specialtySport": "Badminton",
+    "createdAt": "2026-10-15T10:16:29.292Z"
+  },
+  {
+    "id": "official-4",
+    "name": "Usman Farooq",
+    "email": "usmanf@dcs.ntu.edu.pk",
+    "password": "Umpire@Usman2026",
+    "role": "Court Umpire & Scorer",
+    "phone": "+92 303 4567890",
+    "specialtySport": "Basketball",
+    "createdAt": "2026-10-15T10:16:29.292Z"
+  }
+]

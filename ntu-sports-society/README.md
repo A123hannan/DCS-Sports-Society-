@@ -1,6 +1,6 @@
 # NTU Sports Society Portal: Build Specification
 
-> Website and dashboards for the **Sports Society, Department of Computer Science, National Textile University (NTU), Faisalabad**. A 5-day tournament in six sports, **men's and women's tournaments separate**, for **31 classes**. Public site, team dashboard, admin dashboard, and a **dynamic, rule-checked schedule**.
+> Website and dashboards for the **Sports Society, Department of Computer Science, National Textile University (NTU), Faisalabad**. An admin-configurable, multi-day tournament in six sports, **men's and women's tournaments separate**, for **31 classes**. Public site, team dashboard, admin dashboard, and a **dynamic, rule-checked schedule**.
 >
 > Written so an AI coding agent (Google Antigravity) can build the project phase by phase. A working reference scheduler and its generated data are included in `reference/`.
 
@@ -319,7 +319,7 @@ Each board is included as an image in `docs/design/png/` and as a live page in `
 ### Public pages
 
 - **Home:** hero ("Every class plays. Every match is fair.", 5-day line, two buttons) with **Up-next card** (sport, gender tag, teams, venue, time, rest note computed from data); **tournament at a glance** table (sport x Day 1 to 5, counts and round codes); six sport cards (name, match length); **Day 1 matches** table; **Defending champions** (Men / Women chips); announcements beside gallery tiles; about strip; footer.
-- **Schedule:** "Sample draw" tag until the real draw; day tabs (Day 1 to 5); Men / Women; class select; sport chips. Agenda table (time, sport, match, venue, round) with "Confirmed" badge for Round 1 and "Provisional" for later rounds. Aside: rest rule with green **ScheduleCheck** ("0 rule violations in 360 matches"), match lengths per sport. **Finals Day** table. `.ics` export per team. Later rounds show "Winner of R32 M05".
+- **Schedule:** show only administrator-generated fixtures while a tournament is live; otherwise show "Coming soon" with no day tabs or filters. Day tabs match the configured tournament duration; the admin selects the start date, number of days, and daily start/end times. All finals are on the final configured day, with no other matches that day. Agenda filters include Men / Women, class, and sport. Later rounds may show unresolved feeder teams.
 - **Squads:** sport chips, Men / Women, class chips; squad card (captain, vice-captain, manager, roster table); aside with next match and rest note, the team's other sports, browse-by-class.
 - **Results:** sport chips, Men / Women; **Live banner**; **Bracket** (Round of 16, Quarter-finals, Semi-finals, Final; winner bold green, loser muted; swipe on phones); latest results table.
 - **Champions:** defending champions for Men and Women (six sport cards each); past winners tables per gender; **Most titles** leaderboard (computed); records and awards.
@@ -330,7 +330,7 @@ Each board is included as an image in `docs/design/png/` and as a live page in `
 - **Team dashboard** (team rep): team switcher and Men / Women; **Next match** card (add to calendar, directions); **My day** timeline with amber rest chips between matches; **My tournament path** table (sport, round 1 match, "If you win" planned day, status; bye shown); alerts; squad completeness bar with "Edit squads".
 - **Admin overview:** KPI tiles (matches today, live now, awaiting score, rule violations, teams); **Live control** (score steppers with 44 px buttons, "Finish match"); **Dynamic scheduling log** (planned vs placed, reason); **Rest between matches** card (policy table from section 3.3, "Current" marker); quick actions (announcement, squad, postpone, export, reserve Day 6); buttons **Validate schedule** and **Resolve next round**.
 - **Admin schedule manager:** validation banner; day tabs; Both / Men / Women; table (ID, time, sport, team, match, venue, status, Edit, Move) with every change re-validated; **Regenerate draft**, **Publish changes**.
-- **Admin rules and settings:** sports table (length, changeover, venues, format); tournament rules (window, days, reserve day, rest rules, changeover, teams); **Tournaments enabled** matrix (sport x Men / Women checkboxes).
+- **Admin rules and settings:** sports table (length, changeover, venues, format); tournament rules (window, days, reserve day, rest rules, changeover, teams); **Tournaments enabled** matrix (sport x Men / Women checkboxes). Tournament controls include the start date, duration, daily time window, and live/published status.
 
 **States for every data view:** empty, loading (skeleton), error (retry), sample data (visible tag), offline-friendly (last known schedule).
 

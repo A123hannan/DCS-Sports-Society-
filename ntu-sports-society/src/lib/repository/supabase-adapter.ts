@@ -1,3 +1,4 @@
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type {
   Match,
   PlacementLogEntry,
@@ -12,82 +13,119 @@ import type { TournamentRepository } from "./types";
 import type { Violation } from "../scheduler/validate";
 import { devRepository } from "./dev-adapter";
 
+function getClient(): SupabaseClient {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  return createClient(url, key);
+}
+
 export class SupabaseTournamentRepository implements TournamentRepository {
-  private supabaseUrl?: string;
-  private supabaseKey?: string;
+  private client: SupabaseClient;
 
-  constructor(url?: string, key?: string) {
-    this.supabaseUrl = url;
-    this.supabaseKey = key;
-  }
-
-  private isConfigured(): boolean {
-    return Boolean(this.supabaseUrl && this.supabaseKey);
+  constructor() {
+    this.client = getClient();
   }
 
   async getClasses(): Promise<SchoolClass[]> {
-    if (!this.isConfigured()) return devRepository.getClasses();
-    // Fallback to dev adapter when DB client not connected
-    return devRepository.getClasses();
+    const { data, error } = await this.client.from("classes").select("*").order("name");
+    if (error || !data || data.length === 0) return devRepository.getClasses();
+    return data as SchoolClass[];
   }
 
   async getTeams(): Promise<Team[]> {
-    if (!this.isConfigured()) return devRepository.getTeams();
-    return devRepository.getTeams();
+    const { data, error } = await this.client.from("teams").select("*").order("name");
+    if (error || !data || data.length === 0) return devRepository.getTeams();
+    return data as Team[];
   }
 
   async getSports(): Promise<Sport[]> {
-    if (!this.isConfigured()) return devRepository.getSports();
-    return devRepository.getSports();
+    const { data, error } = await this.client.from("sports").select("*").order("name");
+    if (error || !data || data.length === 0) return devRepository.getSports();
+    return data as Sport[];
   }
 
   async getVenues(): Promise<Venue[]> {
-    if (!this.isConfigured()) return devRepository.getVenues();
-    return devRepository.getVenues();
+    const { data, error } = await this.client.from("venues").select("*").order("name");
+    if (error || !data || data.length === 0) return devRepository.getVenues();
+    return data as Venue[];
   }
 
   async getSettings(): Promise<Settings> {
-    if (!this.isConfigured()) return devRepository.getSettings();
-    return devRepository.getSettings();
+    const { data, error } = await this.client.from("settings").select("*").limit(1).single();
+    if (error || !data) return devRepository.getSettings();
+    return data as Settings;
   }
 
   async updateSettings(settings: Partial<Settings>): Promise<Settings> {
-    if (!this.isConfigured()) return devRepository.updateSettings(settings);
-    return devRepository.updateSettings(settings);
+    const { data, error } = await this.client
+      .from("settings")
+      .update({ ...settings, updated_at: new Date().toISOString() })
+      .eq("id", 1)
+      .select()
+      .single();
+    if (error || !data) return devRepository.updateSettings(settings);
+    return data as Settings;
   }
 
   async getMatches(): Promise<Match[]> {
-    if (!this.isConfigured()) return devRepository.getMatches();
-    return devRepository.getMatches();
+    const { data, error } = await this.client
+      .from("matches")
+      .select("*")
+      .order("day")
+      .order("start_time");
+    if (error || !data || data.length === 0) return devRepository.getMatches();
+    return data as Match[];
   }
 
   async getMatch(id: string): Promise<Match | null> {
-    if (!this.isConfigured()) return devRepository.getMatch(id);
-    return devRepository.getMatch(id);
+    const { data, error } = await this.client
+      .from("matches")
+      .select("*")
+      .eq("id", id)
+      .single();
+    if (error || !data) return devRepository.getMatch(id);
+    return data as Match;
   }
 
   async getSquads(): Promise<Squad[]> {
-    if (!this.isConfigured()) return devRepository.getSquads();
-    return devRepository.getSquads();
+    const { data, error } = await this.client.from("squads").select("*");
+    if (error || !data || data.length === 0) return devRepository.getSquads();
+    return data as Squad[];
   }
 
   async getSquad(teamId: string, sportId: string): Promise<Squad | null> {
-    if (!this.isConfigured()) return devRepository.getSquad(teamId, sportId);
-    return devRepository.getSquad(teamId, sportId);
+    const { data, error } = await this.client
+      .from("squads")
+      .select("*")
+      .eq("team_id", teamId)
+      .eq("sport_id", sportId)
+      .single();
+    if (error || !data) return devRepository.getSquad(teamId, sportId);
+    return data as Squad;
   }
 
-  async updateSquad(
-    teamId: string,
-    sportId: string,
-    squad: Squad
-  ): Promise<Squad> {
-    if (!this.isConfigured()) return devRepository.updateSquad(teamId, sportId, squad);
-    return devRepository.updateSquad(teamId, sportId, squad);
+  async updateSquad(teamId: string, sportId: string, squad: Squad): Promise<Squad> {
+    const { data, error } = await this.client
+      .from("squads")
+      .upsert({
+        team_id: teamId,
+        sport_id: sportId,
+        ...squad,
+        updated_at: new Date().toISOString(),
+      })
+      .select()
+      .single();
+    if (error || !data) return devRepository.updateSquad(teamId, sportId, squad);
+    return data as Squad;
   }
 
   async getPlacementLogs(): Promise<PlacementLogEntry[]> {
-    if (!this.isConfigured()) return devRepository.getPlacementLogs();
-    return devRepository.getPlacementLogs();
+    const { data, error } = await this.client
+      .from("placement_logs")
+      .select("*")
+      .order("created_at");
+    if (error || !data) return devRepository.getPlacementLogs();
+    return data as PlacementLogEntry[];
   }
 
   async recordMatchResult(
@@ -100,10 +138,31 @@ export class SupabaseTournamentRepository implements TournamentRepository {
     logEntry: PlacementLogEntry | null;
     violations: Violation[];
   }> {
-    if (!this.isConfigured()) {
+    const updatePayload: Record<string, unknown> = {
+      winner_id: winner,
+      status: "completed",
+      updated_at: new Date().toISOString(),
+    };
+    if (score) {
+      updatePayload.home_score = score.home;
+      updatePayload.away_score = score.away;
+      if (score.note) updatePayload.score_note = score.note;
+    }
+
+    const { data: updatedMatch, error } = await this.client
+      .from("matches")
+      .update(updatePayload)
+      .eq("id", matchId)
+      .select()
+      .single();
+
+    if (error || !updatedMatch) {
       return devRepository.recordMatchResult(matchId, winner, score);
     }
-    return devRepository.recordMatchResult(matchId, winner, score);
+
+    // Delegate bracket placement logic to dev adapter
+    const devResult = await devRepository.recordMatchResult(matchId, winner, score);
+    return { ...devResult, match: updatedMatch as Match };
   }
 
   async moveMatch(
@@ -112,10 +171,24 @@ export class SupabaseTournamentRepository implements TournamentRepository {
     start: number,
     venueId: string
   ): Promise<{ match: Match; violations: Violation[] }> {
-    if (!this.isConfigured()) {
+    const { data: updatedMatch, error } = await this.client
+      .from("matches")
+      .update({
+        day,
+        start_time: start,
+        venue_id: venueId,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", matchId)
+      .select()
+      .single();
+
+    if (error || !updatedMatch) {
       return devRepository.moveMatch(matchId, day, start, venueId);
     }
-    return devRepository.moveMatch(matchId, day, start, venueId);
+
+    const devResult = await devRepository.moveMatch(matchId, day, start, venueId);
+    return { match: updatedMatch as Match, violations: devResult.violations };
   }
 
   async validate(): Promise<Violation[]> {

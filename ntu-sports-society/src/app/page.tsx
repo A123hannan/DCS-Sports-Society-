@@ -5,9 +5,10 @@ import {
   getChampions,
   getClasses,
   getGallery,
-  getMatches,
   getSports,
 } from "@/lib/data";
+import { loadPortalContent } from "@/lib/content-store";
+import { getStoredMatches } from "@/lib/schedule-store";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { SampleTag } from "@/components/ui/SampleTag";
@@ -18,17 +19,20 @@ import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { hhmm } from "@/lib/scheduler";
 
+export const dynamic = "force-dynamic";
+
 export default function HomePage() {
   const sports = getSports();
-  const allMatches = getMatches();
+  const tournament = loadPortalContent().tournament;
+  const allMatches = tournament.status === "live" ? getStoredMatches() : [];
   const champions = getChampions();
   const announcements = getAnnouncements();
   const gallery = getGallery();
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
-  // Day 1 matches (first 8)
   const day1Matches = allMatches.filter((m) => m.day === 1).slice(0, 8);
+  const nextMatch = allMatches.find((match) => match.status === "scheduled" && match.venueId);
 
   // 2025 Champions
   const menChamps = champions.filter((c) => c.year === 2025 && c.gender === "male");
@@ -39,11 +43,12 @@ export default function HomePage() {
     return {
       sportId: s.id,
       name: s.name,
-      day1: sMatches.filter((m) => m.day === 1).length,
-      day2: sMatches.filter((m) => m.day === 2).length,
-      day3: sMatches.filter((m) => m.day === 3).length,
-      day4: sMatches.filter((m) => m.day === 4).length,
-      day5: sMatches.filter((m) => m.day === 5).length,
+      dayCounts: Object.fromEntries(
+        Array.from({ length: tournament.days }, (_, index) => [
+          index + 1,
+          sMatches.filter((match) => match.day === index + 1).length,
+        ])
+      ),
     };
   });
 
@@ -56,7 +61,9 @@ export default function HomePage() {
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
               <span>📅</span>
-              <span>5-day tournament · 10:00 AM – 4:20 PM daily</span>
+              {tournament.status === "live"
+                ? `${tournament.days}-day tournament · Live now`
+                : "Tournament schedule will be published when the tournament goes live"}
             </div>
             <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-6xl">
               Every class plays. <br />
@@ -69,10 +76,10 @@ export default function HomePage() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/schedule"
+                href={tournament.status === "live" ? "/schedule" : "/about"}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-6 py-3 font-sans text-sm font-bold text-white shadow-sm transition-all hover:bg-[#09664E] active:scale-98"
               >
-                See today&apos;s matches
+                {tournament.status === "live" ? "See tournament matches" : "About the society"}
               </Link>
               <Link
                 href="/dashboard"
@@ -83,44 +90,58 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Up-Next Card */}
-          <div className="lg:col-span-5">
+          {/* Current fixtures are intentionally absent until the tournament is live. */}
+          {tournament.status === "live" && <div className="lg:col-span-5">
             <Card className="p-6 shadow-[0_16px_40px_rgba(15,42,36,0.08)]">
               <div className="flex items-center justify-between border-b border-surface-alt pb-3">
                 <span className="rounded-md border border-[#E6C687] bg-[#FFF6E3] px-2.5 py-0.5 text-xs font-bold text-[#6B4600]">
-                  Up next
+                  {nextMatch ? "Up next" : "Fixtures"}
                 </span>
-                <span className="text-xs text-muted">Day 1 · Sample draw</span>
+                <span className="text-xs text-muted">
+                  {nextMatch ? `Day ${nextMatch.day} · Official schedule` : "No upcoming fixtures"}
+                </span>
               </div>
 
-              <div className="mt-4 flex items-center gap-2">
-                <SportBadge sportId="badminton" size="sm" />
-                <GenderTag gender="male" size="sm" />
-              </div>
-
-              <div className="mt-3 font-display text-2xl font-bold text-ink">
-                BSCS 5B <span className="text-muted font-normal text-lg">vs</span> SE 5B
-              </div>
-              <p className="mt-1 text-sm text-muted">
-                Badminton Court 1 · 10:00 AM – 10:20 AM
-              </p>
-
-              <NoteCallout variant="rest" className="mt-5">
-                Rest rule: neither team can play again before <b>11:20 AM</b>.
-              </NoteCallout>
+              {nextMatch ? (
+                <>
+                  <div className="mt-4 flex items-center gap-2">
+                    <SportBadge
+                      sportId={nextMatch.sportId}
+                      name={sports.find((sport) => sport.id === nextMatch.sportId)?.name}
+                      size="sm"
+                    />
+                    <GenderTag gender={nextMatch.gender} size="sm" />
+                  </div>
+                  <div className="mt-3 font-display text-2xl font-bold text-ink">
+                    {nextMatch.home ?? "Winner of feeder"}{" "}
+                    <span className="text-muted font-normal text-lg">vs</span>{" "}
+                    {nextMatch.away ?? "Winner of feeder"}
+                  </div>
+                  <p className="mt-1 text-sm text-muted">
+                    {nextMatch.venueId} · {hhmm(nextMatch.start)}
+                  </p>
+                  <NoteCallout variant="rest" className="mt-5">
+                    Fixtures and times are generated from the configured tournament.
+                  </NoteCallout>
+                </>
+              ) : (
+                <p className="mt-4 text-sm text-muted">
+                  The tournament is live, but there are no scheduled matches remaining.
+                </p>
+              )}
             </Card>
-          </div>
+          </div>}
         </div>
       </section>
 
       {/* Tournament at a glance */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {tournament.status === "live" && <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-4">
           <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
             The tournament at a glance
           </h2>
           <p className="mt-1 text-sm text-muted">
-            Men&apos;s and women&apos;s matches combined. Days 1 to 4 run the rounds; Day 5 is Finals Day.
+            Men&apos;s and women&apos;s fixtures across the {tournament.days} configured tournament days.
           </p>
         </div>
 
@@ -131,60 +152,25 @@ export default function HomePage() {
                 header: "Sport",
                 cell: (row) => <SportBadge sportId={row.sportId} name={row.name} size="sm" />,
               },
-              {
-                header: "Day 1",
-                cell: (row) =>
-                  row.day1 > 0 ? (
-                    <span className="font-bold text-ink">{row.day1} <span className="text-xs text-muted font-normal">matches</span></span>
-                  ) : (
-                    <span className="text-muted">–</span>
-                  ),
-              },
-              {
-                header: "Day 2",
-                cell: (row) =>
-                  row.day2 > 0 ? (
-                    <span className="font-bold text-ink">{row.day2} <span className="text-xs text-muted font-normal">matches</span></span>
-                  ) : (
-                    <span className="text-muted">–</span>
-                  ),
-              },
-              {
-                header: "Day 3",
-                cell: (row) =>
-                  row.day3 > 0 ? (
-                    <span className="font-bold text-ink">{row.day3} <span className="text-xs text-muted font-normal">matches</span></span>
-                  ) : (
-                    <span className="text-muted">–</span>
-                  ),
-              },
-              {
-                header: "Day 4",
-                cell: (row) =>
-                  row.day4 > 0 ? (
-                    <span className="font-bold text-ink">{row.day4} <span className="text-xs text-muted font-normal">matches</span></span>
-                  ) : (
-                    <span className="text-muted">–</span>
-                  ),
-              },
-              {
-                header: "Day 5",
-                cell: (row) =>
-                  row.day5 > 0 ? (
-                    <span className="font-bold text-primary">{row.day5} <span className="text-xs font-semibold">Finals</span></span>
-                  ) : (
-                    <span className="text-muted">–</span>
-                  ),
-              },
+              ...Array.from({ length: tournament.days }, (_, index) => ({
+                header: `Day ${index + 1}`,
+                cell: (row: (typeof glanceData)[number]) => {
+                  const count = row.dayCounts[index + 1] ?? 0;
+                  return count > 0
+                    ? <span className="font-bold text-ink">{count} <span className="text-xs text-muted font-normal">matches</span></span>
+                    : <span className="text-muted">–</span>;
+                },
+              })),
             ]}
             data={glanceData}
             keyExtractor={(row) => row.sportId}
           />
         </Card>
       </section>
+      }
 
       {/* Six sports grid */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {tournament.status === "live" && <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl mb-6">
           Six sports, two tournaments each
         </h2>
@@ -213,9 +199,10 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      }
 
       {/* Day 1 featured matches */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {tournament.status === "live" && <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
@@ -286,6 +273,7 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      }
 
       {/* Defending champions strip */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

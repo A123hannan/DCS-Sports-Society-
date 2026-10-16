@@ -1,0 +1,18 @@
+[
+  {
+    "id": "rep-1792076466716-907",
+    "name": "Muhammad Hamza",
+    "email": "rep.bscs7a991@sports.ntu.edu.pk",
+    "password": "Rep@22FFDE",
+    "classId": "bscs-7a",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-10-15T15:01:06.718Z"
+  }
+]

@@ -23,11 +23,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F7F9F6] text-[#0F2A24] antialiased">
+      <body className="min-h-screen bg-bg text-ink antialiased">
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1 flex flex-col">{children}</main>
             <SiteFooter />
           </div>
         </AuthProvider>

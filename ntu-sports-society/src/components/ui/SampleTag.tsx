@@ -6,16 +6,15 @@ export interface SampleTagProps {
 }
 
 export function SampleTag({
-  label = "Sample Record",
+  label = "Sample data",
   className = "",
 }: SampleTagProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded border border-[#E6C687] bg-[#FFF6E3] px-2 py-0.5 text-[11px] font-semibold text-[#6B4600] uppercase tracking-wider ${className}`}
-      title="This record is placeholder / sample data. Not verified real roster or winner."
+      className={`inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary ${className}`}
+      title="This content is sample data and has not been verified"
     >
-      <span aria-hidden="true">⚠️</span>
-      <span>{label}</span>
+      {label}
     </span>
   );
 }

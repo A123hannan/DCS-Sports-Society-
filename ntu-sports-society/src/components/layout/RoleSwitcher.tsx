@@ -129,7 +129,7 @@ export function RoleSwitcher() {
                   <button
                     type="button"
                     onClick={() => setTeamId(tempTeam)}
-                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-[#09664E]"
+                    className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
                   >
                     Save
                   </button>
@@ -162,7 +162,7 @@ export function RoleSwitcher() {
               <button
                 type="button"
                 onClick={() => setIsRoleModalOpen(false)}
-                className="rounded-xl bg-primary px-4 py-2 font-bold text-white hover:bg-[#09664E]"
+                className="rounded-xl bg-primary px-4 py-2 font-bold text-white hover:opacity-90"
               >
                 Done
               </button>

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { getClasses, getMatches, getSports } from "@/lib/data";
+import { getClasses, getSports } from "@/lib/data";
 import { DashShell } from "@/components/layout/DashShell";
 import { SportBadge } from "@/components/ui/SportBadge";
 
@@ -11,14 +11,29 @@ import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { hhmm } from "@/lib/scheduler";
 import { useAuth } from "@/lib/auth/auth-context";
-import type { Gender } from "@/lib/types";
+import type { Gender, Match } from "@/lib/types";
 
 export default function TeamDashboardPage() {
   const { teamId: authTeamId, setTeamId } = useAuth();
   const classes = getClasses();
   const sports = getSports();
-  const allMatches = getMatches();
+  const [allMatches, setAllMatches] = useState<Match[]>([]);
+  const [isTournamentLive, setIsTournamentLive] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
+
+  useEffect(() => {
+    fetch("/api/schedule", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load tournament schedule.");
+        setIsTournamentLive(data.tournament?.status === "live");
+        setAllMatches(Array.isArray(data.matches) ? (data.matches as Match[]) : []);
+      })
+      .catch((error: unknown) => {
+        setScheduleError(error instanceof Error ? error.message : "Could not load tournament schedule.");
+      });
+  }, []);
 
   // Selected team & gender
   const [selectedClassId, setSelectedClassId] = useState(
@@ -49,7 +64,10 @@ export default function TeamDashboardPage() {
     { href: "/schedule", label: "My Matches", icon: "📅" },
     { href: `/squads/${currentTeamId}`, label: "Squad Roster", icon: "👥" },
     { href: "/results", label: "Results", icon: "🏆" },
-  ];
+  ].filter(
+    (item) =>
+      isTournamentLive || (item.href !== "/schedule" && item.href !== "/results")
+  );
 
   return (
     <DashShell
@@ -150,7 +168,14 @@ export default function TeamDashboardPage() {
           </Card>
         ) : null}
 
-        {/* 2 Column Layout: Timeline + Path */}
+        {scheduleError && <p role="alert" className="rounded-xl border border-line bg-surface p-4 text-sm text-muted">{scheduleError}</p>}
+        {!isTournamentLive ? (
+          <Card className="p-6">
+            <h2 className="font-display text-xl font-bold text-ink">Schedule not published</h2>
+            <p className="mt-2 text-sm text-muted">Your team fixtures and tournament days will appear here when the tournament goes live.</p>
+          </Card>
+        ) : (
+        /* 2 Column Layout: Timeline + Path */
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Column: Timeline & Path */}
           <div className="lg:col-span-8 space-y-8">
@@ -327,6 +352,7 @@ export default function TeamDashboardPage() {
             </Card>
           </aside>
         </div>
+        )}
       </div>
     </DashShell>
   );

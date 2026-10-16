@@ -11,7 +11,7 @@ export function getRepository(): TournamentRepository {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (url && key) {
-    return new SupabaseTournamentRepository(url, key);
+    return new SupabaseTournamentRepository();
   }
 
   return devRepository;

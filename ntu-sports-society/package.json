@@ -18,7 +18,8 @@
     "gate": "pnpm lint && pnpm typecheck && pnpm test && pnpm schedule:validate && pnpm build"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.117.3",
     "lucide-react": "^0.475.0",
     "next": "15.2.4",
     "react": "^19.0.0",

@@ -1,24 +1,33 @@
 "use client";
 
-import React, { Suspense, useState, useMemo } from "react";
+import React, { Suspense, useEffect, useState, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { getClasses, getMatches, getSports } from "@/lib/data";
+import { getClasses, getSports } from "@/lib/data";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
-import { SampleTag } from "@/components/ui/SampleTag";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { hhmm } from "@/lib/scheduler";
-import type { Gender } from "@/lib/types";
+import type { Gender, Match } from "@/lib/types";
+
+interface PublicTournamentSchedule {
+  tournament: {
+    id: string;
+    name: string;
+    status: "upcoming" | "live" | "completed";
+    days: number;
+  };
+  matches: Match[];
+  error?: string;
+}
 
 function ScheduleContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const sports = getSports();
-  const allMatches = getMatches();
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
@@ -28,10 +37,54 @@ function ScheduleContent() {
   const currentSport = searchParams.get("sport") ?? "all";
   const currentClass = searchParams.get("class") ?? "all";
 
-  const [day, setDay] = useState(currentDay);
+  const [allMatches, setAllMatches] = useState<Match[]>([]);
+  const [tournament, setTournament] = useState<PublicTournamentSchedule["tournament"] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [day, setDay] = useState(Number.isInteger(currentDay) && currentDay > 0 ? currentDay : 1);
   const [gender, setGender] = useState<Gender>(currentGender);
   const [sport, setSport] = useState(currentSport);
   const [selectedClass, setSelectedClass] = useState(currentClass);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadSchedule = async () => {
+      try {
+        const response = await fetch("/api/schedule", { cache: "no-store" });
+        const data = (await response.json()) as PublicTournamentSchedule;
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load the tournament schedule.");
+        }
+        if (!data.tournament || !Array.isArray(data.matches)) {
+          throw new Error("The schedule response was invalid.");
+        }
+        if (!cancelled) {
+          setTournament(data.tournament);
+          setAllMatches(data.matches);
+          setLoading(false);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : "Could not load the tournament schedule.");
+          setLoading(false);
+        }
+      }
+    };
+    void loadSchedule();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const daysCount = tournament?.days ?? 0;
+
+  useEffect(() => {
+    if (!tournament || (day >= 1 && day <= tournament.days)) return;
+    setDay(1);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("day", "1");
+    router.replace(`/schedule?${params.toString()}`, { scroll: false });
+  }, [day, router, searchParams, tournament]);
 
   const updateFilters = (newDay: number, newG: Gender, newSport: string, newClass: string) => {
     setDay(newDay);
@@ -63,22 +116,56 @@ function ScheduleContent() {
     });
   }, [allMatches, day, gender, sport, selectedClass]);
 
-  // Finals Day matches (Day 5)
   const finalsMatches = useMemo(() => {
-    return allMatches.filter((m) => m.day === 5);
-  }, [allMatches]);
+    return allMatches.filter((m) => m.day === daysCount && m.round === m.rounds - 1);
+  }, [allMatches, daysCount]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-muted">
+        Loading tournament schedule...
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <h1 className="font-display text-4xl font-extrabold text-ink">Match schedule</h1>
+        <p role="alert" className="mt-4 rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+          {loadError}
+        </p>
+      </main>
+    );
+  }
+
+  if (tournament?.status !== "live" || allMatches.length === 0) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          Match schedule
+        </h1>
+        <Card className="mt-8 max-w-2xl p-6 sm:p-8">
+          <h2 className="font-display text-2xl font-bold text-ink">Coming soon</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {tournament?.status === "live"
+              ? "The tournament is live, but the administrator has not published the fixtures yet."
+              : "The administrator will publish the tournament schedule here when the tournament goes live."}
+          </p>
+        </Card>
+      </main>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
       {/* Page Header */}
       <div>
-        <SampleTag label="Sample draw: pairings are placeholders until the real draw" />
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
           Match schedule
         </h1>
         <p className="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-          Round 1 times are confirmed. Later rounds get their exact time the moment both
-          teams are known, always with the rest rule applied.
+          Official fixtures for {tournament.name}. Day {daysCount} is reserved exclusively for finals.
         </p>
       </div>
 
@@ -90,13 +177,13 @@ function ScheduleContent() {
             Tournament Day
           </span>
           <ChipRow label="Tournament Days">
-            {[1, 2, 3, 4, 5].map((d) => (
+            {Array.from({ length: daysCount }, (_, index) => index + 1).map((d) => (
               <Chip
                 key={d}
                 active={day === d}
                 onClick={() => updateFilters(d, gender, sport, selectedClass)}
               >
-                {d === 5 ? "Day 5 · Finals" : `Day ${d}`}
+                {d === daysCount ? `Day ${d} · Finals` : `Day ${d}`}
               </Chip>
             ))}
           </ChipRow>
@@ -250,7 +337,7 @@ function ScheduleContent() {
               its next fixture in any sport.
             </p>
             <div className="rounded-xl border border-[#A7DDCB] bg-[#E2F3EC] p-3 text-xs font-semibold text-[#0B6A52]">
-              Schedule check passed: 0 rule violations across 360 matches.
+              {allMatches.length} administrator-published fixtures.
             </div>
           </Card>
 
@@ -270,15 +357,15 @@ function ScheduleContent() {
         </aside>
       </div>
 
-      {/* Finals Day (Day 5) Highlights Table */}
-      <section className="space-y-4 pt-6 border-t border-line">
+      {/* Finals Day Highlights Table */}
+      {finalsMatches.length > 0 && <section className="space-y-4 pt-6 border-t border-line">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-ink">
-              Finals Day · Day 5
+              Finals Day · Day {daysCount}
             </h2>
             <p className="text-xs text-muted mt-0.5">
-              Cricket, Football, Basketball, and Badminton Finals. Tug of war and Table tennis finals conclude on Day 4.
+              All championship finals are scheduled for the final tournament day.
             </p>
           </div>
           <span className="rounded-full bg-[#FFF6E3] border border-[#E7CE97] px-3 py-1 text-xs font-bold text-[#6B4600]">
@@ -291,12 +378,12 @@ function ScheduleContent() {
             columns={[
               {
                 header: "Day",
-                cell: () => <span className="font-bold">Day 5</span>,
+                cell: (row) => <span className="font-bold">Day {row.day}</span>,
               },
               {
                 header: "Time",
                 cell: (row) => (
-                  <span className="font-bold text-ink">~{hhmm(row.start)}</span>
+                  <span className="font-bold text-ink">{hhmm(row.start)}</span>
                 ),
               },
               {
@@ -309,9 +396,9 @@ function ScheduleContent() {
               },
               {
                 header: "Final Fixture",
-                cell: () => (
+                cell: (row) => (
                   <span className="font-semibold text-ink">
-                    Winner of SF M1 <span className="text-muted font-normal">vs</span> Winner of SF M2
+                    {row.home || "Winner of feeder"} <span className="text-muted font-normal">vs</span> {row.away || "Winner of feeder"}
                   </span>
                 ),
               },
@@ -324,7 +411,7 @@ function ScheduleContent() {
             keyExtractor={(row) => row.id}
           />
         </Card>
-      </section>
+      </section>}
     </div>
   );
 }

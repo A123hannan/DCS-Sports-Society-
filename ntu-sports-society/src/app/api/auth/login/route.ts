@@ -1,0 +1,120 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { findUmpireByCredentials } from "@/lib/umpires-store";
+import { findClassRepByCredentials } from "@/lib/class-reps-store";
+
+const SESSION_COOKIE = "ntu_session";
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+
+function makeSession(email: string, role: string, name?: string) {
+  return Buffer.from(
+    JSON.stringify({ email, role, name: name ?? "", iat: Date.now() })
+  ).toString("base64");
+}
+
+function setCookieResponse(data: object, cookieValue: string) {
+  const res = NextResponse.json(data);
+  res.cookies.set(SESSION_COOKIE, cookieValue, {
+    httpOnly: false,
+    sameSite: "lax",
+    path: "/",
+    maxAge: COOKIE_MAX_AGE,
+  });
+  return res;
+}
+
+export async function POST(req: NextRequest) {
+  const { email, password } = await req.json();
+
+  if (!email || !password) {
+    return NextResponse.json({ error: "Email and password required." }, { status: 400 });
+  }
+
+  const normalizedEmail = email.toLowerCase().trim();
+  const adminEmail = (process.env.ADMIN_EMAIL ?? "").toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+
+  // ── 1. Hardcoded admin check ──
+  if (normalizedEmail === adminEmail && password === adminPassword) {
+    const cookie = makeSession(normalizedEmail, "admin", "Administrator");
+    return setCookieResponse({ ok: true, role: "admin" }, cookie);
+  }
+
+  // ── 2. Check local umpires store (ensures generated umpire credentials always work immediately) ──
+  try {
+    const localUmpire = findUmpireByCredentials(normalizedEmail, password);
+    if (localUmpire) {
+      const cookie = makeSession(localUmpire.email, "scorer", localUmpire.name);
+      return setCookieResponse({ ok: true, role: "scorer" }, cookie);
+    }
+  } catch (err) {
+    console.error("Local umpire check error:", err);
+  }
+
+  // ── 3. Check local class reps store ──
+  try {
+    const localRep = findClassRepByCredentials(normalizedEmail, password);
+    if (localRep) {
+      const cookie = makeSession(localRep.email, "class_rep", localRep.name);
+      return setCookieResponse({ ok: true, role: "class_rep" }, cookie);
+    }
+  } catch (err) {
+    console.error("Local class rep check error:", err);
+  }
+
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+
+  // ── 2. Check custom app_users table ──
+  try {
+    const { data: user, error } = await supabase
+      .from("app_users")
+      .select("id, email, role, name, password_plain")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+
+    if (!error && user) {
+      if (user.password_plain !== password) {
+        return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+      }
+      const cookie = makeSession(user.email, user.role, user.name);
+      return setCookieResponse({ ok: true, role: user.role }, cookie);
+    }
+  } catch {
+    // table doesn't exist yet — fall through to Supabase Auth
+  }
+
+  // ── 3. Check umpires table ──
+  try {
+    const { data: umpire } = await supabase
+      .from("umpires")
+      .select("*")
+      .eq("email", normalizedEmail)
+      .eq("password_plain", password)
+      .maybeSingle();
+
+    if (umpire) {
+      const cookie = makeSession(normalizedEmail, "scorer", umpire.name);
+      return setCookieResponse({ ok: true, role: "scorer" }, cookie);
+    }
+  } catch {
+    // umpires table may not exist — fall through
+  }
+
+  // ── 4. Fallback: Supabase Auth ──
+  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+    email: normalizedEmail,
+    password,
+  });
+
+  if (!authError && authData.user) {
+    const role = (authData.user.user_metadata?.role as string) || "visitor";
+    const name = (authData.user.user_metadata?.name as string) || "";
+    const cookie = makeSession(normalizedEmail, role, name);
+    return setCookieResponse({ ok: true, role }, cookie);
+  }
+
+  return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+}
