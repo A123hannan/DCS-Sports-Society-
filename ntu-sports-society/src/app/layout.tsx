@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-import { PublicContentGate } from "@/components/layout/PublicContentGate";
 
 export const metadata: Metadata = {
   title: "NTU Sports Society | Dept. of Computer Science",
@@ -29,7 +28,7 @@ export default function RootLayout({
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
             <main className="site-main min-w-0 flex-1 flex flex-col">
-              <PublicContentGate>{children}</PublicContentGate>
+              {children}
             </main>
             <SiteFooter />
           </div>
