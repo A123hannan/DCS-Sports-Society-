@@ -48,7 +48,7 @@ export function ChipRow({ children, className = "", label }: ChipRowProps) {
     <div
       role="group"
       aria-label={label}
-      className={`no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:px-0 ${className}`}
+      className={`no-scrollbar flex items-center gap-2 overflow-x-auto py-1.5 px-0.5 scroll-smooth after:content-[''] after:w-4 after:shrink-0 ${className}`}
     >
       {children}
     </div>

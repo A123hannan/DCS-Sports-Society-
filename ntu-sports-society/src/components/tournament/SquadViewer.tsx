@@ -77,7 +77,7 @@ export function SquadViewer({
           <span className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
             Select Sport
           </span>
-          <ChipRow label="Sports">
+          <ChipRow label="Sports" className="sm:flex-wrap">
             {sports.map((s) => (
               <Chip
                 key={s.id}
@@ -253,8 +253,8 @@ export function SquadViewer({
                         ? classMap.get(nextMatch.away.replace(/-[mf]$/, "")) || nextMatch.away
                         : "TBD"
                       : nextMatch.home
-                      ? classMap.get(nextMatch.home.replace(/-[mf]$/, "")) || nextMatch.home
-                      : "TBD"}
+                        ? classMap.get(nextMatch.home.replace(/-[mf]$/, "")) || nextMatch.home
+                        : "TBD"}
                   </div>
                   <div className="text-xs text-muted">Venue: {nextMatch.venueId}</div>
                   <div className="rounded-lg bg-[#FFF6E3] p-2 text-[11px] font-medium text-[#6B4600]">
