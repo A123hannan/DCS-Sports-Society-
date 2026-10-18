@@ -81,7 +81,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href={tournament.status === "live" ? "/schedule" : "/about"}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary px-6 py-3 font-sans text-sm font-bold text-white shadow-sm transition-all hover:bg-[#09664E] active:scale-98"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-primary hover:bg-blue-800 px-6 py-3 font-sans text-sm font-bold text-white shadow-sm transition-all  active:scale-98"
               >
                 {tournament.status === "live"
                   ? "See tournament matches"

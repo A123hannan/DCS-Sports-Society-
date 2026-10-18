@@ -25,7 +25,7 @@ pnpm -v
 git config --global user.name "Aap Ka Naam"
 git config --global user.email "aap@example.com"
 ```
-
+5
 5. Agar PowerShell likhe "running scripts is disabled", to ye chalayein aur dobara try karein:
 
 ```powershell

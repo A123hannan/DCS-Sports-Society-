@@ -88,7 +88,7 @@ export function SiteHeader() {
             height={44}
             className="rounded-lg"
           />
-          <div className="hidden md:flex flex-col leading-tight">
+          <div className="hidden lg:flex flex-col leading-tight">
             <div className="font-display text-[17px] font-bold text-ink">
               DCS Sports Society
             </div>

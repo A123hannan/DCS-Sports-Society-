@@ -2,6 +2,7 @@
   "name": "ntu-sports-society",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@11.10.0",
   "type": "module",
   "scripts": {
     "dev": "next dev",
