@@ -2,10 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
-<<<<<<< HEAD
-=======
-
->>>>>>> cbc8375 (feat: add password visibility toggle to login/signup and restrict public signup to visitor role)
 
 export const metadata: Metadata = {
   title: "NTU Sports Society | Dept. of Computer Science",
