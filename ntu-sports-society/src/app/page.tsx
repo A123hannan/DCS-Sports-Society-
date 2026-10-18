@@ -428,42 +428,43 @@ export default function HomePage() {
                 </h3>
                 <span className="text-xs font-bold text-primary">Photos</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 {gallery.map((g) => (
                   <article
                     key={g.id}
-                    className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md"
+                    className="relative min-w-0 overflow-hidden rounded-xl border border-line bg-transparent"
                   >
                     {g.photoUrl ? (
                       <>
                         <PhotoLightbox
                           src={g.photoUrl}
                           alt={g.label}
-                          className="relative block aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden bg-surface-alt"
-                          imageClassName="object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="relative block aspect-[4/3] w-full bg-transparent"
+                          imageClassName="object-cover"
                         />
-                        <div className="p-3">
-                          <p className="text-sm font-bold text-ink line-clamp-1">
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
+                          <p className="text-[10px] md:text-sm md:font-bold text-white ">
                             {g.label}
                           </p>
-                          <p className="mt-0.5 text-xs capitalize text-muted font-medium">
+                          <p className="text-[8px] md:mt-0.5 md:text-xs capitalize text-white/80 line-clamp-1">
                             {g.sport}
                           </p>
                         </div>
                       </>
+
                     ) : (
                       <>
                         <div
-                          className="flex aspect-[16/10] sm:aspect-[4/3] items-center justify-center p-3 text-center text-sm font-bold text-ink"
+                          className="flex aspect-[4/3] items-center justify-center p-3 text-center text-sm font-bold text-ink"
                           style={{ backgroundColor: g.color }}
                         >
                           {g.label}
                         </div>
                         <div className="p-3">
-                          <p className="text-sm font-bold text-ink line-clamp-1">
+                          <p className="text-sm font-bold text-ink">
                             {g.label}
                           </p>
-                          <p className="mt-0.5 text-xs capitalize text-muted font-medium">
+                          <p className="mt-1 text-xs capitalize text-muted">
                             {g.sport}
                           </p>
                         </div>
