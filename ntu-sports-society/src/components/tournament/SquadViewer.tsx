@@ -77,7 +77,7 @@ export function SquadViewer({
           <span className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
             Select Sport
           </span>
-          <ChipRow label="Sports" className="sm:flex-wrap">
+          <ChipRow label="Sports">
             {sports.map((s) => (
               <Chip
                 key={s.id}
@@ -138,7 +138,7 @@ export function SquadViewer({
       {/* Main Squad Grid & Aside */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Left: Squad Card */}
-        <div className="lg:col-span-8">
+        <div id="Squad" className="lg:col-span-8 scroll-mt-24 sm:scroll-mt-28">
           <Card className="overflow-hidden p-0 shadow-sm">
             {/* Squad Header */}
             <div className="p-6">
@@ -280,13 +280,13 @@ export function SquadViewer({
                 .map((s) => (
                   <div key={s.id} className="flex items-center justify-between py-2.5">
                     <SportBadge sportId={s.id} size="sm" />
-                    <button
-                      type="button"
+                    <a
+                      href="#Squad"
                       onClick={() => setSportId(s.id)}
-                      className="font-bold text-primary hover:underline"
+                      className="font-bold text-primary hover:underline cursor-pointer"
                     >
                       View squad →
-                    </button>
+                    </a>
                   </div>
                 ))}
             </div>
