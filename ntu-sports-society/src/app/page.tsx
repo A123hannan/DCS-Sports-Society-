@@ -39,7 +39,7 @@ export default function HomePage() {
   const menChamps = champions.filter(
     (champion) =>
       champion.year === latestChampionYear && champion.gender === "male"
-  );
+  ).slice(0, 4);
 
   // Glance stats
   const glanceData = sports.map((s) => {
@@ -322,7 +322,7 @@ export default function HomePage() {
 
       {/* Defending champions strip */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-col items-start sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-muted">
@@ -337,7 +337,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/champions"
-            className="hidden text-sm font-bold text-primary hover:underline sm:inline-block"
+            className="max-[720px]:mt-[20px] text-sm font-bold text-primary hover:underline sm:inline-block"
           >
             Hall of Fame →
           </Link>
@@ -382,14 +382,7 @@ export default function HomePage() {
           })}
         </div>
 
-        <div className="mt-4 sm:hidden">
-          <Link
-            href="/champions"
-            className="inline-flex items-center text-sm font-bold text-primary hover:underline"
-          >
-            Hall of Fame →
-          </Link>
-        </div>
+
       </section>
 
       {/* Announcements & Gallery */}

@@ -280,13 +280,14 @@ export function SquadViewer({
                 .map((s) => (
                   <div key={s.id} className="flex items-center justify-between py-2.5">
                     <SportBadge sportId={s.id} size="sm" />
-                    <a
+                    <Link
                       href="#Squad"
+                      type="button"
                       onClick={() => setSportId(s.id)}
-                      className="font-bold text-primary hover:underline cursor-pointer"
+                      className="font-bold text-primary hover:underline cursor-pointer "
                     >
                       View squad →
-                    </a>
+                    </Link>
                   </div>
                 ))}
             </div>
