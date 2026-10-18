@@ -342,11 +342,12 @@ Each board is included as an image in `docs/design/png/` and as a live page in `
 |---|---|
 | Visitor | Read all public pages |
 | `team_rep` | Sign in; see own team dashboard; edit own team's squads; get alerts |
+| `head` | View squads, captain and vice-captain contacts, and umpires for the assigned sport |
 | `scorer` | Enter scores and status for matches |
-| `admin` (committee) | Generate, validate, move, publish schedule; announcements; settings; squads of any team |
+| `admin` (committee) | Manage sports heads and officials; generate, validate, move, publish schedule; announcements; settings; squads of any team |
 | `superadmin` | Manage users and roles |
 
-Auth: Supabase Auth (email magic link), optionally restricted to an email-domain allowlist `ALLOWED_EMAIL_DOMAINS`. Every admin write is logged in `audit_log`. Never expose the service-role key to the browser.
+Sports heads are created by an administrator with a sport, designation, photo, phone number, and contact email. The system generates separate portal credentials; heads sign in at `/head` and can only access squads and officials assigned to their sport. Class representatives submit captain and vice-captain phone numbers with each squad. Auth: Supabase Auth (email magic link), optionally restricted to an email-domain allowlist `ALLOWED_EMAIL_DOMAINS`. Every admin write is logged in `audit_log`. Never expose the service-role key to the browser.
 
 ---
 
@@ -398,6 +399,7 @@ ntu-sports-society/
 | `/schedule` `/squads` `/results` `/sports/[sport]` | Tournament pages (`?g=male&day=1&sport=football&team=...`) | Public |
 | `/api/ics/[team]` | Calendar file | Public |
 | `/dashboard` | Team dashboard | `team_rep` |
+| `/head` | Sport-specific squads and officials dashboard | `head` |
 | `/admin` `/admin/schedule` `/admin/live` `/admin/squads` `/admin/announcements` `/admin/settings` `/admin/users` | Admin | `admin`, `scorer` (live only), `superadmin` (users) |
 
 ---
@@ -412,6 +414,8 @@ pnpm add -D vitest tsx @playwright/test prettier husky lint-staged
 pnpm dev                     # http://localhost:3000
 ```
 
+Development and production use separate Next.js output directories (`.next-dev` and `.next-production`) so running a production build does not overwrite a running development server's webpack chunks.
+
 | Script | Purpose |
 |---|---|
 | `pnpm schedule:generate` | Read `src/data/*`, write `schedule.generated.json` (seeded, deterministic) |
@@ -423,6 +427,8 @@ pnpm dev                     # http://localhost:3000
 Reference scripts: `cd reference && npm i -D tsx typescript && npx tsx scheduler/run.ts` (set `CROSS_REST=30` to try another policy).
 
 Environment (phase 6 only): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `ALLOWED_EMAIL_DOMAINS`, `ADMIN_EMAILS`.
+
+For production admin photo uploads, set `NEXT_PUBLIC_SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY`, then apply `supabase/migrations/003_sports_society_media.sql`. The migration creates a public-read `sports-society-media` bucket; uploaded files are written by the server using the service-role key. `SUPABASE_STORAGE_BUCKET` can override the bucket name. Local development without these storage credentials saves images under `public/uploads`; production intentionally refuses that non-durable fallback.
 
 ---
 

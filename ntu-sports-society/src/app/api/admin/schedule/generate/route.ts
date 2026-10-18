@@ -16,6 +16,12 @@ export async function POST(req: NextRequest) {
       ? getTournamentById(tournamentId)
       : getActiveTournament();
     const config = loadPortalContent().tournament;
+    if (!storedTournament || storedTournament.id !== config.id) {
+      return NextResponse.json(
+        { error: "Make the tournament current before generating its schedule." },
+        { status: 409 }
+      );
+    }
     const classIds = storedTournament?.classes.length
       ? storedTournament.classes
       : getClassPool().map((entry) => entry.id);

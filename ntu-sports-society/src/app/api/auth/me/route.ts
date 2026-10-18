@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
         email: payload.email,
         role: payload.role,
         name: payload.name || payload.email.split("@")[0],
+        ...(payload.role === "head" ? { headId: payload.headId, sportId: payload.sportId } : {}),
       },
     });
   } catch {

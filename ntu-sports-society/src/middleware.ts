@@ -80,7 +80,28 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 5. Protect /scorer and scorer APIs
+  // 5. Protect sports head pages and APIs
+  if (pathname.startsWith("/head") || pathname.startsWith("/api/head")) {
+    if (!session) {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Sports head authentication required" }, { status: 401 });
+      }
+      const url = req.nextUrl.clone();
+      url.pathname = "/auth/login";
+      url.searchParams.set("from", pathname);
+      return NextResponse.redirect(url);
+    }
+
+    if (session.role !== "head") {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Sports head privileges required" }, { status: 403 });
+      }
+      return NextResponse.redirect(new URL("/", req.url));
+    }
+    return NextResponse.next();
+  }
+
+  // 6. Protect /scorer and scorer APIs
   if (pathname.startsWith("/scorer") || pathname.startsWith("/api/scorer")) {
     if (!session) {
       if (pathname.startsWith("/api/")) {

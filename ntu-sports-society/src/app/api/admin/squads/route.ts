@@ -47,11 +47,14 @@ export async function POST(req: NextRequest) {
       if (!squad) {
         return NextResponse.json({ error: "Missing squad data" }, { status: 400 });
       }
+      const existing = getSquad(teamId, sportId);
       const saved = addOrUpdateSquad({
         teamId,
         sportId,
         captain: squad.captain || "Captain TBD",
+        captainPhone: squad.captainPhone || existing?.captainPhone,
         viceCaptain: squad.viceCaptain || "",
+        viceCaptainPhone: squad.viceCaptainPhone || existing?.viceCaptainPhone,
         manager: squad.manager || "",
         players: squad.players || [],
       });

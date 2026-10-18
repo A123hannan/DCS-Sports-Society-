@@ -95,6 +95,53 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.site-main > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-dashboard,
+.admin-dashboard main,
+.admin-dashboard main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-dashboard .overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+
+.rep-squad-grid,
+.rep-player-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 720px) {
+  .rep-player-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rep-player-grid > button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 860px) {
+  .rep-squad-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .rep-player-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  }
+
+  .rep-player-grid > button {
+    grid-column: auto;
+  }
+}
+
 /* Accessible focus ring */
 a:focus-visible,
 button:focus-visible,

@@ -4,7 +4,6 @@ import React, { Suspense, useState, useMemo, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { getClasses, getSports } from "@/lib/data";
 import { SportBadge } from "@/components/ui/SportBadge";
-import { SampleTag } from "@/components/ui/SampleTag";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
@@ -152,7 +151,9 @@ function ResultsContent() {
       {/* Page Header */}
       <div>
         <div className="flex items-center gap-2 mb-2">
-          <SampleTag label="Official Tournament Elimination Draw" />
+          <span className="inline-flex items-center rounded-full border border-primary/25 bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+            Official tournament draw
+          </span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
             Tournament live
           </span>
@@ -169,8 +170,8 @@ function ResultsContent() {
       <LiveMatchesBroadcast />
 
       {/* Sport & Gender Filters */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
           <span className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
             Select Sport
           </span>
@@ -187,7 +188,7 @@ function ResultsContent() {
           </ChipRow>
         </div>
 
-        <div>
+        <div className="shrink-0">
           <span className="block text-xs font-bold uppercase tracking-wider text-muted mb-2">
             Category
           </span>
@@ -219,7 +220,7 @@ function ResultsContent() {
           </span>
         </div>
 
-        <div className="overflow-x-auto pb-4">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto pb-4">
           <div className="inline-flex gap-6 min-w-full">
             {bracketColumns.map((col) => (
               <div key={col.roundNumber} className="w-64 flex-shrink-0 space-y-4">

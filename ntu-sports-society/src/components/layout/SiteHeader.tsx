@@ -20,13 +20,19 @@ export function SiteHeader() {
     { href: "/contact", label: "Contact" },
   ];
 
-  const [session, setSession] = useState<{ email: string; role: string; name?: string } | null>(null);
+  const [session, setSession] = useState<{
+    email: string;
+    role: string;
+    name?: string;
+  } | null>(null);
   const [tournamentLive, setTournamentLive] = useState(false);
 
   useEffect(() => {
     // Try reading cookie synchronously
     try {
-      const match = document.cookie.split("; ").find((c) => c.startsWith("ntu_session="));
+      const match = document.cookie
+        .split("; ")
+        .find((c) => c.startsWith("ntu_session="));
       if (match) {
         const val = decodeURIComponent(match.split("=")[1]);
         const data = JSON.parse(atob(val));
@@ -56,7 +62,10 @@ export function SiteHeader() {
       })
       .catch((error: unknown) => {
         setTournamentLive(false);
-        console.error("Could not determine whether tournament navigation is available:", error);
+        console.error(
+          "Could not determine whether tournament navigation is available:",
+          error
+        );
       });
   }, [pathname]);
 
@@ -79,7 +88,7 @@ export function SiteHeader() {
             height={44}
             className="rounded-lg"
           />
-          <div>
+          <div className="hidden md:flex flex-col leading-tight">
             <div className="font-display text-[17px] font-bold text-ink">
               DCS Sports Society
             </div>
@@ -95,25 +104,29 @@ export function SiteHeader() {
           className="order-3 flex w-full items-center gap-6 overflow-x-auto text-[15px] font-medium whitespace-nowrap pb-1 sm:order-2 sm:w-auto sm:pb-0"
         >
           {navLinks
-            .filter((link) => tournamentLive || (link.href !== "/schedule" && link.href !== "/results"))
+            .filter(
+              (link) =>
+                tournamentLive ||
+                (link.href !== "/schedule" && link.href !== "/results")
+            )
             .map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname?.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`py-1 transition-colors ${
-                  isActive
-                    ? "font-bold text-primary"
-                    : "text-ink hover:text-primary"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
+              const isActive =
+                link.href === "/"
+                  ? pathname === "/"
+                  : pathname?.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`py-1 transition-colors ${
+                    isActive
+                      ? "font-bold text-primary"
+                      : "text-ink hover:text-primary"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
             })}
         </nav>
 
@@ -135,6 +148,14 @@ export function SiteHeader() {
                   className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
                 >
                   Scorer
+                </Link>
+              )}
+              {session.role === "head" && (
+                <Link
+                  href="/head"
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+                >
+                  Sports Head
                 </Link>
               )}
               <button

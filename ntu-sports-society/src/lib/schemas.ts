@@ -116,10 +116,14 @@ function stringFallback(schema: z.ZodString) {
 }
 
 export const CommitteeMemberSchema = z.object({
-  name: z.string(),
-  role: z.string(),
+  id: z.string().optional(),
+  name: z.string().trim().min(1).max(100),
+  role: z.string().trim().min(1).max(120),
   photo: z.string().optional(),
   image: z.string().optional(),
+  department: z.string().trim().max(120).optional(),
+  email: z.string().email().max(254).optional(),
+  phone: z.string().optional(),
 });
 
 export const BlackoutSchema = z.object({

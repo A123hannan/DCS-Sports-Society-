@@ -27,7 +27,7 @@ export default function RootLayout({
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1 flex flex-col">{children}</main>
+            <main className="site-main min-w-0 flex-1 flex flex-col">{children}</main>
             <SiteFooter />
           </div>
         </AuthProvider>

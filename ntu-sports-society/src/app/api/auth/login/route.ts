@@ -2,13 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { findUmpireByCredentials } from "@/lib/umpires-store";
 import { findClassRepByCredentials } from "@/lib/class-reps-store";
+import { createHeadSessionProof, findHeadByCredentials } from "@/lib/heads-store";
+import { createAdminSessionProof } from "@/lib/admin-session";
 
 const SESSION_COOKIE = "ntu_session";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-function makeSession(email: string, role: string, name?: string) {
+function makeSession(email: string, role: string, name?: string, extra: Record<string, string> = {}, iat = Date.now()) {
+  const adminProof = role === "admin" ? createAdminSessionProof(email, iat) : undefined;
   return Buffer.from(
-    JSON.stringify({ email, role, name: name ?? "", iat: Date.now() })
+    JSON.stringify({
+      email,
+      role,
+      name: name ?? "",
+      ...extra,
+      ...(adminProof ? { adminProof } : {}),
+      iat,
+    })
   ).toString("base64");
 }
 
@@ -36,8 +46,25 @@ export async function POST(req: NextRequest) {
 
   // ── 1. Hardcoded admin check ──
   if (normalizedEmail === adminEmail && password === adminPassword) {
-    const cookie = makeSession(normalizedEmail, "admin", "Administrator");
+    const iat = Date.now();
+    const cookie = makeSession(normalizedEmail, "admin", "Administrator", {}, iat);
     return setCookieResponse({ ok: true, role: "admin" }, cookie);
+  }
+
+  try {
+    const head = findHeadByCredentials(normalizedEmail, password);
+    if (head) {
+      const iat = Date.now();
+      const cookie = makeSession(head.email, "head", head.name, {
+        headId: head.id,
+        sportId: head.sportId,
+        headProof: createHeadSessionProof(head, iat),
+      }, iat);
+      return setCookieResponse({ ok: true, role: "head" }, cookie);
+    }
+  } catch (err) {
+    console.error("Sports head credential check failed:", err);
+    return NextResponse.json({ error: "Could not verify account credentials." }, { status: 500 });
   }
 
   // ── 2. Check local umpires store (ensures generated umpire credentials always work immediately) ──

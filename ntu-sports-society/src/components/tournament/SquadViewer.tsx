@@ -5,7 +5,6 @@ import Link from "next/link";
 import { getClasses, getSports, getSquad } from "@/lib/data";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
-import { SampleTag } from "@/components/ui/SampleTag";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
@@ -63,7 +62,6 @@ export function SquadViewer({
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-10">
       {/* Header */}
       <div>
-        <SampleTag label="Sample data: squad rosters are placeholder entries" />
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
           Tournament Squads
         </h1>
@@ -142,7 +140,7 @@ export function SquadViewer({
                     Captain
                   </div>
                   <div className="mt-1 font-bold text-ink text-sm">
-                    {squad?.captain || "[Player name]"}
+                    {squad?.captain || "Not registered"}
                   </div>
                 </div>
 
@@ -151,7 +149,7 @@ export function SquadViewer({
                     Vice-Captain
                   </div>
                   <div className="mt-1 font-bold text-ink text-sm">
-                    {squad?.viceCaptain || "[Player name]"}
+                    {squad?.viceCaptain || "Not registered"}
                   </div>
                 </div>
 
@@ -160,7 +158,7 @@ export function SquadViewer({
                     Team Manager
                   </div>
                   <div className="mt-1 font-bold text-ink text-sm">
-                    {squad?.manager || "[Staff/Student]"}
+                    {squad?.manager || "Not registered"}
                   </div>
                 </div>
               </div>

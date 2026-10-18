@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { CommitteeMemberSchema as StoredCommitteeMemberSchema } from "@/lib/schemas";
 import {
   loadPortalContent,
   addRule,
@@ -21,6 +23,18 @@ import {
 } from "@/lib/content-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import { invalidateStoredSchedule, resetMatchProgressForLaunch } from "@/lib/match-store";
+import { getClassPool } from "@/lib/class-pool-store";
+import { syncTournamentFromConfig } from "@/lib/tournament-store";
+
+const CommitteeMemberInputSchema = StoredCommitteeMemberSchema.extend({
+  id: z.string().min(1).optional(),
+  name: z.string().trim().min(1).max(100),
+  role: z.string().trim().min(1).max(120),
+  image: z.string().trim().min(1).max(2048),
+  phone: z.string().trim().min(3).max(40).regex(/^[+()\d][\d\s()+-]{2,39}$/, "Enter a valid phone number."),
+  email: z.string().trim().email().max(254),
+  department: z.string().trim().max(120).optional(),
+});
 
 export async function GET() {
   try {
@@ -89,6 +103,7 @@ export async function POST(req: NextRequest) {
           invalidateStoredSchedule();
         }
         const updated = updateTournamentConfig(updates);
+        syncTournamentFromConfig(updated, getClassPool().map((entry) => entry.id));
         if (current.status !== "live" && updated.status === "live") {
           resetMatchProgressForLaunch();
         }
@@ -135,11 +150,32 @@ export async function POST(req: NextRequest) {
     // ── Committee ──
     if (section === "committee") {
       if (action === "create") {
-        const created = addCommitteeMember(data);
+        const parsed = CommitteeMemberInputSchema.omit({ id: true }).safeParse(data);
+        if (!parsed.success) {
+          return NextResponse.json(
+            { error: parsed.error.issues.map((issue) => issue.message).join(" ") },
+            { status: 400 }
+          );
+        }
+        const created = addCommitteeMember(parsed.data);
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
-        const updated = updateCommitteeMember(data.id, data);
+        const parsed = CommitteeMemberInputSchema.safeParse(data);
+        if (!parsed.success) {
+          return NextResponse.json(
+            { error: parsed.error.issues.map((issue) => issue.message).join(" ") },
+            { status: 400 }
+          );
+        }
+        const { id, ...updates } = parsed.data;
+        if (!id) {
+          return NextResponse.json({ error: "Committee member ID is required." }, { status: 400 });
+        }
+        const updated = updateCommitteeMember(id, updates);
+        if (!updated) {
+          return NextResponse.json({ error: "Committee member not found." }, { status: 404 });
+        }
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {

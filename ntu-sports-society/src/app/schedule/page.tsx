@@ -131,7 +131,7 @@ function ScheduleContent() {
   if (loadError) {
     return (
       <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h1 className="font-display text-4xl font-extrabold text-ink">Match schedule</h1>
+        <h1 className="font-display text-4xl font-extrabold text-ink">Tournament draw</h1>
         <p role="alert" className="mt-4 rounded-xl border border-line bg-surface p-5 text-sm text-muted">
           {loadError}
         </p>
@@ -143,14 +143,14 @@ function ScheduleContent() {
     return (
       <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
-          Match schedule
+          Tournament draw
         </h1>
         <Card className="mt-8 max-w-2xl p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-bold text-ink">Coming soon</h2>
+          <h2 className="font-display text-2xl font-bold text-ink">Draw not published yet</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {tournament?.status === "live"
               ? "The tournament is live, but the administrator has not published the fixtures yet."
-              : "The administrator will publish the tournament schedule here when the tournament goes live."}
+              : "The official fixture draw will appear here when the administrator makes the tournament live."}
           </p>
         </Card>
       </main>
@@ -162,7 +162,7 @@ function ScheduleContent() {
       {/* Page Header */}
       <div>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
-          Match schedule
+          Tournament draw & schedule
         </h1>
         <p className="mt-2 text-base text-muted max-w-2xl leading-relaxed">
           Official fixtures for {tournament.name}. Day {daysCount} is reserved exclusively for finals.

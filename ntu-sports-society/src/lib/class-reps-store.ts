@@ -6,24 +6,24 @@ import { ClassRep } from "./types";
 const REPS_PATH = path.join(process.cwd(), "src", "data", "class-reps-store.json");
 
 export function getClassReps(): ClassRep[] {
-  try {
-    if (fs.existsSync(REPS_PATH)) {
-      const raw = fs.readFileSync(REPS_PATH, "utf-8");
-      const data = JSON.parse(raw);
-      if (Array.isArray(data)) return data;
-    }
-  } catch (err) {
-    console.error("Error reading class-reps-store:", err);
+  if (!fs.existsSync(REPS_PATH)) return [];
+  const data: unknown = JSON.parse(fs.readFileSync(REPS_PATH, "utf-8"));
+  if (!Array.isArray(data)) {
+    throw new Error("Class representative store must contain a JSON array.");
   }
-  return [];
+  return data as ClassRep[];
 }
 
 export function saveClassReps(reps: ClassRep[]): void {
-  try {
-    fs.writeFileSync(REPS_PATH, JSON.stringify(reps, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Error saving class-reps-store:", err);
-  }
+  fs.writeFileSync(REPS_PATH, JSON.stringify(reps, null, 2), "utf-8");
+}
+
+export function deleteClassRepsForClasses(classIds: Set<string>): number {
+  const reps = getClassReps();
+  const remaining = reps.filter((rep) => !classIds.has(rep.classId));
+  const deleted = reps.length - remaining.length;
+  if (deleted > 0) saveClassReps(remaining);
+  return deleted;
 }
 
 export function generateRepCredentials(className: string): { email: string; password: string } {

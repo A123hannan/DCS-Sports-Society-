@@ -1,0 +1,232 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import type { Tournament } from "@/lib/types";
+import type { TournamentConfig } from "@/lib/content-store";
+
+const mocks = vi.hoisted(() => ({
+  tournaments: [] as Tournament[],
+  portalContent: { tournament: {} as TournamentConfig },
+  reps: [] as Array<{ id: string; classId: string }>,
+  getAllTournaments: vi.fn(),
+  getActiveTournament: vi.fn(),
+  getTournamentById: vi.fn(),
+  createTournament: vi.fn(),
+  updateTournament: vi.fn(),
+  deleteTournament: vi.fn(),
+  setTournamentStatus: vi.fn(),
+  syncTournamentFromConfig: vi.fn(),
+  loadPortalContent: vi.fn(),
+  updateTournamentConfig: vi.fn(),
+  resetTournamentConfig: vi.fn(),
+  getClassPool: vi.fn(),
+  deleteClassRepsForClasses: vi.fn(),
+  getClassReps: vi.fn(),
+  invalidateStoredSchedule: vi.fn(),
+  resetMatchProgressForLaunch: vi.fn(),
+  getScheduleFingerprint: vi.fn(),
+  isScheduleGenerated: vi.fn(),
+}));
+
+vi.mock("@/lib/tournament-store", () => ({
+  getAllTournaments: mocks.getAllTournaments,
+  getActiveTournament: mocks.getActiveTournament,
+  getTournamentById: mocks.getTournamentById,
+  createTournament: mocks.createTournament,
+  updateTournament: mocks.updateTournament,
+  deleteTournament: mocks.deleteTournament,
+  setTournamentStatus: mocks.setTournamentStatus,
+  getDefaultDayTimings: (days: number) => Array.from({ length: days }, (_, index) => ({
+    day: index + 1,
+    startMinutes: 540,
+    endMinutes: 980,
+  })),
+  hasTournamentStoreFile: () => true,
+  syncTournamentFromConfig: mocks.syncTournamentFromConfig,
+}));
+vi.mock("@/lib/content-store", () => ({
+  loadPortalContent: mocks.loadPortalContent,
+  resetTournamentConfig: mocks.resetTournamentConfig,
+  updateTournamentConfig: mocks.updateTournamentConfig,
+}));
+vi.mock("@/lib/class-pool-store", () => ({ getClassPool: mocks.getClassPool }));
+vi.mock("@/lib/class-reps-store", () => ({
+  deleteClassRepsForClasses: mocks.deleteClassRepsForClasses,
+  getClassReps: mocks.getClassReps,
+}));
+vi.mock("@/lib/match-store", () => ({
+  invalidateStoredSchedule: mocks.invalidateStoredSchedule,
+  resetMatchProgressForLaunch: mocks.resetMatchProgressForLaunch,
+}));
+vi.mock("@/lib/schedule-store", () => ({
+  getScheduleFingerprint: mocks.getScheduleFingerprint,
+  isScheduleGenerated: mocks.isScheduleGenerated,
+}));
+
+import { DELETE, POST, PUT } from "./route";
+
+function createTournament(
+  id: string,
+  status: Tournament["status"],
+  classes: string[]
+): Tournament {
+  return {
+    id,
+    name: `Tournament ${id}`,
+    session: "Fall 2026",
+    status,
+    days: 5,
+    startDate: "2026-10-20",
+    dayTimings: Array.from({ length: 5 }, (_, index) => ({
+      day: index + 1,
+      startMinutes: 540,
+      endMinutes: 980,
+    })),
+    sports: [],
+    classes,
+    createdAt: "2026-10-01T00:00:00.000Z",
+    updatedAt: "2026-10-01T00:00:00.000Z",
+  };
+}
+
+function jsonRequest(method: string, body: unknown) {
+  return new NextRequest("http://localhost/api/admin/tournament", {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("/api/admin/tournament CRUD", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.tournaments = [
+      createTournament("current", "registration", ["shared", "current-only"]),
+      createTournament("archived-draft", "draft", ["shared", "orphan"]),
+    ];
+    mocks.portalContent.tournament = {
+      id: "current",
+      name: "Tournament current",
+      session: "Fall 2026",
+      edition: "Sports Gala",
+      status: "upcoming",
+      startDate: "2026-10-20",
+      endDate: "2026-10-24",
+      days: 5,
+      dayStartTime: "09:00",
+      dayEndTime: "16:20",
+      dayTimings: Array.from({ length: 5 }, (_, index) => ({
+        day: index + 1,
+        startTime: "09:00",
+        endTime: "16:20",
+      })),
+      timing: "9:00 AM – 4:20 PM daily",
+      venue: "Main Ground",
+      description: "",
+      announcementNotice: "",
+      updatedAt: "2026-10-01T00:00:00.000Z",
+    };
+    mocks.getAllTournaments.mockImplementation(() => mocks.tournaments);
+    mocks.getActiveTournament.mockImplementation(
+      () => mocks.tournaments.find((item) => item.status === "live" || item.status === "registration") ?? null
+    );
+    mocks.getTournamentById.mockImplementation(
+      (id: string) => mocks.tournaments.find((item) => item.id === id) ?? null
+    );
+    mocks.createTournament.mockImplementation((data: Partial<Tournament>) => {
+      const created = createTournament(
+        data.id ?? "created",
+        data.status ?? "draft",
+        data.classes ?? []
+      );
+      Object.assign(created, data);
+      mocks.tournaments.push(created);
+      return created;
+    });
+    mocks.setTournamentStatus.mockImplementation((id: string, status: Tournament["status"]) => {
+      const item = mocks.tournaments.find((tournament) => tournament.id === id);
+      if (!item) return null;
+      for (const other of mocks.tournaments) {
+        if (other.id !== id && status === "registration") {
+          if (other.status === "live") other.status = "completed";
+          if (other.status === "registration") other.status = "draft";
+        }
+      }
+      item.status = status;
+      return item;
+    });
+    mocks.deleteTournament.mockImplementation((id: string) => {
+      const index = mocks.tournaments.findIndex((item) => item.id === id);
+      if (index < 0) return false;
+      mocks.tournaments.splice(index, 1);
+      return true;
+    });
+    mocks.updateTournamentConfig.mockImplementation((updates: Partial<TournamentConfig>) => {
+      mocks.portalContent.tournament = {
+        ...mocks.portalContent.tournament,
+        ...updates,
+      };
+      return mocks.portalContent.tournament;
+    });
+    mocks.loadPortalContent.mockImplementation(() => mocks.portalContent);
+    mocks.syncTournamentFromConfig.mockImplementation((config: TournamentConfig) => {
+      const item = mocks.tournaments.find((tournament) => tournament.id === config.id);
+      if (item) {
+        item.name = config.name;
+        item.status = config.status === "live" ? "live" : "registration";
+      }
+      return item;
+    });
+    mocks.getClassPool.mockReturnValue([{ id: "shared" }, { id: "current-only" }]);
+    mocks.deleteClassRepsForClasses.mockImplementation((classIds: Set<string>) =>
+      mocks.reps.filter((rep) => classIds.has(rep.classId)).length
+    );
+    mocks.getClassReps.mockReturnValue(mocks.reps);
+    mocks.isScheduleGenerated.mockReturnValue(false);
+  });
+
+  it("creates a draft tournament with the participating class pool", async () => {
+    const response = await POST(jsonRequest("POST", {
+      name: "Spring Sports Gala",
+      session: "Spring 2027",
+      startDate: "2027-03-01",
+      days: 4,
+    }));
+    const data = await response.json();
+
+    expect(response.status).toBe(201);
+    expect(data.tournament.name).toBe("Spring Sports Gala");
+    expect(data.tournament.status).toBe("draft");
+    expect(data.tournament.classes).toEqual(["shared", "current-only"]);
+  });
+
+  it("refuses to publish before a matching schedule has been generated", async () => {
+    const response = await PUT(jsonRequest("PUT", { id: "current", status: "live" }));
+    const data = await response.json();
+
+    expect(response.status).toBe(409);
+    expect(data.error).toMatch(/generate and validate/i);
+    expect(mocks.updateTournamentConfig).not.toHaveBeenCalled();
+  });
+
+  it("deletes only class reps whose participating class is not shared", async () => {
+    const response = await DELETE(jsonRequest("DELETE", { id: "archived-draft" }));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.success).toBe(true);
+    expect(mocks.deleteClassRepsForClasses).toHaveBeenCalledWith(new Set(["orphan"]));
+    expect(mocks.invalidateStoredSchedule).not.toHaveBeenCalled();
+    expect(mocks.tournaments.map((item) => item.id)).toEqual(["current"]);
+  });
+
+  it("clears the active schedule and selects a replacement when deleting current", async () => {
+    const response = await DELETE(jsonRequest("DELETE", { id: "current" }));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(mocks.invalidateStoredSchedule).toHaveBeenCalledOnce();
+    expect(mocks.setTournamentStatus).toHaveBeenCalledWith("archived-draft", "registration");
+    expect(data.config.id).toBe("archived-draft");
+    expect(data.config.status).toBe("upcoming");
+  });
+});

@@ -45,8 +45,8 @@
     "timing": "10:00 AM – 4:20 PM daily",
     "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
-    "announcementNotice": "Official schedule and fixtures are now live. All class representatives must report to grounds on time.",
-    "updatedAt": "2026-10-16T17:41:20.607Z"
+    "announcementNotice": "Tournament details and fixtures will be announced by the society.",
+    "updatedAt": "2026-10-18T10:44:41.951Z"
   },
   "rules": [],
   "announcements": [],
@@ -68,6 +68,26 @@
     "timings": "Monday – Friday: 9:00 AM – 5:00 PM",
     "aboutDescription": "Run by students of the Department of Computer Science, National Textile University, Faisalabad. Dedicated to promoting athletic excellence, fair play, healthy competition, and departmental unity across all academic cohorts."
   },
-  "gallery": [],
-  "champions": []
+  "gallery": [
+    {
+      "label": "Basketball Championship Celebration BSCS 23 A",
+      "sport": "basketball",
+      "color": "#1A6FBF",
+      "photoUrl": "/uploads/db262f15-49d2-4a08-90e8-6cb8ec19bf10.webp",
+      "id": "gal-1792317966754"
+    }
+  ],
+  "champions": [
+    {
+      "year": 2025,
+      "sportId": "basketball",
+      "gender": "male",
+      "championClassId": "BSCET-24",
+      "runnerUpClassId": "BSCS-23-A",
+      "scoreSummary": "Won by 4 points",
+      "photoUrl": "/uploads/a9ad0b95-d29f-4610-bcc9-659eb4dcfd40.jpg",
+      "id": "champ-1792322358669",
+      "updatedAt": "2026-10-18T11:19:18.669Z"
+    }
+  ]
 }

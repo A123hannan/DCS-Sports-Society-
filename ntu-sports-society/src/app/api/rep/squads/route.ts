@@ -4,6 +4,23 @@ import { getAllSquads, addOrUpdateSquad } from "@/lib/squad-store";
 import { getActiveTournament } from "@/lib/tournament-store";
 import { getClassPool } from "@/lib/class-pool-store";
 import { isScheduleGenerated } from "@/lib/schedule-store";
+import { getSports } from "@/lib/data";
+import { z } from "zod";
+
+const SquadInputSchema = z.object({
+  teamId: z.string().min(1).max(100),
+  sportId: z.string().min(1).max(100),
+  captain: z.string().trim().min(1).max(100),
+  captainPhone: z.string().trim().min(3).max(40).regex(/^[+()\d][\d\s()+-]{2,39}$/, "Enter a valid captain phone number."),
+  viceCaptain: z.string().trim().max(100).optional(),
+  viceCaptainPhone: z.string().trim().min(3).max(40).regex(/^[+()\d][\d\s()+-]{2,39}$/, "Enter a valid vice-captain phone number.").optional(),
+  manager: z.string().trim().max(100).optional(),
+  players: z.array(z.object({
+    name: z.string().trim().min(1).max(100),
+    rollNo: z.string().trim().min(1).max(50),
+    position: z.string().trim().max(100).optional(),
+  })).max(100),
+});
 
 function getSessionUser(req: NextRequest) {
   const raw = req.cookies.get("ntu_session")?.value;
@@ -77,14 +94,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { teamId, sportId, captain, viceCaptain, manager, players } = body;
-
-    if (!teamId || !sportId || !captain) {
+    const parsed = SquadInputSchema.safeParse(await req.json());
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Team, sport, and captain name are required" },
-        { status: 400 }
+        { error: parsed.error.issues.map((issue) => issue.message).join(" ") },
+        { status: 400 },
       );
+    }
+    const { teamId, sportId, captain, captainPhone, viceCaptain, viceCaptainPhone, manager, players } = parsed.data;
+    if (viceCaptain && !viceCaptainPhone) {
+      return NextResponse.json({ error: "A phone number is required when a vice captain is provided." }, { status: 400 });
+    }
+    if (!getSports().some((sport) => sport.id === sportId)) {
+      return NextResponse.json({ error: "Choose a supported sport." }, { status: 400 });
     }
 
     // Check lock
@@ -102,11 +124,17 @@ export async function POST(req: NextRequest) {
       if (!rep) {
         return NextResponse.json({ error: "Representative profile not found" }, { status: 404 });
       }
-      // Must match rep's classId
-      if (!teamId.startsWith(`${rep.classId}-`)) {
+      // Must match the representative's exact class team and assigned sport.
+      if (!["m", "f"].some((gender) => teamId === `${rep.classId}-${gender}`)) {
         return NextResponse.json(
           { error: "You can only manage squads for your assigned class" },
           { status: 403 }
+        );
+      }
+      if (rep.sportIds.length > 0 && !rep.sportIds.includes(sportId)) {
+        return NextResponse.json(
+          { error: "You can only manage sports assigned to your representative account." },
+          { status: 403 },
         );
       }
     } else if (session.role !== "admin") {
@@ -117,9 +145,11 @@ export async function POST(req: NextRequest) {
       teamId,
       sportId,
       captain,
+      captainPhone,
       viceCaptain,
+      viceCaptainPhone,
       manager,
-      players: Array.isArray(players) ? players : [],
+      players,
     });
 
     return NextResponse.json({ success: true, squad });

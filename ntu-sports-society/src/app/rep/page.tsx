@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Squad, SquadPlayer } from "@/lib/types";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 
 interface RepData {
   classId: string;
@@ -28,7 +29,9 @@ export default function ClassRepPage() {
 
   // Form states for active squad
   const [captain, setCaptain] = useState("");
+  const [captainPhone, setCaptainPhone] = useState("");
   const [viceCaptain, setViceCaptain] = useState("");
+  const [viceCaptainPhone, setViceCaptainPhone] = useState("");
   const [manager, setManager] = useState("");
   const [players, setPlayers] = useState<SquadPlayer[]>([]);
 
@@ -79,12 +82,16 @@ export default function ClassRepPage() {
     );
     if (found) {
       setCaptain(found.captain || "");
+      setCaptainPhone(found.captainPhone || "");
       setViceCaptain(found.viceCaptain || "");
+      setViceCaptainPhone(found.viceCaptainPhone || "");
       setManager(found.manager || "");
       setPlayers(found.players || []);
     } else {
       setCaptain("");
+      setCaptainPhone("");
       setViceCaptain("");
+      setViceCaptainPhone("");
       setManager("");
       setPlayers([]);
     }
@@ -128,6 +135,14 @@ export default function ClassRepPage() {
       setMessage({ text: "Please provide a Captain name before saving.", type: "error" });
       return;
     }
+    if (!captainPhone.trim()) {
+      setMessage({ text: "Please provide the Captain phone number before saving.", type: "error" });
+      return;
+    }
+    if (viceCaptain.trim() && !viceCaptainPhone.trim()) {
+      setMessage({ text: "Please provide the Vice Captain phone number.", type: "error" });
+      return;
+    }
 
     setSaving(true);
     setMessage(null);
@@ -142,7 +157,9 @@ export default function ClassRepPage() {
           teamId,
           sportId: selectedSport,
           captain: captain.trim(),
+          captainPhone: captainPhone.trim(),
           viceCaptain: viceCaptain.trim() || undefined,
+          viceCaptainPhone: viceCaptain.trim() ? viceCaptainPhone.trim() : undefined,
           manager: manager.trim() || undefined,
           players,
         }),
@@ -269,7 +286,7 @@ export default function ClassRepPage() {
       </div>
 
       {/* Squad Editor Grid */}
-      <div style={styles.grid}>
+      <div className="rep-squad-grid" style={styles.grid}>
         {/* Left Column: Team Leadership */}
         <div style={styles.card}>
           <h2 style={styles.cardTitle}>Team Leadership & Staff</h2>
@@ -286,6 +303,17 @@ export default function ClassRepPage() {
               style={styles.input}
             />
           </div>
+          <div style={styles.formGroup}>
+            <label style={styles.label}>Captain Phone Number *</label>
+            <input
+              type="tel"
+              placeholder="e.g. +92 300 1234567"
+              value={captainPhone}
+              disabled={data.isLocked}
+              onChange={(e) => setCaptainPhone(e.target.value)}
+              style={styles.input}
+            />
+          </div>
 
           <div style={styles.formGroup}>
             <label style={styles.label}>Vice Captain (Optional)</label>
@@ -295,6 +323,17 @@ export default function ClassRepPage() {
               value={viceCaptain}
               disabled={data.isLocked}
               onChange={(e) => setViceCaptain(e.target.value)}
+              style={styles.input}
+            />
+          </div>
+          <div style={styles.formGroup}>
+            <label style={styles.label}>Vice Captain Phone Number</label>
+            <input
+              type="tel"
+              placeholder="Required when a vice captain is named"
+              value={viceCaptainPhone}
+              disabled={data.isLocked}
+              onChange={(e) => setViceCaptainPhone(e.target.value)}
               style={styles.input}
             />
           </div>
@@ -336,7 +375,7 @@ export default function ClassRepPage() {
               <h3 style={{ fontSize: "0.95rem", fontWeight: 600, marginBottom: "0.75rem", color: "#1e293b" }}>
                 Add New Athlete
               </h3>
-              <div style={styles.addPlayerRow}>
+              <div className="rep-player-grid" style={styles.addPlayerRow}>
                 <input
                   type="text"
                   placeholder="Full Name *"
@@ -366,56 +405,59 @@ export default function ClassRepPage() {
           )}
 
           {/* Player Table */}
-          <div style={styles.tableWrap}>
-            <table style={styles.table}>
-              <thead>
-                <tr>
-                  <th style={styles.th}>#</th>
-                  <th style={styles.th}>Name</th>
-                  <th style={styles.th}>Roll No</th>
-                  <th style={styles.th}>Role / Position</th>
-                  {!data.isLocked && <th style={styles.th}>Action</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {players.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} style={styles.emptyTd}>
-                      No players added yet. Use the form above to add athletes.
-                    </td>
-                  </tr>
-                ) : (
-                  players.map((p, idx) => (
-                    <tr key={p.rollNo || idx} style={styles.tr}>
-                      <td style={styles.td}>{idx + 1}</td>
-                      <td style={styles.td}>
-                        <strong>{p.name}</strong>
-                        {p.name.toLowerCase() === captain.toLowerCase() && (
-                          <span style={styles.captainBadge}>Captain</span>
-                        )}
-                        {p.name.toLowerCase() === viceCaptain.toLowerCase() && (
-                          <span style={styles.vcBadge}>VC</span>
-                        )}
-                      </td>
-                      <td style={styles.td}><code style={styles.code}>{p.rollNo}</code></td>
-                      <td style={styles.td}>{p.position || "Athlete"}</td>
-                      {!data.isLocked && (
-                        <td style={styles.td}>
-                          <button
-                            onClick={() => handleRemovePlayer(p.rollNo)}
-                            style={styles.delBtn}
-                            title="Remove athlete"
-                          >
-                            ✕
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveTable
+            columns={[
+              {
+                header: "#",
+                cell: (_, index) => (
+                  <span className="font-semibold text-ink">{index + 1}</span>
+                ),
+              },
+              {
+                header: "Name",
+                cell: (player) => (
+                  <span className="min-w-0 break-words">
+                    <strong>{player.name}</strong>
+                    {player.name.toLowerCase() === captain.toLowerCase() && (
+                      <span style={styles.captainBadge}>Captain</span>
+                    )}
+                    {player.name.toLowerCase() === viceCaptain.toLowerCase() && (
+                      <span style={styles.vcBadge}>VC</span>
+                    )}
+                  </span>
+                ),
+              },
+              {
+                header: "Roll No",
+                cell: (player) => (
+                  <code className="break-all" style={styles.code}>{player.rollNo}</code>
+                ),
+              },
+              {
+                header: "Role / Position",
+                cell: (player) => player.position || "Athlete",
+              },
+              ...(!data.isLocked
+                ? [
+                    {
+                      header: "Action",
+                      cell: (player: SquadPlayer) => (
+                        <button
+                          onClick={() => handleRemovePlayer(player.rollNo)}
+                          style={styles.delBtn}
+                          title="Remove athlete"
+                        >
+                          Remove
+                        </button>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+            data={players}
+            keyExtractor={(player, index) => player.rollNo || String(index)}
+            emptyMessage="No players added yet. Use the form above to add athletes."
+          />
         </div>
       </div>
     </div>
@@ -468,6 +510,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   navLink: {
     display: "inline-flex",
+    minHeight: "44px",
     alignItems: "center",
     padding: "0.5rem 1rem",
     fontSize: "0.875rem",
@@ -479,6 +522,7 @@ const styles: Record<string, React.CSSProperties> = {
     textDecoration: "none",
   },
   logoutBtn: {
+    minHeight: "44px",
     padding: "0.5rem 1rem",
     fontSize: "0.875rem",
     fontWeight: 600,
@@ -540,6 +584,7 @@ const styles: Record<string, React.CSSProperties> = {
     gap: "0.5rem",
   },
   pill: {
+    minHeight: "44px",
     padding: "0.5rem 1rem",
     borderRadius: "0.5rem",
     border: "1px solid #cbd5e1",
@@ -550,6 +595,7 @@ const styles: Record<string, React.CSSProperties> = {
     cursor: "pointer",
   },
   pillActive: {
+    minHeight: "44px",
     padding: "0.5rem 1rem",
     borderRadius: "0.5rem",
     border: "1px solid #2563eb",
@@ -560,6 +606,7 @@ const styles: Record<string, React.CSSProperties> = {
     cursor: "pointer",
   },
   sportPill: {
+    minHeight: "44px",
     padding: "0.45rem 0.85rem",
     borderRadius: "0.5rem",
     border: "1px solid #e2e8f0",
@@ -570,6 +617,7 @@ const styles: Record<string, React.CSSProperties> = {
     cursor: "pointer",
   },
   sportPillActive: {
+    minHeight: "44px",
     padding: "0.45rem 0.85rem",
     borderRadius: "0.5rem",
     border: "1px solid #0f172a",
@@ -581,10 +629,10 @@ const styles: Record<string, React.CSSProperties> = {
   },
   grid: {
     display: "grid",
-    gridTemplateColumns: "1fr 2fr",
     gap: "1.5rem",
   },
   card: {
+    minWidth: 0,
     backgroundColor: "#ffffff",
     borderRadius: "0.75rem",
     padding: "1.5rem",
@@ -660,10 +708,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
   addPlayerRow: {
     display: "grid",
-    gridTemplateColumns: "1.5fr 1.5fr 1fr auto",
     gap: "0.5rem",
   },
   miniInput: {
+    minWidth: 0,
+    width: "100%",
+    boxSizing: "border-box",
     padding: "0.5rem 0.65rem",
     borderRadius: "0.375rem",
     border: "1px solid #cbd5e1",
@@ -671,6 +721,7 @@ const styles: Record<string, React.CSSProperties> = {
     outline: "none",
   },
   addBtn: {
+    minHeight: "44px",
     padding: "0.5rem 0.85rem",
     borderRadius: "0.375rem",
     backgroundColor: "#2563eb",
@@ -680,35 +731,6 @@ const styles: Record<string, React.CSSProperties> = {
     border: "none",
     cursor: "pointer",
     whiteSpace: "nowrap",
-  },
-  tableWrap: {
-    overflowX: "auto",
-  },
-  table: {
-    width: "100%",
-    borderCollapse: "collapse",
-    fontSize: "0.875rem",
-  },
-  th: {
-    textAlign: "left",
-    padding: "0.65rem 0.75rem",
-    backgroundColor: "#f1f5f9",
-    color: "#475569",
-    fontWeight: 600,
-    borderBottom: "1px solid #e2e8f0",
-  },
-  tr: {
-    borderBottom: "1px solid #f1f5f9",
-  },
-  td: {
-    padding: "0.65rem 0.75rem",
-    color: "#1e293b",
-    verticalAlign: "middle",
-  },
-  emptyTd: {
-    padding: "2rem",
-    textAlign: "center",
-    color: "#94a3b8",
   },
   code: {
     fontFamily: "monospace",
@@ -739,6 +761,7 @@ const styles: Record<string, React.CSSProperties> = {
     color: "#0369a1",
   },
   delBtn: {
+    minHeight: "44px",
     background: "none",
     border: "none",
     color: "#ef4444",

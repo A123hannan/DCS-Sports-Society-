@@ -32,7 +32,7 @@ export function ResponsiveTable<T>({
   }
 
   return (
-    <div className={`w-full overflow-x-auto ${className}`}>
+    <div className={`w-full min-w-0 max-w-full overflow-x-auto ${className}`}>
       <table className="responsive-table w-full border-collapse text-left text-sm">
         <thead className="border-b border-line bg-surface-alt font-display text-xs font-bold uppercase tracking-wider text-muted">
           <tr>

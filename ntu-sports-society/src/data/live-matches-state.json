@@ -1,43 +1,42 @@
 {
   "assignments": {},
-  "liveStates": {
-    "cricket-m-r1-m01": {
-      "status": "live",
-      "homeScore": 96,
-      "awayScore": 102,
-      "scoreNote": "Innings 1 Ended. Target set: 103 runs. Innings 2 begins!",
-      "updatedAt": "2026-10-14T18:59:01.329Z",
-      "currentOver": "0.2",
-      "balls": 2,
-      "wickets": 0,
-      "battingTeam": "home",
-      "recentEvents": [
-        "1 run (Over 0.2)",
-        "1 run (Over 0.1)",
-        "Match marked as SCHEDULED",
-        "Innings 1 Ended. Target set: 103 runs. Innings 2 begins!",
-        "Match marked as SCHEDULED",
-        "Match marked as LIVE",
-        "Match marked as LIVE",
-        "4 runs (Over 4.1)",
-        "4 runs (Over 4.0)",
-        "4 runs (Over 3.5)"
-      ]
+  "liveStates": {},
+  "scoreHistory": {},
+  "scoreAudit": [
+    {
+      "matchId": "*",
+      "action": "tournament_reset",
+      "timestamp": "2026-10-17T15:08:06.252Z"
     },
-    "cricket-m-r1-m02": {
-      "status": "scheduled",
-      "homeScore": 0,
-      "awayScore": 0,
-      "scoreNote": "",
-      "updatedAt": "2026-10-14T18:00:11.770Z",
-      "currentOver": "0.0",
-      "balls": 0,
-      "wickets": 0,
-      "battingTeam": "home",
-      "recentEvents": [
-        "Match marked as SCHEDULED",
-        "Match marked as LIVE"
-      ]
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-10-17T19:24:12.877Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-10-18T10:04:08.037Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-10-18T10:04:45.076Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-10-18T10:05:11.723Z"
+    },
+    {
+      "matchId": "*",
+      "action": "tournament_reset",
+      "timestamp": "2026-10-18T10:44:09.677Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-10-18T10:44:41.946Z"
     }
-  }
+  ]
 }

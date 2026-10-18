@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import squadsJson from "@/data/squads.json";
+import { getSquads } from "@/lib/data";
 import type { Squad, SquadPlayer } from "@/lib/types";
 
 const SQUADS_OVERRIDE_PATH = path.join(process.cwd(), "src", "data", "squads-override.json");
@@ -37,7 +37,7 @@ export function getAllSquads(): Squad[] {
   const squadMap = new Map<string, Squad>();
 
   // Base squads from squads.json
-  for (const s of squadsJson as Squad[]) {
+  for (const s of getSquads()) {
     const key = `${s.teamId}_${s.sportId}`;
     if (!deletedSet.has(key)) {
       squadMap.set(key, s);

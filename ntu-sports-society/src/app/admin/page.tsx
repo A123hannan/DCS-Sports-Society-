@@ -4,6 +4,9 @@ import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
+import { HeadManagement } from "@/components/admin/HeadManagement";
+import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
 
 interface EnrichedMatch {
   id: string;
@@ -70,6 +73,15 @@ interface TournamentConfig {
   updatedAt?: string;
 }
 
+interface TournamentListItem {
+  id: string;
+  name: string;
+  session: string;
+  status: "draft" | "registration" | "live" | "completed";
+  startDate: string;
+  days: number;
+}
+
 interface TournamentRule {
   id: string;
   category: "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
@@ -95,6 +107,7 @@ interface StoredCommitteeMember {
   image: string;
   department?: string;
   email?: string;
+  phone?: string;
 }
 
 interface ContactDetails {
@@ -117,7 +130,9 @@ interface Squad {
   teamId: string;
   sportId: string;
   captain: string;
+  captainPhone?: string;
   viceCaptain?: string;
+  viceCaptainPhone?: string;
   manager?: string;
   players: SquadPlayer[];
 }
@@ -196,9 +211,13 @@ export default function AdminDashboard() {
   const [champions, setChampions] = useState<StoredChampion[]>([]);
   const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [editingChampion, setEditingChampion] = useState<Partial<StoredChampion> | null>(null);
+  const [championPhoto, setChampionPhoto] = useState<File | null>(null);
   const [isChampionModalOpen, setIsChampionModalOpen] = useState(false);
   const [editingGalleryItem, setEditingGalleryItem] = useState<Partial<GalleryItem> | null>(null);
+  const [galleryPhoto, setGalleryPhoto] = useState<File | null>(null);
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
+  const [committeePhoto, setCommitteePhoto] = useState<File | null>(null);
+  const [savingContentPhoto, setSavingContentPhoto] = useState(false);
 
   // Class Pool & Class Reps State
   const [classPool, setClassPool] = useState<ClassPoolEntry[]>([]);
@@ -219,6 +238,7 @@ export default function AdminDashboard() {
   const [generatedRepCredentials, setGeneratedRepCredentials] = useState<{ name: string; email: string; password: string; classId: string } | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [adminLoadError, setAdminLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selectedSport, setSelectedSport] = useState("all");
   const [selectedDay, setSelectedDay] = useState("all");
@@ -245,6 +265,12 @@ export default function AdminDashboard() {
     announcementNotice: "Official schedule and fixtures will be published live once inaugurated by the Admin.",
   });
   const [savingTournament, setSavingTournament] = useState(false);
+  const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
+  const [showCreateTournament, setShowCreateTournament] = useState(false);
+  const [newTournamentName, setNewTournamentName] = useState("");
+  const [newTournamentSession, setNewTournamentSession] = useState("");
+  const [newTournamentStartDate, setNewTournamentStartDate] = useState("");
+  const [newTournamentDays, setNewTournamentDays] = useState(5);
 
   type TabType =
     | "tournament"
@@ -252,6 +278,7 @@ export default function AdminDashboard() {
     | "reps"
     | "matches"
     | "umpires"
+    | "heads"
     | "rules"
     | "announcements"
     | "committee"
@@ -282,6 +309,11 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (res.ok && data.ok) {
         setTournament(data.tournament);
+        const tournamentsRes = await fetch("/api/admin/tournament?all=true");
+        if (tournamentsRes.ok) {
+          const tournamentsData = await tournamentsRes.json();
+          setTournaments(tournamentsData.tournaments || []);
+        }
         setSuccessToast(
           data.scheduleInvalidated
             ? "Tournament settings saved. Regenerate the schedule before publishing."
@@ -300,6 +332,101 @@ export default function AdminDashboard() {
       return false;
     } finally {
       setSavingTournament(false);
+    }
+  };
+
+  const handleCreateTournament = async () => {
+    try {
+      const res = await fetch("/api/admin/tournament", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newTournamentName,
+          session: newTournamentSession,
+          startDate: newTournamentStartDate,
+          days: newTournamentDays,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Failed to create tournament.");
+        return;
+      }
+      setNewTournamentName("");
+      setNewTournamentSession("");
+      setNewTournamentStartDate("");
+      setNewTournamentDays(5);
+      setShowCreateTournament(false);
+      setSuccessToast("Tournament draft created. Make it current to configure and publish it.");
+      const tournamentsRes = await fetch("/api/admin/tournament?all=true");
+      if (tournamentsRes.ok) {
+        const tournamentsData = await tournamentsRes.json();
+        setTournaments(tournamentsData.tournaments || []);
+      }
+    } catch {
+      alert("Could not create the tournament. Please try again.");
+    }
+  };
+
+  const handleMakeTournamentCurrent = async (id: string) => {
+    try {
+      const res = await fetch("/api/admin/tournament", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, activate: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Could not make the tournament current.");
+        return;
+      }
+      setTournament(data.config);
+      setMatches([]);
+      setSuccessToast("Tournament is now current. Generate and validate its schedule before launching it live.");
+      const tournamentsRes = await fetch("/api/admin/tournament?all=true");
+      if (tournamentsRes.ok) {
+        const tournamentsData = await tournamentsRes.json();
+        setTournaments(tournamentsData.tournaments || []);
+      }
+    } catch {
+      alert("Could not switch the current tournament. Please try again.");
+    }
+  };
+
+  const handleDeleteTournament = async (item: TournamentListItem) => {
+    const confirmed = window.confirm(
+      `Permanently delete "${item.name}"? This removes its schedule, scores, assignments, and class representative accounts not shared with another tournament. Shared class and squad records and general portal content are preserved. This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch("/api/admin/tournament", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Could not delete the tournament.");
+        return;
+      }
+      if (data.config) setTournament(data.config);
+      setMatches([]);
+      setSuccessToast(
+        `Tournament deleted. ${data.deletedRepresentatives || 0} unshared class representative account(s) removed.`
+      );
+      const tournamentsRes = await fetch("/api/admin/tournament?all=true");
+      if (tournamentsRes.ok) {
+        const tournamentsData = await tournamentsRes.json();
+        setTournaments(tournamentsData.tournaments || []);
+      }
+      const repsRes = await fetch("/api/admin/reps");
+      if (repsRes.ok) {
+        const repsData = await repsRes.json();
+        setClassReps(repsData.reps || []);
+      }
+    } catch {
+      alert("Could not delete the tournament. Please try again.");
     }
   };
 
@@ -364,59 +491,61 @@ export default function AdminDashboard() {
   // Load all admin data
   const loadData = async () => {
     try {
-      // 1. Matches & Umpires (admin sees all fixtures before the tournament is live)
-      const [matchesRes, umpiresRes] = await Promise.all([
+      const [
+        matchesRes,
+        umpiresRes,
+        contentRes,
+        tournamentsRes,
+        poolRes,
+        repsRes,
+        squadsRes,
+      ] = await Promise.all([
         fetch("/api/admin/matches?all=true"),
         fetch("/api/admin/umpires"),
-      ]);
-      if (matchesRes.ok) {
-        const d = await matchesRes.json();
-        setMatches(d.matches || []);
-      }
-      if (umpiresRes.ok) {
-        const d = await umpiresRes.json();
-        setUmpires(d.umpires || []);
-      }
-
-      // 2. Portal Content (Rules, Announcements, Committee, Contact)
-      const contentRes = await fetch("/api/admin/content");
-      if (contentRes.ok) {
-        const cd = await contentRes.json();
-        if (cd.data) {
-          setRules(cd.data.rules || []);
-          setAnnouncements(cd.data.announcements || []);
-          setCommittee(cd.data.committee || []);
-          if (cd.data.contact) setContact(cd.data.contact);
-          if (cd.data.tournament) setTournament(cd.data.tournament);
-          if (cd.data.champions) setChampions(cd.data.champions);
-          if (cd.data.gallery) setGallery(cd.data.gallery);
-        }
-      }
-
-      // 3. Class Pool & Class Reps
-      const [poolRes, repsRes] = await Promise.all([
+        fetch("/api/admin/content"),
+        fetch("/api/admin/tournament?all=true"),
         fetch("/api/admin/classes"),
         fetch("/api/admin/reps"),
+        fetch("/api/admin/squads"),
       ]);
-      if (poolRes.ok) {
-        const pd = await poolRes.json();
-        setClassPool(pd.classes || []);
-      }
-      if (repsRes.ok) {
-        const rd = await repsRes.json();
-        setClassReps(rd.reps || []);
+      const responses = [
+        matchesRes,
+        umpiresRes,
+        contentRes,
+        tournamentsRes,
+        poolRes,
+        repsRes,
+        squadsRes,
+      ];
+      const failedResponse = responses.find((response) => !response.ok);
+      if (failedResponse) {
+        const result = await failedResponse.json();
+        throw new Error(result.error || `Admin data request failed (${failedResponse.status}).`);
       }
 
-      // 4. Squads & Classes
-      const squadsRes = await fetch("/api/admin/squads");
-      if (squadsRes.ok) {
-        const sd = await squadsRes.json();
-        setSquads(sd.squads || []);
-        if (sd.classes) setClassesList(sd.classes);
-        if (sd.sports) setSportsListArray(sd.sports);
+      const [matchesData, umpiresData, contentData, tournamentsData, poolData, repsData, squadsData] =
+        await Promise.all(responses.map((response) => response.json()));
+      setMatches(matchesData.matches || []);
+      setUmpires(umpiresData.umpires || []);
+      if (contentData.data) {
+        setRules(contentData.data.rules || []);
+        setAnnouncements(contentData.data.announcements || []);
+        setCommittee(contentData.data.committee || []);
+        if (contentData.data.contact) setContact(contentData.data.contact);
+        if (contentData.data.tournament) setTournament(contentData.data.tournament);
+        if (contentData.data.champions) setChampions(contentData.data.champions);
+        if (contentData.data.gallery) setGallery(contentData.data.gallery);
       }
+      setTournaments(tournamentsData.tournaments || []);
+      setClassPool(poolData.classes || []);
+      setClassReps(repsData.reps || []);
+      setSquads(squadsData.squads || []);
+      if (squadsData.classes) setClassesList(squadsData.classes);
+      if (squadsData.sports) setSportsListArray(squadsData.sports);
+      setAdminLoadError(null);
     } catch (err) {
       console.error("Failed to load admin data:", err);
+      setAdminLoadError(err instanceof Error ? err.message : "Failed to load admin data.");
     } finally {
       setLoading(false);
     }
@@ -575,6 +704,17 @@ export default function AdminDashboard() {
   };
 
   // ── Content CRUD Helpers ──
+  const uploadAdminImage = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.set("file", file);
+    const response = await fetch("/api/admin/media", { method: "POST", body: formData });
+    const result = await response.json();
+    if (!response.ok || typeof result.url !== "string") {
+      throw new Error(result.error || "Could not upload the selected image.");
+    }
+    return result.url;
+  };
+
   const handleSaveRule = async () => {
     if (!editingRule?.title || !editingRule?.content) return;
     const isNew = !editingRule.id;
@@ -662,27 +802,38 @@ export default function AdminDashboard() {
 
   const handleSaveMember = async () => {
     if (!editingMember?.name || !editingMember?.role) return;
+    if (!editingMember.email?.trim() || !editingMember.phone?.trim()) {
+      alert("Add a contact email and phone number for this committee member.");
+      return;
+    }
     const isNew = !editingMember.id;
 
-    const res = await fetch("/api/admin/content", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        section: "committee",
-        action: isNew ? "create" : "update",
-        data: {
-          ...editingMember,
-          image: editingMember.image || "/Images/DCS Sports society Logo.jpg",
-        },
-      }),
-    });
-
-    if (res.ok) {
+    setSavingContentPhoto(true);
+    try {
+      const image = committeePhoto
+        ? await uploadAdminImage(committeePhoto)
+        : editingMember.image || "/Images/DCS Sports society Logo.jpg";
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section: "committee",
+          action: isNew ? "create" : "update",
+          data: { ...editingMember, image },
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || "Failed to save committee member.");
       setSuccessToast(`Committee member ${isNew ? "added" : "updated"}!`);
       setTimeout(() => setSuccessToast(null), 3000);
       setIsMemberModalOpen(false);
       setEditingMember(null);
+      setCommitteePhoto(null);
       await loadData();
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Error saving committee member.");
+    } finally {
+      setSavingContentPhoto(false);
     }
   };
 
@@ -727,7 +878,11 @@ export default function AdminDashboard() {
       return;
     }
     const isNew = !editingChampion.id;
+    setSavingContentPhoto(true);
     try {
+      const photoUrl = championPhoto
+        ? await uploadAdminImage(championPhoto)
+        : editingChampion.photoUrl;
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -738,6 +893,7 @@ export default function AdminDashboard() {
             ...editingChampion,
             year: Number(editingChampion.year) || 2025,
             gender: editingChampion.gender || "male",
+            photoUrl,
           },
         }),
       });
@@ -746,12 +902,16 @@ export default function AdminDashboard() {
         setTimeout(() => setSuccessToast(null), 3000);
         setIsChampionModalOpen(false);
         setEditingChampion(null);
+        setChampionPhoto(null);
         await loadData();
       } else {
-        alert("Failed to save champion record.");
+        const result = await res.json();
+        alert(result.error || "Failed to save champion record.");
       }
-    } catch {
-      alert("Error saving champion record.");
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Error saving champion record.");
+    } finally {
+      setSavingContentPhoto(false);
     }
   };
 
@@ -783,7 +943,15 @@ export default function AdminDashboard() {
       alert("Please provide a moment label.");
       return;
     }
+    if (!galleryPhoto && !editingGalleryItem.photoUrl) {
+      alert("Please choose a photo for this gallery moment.");
+      return;
+    }
+    setSavingContentPhoto(true);
     try {
+      const photoUrl = galleryPhoto
+        ? await uploadAdminImage(galleryPhoto)
+        : editingGalleryItem.photoUrl;
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -794,6 +962,7 @@ export default function AdminDashboard() {
             label: editingGalleryItem.label,
             sport: editingGalleryItem.sport || "cricket",
             color: editingGalleryItem.color || "#1A6FBF",
+            photoUrl,
           },
         }),
       });
@@ -802,10 +971,16 @@ export default function AdminDashboard() {
         setTimeout(() => setSuccessToast(null), 3000);
         setIsGalleryModalOpen(false);
         setEditingGalleryItem(null);
+        setGalleryPhoto(null);
         await loadData();
+      } else {
+        const result = await res.json();
+        alert(result.error || "Failed to save gallery moment.");
       }
-    } catch {
-      alert("Error saving gallery item.");
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Error saving gallery item.");
+    } finally {
+      setSavingContentPhoto(false);
     }
   };
 
@@ -953,6 +1128,16 @@ export default function AdminDashboard() {
     }
   };
 
+  const copyTextToClipboard = async (text: string, successMessage: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setSuccessToast(successMessage);
+      setTimeout(() => setSuccessToast(null), 3000);
+    } catch {
+      alert("Could not copy to the clipboard. Check browser clipboard permissions and try again.");
+    }
+  };
+
   // ── Squads Actions ──
   const currentSelectedTeamId = `${selectedSquadClass}-${selectedSquadGender === "male" ? "m" : "f"}`;
   const activeSquad = useMemo(() => {
@@ -1062,11 +1247,11 @@ export default function AdminDashboard() {
   }
 
       return (
-        <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
+        <div className="admin-dashboard min-h-screen w-full min-w-0 overflow-x-clip bg-slate-950 text-slate-100 pb-20">
           {/* Top Banner / Hero Header */}
           <div className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
                 <Image
                   src="/Images/DCS Sports society Logo.jpg"
                   alt="DCS Sports Society"
@@ -1074,10 +1259,10 @@ export default function AdminDashboard() {
                   height={44}
                   className="rounded-xl object-cover ring-2 ring-amber-400/40"
                 />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-black text-white tracking-tight">DCS Sports Gala</h1>
-                    <span className="px-2.5 py-0.5 text-xs font-black rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                <div className="min-w-0">
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <h1 className="text-lg font-black tracking-tight text-white sm:text-xl">DCS Sports Gala</h1>
+                    <span className="rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300 sm:text-xs">
                       ADMIN COMMAND CENTER
                     </span>
                   </div>
@@ -1085,7 +1270,7 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
                 <Link
                   href="/scorer"
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all flex items-center gap-1.5"
@@ -1103,8 +1288,13 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+          <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
             {/* Toast */}
+            {adminLoadError && (
+              <p role="alert" className="mb-6 rounded-xl border border-red-800 bg-red-950/60 p-4 text-sm text-red-200">
+                Admin data could not be fully loaded: {adminLoadError}
+              </p>
+            )}
             {successToast && (
               <div className="mb-6 p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-sm flex items-center justify-between shadow-2xl">
                 <div className="flex items-center gap-2">
@@ -1370,10 +1560,10 @@ export default function AdminDashboard() {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="flex gap-2 overflow-x-auto border-b border-slate-800 mb-6 pb-2 scrollbar-thin">
+            <div className="mb-6 flex min-w-0 flex-wrap gap-2 border-b border-slate-800 pb-3">
               <button
                 onClick={() => setActiveTab("tournament")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "tournament"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "tournament"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1382,7 +1572,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("classes")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "classes"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "classes"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1391,7 +1581,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("reps")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "reps"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "reps"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1400,7 +1590,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("matches")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "matches"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "matches"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1409,7 +1599,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("umpires")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "umpires"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "umpires"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1417,8 +1607,17 @@ export default function AdminDashboard() {
                 Umpires & Scorers ({umpires.length})
               </button>
               <button
+                onClick={() => setActiveTab("heads")}
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "heads"
+                    ? "bg-amber-400 text-slate-950 shadow-md"
+                    : "bg-slate-900 text-slate-400 hover:text-white"
+                  }`}
+              >
+                Sports Heads
+              </button>
+              <button
                 onClick={() => setActiveTab("rules")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "rules"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "rules"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1427,7 +1626,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("announcements")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "announcements"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "announcements"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1436,7 +1635,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("committee")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "committee"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "committee"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1445,7 +1644,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("contact")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "contact"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "contact"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1454,7 +1653,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("squads")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "squads"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "squads"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1463,7 +1662,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("champions")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "champions"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "champions"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1472,7 +1671,7 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab("gallery")}
-                className={`px-4 py-2 font-bold text-xs uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${activeTab === "gallery"
+                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "gallery"
                     ? "bg-amber-400 text-slate-950 shadow-md"
                     : "bg-slate-900 text-slate-400 hover:text-white"
                   }`}
@@ -1484,6 +1683,124 @@ export default function AdminDashboard() {
             {/* ── TAB 0: TOURNAMENT LIFE CYCLE & CONFIGURATION ── */}
             {activeTab === "tournament" && (
               <div className="space-y-6">
+                <section className="rounded-3xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+                  <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <h3 className="text-lg font-bold text-white">Tournament Management</h3>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Create drafts, switch the current tournament, or permanently remove a tournament and its unshared operations.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNewTournamentStartDate(tournament.startDate);
+                        setNewTournamentName("");
+                        setNewTournamentSession("");
+                        setShowCreateTournament((visible) => !visible);
+                      }}
+                      className="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+                    >
+                      {showCreateTournament ? "Cancel" : "+ Create Tournament"}
+                    </button>
+                  </div>
+
+                  {showCreateTournament && (
+                    <div className="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-700 bg-slate-950/70 p-4 sm:grid-cols-2 lg:grid-cols-5">
+                      <label className="text-xs text-slate-300">
+                        Tournament name
+                        <input
+                          required
+                          value={newTournamentName}
+                          onChange={(event) => setNewTournamentName(event.target.value)}
+                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                          placeholder="e.g. Spring Sports Gala"
+                        />
+                      </label>
+                      <label className="text-xs text-slate-300">
+                        Session
+                        <input
+                          value={newTournamentSession}
+                          onChange={(event) => setNewTournamentSession(event.target.value)}
+                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                          placeholder="e.g. Spring 2027"
+                        />
+                      </label>
+                      <label className="text-xs text-slate-300">
+                        Start date
+                        <input
+                          type="date"
+                          required
+                          value={newTournamentStartDate}
+                          onChange={(event) => setNewTournamentStartDate(event.target.value)}
+                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                        />
+                      </label>
+                      <label className="text-xs text-slate-300">
+                        Event days
+                        <input
+                          type="number"
+                          min={2}
+                          max={30}
+                          required
+                          value={newTournamentDays}
+                          onChange={(event) => setNewTournamentDays(Number(event.target.value))}
+                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={!newTournamentName.trim() || !newTournamentStartDate}
+                        onClick={handleCreateTournament}
+                        className="self-end rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Save Draft
+                      </button>
+                    </div>
+                  )}
+
+                  {tournaments.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">
+                      No tournaments found.
+                    </p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {tournaments.map((item) => (
+                        <li
+                          key={item.id}
+                          className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-bold text-white">{item.name}</p>
+                            <p className="mt-0.5 text-xs text-slate-400">
+                              {item.session} · {item.startDate} · {item.days} days · {item.status}
+                              {item.id === tournament.id ? " · CURRENT" : ""}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 gap-2">
+                            {item.id !== tournament.id && item.status !== "completed" && (
+                              <button
+                                type="button"
+                                onClick={() => handleMakeTournamentCurrent(item.id)}
+                                className="rounded-lg border border-sky-500/40 px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/10"
+                              >
+                                Make Current
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteTournament(item)}
+                              className="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-bold text-red-300 hover:bg-red-500/10"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
                 <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
                     <div>
@@ -1986,25 +2303,30 @@ export default function AdminDashboard() {
                                   ))}
                                 </div>
                               </td>
-                              <td className="py-3.5 px-4 text-right">
-                                <button
-                                  onClick={() => {
-                                    const text = `Representative: ${rep.name}\nClass: ${rep.classId.toUpperCase()}\nEmail: ${rep.email}\nPassword: ${rep.password}\nLogin URL: http://localhost:3000/auth/login`;
-                                    navigator.clipboard.writeText(text);
-                                    alert(`Login details for ${rep.name} copied to clipboard!`);
-                                  }}
-                                  className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-lg mr-2"
-                                  title="Copy login info"
-                                >
-                                  📋 Copy
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteClassRep(rep.id, rep.name)}
-                                  className="px-2.5 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs font-medium rounded-lg"
-                                  title="Revoke account"
-                                >
-                                  Revoke
-                                </button>
+                              <td className="min-w-[190px] py-3.5 px-4 text-right">
+                                <div className="flex min-w-max items-center justify-end gap-2 whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const text = `Representative: ${rep.name}\nClass: ${rep.classId.toUpperCase()}\nEmail: ${rep.email}\nPassword: ${rep.password}\nLogin URL: ${window.location.origin}/auth/login`;
+                                      void copyTextToClipboard(text, `Login details for ${rep.name} copied.`);
+                                    }}
+                                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 text-xs font-bold text-sky-200 transition hover:border-sky-300/60 hover:bg-sky-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                                    title="Copy representative login details"
+                                  >
+                                    <span aria-hidden="true">▣</span>
+                                    Copy details
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteClassRep(rep.id, rep.name)}
+                                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-red-400/25 bg-red-500/10 px-3 text-xs font-bold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                                    title="Revoke representative account"
+                                  >
+                                    <span aria-hidden="true">⊖</span>
+                                    Revoke
+                                  </button>
+                                </div>
                               </td>
                             </tr>
                           ))
@@ -2389,6 +2711,8 @@ export default function AdminDashboard() {
             )}
 
             {/* ── TAB 3: TOURNAMENT RULES & REGULATIONS ── */}
+            {activeTab === "heads" && <HeadManagement />}
+
             {activeTab === "rules" && (
               <div className="space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
@@ -2521,6 +2845,7 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => {
+                      setCommitteePhoto(null);
                       setEditingMember({ name: "", role: "", image: "", department: "Department of Computer Science" });
                       setIsMemberModalOpen(true);
                     }}
@@ -2554,21 +2879,25 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
                   {committee.map((m) => (
                     <div key={m.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex items-center gap-4">
-                      <div className="w-16 h-16 rounded-2xl overflow-hidden bg-slate-950 relative flex-shrink-0 border border-slate-700">
-                        <Image
+                      <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-950 relative flex-shrink-0 border border-slate-700">
+                        <PhotoLightbox
                           src={m.image || "/Images/DCS Sports society Logo.jpg"}
-                          alt={m.name}
-                          fill
-                          className="object-cover"
+                          alt={`${m.name} photo`}
+                          className="absolute inset-0 h-full w-full"
+                          imageClassName="object-contain"
+                          sizes="80px"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-bold text-white text-sm truncate">{m.name}</h4>
                         <p className="text-xs text-amber-300 font-semibold truncate">{m.role}</p>
                         <p className="text-[11px] text-slate-400 truncate mt-0.5">{m.department || "DCS NTU"}</p>
+                        {m.email && <p className="mt-1 truncate text-[11px] text-slate-400">{m.email}</p>}
+                        {m.phone && <p className="truncate text-[11px] text-slate-400">{m.phone}</p>}
                         <div className="mt-2 flex items-center gap-2">
                           <button
                             onClick={() => {
+                              setCommitteePhoto(null);
                               setEditingMember(m);
                               setIsMemberModalOpen(true);
                             }}
@@ -2773,7 +3102,9 @@ export default function AdminDashboard() {
                         </h3>
                         <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-300">
                           <span>Captain: <strong className="text-amber-300">{activeSquad.captain}</strong></span>
+                          {activeSquad.captainPhone && <span>Captain phone: <strong className="text-slate-200">{activeSquad.captainPhone}</strong></span>}
                           {activeSquad.viceCaptain && <span>Vice-Captain: <strong className="text-slate-200">{activeSquad.viceCaptain}</strong></span>}
+                          {activeSquad.viceCaptainPhone && <span>Vice-Captain phone: <strong className="text-slate-200">{activeSquad.viceCaptainPhone}</strong></span>}
                           {activeSquad.manager && <span>Manager: <strong className="text-slate-200">{activeSquad.manager}</strong></span>}
                         </div>
                       </div>
@@ -2864,6 +3195,7 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => {
+                      setChampionPhoto(null);
                       setEditingChampion({
                         year: 2025,
                         sportId: "cricket",
@@ -2892,13 +3224,14 @@ export default function AdminDashboard() {
                           <th className="py-3 px-4">Champion Class</th>
                           <th className="py-3 px-4">Runner-Up Class</th>
                           <th className="py-3 px-4">Final Match Summary</th>
+                          <th className="py-3 px-4">Photo</th>
                           <th className="py-3 px-4 text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800/60">
                         {champions.length === 0 ? (
                           <tr>
-                            <td colSpan={7} className="p-8 text-center text-slate-500 italic">
+                            <td colSpan={8} className="p-8 text-center text-slate-500 italic">
                               No champion records stored. Click &quot;Add Champion Record&quot; to inaugurate the Hall of Fame.
                             </td>
                           </tr>
@@ -2915,10 +3248,16 @@ export default function AdminDashboard() {
                               <td className="py-3 px-4 font-black text-emerald-400 uppercase">{c.championClassId}</td>
                               <td className="py-3 px-4 font-semibold text-slate-300 uppercase">{c.runnerUpClassId || "–"}</td>
                               <td className="py-3 px-4 text-xs text-slate-400 max-w-xs truncate">{c.scoreSummary || "Official Winner"}</td>
+                              <td className="py-3 px-4">
+                                {c.photoUrl ? (
+                                  <PhotoLightbox src={c.photoUrl} alt={`${c.championClassId} champion photo`} className="relative h-12 w-16 overflow-hidden rounded-md border border-slate-700 bg-slate-950" imageClassName="object-contain" sizes="64px" />
+                                ) : <span className="text-xs text-slate-500">No photo</span>}
+                              </td>
                               <td className="py-3 px-4 text-right">
                                 <div className="flex items-center justify-end gap-2">
                                   <button
                                     onClick={() => {
+                                      setChampionPhoto(null);
                                       setEditingChampion(c);
                                       setIsChampionModalOpen(true);
                                     }}
@@ -2956,6 +3295,7 @@ export default function AdminDashboard() {
                   </div>
                   <button
                     onClick={() => {
+                      setGalleryPhoto(null);
                       setEditingGalleryItem({
                         label: "Cricket Championship Final Celebration",
                         sport: "cricket",
@@ -2974,10 +3314,15 @@ export default function AdminDashboard() {
                   {gallery.map((g) => (
                     <div key={g.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-3">
                       <div
-                        className="h-32 rounded-xl flex items-center justify-center font-bold text-slate-900 text-center p-3 text-sm shadow-inner"
-                        style={{ backgroundColor: g.color || "#38bdf8" }}
+                        className="relative h-36 overflow-hidden rounded-xl border border-slate-700 bg-slate-950"
                       >
-                        📸 {g.label}
+                        {g.photoUrl ? (
+                          <PhotoLightbox src={g.photoUrl} alt={g.label} className="absolute inset-0 h-full w-full" imageClassName="object-contain" sizes="(max-width: 640px) 100vw, 25vw" />
+                        ) : (
+                          <div className="flex h-full items-center justify-center p-3 text-center text-sm font-bold text-slate-400" style={{ backgroundColor: g.color || "#1A6FBF" }}>
+                            {g.label}
+                          </div>
+                        )}
                       </div>
                       <div>
                         <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400 block mb-1">
@@ -3098,20 +3443,29 @@ export default function AdminDashboard() {
                       className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                     />
                   </div>
+                  <ImageUploadField
+                    label="Champion / Final Photo"
+                    value={editingChampion.photoUrl}
+                    onFileChange={setChampionPhoto}
+                  />
                 </div>
 
                 <div className="flex items-center justify-end gap-3 mt-6">
                   <button
-                    onClick={() => setIsChampionModalOpen(false)}
+                    onClick={() => {
+                      setIsChampionModalOpen(false);
+                      setChampionPhoto(null);
+                    }}
                     className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveChampion}
+                    disabled={savingContentPhoto}
                     className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
                   >
-                    Save Champion Record
+                    {savingContentPhoto ? "Uploading & Saving..." : "Save Champion Record"}
                   </button>
                 </div>
               </div>
@@ -3159,6 +3513,12 @@ export default function AdminDashboard() {
                     </select>
                   </div>
 
+                  <ImageUploadField
+                    label="Moment Photo *"
+                    value={editingGalleryItem.photoUrl}
+                    onFileChange={setGalleryPhoto}
+                  />
+
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
                       Accent Card Color
@@ -3174,16 +3534,20 @@ export default function AdminDashboard() {
 
                 <div className="flex items-center justify-end gap-3 mt-6">
                   <button
-                    onClick={() => setIsGalleryModalOpen(false)}
+                    onClick={() => {
+                      setIsGalleryModalOpen(false);
+                      setGalleryPhoto(null);
+                    }}
                     className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveGalleryItem}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
+                    disabled={savingContentPhoto}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Save Moment
+                    {savingContentPhoto ? "Uploading & Saving..." : "Save Moment"}
                   </button>
                 </div>
               </div>
@@ -3552,30 +3916,56 @@ export default function AdminDashboard() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Photo / Image URL
+                      Contact Email
                     </label>
                     <input
-                      type="text"
-                      placeholder="e.g. /Images/Team/President.jpg"
-                      value={editingMember.image || ""}
-                      onChange={(e) => setEditingMember({ ...editingMember, image: e.target.value })}
+                      type="email"
+                      placeholder="member@ntu.edu.pk"
+                      value={editingMember.email || ""}
+                      onChange={(e) => setEditingMember({ ...editingMember, email: e.target.value })}
+                      required
                       className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                     />
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                      Contact Phone
+                    </label>
+                    <input
+                      type="tel"
+                      placeholder="+92 300 0000000"
+                      value={editingMember.phone || ""}
+                      onChange={(e) => setEditingMember({ ...editingMember, phone: e.target.value })}
+                      required
+                      pattern="[+()0-9][0-9\s()+-]{2,39}"
+                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+
+                  <ImageUploadField
+                    label="Committee Member Photo"
+                    value={editingMember.image}
+                    onFileChange={setCommitteePhoto}
+                  />
                 </div>
 
                 <div className="flex items-center justify-end gap-3 mt-6">
                   <button
-                    onClick={() => setIsMemberModalOpen(false)}
+                    onClick={() => {
+                      setIsMemberModalOpen(false);
+                      setCommitteePhoto(null);
+                    }}
                     className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveMember}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
+                    disabled={savingContentPhoto}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Save Member
+                    {savingContentPhoto ? "Uploading & Saving..." : "Save Member"}
                   </button>
                 </div>
               </div>

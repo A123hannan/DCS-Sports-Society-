@@ -6,11 +6,10 @@ import {
   getVenues,
   getSettings,
   getMatches,
-  getChampions,
-  getCommittee,
-  getAnnouncements,
+  getSquads,
   validateAllData,
 } from "../data";
+import { getAnnouncements, getChampions, getCommittee } from "../portal-data";
 import { SchoolClassSchema } from "../schemas";
 
 describe("Phase 1 Data Layer", () => {
@@ -52,6 +51,15 @@ describe("Phase 1 Data Layer", () => {
     const matches = getMatches();
     expect(matches).toHaveLength(360);
     expect(matches.every((m) => m.id && m.sportId)).toBe(true);
+  });
+
+  it("does not expose placeholder squad rosters as registered teams", () => {
+    const squads = getSquads();
+    expect(squads.every((squad) => !squad._sample)).toBe(true);
+    expect(squads.every((squad) => !squad.captain.includes("[Player name"))).toBe(true);
+    expect(squads.every((squad) => squad.players.every((player) =>
+      !player.name.includes("[Player name") && !player.rollNo.includes("[Roll no.")
+    ))).toBe(true);
   });
 
   it("loads valid settings with 5 tournament days", () => {

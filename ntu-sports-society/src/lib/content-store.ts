@@ -14,6 +14,8 @@ export interface StoredChampion {
   championClassId: string;
   runnerUpClassId?: string;
   notes?: string;
+  scoreSummary?: string;
+  photoUrl?: string;
   updatedAt: string;
 }
 
@@ -61,6 +63,7 @@ export interface GalleryItem {
   label: string;
   sport: string;
   color: string;
+  photoUrl?: string;
   imageUrl?: string;
 }
 
@@ -263,6 +266,7 @@ function getDefaultData(): PortalContentData {
     label: g.label && !g.label.includes("[") ? g.label : `DCS Championship Moment ${i + 1}`,
     sport: g.sport || "cricket",
     color: g.color || "#1A6FBF",
+    photoUrl: g.photoUrl || g.imageUrl || undefined,
   }));
 
   const defaultTournament: TournamentConfig = {
@@ -296,6 +300,8 @@ function getDefaultData(): PortalContentData {
     championClassId: String(c.championClassId || ""),
     runnerUpClassId: c.runnerUpClassId ? String(c.runnerUpClassId) : undefined,
     notes: c.notes ? String(c.notes) : undefined,
+    scoreSummary: c.scoreSummary ? String(c.scoreSummary) : undefined,
+    photoUrl: c.photoUrl ? String(c.photoUrl) : undefined,
     updatedAt: new Date().toISOString(),
   }));
 
@@ -317,6 +323,13 @@ export function loadPortalContent(): PortalContentData {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.rules && parsed.announcements && parsed.committee) {
         let changed = false;
+        if (Array.isArray(parsed.committee)) {
+          parsed.committee = parsed.committee.map((member: StoredCommitteeMember, index: number) => {
+            if (member.id) return member;
+            changed = true;
+            return { ...member, id: `committee-legacy-${index + 1}` };
+          });
+        }
         const defaults = getDefaultData().tournament;
         if (!parsed.tournament) {
           parsed.tournament = defaults;
@@ -406,11 +419,7 @@ export function loadPortalContent(): PortalContentData {
 }
 
 export function savePortalContent(data: PortalContentData) {
-  try {
-    fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Error writing portal content store:", err);
-  }
+  fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
 }
 
 // ── Rules CRUD ──
@@ -624,6 +633,14 @@ export function updateTournamentConfig(updates: Partial<TournamentConfig>): Tour
   };
   savePortalContent(store);
   return store.tournament;
+}
+
+export function resetTournamentConfig(): TournamentConfig {
+  const store = loadPortalContent();
+  const tournament = getDefaultData().tournament;
+  store.tournament = tournament;
+  savePortalContent(store);
+  return tournament;
 }
 
 // ── Champions & Hall of Fame CRUD ──

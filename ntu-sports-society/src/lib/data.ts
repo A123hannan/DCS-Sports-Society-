@@ -5,11 +5,11 @@ import sportsJson from "@/data/sports.json";
 import venuesJson from "@/data/venues.json";
 import settingsJson from "@/data/settings.json";
 import scheduleJson from "@/data/schedule.generated.json";
-import championsJson from "@/data/champions.json";
-import committeeJson from "@/data/committee.json";
-import announcementsJson from "@/data/announcements.json";
-import galleryJson from "@/data/gallery.json";
 import squadsJson from "@/data/squads.json";
+import championsJson from "@/data/champions.json";
+import announcementsJson from "@/data/announcements.json";
+import committeeJson from "@/data/committee.json";
+import galleryJson from "@/data/gallery.json";
 
 import {
   SchoolClassSchema,
@@ -19,9 +19,6 @@ import {
   SettingsSchema,
   MatchSchema,
   SquadSchema,
-  ChampionRecordSchema,
-  AnnouncementSchema,
-  CommitteeMemberSchema,
 } from "./schemas";
 
 import type {
@@ -32,29 +29,7 @@ import type {
   Settings,
   Match,
   Squad,
-  ChampionRecord,
-  Announcement,
-  CommitteeMember,
 } from "./types";
-
-export interface TournamentRule {
-  id: string;
-  category: "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
-  sportId?: string;
-  title: string;
-  content: string;
-  updatedAt?: string;
-}
-
-export interface ContactDetails {
-  email: string;
-  instagram: string;
-  whatsapp: string;
-  phone: string;
-  office: string;
-  timings: string;
-  aboutDescription: string;
-}
 
 function validateData<T extends z.ZodTypeAny>(
   schema: T,
@@ -96,44 +71,22 @@ export function getMatches(): Match[] {
 }
 
 export function getSquads(): Squad[] {
-  return validateData(z.array(SquadSchema), squadsJson, "squads.json");
+  const squads = validateData(z.array(SquadSchema), squadsJson, "squads.json");
+  return squads.filter((squad) => {
+    if (squad._sample) return false;
+    const values = [
+      squad.captain,
+      squad.viceCaptain ?? "",
+      squad.manager ?? "",
+      ...squad.players.flatMap((player) => [player.name, player.rollNo]),
+    ];
+    return !values.some((value) => /\[(?:player|roll\s*no\.?)/i.test(value));
+  });
 }
 
 export function getSquad(teamId: string, sportId: string): Squad | null {
   const all = getSquads();
   return all.find((s) => s.teamId === teamId && s.sportId === sportId) || null;
-}
-
-export function getChampions(): ChampionRecord[] {
-  return validateData(z.array(ChampionRecordSchema), championsJson, "champions.json");
-}
-
-export function getAnnouncements(): Announcement[] {
-  return validateData(z.array(AnnouncementSchema), announcementsJson, "announcements.json");
-}
-
-export function getCommittee(): CommitteeMember[] {
-  return validateData(z.array(CommitteeMemberSchema), committeeJson, "committee.json");
-}
-
-export function getGallery(): Array<{ id: string; label: string; sport: string; color: string }> {
-  return galleryJson;
-}
-
-export function getPortalRules(): TournamentRule[] {
-  return [];
-}
-
-export function getContactDetails(): ContactDetails {
-  return {
-    email: "sports.society@dcs.ntu.edu.pk",
-    instagram: "@ntu_dcs_sports",
-    whatsapp: "+92 300 8654321",
-    phone: "+92 41 9230081 Ext. 142",
-    office: "DCS Sports Society Desk, Room 204, Department of Computer Science, National Textile University, Faisalabad.",
-    timings: "Monday – Friday: 9:00 AM – 5:00 PM",
-    aboutDescription: "Run by students of the Department of Computer Science, National Textile University, Faisalabad.",
-  };
 }
 
 export function validateAllData(): { valid: boolean; summary: Record<string, number> } {
@@ -144,11 +97,6 @@ export function validateAllData(): { valid: boolean; summary: Record<string, num
   const settings = getSettings();
   const matches = getMatches();
   const squads = getSquads();
-  const champions = getChampions();
-  const announcements = getAnnouncements();
-  const committee = getCommittee();
-  const gallery = getGallery();
-
   return {
     valid: true,
     summary: {
@@ -158,10 +106,10 @@ export function validateAllData(): { valid: boolean; summary: Record<string, num
       venues: venues.length,
       matches: matches.length,
       squads: squads.length,
-      champions: champions.length,
-      announcements: announcements.length,
-      committee: committee.length,
-      gallery: gallery.length,
+      champions: championsJson.length,
+      announcements: announcementsJson.length,
+      committee: committeeJson.length,
+      gallery: galleryJson.length,
       days: settings.days,
     },
   };

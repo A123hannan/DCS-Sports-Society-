@@ -1,13 +1,18 @@
-"use client";
-
 import React from "react";
-import { getCommittee } from "@/lib/data";
+import { getCommittee, getContactDetails } from "@/lib/portal-data";
+import { getPublicHeads } from "@/lib/heads-store";
+import { getSports } from "@/lib/data";
 import { Card } from "@/components/ui/Card";
-import { SampleTag } from "@/components/ui/SampleTag";
-import { Button } from "@/components/ui/Button";
+import { AboutLeadership } from "@/components/layout/AboutLeadership";
+import AboutContactForm from "./AboutContactForm";
+
+export const dynamic = "force-dynamic";
 
 export default function AboutPage() {
   const committee = getCommittee();
+  const heads = getPublicHeads();
+  const sportsById = Object.fromEntries(getSports().map((sport) => [sport.id, sport.name]));
+  const contact = getContactDetails();
 
   const pillars = [
     {
@@ -59,10 +64,7 @@ export default function AboutPage() {
             Sport brings the department together.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted">
-            The NTU Sports Society is organized and run by students of the Department
-            of Computer Science, National Textile University, Faisalabad. We organize
-            inter-class tournaments that foster athletic excellence, camaraderie, and
-            campus spirit.
+            {contact.aboutDescription}
           </p>
         </div>
       </section>
@@ -83,50 +85,11 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Committee Section */}
-      <section id="committee" className="bg-primary-soft/50 py-12 border-y border-line/60">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-                Executive Committee
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                Student leadership coordinating the 2026 sports gala.
-              </p>
-            </div>
-            <SampleTag label="Sample roster" />
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {committee.map((member, idx) => {
-              const initials = member.name
-                .split(" ")
-                .map((n) => n[0])
-                .join("")
-                .substring(0, 2)
-                .toUpperCase();
-
-              return (
-                <Card key={idx} className="p-6 text-center">
-                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-white shadow-sm">
-                    {initials || "AB"}
-                  </div>
-                  <h3 className="font-display text-base font-bold text-ink">
-                    {member.name}
-                  </h3>
-                  <div className="mt-1 text-xs font-semibold text-primary">
-                    {member.role}
-                  </div>
-                  <div className="mt-3 text-[11px] text-muted">
-                    Dept. of Computer Science
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <AboutLeadership
+        committee={committee}
+        heads={heads}
+        sportsById={sportsById}
+      />
 
       {/* FAQ Accordion */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -209,64 +172,7 @@ export default function AboutPage() {
           {/* Form Card */}
           <div className="lg:col-span-7">
             <Card className="p-6">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  alert("Thank you! Your message has been received.");
-                }}
-                className="space-y-4"
-              >
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5"
-                  >
-                    Your Name
-                  </label>
-                  <input
-                    id="contact-name"
-                    type="text"
-                    required
-                    placeholder="e.g. Ahmad Khan"
-                    className="w-full rounded-xl border border-line bg-surface-alt px-4 py-2.5 text-sm text-ink transition-all focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-class"
-                    className="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5"
-                  >
-                    Class / Roll Number
-                  </label>
-                  <input
-                    id="contact-class"
-                    type="text"
-                    placeholder="e.g. BSCS-3A (Optional)"
-                    className="w-full rounded-xl border border-line bg-surface-alt px-4 py-2.5 text-sm text-ink transition-all focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-msg"
-                    className="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-msg"
-                    rows={4}
-                    required
-                    placeholder="How can the Sports Society assist your team?"
-                    className="w-full rounded-xl border border-line bg-surface-alt px-4 py-2.5 text-sm text-ink transition-all focus:border-primary focus:bg-surface focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
-
-                <Button type="submit" variant="primary" className="w-full sm:w-auto">
-                  Send Message
-                </Button>
-              </form>
+              <AboutContactForm />
             </Card>
           </div>
         </div>

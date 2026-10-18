@@ -46,24 +46,20 @@ export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
 }
 
 export function getAllTournaments(): Tournament[] {
-  try {
-    if (fs.existsSync(TOURNAMENTS_PATH)) {
-      const raw = fs.readFileSync(TOURNAMENTS_PATH, "utf-8");
-      const data = JSON.parse(raw);
-      if (Array.isArray(data)) return data;
-    }
-  } catch (err) {
-    console.error("Error reading tournaments-store:", err);
+  if (!fs.existsSync(TOURNAMENTS_PATH)) return [];
+  const data: unknown = JSON.parse(fs.readFileSync(TOURNAMENTS_PATH, "utf-8"));
+  if (!Array.isArray(data)) {
+    throw new Error("Tournament store must contain a JSON array.");
   }
-  return [];
+  return data as Tournament[];
+}
+
+export function hasTournamentStoreFile(): boolean {
+  return fs.existsSync(TOURNAMENTS_PATH);
 }
 
 export function saveAllTournaments(tournaments: Tournament[]): void {
-  try {
-    fs.writeFileSync(TOURNAMENTS_PATH, JSON.stringify(tournaments, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Error saving tournaments-store:", err);
-  }
+  fs.writeFileSync(TOURNAMENTS_PATH, JSON.stringify(tournaments, null, 2), "utf-8");
 }
 
 export function getActiveTournament(): Tournament | null {
@@ -89,21 +85,30 @@ export function getTournamentById(id: string): Tournament | null {
 export function createTournament(data: Partial<Tournament>): Tournament {
   const list = getAllTournaments();
   const id = data.id || `tourn-${Date.now()}`;
+  if (list.some((tournament) => tournament.id === id)) {
+    throw new Error(`Tournament ${id} already exists.`);
+  }
   const days = data.days || 5;
 
   const newTourn: Tournament = {
     id,
     name: data.name || "DCS Annual Sports Gala",
     session: data.session || "Fall 2026",
-    status: (data.status as TournamentStatus) || "draft",
+    edition: data.edition,
+    status: data.status ?? "draft",
     days,
     startDate: data.startDate || new Date().toISOString().split("T")[0],
+    dayStartTime: data.dayStartTime,
+    dayEndTime: data.dayEndTime,
+    venue: data.venue,
+    description: data.description,
     dayTimings: data.dayTimings && data.dayTimings.length > 0 ? data.dayTimings : getDefaultDayTimings(days),
     sports: data.sports && data.sports.length > 0 ? data.sports : getDefaultSportsConfig(),
     classes: data.classes || [],
     announcementText: data.announcementText || "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    endDate: data.endDate,
   };
 
   list.push(newTourn);
@@ -139,11 +144,22 @@ export function setTournamentStatus(id: string, status: TournamentStatus): Tourn
   const idx = list.findIndex((t) => t.id === id);
   if (idx === -1) return null;
 
-  // If going live, set any other live tournament to completed or registration
-  if (status === "live") {
+  if (!["draft", "registration", "live", "completed"].includes(status)) {
+    throw new Error(`Invalid tournament status: ${status}`);
+  }
+
+  // Keep a single current tournament so public pages and the schedule agree.
+  if (status === "live" || status === "completed") {
     list.forEach((t) => {
-      if (t.id !== id && t.status === "live") {
+      if (t.id !== id && (t.status === "live" || t.status === "registration")) {
         t.status = "completed";
+      }
+    });
+  } else if (status === "registration") {
+    list.forEach((t) => {
+      if (t.id !== id) {
+        if (t.status === "live") t.status = "completed";
+        if (t.status === "registration") t.status = "draft";
       }
     });
   }
@@ -152,4 +168,68 @@ export function setTournamentStatus(id: string, status: TournamentStatus): Tourn
   list[idx].updatedAt = new Date().toISOString();
   saveAllTournaments(list);
   return list[idx];
+}
+
+export function syncTournamentFromConfig(
+  config: {
+    id: string;
+    name: string;
+    session: string;
+    edition?: string;
+    status: "upcoming" | "live" | "completed";
+    startDate: string;
+    endDate: string;
+    days: number;
+    dayStartTime: string;
+    dayEndTime: string;
+    dayTimings: Array<{ day: number; startTime: string; endTime: string }>;
+    venue: string;
+    description: string;
+    announcementNotice: string;
+  },
+  classIds: string[]
+): Tournament {
+  const existing = getTournamentById(config.id);
+  const toMinutes = (time: string) => {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+  };
+  const currentStatus: TournamentStatus =
+    config.status === "live"
+      ? "live"
+      : config.status === "completed"
+        ? "completed"
+        : "registration";
+  const details: Partial<Tournament> = {
+    id: config.id,
+    name: config.name,
+    session: config.session,
+    edition: config.edition,
+    status: currentStatus,
+    startDate: config.startDate,
+    endDate: config.endDate,
+    days: config.days,
+    dayStartTime: config.dayStartTime,
+    dayEndTime: config.dayEndTime,
+    dayTimings: config.dayTimings.map((timing) => ({
+      day: timing.day,
+      startMinutes: toMinutes(timing.startTime),
+      endMinutes: toMinutes(timing.endTime),
+    })),
+    venue: config.venue,
+    description: config.description,
+    announcementText: config.announcementNotice,
+    sports: existing?.sports ?? getDefaultSportsConfig(),
+    classes: existing?.classes.length ? existing.classes : classIds,
+    createdAt: existing?.createdAt ?? new Date().toISOString(),
+  };
+  const synced = existing
+    ? updateTournament(config.id, details)
+    : createTournament(details);
+  if (!synced) {
+    throw new Error(`Could not synchronize tournament ${config.id}.`);
+  }
+  return currentStatus === "registration" || currentStatus === "live"
+    ? setTournamentStatus(config.id, currentStatus) ?? synced
+    : synced;
 }

@@ -64,7 +64,9 @@ export interface Squad {
   teamId: string;
   sportId: string;
   captain: string;
+  captainPhone?: string;
   viceCaptain?: string;
+  viceCaptainPhone?: string;
   manager?: string;
   players: SquadPlayer[];
   _sample?: boolean;
@@ -76,6 +78,8 @@ export interface ChampionRecord {
   gender: Gender;
   championClassId: string;
   runnerUpClassId?: string;
+  scoreSummary?: string;
+  photoUrl?: string;
   _sample?: boolean;
 }
 
@@ -87,10 +91,14 @@ export interface Announcement {
 }
 
 export interface CommitteeMember {
+  id: string;
   name: string;
   role: string;
   photo?: string;
   image?: string;
+  department?: string;
+  email?: string;
+  phone?: string;
 }
 
 export interface Blackout {
@@ -140,7 +148,22 @@ export interface AuditLogEntry {
   timestamp: string;
 }
 
-export type UserRole = "visitor" | "class_rep" | "team_rep" | "scorer" | "admin" | "superadmin";
+export type UserRole = "visitor" | "class_rep" | "team_rep" | "scorer" | "head" | "admin" | "superadmin";
+
+export interface StoredHead {
+  id: string;
+  name: string;
+  sportId: string;
+  designation: string;
+  image: string;
+  phone: string;
+  contactEmail: string;
+  email: string;
+  password: string;
+  createdAt: string;
+}
+
+export type PublicHead = Omit<StoredHead, "password" | "email">;
 
 export interface UserProfile {
   id: string;
@@ -175,9 +198,14 @@ export interface Tournament {
   id: string;
   name: string;           // e.g. "DCS Sports Gala 2026"
   session: string;        // e.g. "Fall 2026"
+  edition?: string;
   status: TournamentStatus;
   days: number;           // number of event days (default 5)
   startDate: string;      // ISO date string
+  dayStartTime?: string;
+  dayEndTime?: string;
+  venue?: string;
+  description?: string;
   dayTimings: DayTiming[];
   restSameSport?: number;
   restCrossSport?: number;
@@ -185,6 +213,7 @@ export interface Tournament {
   sports: TournamentSport[];
   classes: string[];      // class IDs from pool
   announcementText?: string;
+  endDate?: string;
   createdAt: string;
   updatedAt: string;
 }

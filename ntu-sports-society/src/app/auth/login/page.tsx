@@ -40,6 +40,8 @@ function LoginForm() {
       router.push("/scorer");
     } else if (data.role === "class_rep") {
       router.push("/rep");
+    } else if (data.role === "head") {
+      router.push("/head");
     } else {
       router.push(from === "/auth/login" ? "/" : from);
     }

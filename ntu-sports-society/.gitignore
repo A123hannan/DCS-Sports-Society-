@@ -9,7 +9,10 @@
 
 # next.js
 /.next/
+/.next-dev/
+/.next-production/
 /out/
+/public/uploads/*
 
 # production
 /build

@@ -1,11 +1,14 @@
 import React from "react";
-import { getChampions, getClasses } from "@/lib/data";
+import { getClasses } from "@/lib/data";
+import { getChampions } from "@/lib/portal-data";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
-import { SampleTag } from "@/components/ui/SampleTag";
 import { Medal } from "@/components/ui/Medal";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
+
+export const dynamic = "force-dynamic";
 
 export default function ChampionsPage() {
   const champions = getChampions();
@@ -23,12 +26,18 @@ export default function ChampionsPage() {
     (a, b) => b - a
   );
 
-  const getWinnerFor = (year: number, sportId: string, gender: "male" | "female") => {
+  const getWinnerFor = (
+    year: number,
+    sportId: string,
+    gender: "male" | "female"
+  ) => {
     const rec = champions.find(
       (c) => c.year === year && c.sportId === sportId && c.gender === gender
     );
     if (!rec) return "–";
-    return classMap.get(rec.championClassId) || rec.championClassId.toUpperCase();
+    return (
+      classMap.get(rec.championClassId) || rec.championClassId.toUpperCase()
+    );
   };
 
   const menTableData = years.map((yr) => ({
@@ -51,7 +60,10 @@ export default function ChampionsPage() {
     tabletennis: getWinnerFor(yr, "tabletennis", "female"),
   }));
 
-  const titlesByTeam = new Map<string, { classId: string; gender: "male" | "female"; count: number }>();
+  const titlesByTeam = new Map<
+    string,
+    { classId: string; gender: "male" | "female"; count: number }
+  >();
   for (const champion of champions) {
     const key = `${champion.gender}:${champion.championClassId}`;
     const current = titlesByTeam.get(key);
@@ -76,12 +88,12 @@ export default function ChampionsPage() {
       {/* Header */}
       <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <SampleTag label="Sample data" />
           <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
             Hall of Fame
           </h1>
           <p className="mt-3 text-base text-muted sm:text-lg">
-            Verified championship records for the men&apos;s and women&apos;s tournaments.
+            Verified championship records for the men&apos;s and women&apos;s
+            tournaments.
           </p>
         </div>
       </section>
@@ -90,7 +102,9 @@ export default function ChampionsPage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
         <div>
           <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-            {latestYear ? `Defending champions · ${latestYear}` : "Defending champions"}
+            {latestYear
+              ? `Defending champions · ${latestYear}`
+              : "Defending champions"}
           </h2>
           {champions.length === 0 && (
             <p className="mt-3 text-sm text-muted">
@@ -106,12 +120,23 @@ export default function ChampionsPage() {
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {menLatest.map((c) => {
-              const champName = classMap.get(c.championClassId) || c.championClassId.toUpperCase();
+              const champName =
+                classMap.get(c.championClassId) ||
+                c.championClassId.toUpperCase();
               const runnerName = c.runnerUpClassId
-                ? classMap.get(c.runnerUpClassId) || c.runnerUpClassId.toUpperCase()
+                ? classMap.get(c.runnerUpClassId) ||
+                  c.runnerUpClassId.toUpperCase()
                 : null;
               return (
                 <Card key={`men-${c.sportId}`} className="p-4">
+                  {c.photoUrl && (
+                    <PhotoLightbox
+                      src={c.photoUrl}
+                      alt={`${champName} ${c.sportId} champions`}
+                      className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-surface-alt"
+                      imageClassName="object-cover"
+                    />
+                  )}
                   <div className="flex items-center justify-between">
                     <SportBadge sportId={c.sportId} size="sm" />
                     <Medal rank={1} size="sm" />
@@ -123,6 +148,9 @@ export default function ChampionsPage() {
                     <div className="text-xs text-muted mt-1">
                       Runner-up: {runnerName}
                     </div>
+                  )}
+                  {c.scoreSummary && (
+                    <p className="mt-2 text-xs text-muted">{c.scoreSummary}</p>
                   )}
                 </Card>
               );
@@ -140,12 +168,23 @@ export default function ChampionsPage() {
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {womenLatest.map((c) => {
-              const champName = classMap.get(c.championClassId) || c.championClassId.toUpperCase();
+              const champName =
+                classMap.get(c.championClassId) ||
+                c.championClassId.toUpperCase();
               const runnerName = c.runnerUpClassId
-                ? classMap.get(c.runnerUpClassId) || c.runnerUpClassId.toUpperCase()
+                ? classMap.get(c.runnerUpClassId) ||
+                  c.runnerUpClassId.toUpperCase()
                 : null;
               return (
                 <Card key={`women-${c.sportId}`} className="p-4">
+                  {c.photoUrl && (
+                    <PhotoLightbox
+                      src={c.photoUrl}
+                      alt={`${champName} ${c.sportId} champions`}
+                      className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-surface-alt"
+                      imageClassName="object-contain"
+                    />
+                  )}
                   <div className="flex items-center justify-between">
                     <SportBadge sportId={c.sportId} size="sm" />
                     <Medal rank={1} size="sm" />
@@ -157,6 +196,9 @@ export default function ChampionsPage() {
                     <div className="text-xs text-muted mt-1">
                       Runner-up: {runnerName}
                     </div>
+                  )}
+                  {c.scoreSummary && (
+                    <p className="mt-2 text-xs text-muted">{c.scoreSummary}</p>
                   )}
                 </Card>
               );
@@ -227,31 +269,38 @@ export default function ChampionsPage() {
               Most Titles Leaderboard
             </h3>
             <Card className="p-4 space-y-3">
-                  {mostTitles.length === 0 ? (
-                    <p className="text-sm text-muted">
-                      The leaderboard will appear when verified results are available.
-                    </p>
-                  ) : mostTitles.map((item) => (
-                <div
-                  key={item.team}
-                  className="flex items-center justify-between border-b border-surface-alt pb-3 last:border-b-0 last:pb-0"
-                >
-                  <div className="flex items-center gap-3">
-                    <Medal rank={item.rank} size="sm" label={String(item.rank)} />
-                    <div>
-                      <span className="font-display font-bold text-ink text-sm">
-                        {item.team}
-                      </span>
-                      <div className="mt-0.5">
-                        <GenderTag gender={item.gender} size="sm" />
+              {mostTitles.length === 0 ? (
+                <p className="text-sm text-muted">
+                  The leaderboard will appear when verified results are
+                  available.
+                </p>
+              ) : (
+                mostTitles.map((item) => (
+                  <div
+                    key={item.team}
+                    className="flex items-center justify-between border-b border-surface-alt pb-3 last:border-b-0 last:pb-0"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Medal
+                        rank={item.rank}
+                        size="sm"
+                        label={String(item.rank)}
+                      />
+                      <div>
+                        <span className="font-display font-bold text-ink text-sm">
+                          {item.team}
+                        </span>
+                        <div className="mt-0.5">
+                          <GenderTag gender={item.gender} size="sm" />
+                        </div>
                       </div>
                     </div>
+                    <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
+                      {item.count} titles
+                    </span>
                   </div>
-                  <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
-                    {item.count} titles
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </Card>
           </div>
         </div>
