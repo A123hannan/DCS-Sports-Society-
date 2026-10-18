@@ -104,6 +104,35 @@ export function SquadViewer({
             </Chip>
           </div>
         </div>
+
+        {/* Team / Class Selection Dropdown */}
+        <div className="border-t border-surface-alt pt-4">
+          <label
+            htmlFor="class-select"
+            className="block text-xs font-bold uppercase tracking-wider text-muted mb-2"
+          >
+            Select Team / Class
+          </label>
+          <div className="relative max-w-xs sm:max-w-sm">
+            <select
+              id="class-select"
+              value={classId}
+              onChange={(e) => setClassId(e.target.value)}
+              className="w-full appearance-none rounded-xl border border-line bg-surface-alt px-4 py-2.5 pr-10 text-sm font-bold text-ink shadow-2xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all cursor-pointer"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id} className="text-ink font-medium">
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-muted">
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Main Squad Grid & Aside */}
@@ -260,29 +289,6 @@ export function SquadViewer({
                     </button>
                   </div>
                 ))}
-            </div>
-          </Card>
-
-          {/* Browse by Class Chips */}
-          <Card className="p-5">
-            <div className="font-display text-base font-bold text-ink mb-3">
-              Browse by class
-            </div>
-            <div className="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto pr-1">
-              {classes.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setClassId(c.id)}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all ${
-                    classId === c.id
-                      ? "border-primary bg-primary text-white"
-                      : "border-line bg-surface text-ink hover:bg-surface-alt"
-                  }`}
-                >
-                  {c.name}
-                </button>
-              ))}
             </div>
           </Card>
         </aside>
