@@ -11,14 +11,18 @@ function makeSession(email: string, role: string, name: string) {
 }
 
 export async function POST(req: Request) {
-  const { email, password, role, name } = await req.json();
+  const { email, password, name } = await req.json();
 
-  if (!email || !password || !role) {
+  if (!email || !password) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }
   if (password.length < 6) {
     return NextResponse.json({ error: "Password must be at least 6 characters." }, { status: 400 });
   }
+
+  // All self-registered users are assigned the 'visitor' role.
+  // Scorers, class/team representatives, and heads are assigned exclusively by the admin.
+  const role = "visitor";
 
   const adminEmail = process.env.ADMIN_EMAIL ?? "";
   // adminPassword is reserved for future server-side verification
