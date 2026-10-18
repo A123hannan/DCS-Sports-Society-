@@ -350,7 +350,7 @@ export default function HomePage() {
               c.championClassId.toUpperCase();
             const runnerName = c.runnerUpClassId
               ? classMap.get(c.runnerUpClassId) ||
-                c.runnerUpClassId.toUpperCase()
+              c.runnerUpClassId.toUpperCase()
               : null;
             return (
               <Card key={`${c.sportId}-${c.gender}`} className="p-4">
@@ -428,25 +428,25 @@ export default function HomePage() {
                 </h3>
                 <span className="text-xs font-bold text-primary">Photos</span>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {gallery.map((g) => (
                   <article
                     key={g.id}
-                    className="relative min-w-0 overflow-hidden rounded-xl border border-line bg-transparent"
+                    className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-xs transition-shadow hover:shadow-md"
                   >
                     {g.photoUrl ? (
                       <>
                         <PhotoLightbox
                           src={g.photoUrl}
                           alt={g.label}
-                          className="relative block aspect-[4/3] w-full bg-transparent"
-                          imageClassName="object-cover"
+                          className="relative block aspect-[16/10] sm:aspect-[4/3] w-full overflow-hidden bg-surface-alt"
+                          imageClassName="object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
-                          <p className="text-sm font-bold text-white">
+                        <div className="p-3">
+                          <p className="text-sm font-bold text-ink line-clamp-1">
                             {g.label}
                           </p>
-                          <p className="mt-0.5 text-xs capitalize text-white/80">
+                          <p className="mt-0.5 text-xs capitalize text-muted font-medium">
                             {g.sport}
                           </p>
                         </div>
@@ -454,16 +454,16 @@ export default function HomePage() {
                     ) : (
                       <>
                         <div
-                          className="flex aspect-[4/3] items-center justify-center p-3 text-center text-sm font-bold text-ink"
+                          className="flex aspect-[16/10] sm:aspect-[4/3] items-center justify-center p-3 text-center text-sm font-bold text-ink"
                           style={{ backgroundColor: g.color }}
                         >
                           {g.label}
                         </div>
                         <div className="p-3">
-                          <p className="text-sm font-bold text-ink">
+                          <p className="text-sm font-bold text-ink line-clamp-1">
                             {g.label}
                           </p>
-                          <p className="mt-1 text-xs capitalize text-muted">
+                          <p className="mt-0.5 text-xs capitalize text-muted font-medium">
                             {g.sport}
                           </p>
                         </div>
