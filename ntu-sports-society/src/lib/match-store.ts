@@ -45,37 +45,51 @@ interface ScoreAuditEntry {
 
 const STORE_PATH = path.join(process.cwd(), "src", "data", "live-matches-state.json");
 
-interface MatchStoreData {
+export interface MatchStoreData {
   assignments: Record<string, MatchAssignment>;
   liveStates: Record<string, LiveMatchState>;
   scoreHistory: Record<string, ScoreRevision[]>;
   scoreAudit: ScoreAuditEntry[];
 }
 
+import { fetchMatchesStoreFromSupabase, syncMatchesStoreToSupabase } from "./supabase-store";
+
+let inMemoryMatchStore: MatchStoreData | null = null;
+
 function loadStore(): MatchStoreData {
+  if (inMemoryMatchStore) return inMemoryMatchStore;
   try {
     if (fs.existsSync(STORE_PATH)) {
       const raw = fs.readFileSync(STORE_PATH, "utf-8");
       const parsed = JSON.parse(raw) as Partial<MatchStoreData>;
-      return {
+      inMemoryMatchStore = {
         assignments: parsed.assignments ?? {},
         liveStates: parsed.liveStates ?? {},
         scoreHistory: parsed.scoreHistory ?? {},
         scoreAudit: parsed.scoreAudit ?? [],
       };
+      return inMemoryMatchStore;
     }
   } catch (err) {
     console.error("Error loading match store:", err);
   }
-  return { assignments: {}, liveStates: {}, scoreHistory: {}, scoreAudit: [] };
+  inMemoryMatchStore = { assignments: {}, liveStates: {}, scoreHistory: {}, scoreAudit: [] };
+  return inMemoryMatchStore;
 }
 
 function saveStore(data: MatchStoreData) {
+  inMemoryMatchStore = data;
   try {
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Error saving match store:", err);
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local matches-store.json:", errorMsg);
+    }
   }
+  syncMatchesStoreToSupabase(data).catch((err) => {
+    console.warn("Could not sync match store to Supabase:", err);
+  });
 }
 
 export function clearMatchOperationalData() {

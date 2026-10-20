@@ -16,6 +16,7 @@
     "schedule:validate": "tsx scripts/validate-schedule.ts",
     "schedule:simulate": "tsx scripts/simulate.ts",
     "check:content": "tsx scripts/check-content.ts",
+    "seed:supabase": "tsx scripts/seed-supabase-stores.ts",
     "gate": "pnpm lint && pnpm typecheck && pnpm test && pnpm schedule:validate && pnpm build"
   },
   "dependencies": {

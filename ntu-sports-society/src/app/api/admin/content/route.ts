@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CommitteeMemberSchema as StoredCommitteeMemberSchema } from "@/lib/schemas";
 import {
   loadPortalContent,
+  loadPortalContentAsync,
   addRule,
   updateRule,
   deleteRule,
@@ -21,6 +22,7 @@ import {
   updateChampion,
   deleteChampion,
 } from "@/lib/content-store";
+import { syncPortalContentToSupabase } from "@/lib/supabase-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import { invalidateStoredSchedule, resetMatchProgressForLaunch } from "@/lib/match-store";
 import { getClassPool } from "@/lib/class-pool-store";
@@ -38,7 +40,7 @@ const CommitteeMemberInputSchema = StoredCommitteeMemberSchema.extend({
 
 export async function GET() {
   try {
-    const data = loadPortalContent();
+    const data = await loadPortalContentAsync();
     return NextResponse.json({ ok: true, data });
   } catch (err) {
     return NextResponse.json(
@@ -50,6 +52,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    await loadPortalContentAsync();
     const body = await req.json();
     const { section, action, data } = body;
 

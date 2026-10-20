@@ -1,9 +1,12 @@
 import fs from "fs";
 import path from "path";
 import { loadPortalContent } from "@/lib/content-store";
+import { fetchScheduleFromSupabase, syncScheduleToSupabase } from "./supabase-store";
 import { Match } from "./types";
 
 const SCHEDULE_PATH = path.join(process.cwd(), "src", "data", "schedule-store.json");
+
+let inMemorySchedule: { matches: Match[]; generatedFor?: string } | null = null;
 
 export function getScheduleFingerprint(config: {
   id: string;
@@ -20,11 +23,19 @@ export function getScheduleFingerprint(config: {
 }
 
 export function getStoredMatches(): Match[] {
+  if (inMemorySchedule && Array.isArray(inMemorySchedule.matches) && isScheduleGenerated()) {
+    return inMemorySchedule.matches;
+  }
+
   try {
     if (fs.existsSync(SCHEDULE_PATH)) {
       const raw = fs.readFileSync(SCHEDULE_PATH, "utf-8");
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.matches) && isScheduleGenerated()) {
+        inMemorySchedule = {
+          matches: parsed.matches,
+          generatedFor: parsed.generatedFor,
+        };
         return parsed.matches;
       }
     }
@@ -35,27 +46,70 @@ export function getStoredMatches(): Match[] {
 }
 
 export function saveStoredMatches(matches: Match[], generatedFor?: string): void {
+  inMemorySchedule = { matches, generatedFor };
   const contents = generatedFor ? { matches, generatedFor } : matches;
-  fs.writeFileSync(SCHEDULE_PATH, JSON.stringify(contents, null, 2), "utf-8");
+  try {
+    fs.writeFileSync(SCHEDULE_PATH, JSON.stringify(contents, null, 2), "utf-8");
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local schedule-store.json:", errorMsg);
+    }
+  }
+  syncScheduleToSupabase(matches, generatedFor).catch((err) => {
+    console.warn("Could not sync schedule to Supabase:", err);
+  });
+}
+
+export async function saveStoredMatchesAsync(matches: Match[], generatedFor?: string): Promise<void> {
+  saveStoredMatches(matches, generatedFor);
+  await syncScheduleToSupabase(matches, generatedFor);
 }
 
 export function clearStoredMatches(): void {
-  if (fs.existsSync(SCHEDULE_PATH)) {
-    fs.writeFileSync(SCHEDULE_PATH, "[]", "utf-8");
+  inMemorySchedule = { matches: [] };
+  try {
+    if (fs.existsSync(SCHEDULE_PATH)) {
+      fs.writeFileSync(SCHEDULE_PATH, "[]", "utf-8");
+    }
+  } catch (err: unknown) {
+    // ignore read-only fs
   }
+  syncScheduleToSupabase([], "").catch((err) => {
+    console.warn("Could not clear schedule in Supabase:", err);
+  });
 }
 
 export function isScheduleGenerated(expectedFingerprint?: string): boolean {
+  const expected = expectedFingerprint ?? getScheduleFingerprint(loadPortalContent().tournament);
+  if (inMemorySchedule && inMemorySchedule.generatedFor) {
+    return inMemorySchedule.generatedFor === expected;
+  }
+
   try {
     if (!fs.existsSync(SCHEDULE_PATH)) return false;
     const parsed = JSON.parse(fs.readFileSync(SCHEDULE_PATH, "utf-8"));
     if (!parsed || !Array.isArray(parsed.matches) || parsed.matches.length === 0) {
       return false;
     }
-    const expected = expectedFingerprint ?? getScheduleFingerprint(loadPortalContent().tournament);
+    inMemorySchedule = {
+      matches: parsed.matches,
+      generatedFor: parsed.generatedFor,
+    };
     return parsed.generatedFor === expected;
   } catch (err) {
     console.error("Error checking generated schedule:", err);
     return false;
   }
+}
+
+export async function getStoredMatchesAsync(): Promise<Match[]> {
+  const remote = await fetchScheduleFromSupabase();
+  if (remote) {
+    inMemorySchedule = remote;
+    if (isScheduleGenerated()) {
+      return remote.matches;
+    }
+  }
+  return getStoredMatches();
 }

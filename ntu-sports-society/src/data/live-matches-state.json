@@ -37,6 +37,11 @@
       "matchId": "*",
       "action": "schedule_reset",
       "timestamp": "2026-10-18T10:44:41.946Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-10-20T15:38:53.749Z"
     }
   ]
 }

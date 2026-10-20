@@ -316,7 +316,15 @@ function getDefaultData(): PortalContentData {
   };
 }
 
+import { fetchPortalContentFromSupabase, syncPortalContentToSupabase } from "./supabase-store";
+
+let inMemoryPortalContent: PortalContentData | null = null;
+
 export function loadPortalContent(): PortalContentData {
+  if (inMemoryPortalContent) {
+    return inMemoryPortalContent;
+  }
+
   try {
     if (fs.existsSync(CONTENT_PATH)) {
       const raw = fs.readFileSync(CONTENT_PATH, "utf-8");
@@ -406,6 +414,7 @@ export function loadPortalContent(): PortalContentData {
         if (changed) {
           savePortalContent(parsed);
         }
+        inMemoryPortalContent = parsed;
         return parsed;
       }
     }
@@ -415,11 +424,38 @@ export function loadPortalContent(): PortalContentData {
 
   const defaults = getDefaultData();
   savePortalContent(defaults);
+  inMemoryPortalContent = defaults;
   return defaults;
 }
 
 export function savePortalContent(data: PortalContentData) {
-  fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
+  inMemoryPortalContent = data;
+  try {
+    fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local portal-content.json:", errorMsg);
+    }
+  }
+  // Asynchronously sync to Supabase database
+  syncPortalContentToSupabase(data).catch((err) => {
+    console.warn("Could not sync portal content to Supabase:", err);
+  });
+}
+
+export async function savePortalContentAsync(data: PortalContentData): Promise<void> {
+  savePortalContent(data);
+  await syncPortalContentToSupabase(data);
+}
+
+export async function loadPortalContentAsync(): Promise<PortalContentData> {
+  const remote = await fetchPortalContentFromSupabase();
+  if (remote) {
+    inMemoryPortalContent = remote;
+    return remote;
+  }
+  return loadPortalContent();
 }
 
 // ── Rules CRUD ──

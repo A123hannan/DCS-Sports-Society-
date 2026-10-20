@@ -45,21 +45,57 @@ export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
   return timings;
 }
 
+import { fetchTournamentsFromSupabase, syncTournamentsToSupabase } from "./supabase-store";
+
+let inMemoryTournaments: Tournament[] | null = null;
+
 export function getAllTournaments(): Tournament[] {
-  if (!fs.existsSync(TOURNAMENTS_PATH)) return [];
-  const data: unknown = JSON.parse(fs.readFileSync(TOURNAMENTS_PATH, "utf-8"));
-  if (!Array.isArray(data)) {
-    throw new Error("Tournament store must contain a JSON array.");
+  if (inMemoryTournaments) return inMemoryTournaments;
+  try {
+    if (fs.existsSync(TOURNAMENTS_PATH)) {
+      const data: unknown = JSON.parse(fs.readFileSync(TOURNAMENTS_PATH, "utf-8"));
+      if (Array.isArray(data)) {
+        inMemoryTournaments = data as Tournament[];
+        return inMemoryTournaments;
+      }
+    }
+  } catch (err) {
+    console.error("Error reading tournaments-store:", err);
   }
-  return data as Tournament[];
+  return [];
 }
 
 export function hasTournamentStoreFile(): boolean {
-  return fs.existsSync(TOURNAMENTS_PATH);
+  return inMemoryTournaments !== null || fs.existsSync(TOURNAMENTS_PATH);
 }
 
 export function saveAllTournaments(tournaments: Tournament[]): void {
-  fs.writeFileSync(TOURNAMENTS_PATH, JSON.stringify(tournaments, null, 2), "utf-8");
+  inMemoryTournaments = tournaments;
+  try {
+    fs.writeFileSync(TOURNAMENTS_PATH, JSON.stringify(tournaments, null, 2), "utf-8");
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local tournaments-store.json:", errorMsg);
+    }
+  }
+  syncTournamentsToSupabase(tournaments).catch((err) => {
+    console.warn("Could not sync tournaments to Supabase:", err);
+  });
+}
+
+export async function saveAllTournamentsAsync(tournaments: Tournament[]): Promise<void> {
+  saveAllTournaments(tournaments);
+  await syncTournamentsToSupabase(tournaments);
+}
+
+export async function getAllTournamentsAsync(): Promise<Tournament[]> {
+  const remote = await fetchTournamentsFromSupabase();
+  if (remote) {
+    inMemoryTournaments = remote;
+    return remote;
+  }
+  return getAllTournaments();
 }
 
 export function getActiveTournament(): Tournament | null {

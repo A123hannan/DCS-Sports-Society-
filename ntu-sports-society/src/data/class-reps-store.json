@@ -1,18 +1,1 @@
-[
-  {
-    "id": "rep-1792322984558-345",
-    "name": "Abdul Hannan Ibrahim",
-    "email": "rep.bscs7a770@sports.ntu.edu.pk",
-    "password": "Rep@FF0F89",
-    "classId": "bscs-7a",
-    "sportIds": [
-      "football",
-      "basketball",
-      "badminton",
-      "tugofwar",
-      "tabletennis",
-      "cricket"
-    ],
-    "createdAt": "2026-10-18T11:29:44.559Z"
-  }
-]
+[]

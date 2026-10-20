@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getAllTournaments,
+  getAllTournamentsAsync,
   getActiveTournament,
   getTournamentById,
   createTournament,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/tournament-store";
 import {
   loadPortalContent,
+  loadPortalContentAsync,
   resetTournamentConfig,
   updateTournamentConfig,
 } from "@/lib/content-store";
@@ -122,6 +124,7 @@ function ensureCurrentTournament() {
 
 export async function GET(req: NextRequest) {
   try {
+    await Promise.all([getAllTournamentsAsync(), loadPortalContentAsync()]);
     ensureCurrentTournament();
     if (req.nextUrl.searchParams.get("all") === "true") {
       return NextResponse.json({ tournaments: getAllTournaments() });
@@ -140,6 +143,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    await Promise.all([getAllTournamentsAsync(), loadPortalContentAsync()]);
     const body: unknown = await req.json();
     if (!body || typeof body !== "object") {
       return NextResponse.json({ error: "Tournament details are required." }, { status: 400 });
