@@ -30,6 +30,22 @@ export interface LiveMatchState {
   winner?: string | null;
   loser?: string | null;
   recentEvents?: string[];
+  badmintonTargetPoints?: number;
+  badmintonMaxSets?: number;
+  badmintonSets?: Array<{ home: number; away: number }>;
+  currentSetHome?: number;
+  currentSetAway?: number;
+  ttTargetPoints?: number;
+  ttMaxGames?: number;
+  ttGames?: Array<{ home: number; away: number }>;
+  currentGameHome?: number;
+  currentGameAway?: number;
+  footballHalfMinutes?: number;
+  footballPeriod?: string;
+  basketballMaxQuarters?: number;
+  basketballQuarterMinutes?: number;
+  basketballQuarter?: number;
+  matchSeconds?: number;
   updatedAt: string;
 }
 

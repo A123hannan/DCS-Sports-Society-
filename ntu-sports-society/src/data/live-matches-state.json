@@ -8,6 +8,15 @@
       "rules": "Rules for Cricket (MALE): Full ICC T10/T20 rules apply. Men's match. Max 10 overs. Report 15 minutes before toss.",
       "matchId": "cricket-m-r1-m01",
       "updatedAt": "2026-10-20T16:27:14.888Z"
+    },
+    "basketball-m-r1-m01": {
+      "umpireId": "official-3",
+      "umpireName": "Ali Hassan",
+      "umpireEmail": "alihassan@dcs.ntu.edu.pk",
+      "task": "Lead Match Umpire & Live Scorer",
+      "rules": "Rules for Basketball (MALE): Four 8-minute quarters (32 min total). 2-point and 3-point shots apply. Standard FIBA rules. Report 10 minutes before tip-off.",
+      "matchId": "basketball-m-r1-m01",
+      "updatedAt": "2026-10-20T18:48:45.015Z"
     }
   },
   "liveStates": {
@@ -27,9 +36,39 @@
         "Match score reset to 0-0"
       ],
       "updatedAt": "2026-10-20T18:43:44.150Z"
+    },
+    "basketball-m-r1-m01": {
+      "status": "live",
+      "homeScore": 0,
+      "awayScore": 0,
+      "scoreNote": "",
+      "updatedAt": "2026-10-20T19:05:28.192Z",
+      "currentOver": "0.0",
+      "maxOvers": 6,
+      "innings": 1,
+      "firstInningsScore": null,
+      "balls": 0,
+      "wickets": 0,
+      "battingTeam": "home",
+      "recentEvents": [
+        "Match marked as LIVE"
+      ]
     }
   },
-  "scoreHistory": {},
+  "scoreHistory": {
+    "basketball-m-r1-m01": [
+      {
+        "previousState": {
+          "status": "scheduled",
+          "homeScore": 0,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T18:52:20.229Z"
+        },
+        "timestamp": "2026-10-20T19:05:28.192Z"
+      }
+    ]
+  },
   "scoreAudit": [
     {
       "matchId": "*",
@@ -11234,6 +11273,93 @@
           "Match score reset to 0-0"
         ],
         "updatedAt": "2026-10-20T18:43:44.150Z"
+      }
+    },
+    {
+      "matchId": "basketball-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T18:52:15.660Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T18:52:15.660Z"
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 2,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T18:52:15.660Z",
+        "currentOver": "0.0",
+        "maxOvers": 6,
+        "innings": 1,
+        "firstInningsScore": null,
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "+2 Points! BSCS 1D +2 pts (0 - 2)"
+        ]
+      }
+    },
+    {
+      "matchId": "basketball-m-r1-m01",
+      "action": "undo",
+      "timestamp": "2026-10-20T18:52:20.229Z",
+      "before": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 2,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T18:52:15.660Z",
+        "currentOver": "0.0",
+        "maxOvers": 6,
+        "innings": 1,
+        "firstInningsScore": null,
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "+2 Points! BSCS 1D +2 pts (0 - 2)"
+        ]
+      },
+      "after": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T18:52:20.229Z"
+      }
+    },
+    {
+      "matchId": "basketball-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T19:05:28.192Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T18:52:20.229Z"
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T19:05:28.192Z",
+        "currentOver": "0.0",
+        "maxOvers": 6,
+        "innings": 1,
+        "firstInningsScore": null,
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as LIVE"
+        ]
       }
     }
   ]

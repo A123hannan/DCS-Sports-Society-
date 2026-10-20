@@ -34,6 +34,22 @@ export interface LiveMatchItem {
     maxOvers?: number;
     innings?: 1 | 2;
     firstInningsScore?: { runs: number; wickets: number; team: "home" | "away" } | null;
+    badmintonTargetPoints?: number;
+    badmintonMaxSets?: number;
+    badmintonSets?: { home: number; away: number }[];
+    currentSetHome?: number;
+    currentSetAway?: number;
+    ttTargetPoints?: number;
+    ttMaxGames?: number;
+    ttGames?: { home: number; away: number }[];
+    currentGameHome?: number;
+    currentGameAway?: number;
+    footballHalfMinutes?: number;
+    footballPeriod?: string;
+    basketballMaxQuarters?: number;
+    basketballQuarterMinutes?: number;
+    basketballQuarter?: number;
+    matchSeconds?: number;
     recentEvents?: string[];
   } | null;
 }
@@ -299,20 +315,28 @@ export function LiveMatchesBroadcast() {
                   )}
 
                   {isFootball && (
-                    <div className="text-xs text-center text-slate-400 font-mono mb-2">
-                      Official 90-min Court Fixture
+                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                      <span>Period: <strong className="text-amber-300">{m.liveState?.footballPeriod || "1st Half"}</strong></span>
+                      <span>Half: <strong className="text-white">{m.liveState?.footballHalfMinutes || 15}m</strong></span>
+                      {m.liveState?.scoreNote && <span className="text-emerald-300 truncate max-w-[120px]">{m.liveState.scoreNote}</span>}
                     </div>
                   )}
 
                   {isBasketball && (
-                    <div className="text-xs text-center text-slate-400 font-mono mb-2">
-                      Quarter Court Scoring Active
+                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                      <span>Quarter: <strong className="text-amber-300">Q{m.liveState?.basketballQuarter || 1}</strong> of {m.liveState?.basketballMaxQuarters || 4}</span>
+                      <span>Length: <strong className="text-white">{m.liveState?.basketballQuarterMinutes || 8}m</strong></span>
                     </div>
                   )}
 
                   {isRacket && (
-                    <div className="text-xs text-center text-slate-400 font-mono mb-2">
-                      Set Points & Court Advantage
+                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                      <span>{m.liveState?.badmintonSets ? `Sets: ${m.liveState.badmintonSets.length + 1}/${m.liveState.badmintonMaxSets || 3}` : m.liveState?.ttGames ? `Games: ${m.liveState.ttGames.length + 1}/${m.liveState.ttMaxGames || 5}` : "Match Live"}</span>
+                      {m.liveState?.scoreNote ? (
+                        <span className="text-amber-300 truncate max-w-[150px]">{m.liveState.scoreNote}</span>
+                      ) : (
+                        <span className="text-emerald-300">Target {m.liveState?.badmintonTargetPoints || m.liveState?.ttTargetPoints || 21} pts</span>
+                      )}
                     </div>
                   )}
 

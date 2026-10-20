@@ -31,6 +31,22 @@ const ScoreUpdateSchema = z.object({
   winner: z.string().nullable().optional(),
   loser: z.string().nullable().optional(),
   recentEvents: z.array(z.string().max(200)).max(20).optional(),
+  badmintonTargetPoints: z.number().int().min(1).max(100).optional(),
+  badmintonMaxSets: z.number().int().min(1).max(9).optional(),
+  badmintonSets: z.array(z.object({ home: z.number().int(), away: z.number().int() })).optional(),
+  currentSetHome: z.number().int().min(0).optional(),
+  currentSetAway: z.number().int().min(0).optional(),
+  ttTargetPoints: z.number().int().min(1).max(100).optional(),
+  ttMaxGames: z.number().int().min(1).max(9).optional(),
+  ttGames: z.array(z.object({ home: z.number().int(), away: z.number().int() })).optional(),
+  currentGameHome: z.number().int().min(0).optional(),
+  currentGameAway: z.number().int().min(0).optional(),
+  footballHalfMinutes: z.number().int().min(1).max(90).optional(),
+  footballPeriod: z.string().max(50).optional(),
+  basketballMaxQuarters: z.number().int().min(1).max(8).optional(),
+  basketballQuarterMinutes: z.number().int().min(1).max(30).optional(),
+  basketballQuarter: z.number().int().min(1).max(8).optional(),
+  matchSeconds: z.number().int().min(0).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -58,6 +74,22 @@ export async function POST(req: NextRequest) {
       winner,
       loser,
       recentEvents,
+      badmintonTargetPoints,
+      badmintonMaxSets,
+      badmintonSets,
+      currentSetHome,
+      currentSetAway,
+      ttTargetPoints,
+      ttMaxGames,
+      ttGames,
+      currentGameHome,
+      currentGameAway,
+      footballHalfMinutes,
+      footballPeriod,
+      basketballMaxQuarters,
+      basketballQuarterMinutes,
+      basketballQuarter,
+      matchSeconds,
     } = parsed.data;
 
     const identity = getScorerIdentity(req);
@@ -102,6 +134,22 @@ export async function POST(req: NextRequest) {
     if (winner !== undefined) update.winner = winner;
     if (loser !== undefined) update.loser = loser;
     if (recentEvents !== undefined) update.recentEvents = recentEvents;
+    if (badmintonTargetPoints !== undefined) update.badmintonTargetPoints = badmintonTargetPoints;
+    if (badmintonMaxSets !== undefined) update.badmintonMaxSets = badmintonMaxSets;
+    if (badmintonSets !== undefined) update.badmintonSets = badmintonSets;
+    if (currentSetHome !== undefined) update.currentSetHome = currentSetHome;
+    if (currentSetAway !== undefined) update.currentSetAway = currentSetAway;
+    if (ttTargetPoints !== undefined) update.ttTargetPoints = ttTargetPoints;
+    if (ttMaxGames !== undefined) update.ttMaxGames = ttMaxGames;
+    if (ttGames !== undefined) update.ttGames = ttGames;
+    if (currentGameHome !== undefined) update.currentGameHome = currentGameHome;
+    if (currentGameAway !== undefined) update.currentGameAway = currentGameAway;
+    if (footballHalfMinutes !== undefined) update.footballHalfMinutes = footballHalfMinutes;
+    if (footballPeriod !== undefined) update.footballPeriod = footballPeriod;
+    if (basketballMaxQuarters !== undefined) update.basketballMaxQuarters = basketballMaxQuarters;
+    if (basketballQuarterMinutes !== undefined) update.basketballQuarterMinutes = basketballQuarterMinutes;
+    if (basketballQuarter !== undefined) update.basketballQuarter = basketballQuarter;
+    if (matchSeconds !== undefined) update.matchSeconds = matchSeconds;
 
     const updated = updateMatchLiveScore(matchId, update);
 

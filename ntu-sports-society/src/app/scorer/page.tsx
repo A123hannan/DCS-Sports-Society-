@@ -46,6 +46,22 @@ interface EnrichedMatch {
     loser?: string | null;
     recentEvents?: string[];
     canUndo?: boolean;
+    badmintonTargetPoints?: number;
+    badmintonMaxSets?: number;
+    badmintonSets?: { home: number; away: number }[];
+    currentSetHome?: number;
+    currentSetAway?: number;
+    ttTargetPoints?: number;
+    ttMaxGames?: number;
+    ttGames?: { home: number; away: number }[];
+    currentGameHome?: number;
+    currentGameAway?: number;
+    footballHalfMinutes?: number;
+    footballPeriod?: string;
+    basketballMaxQuarters?: number;
+    basketballQuarterMinutes?: number;
+    basketballQuarter?: number;
+    matchSeconds?: number;
   } | null;
 }
 
@@ -213,6 +229,22 @@ export default function ScorerLiveConsole() {
     firstInningsScore: null as { runs: number; wickets: number; team: "home" | "away" } | null,
     scoreNote: "",
     dirtyCount: 0,
+    badmintonTargetPoints: 21,
+    badmintonMaxSets: 3,
+    badmintonSets: [] as { home: number; away: number }[],
+    currentSetHome: 0,
+    currentSetAway: 0,
+    ttTargetPoints: 11,
+    ttMaxGames: 5,
+    ttGames: [] as { home: number; away: number }[],
+    currentGameHome: 0,
+    currentGameAway: 0,
+    footballHalfMinutes: 15,
+    footballPeriod: "1st Half",
+    basketballMaxQuarters: 4,
+    basketballQuarterMinutes: 8,
+    basketballQuarter: 1,
+    matchSeconds: 1800,
   });
 
   const isSyncingRef = useRef(false);
@@ -232,11 +264,60 @@ export default function ScorerLiveConsole() {
     loser?: string | null;
     recentEvents: string[];
     scoreNote: string;
+    badmintonTargetPoints?: number;
+    badmintonMaxSets?: number;
+    badmintonSets?: { home: number; away: number }[];
+    currentSetHome?: number;
+    currentSetAway?: number;
+    ttTargetPoints?: number;
+    ttMaxGames?: number;
+    ttGames?: { home: number; away: number }[];
+    currentGameHome?: number;
+    currentGameAway?: number;
+    footballHalfMinutes?: number;
+    footballPeriod?: string;
+    basketballMaxQuarters?: number;
+    basketballQuarterMinutes?: number;
+    basketballQuarter?: number;
+    matchSeconds?: number;
   } | null>(null);
 
   // Background queue runner to send updates sequentially without racing or lagging
-  const scheduleScoreSync = (payload: NonNullable<typeof pendingSyncPayloadRef.current>) => {
-    pendingSyncPayloadRef.current = payload;
+  const scheduleScoreSync = (payload: Partial<NonNullable<typeof pendingSyncPayloadRef.current>> & { matchId: string }) => {
+    const cur = stateRef.current;
+    pendingSyncPayloadRef.current = {
+      matchId: payload.matchId,
+      status: payload.status ?? cur.status,
+      homeScore: payload.homeScore ?? cur.homeScore,
+      awayScore: payload.awayScore ?? cur.awayScore,
+      wickets: payload.wickets ?? cur.wickets,
+      balls: payload.balls ?? cur.balls,
+      maxOvers: payload.maxOvers ?? cur.maxOvers,
+      innings: payload.innings ?? cur.innings,
+      firstInningsScore: payload.firstInningsScore !== undefined ? payload.firstInningsScore : cur.firstInningsScore,
+      currentOver: payload.currentOver ?? `${Math.floor((payload.balls ?? cur.balls) / 6)}.${(payload.balls ?? cur.balls) % 6}`,
+      battingTeam: payload.battingTeam ?? cur.battingTeam,
+      winner: payload.winner !== undefined ? payload.winner : undefined,
+      loser: payload.loser !== undefined ? payload.loser : undefined,
+      recentEvents: payload.recentEvents ?? cur.events.slice(0, 10),
+      scoreNote: payload.scoreNote ?? cur.scoreNote,
+      badmintonTargetPoints: payload.badmintonTargetPoints ?? cur.badmintonTargetPoints,
+      badmintonMaxSets: payload.badmintonMaxSets ?? cur.badmintonMaxSets,
+      badmintonSets: payload.badmintonSets ?? cur.badmintonSets,
+      currentSetHome: payload.currentSetHome ?? cur.currentSetHome,
+      currentSetAway: payload.currentSetAway ?? cur.currentSetAway,
+      ttTargetPoints: payload.ttTargetPoints ?? cur.ttTargetPoints,
+      ttMaxGames: payload.ttMaxGames ?? cur.ttMaxGames,
+      ttGames: payload.ttGames ?? cur.ttGames,
+      currentGameHome: payload.currentGameHome ?? cur.currentGameHome,
+      currentGameAway: payload.currentGameAway ?? cur.currentGameAway,
+      footballHalfMinutes: payload.footballHalfMinutes ?? cur.footballHalfMinutes,
+      footballPeriod: payload.footballPeriod ?? cur.footballPeriod,
+      basketballMaxQuarters: payload.basketballMaxQuarters ?? cur.basketballMaxQuarters,
+      basketballQuarterMinutes: payload.basketballQuarterMinutes ?? cur.basketballQuarterMinutes,
+      basketballQuarter: payload.basketballQuarter ?? cur.basketballQuarter,
+      matchSeconds: payload.matchSeconds ?? cur.matchSeconds,
+    };
     if (!isSyncingRef.current) {
       runScoreSyncQueue();
     }
@@ -273,6 +354,29 @@ export default function ScorerLiveConsole() {
     await fetchMatches();
   };
 
+  // Basketball: quarter tracking & quarter length
+  const [basketballMaxQuarters, setBasketballMaxQuarters] = useState<number>(4);
+  const [basketballQuarterMinutes, setBasketballQuarterMinutes] = useState<number>(8);
+  const [basketballQuarter, setBasketballQuarter] = useState(1);
+
+  // Football: half duration & period
+  const [footballHalfMinutes, setFootballHalfMinutes] = useState<number>(15);
+  const [footballPeriod, setFootballPeriod] = useState<string>("1st Half");
+
+  // Badminton: points per set & max sets
+  const [badmintonTargetPoints, setBadmintonTargetPoints] = useState<number>(21);
+  const [badmintonMaxSets, setBadmintonMaxSets] = useState<number>(3);
+  const [badmintonSets, setBadmintonSets] = useState<{ home: number; away: number }[]>([]);
+  const [currentSetHome, setCurrentSetHome] = useState(0);
+  const [currentSetAway, setCurrentSetAway] = useState(0);
+
+  // Table Tennis: points per game & max games
+  const [ttTargetPoints, setTtTargetPoints] = useState<number>(11);
+  const [ttMaxGames, setTtMaxGames] = useState<number>(5);
+  const [ttGames, setTtGames] = useState<{ home: number; away: number }[]>([]);
+  const [currentGameHome, setCurrentGameHome] = useState(0);
+  const [currentGameAway, setCurrentGameAway] = useState(0);
+
   // Sync active match fields into local state when match changes or when no local clicks are dirty
   useEffect(() => {
     if (activeMatch) {
@@ -292,6 +396,28 @@ export default function ScorerLiveConsole() {
         const fs = ((live?.firstInningsScore as { runs: number; wickets: number; team: "home" | "away" }) ?? null);
         const note = live?.scoreNote ?? activeMatch.score?.note ?? "";
 
+        const bTarget = live?.badmintonTargetPoints ?? 21;
+        const bMaxSets = live?.badmintonMaxSets ?? 3;
+        const bSets = live?.badmintonSets ?? [];
+        const bSetH = live?.currentSetHome ?? 0;
+        const bSetA = live?.currentSetAway ?? 0;
+
+        const ttTarget = live?.ttTargetPoints ?? 11;
+        const ttMaxG = live?.ttMaxGames ?? 5;
+        const ttG = live?.ttGames ?? [];
+        const ttGH = live?.currentGameHome ?? 0;
+        const ttGA = live?.currentGameAway ?? 0;
+
+        const fbHalfMins = live?.footballHalfMinutes ?? 15;
+        const fbPeriod = live?.footballPeriod ?? "1st Half";
+
+        const bbQuarters = live?.basketballMaxQuarters ?? 4;
+        const bbQuarterMins = live?.basketballQuarterMinutes ?? 8;
+        const bbQ = live?.basketballQuarter ?? 1;
+
+        const isBB = activeMatch.sportId.toLowerCase().includes("basketball");
+        const mSecs = live?.matchSeconds ?? (isBB ? bbQuarterMins * 60 : fbHalfMins * 60);
+
         stateRef.current = {
           matchId: activeMatch.id,
           homeScore: h,
@@ -306,6 +432,22 @@ export default function ScorerLiveConsole() {
           firstInningsScore: fs,
           scoreNote: note,
           dirtyCount: 0,
+          badmintonTargetPoints: bTarget,
+          badmintonMaxSets: bMaxSets,
+          badmintonSets: bSets,
+          currentSetHome: bSetH,
+          currentSetAway: bSetA,
+          ttTargetPoints: ttTarget,
+          ttMaxGames: ttMaxG,
+          ttGames: ttG,
+          currentGameHome: ttGH,
+          currentGameAway: ttGA,
+          footballHalfMinutes: fbHalfMins,
+          footballPeriod: fbPeriod,
+          basketballMaxQuarters: bbQuarters,
+          basketballQuarterMinutes: bbQuarterMins,
+          basketballQuarter: bbQ,
+          matchSeconds: mSecs,
         };
 
         setHomeScore(h);
@@ -319,6 +461,28 @@ export default function ScorerLiveConsole() {
         setInnings(inn);
         setFirstInningsScore(fs);
         setScoreNote(note);
+
+        setBadmintonTargetPoints(bTarget);
+        setBadmintonMaxSets(bMaxSets);
+        setBadmintonSets(bSets);
+        setCurrentSetHome(bSetH);
+        setCurrentSetAway(bSetA);
+
+        setTtTargetPoints(ttTarget);
+        setTtMaxGames(ttMaxG);
+        setTtGames(ttG);
+        setCurrentGameHome(ttGH);
+        setCurrentGameAway(ttGA);
+
+        setFootballHalfMinutes(fbHalfMins);
+        setFootballPeriod(fbPeriod);
+
+        setBasketballMaxQuarters(bbQuarters);
+        setBasketballQuarterMinutes(bbQuarterMins);
+        setBasketballQuarter(bbQ);
+        if (isDifferentMatch) {
+          setMatchSeconds(mSecs);
+        }
 
         if (h > a) setSelectedWinner("home");
         else if (a > h) setSelectedWinner("away");
@@ -339,18 +503,100 @@ export default function ScorerLiveConsole() {
   const isBadminton = !isCricket && !!activeMatch?.sportId.toLowerCase().includes("badminton");
   const isTableTennis = !isCricket && (!!activeMatch?.sportId.toLowerCase().includes("tabletennis") || !!activeMatch?.sportId.toLowerCase().includes("table tennis") || !!activeMatch?.sportId.toLowerCase().includes("tt"));
 
-  // Basketball: quarter tracking (4 quarters of 8 mins)
-  const [basketballQuarter, setBasketballQuarter] = useState(1);
+  // Sport manual configuration setters with live sync
+  const changeBadmintonTargetPoints = (pts: number) => {
+    setBadmintonTargetPoints(pts);
+    stateRef.current.badmintonTargetPoints = pts;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, badmintonTargetPoints: pts });
+    }
+  };
 
-  // Badminton: set tracking (best of 3 sets, 21 pts each)
-  const [badmintonSets, setBadmintonSets] = useState<{ home: number; away: number }[]>([]);
-  const [currentSetHome, setCurrentSetHome] = useState(0);
-  const [currentSetAway, setCurrentSetAway] = useState(0);
+  const changeBadmintonMaxSets = (sets: number) => {
+    setBadmintonMaxSets(sets);
+    stateRef.current.badmintonMaxSets = sets;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, badmintonMaxSets: sets });
+    }
+  };
 
-  // Table Tennis: game tracking (best of 5 games, 11 pts each)
-  const [ttGames, setTtGames] = useState<{ home: number; away: number }[]>([]);
-  const [currentGameHome, setCurrentGameHome] = useState(0);
-  const [currentGameAway, setCurrentGameAway] = useState(0);
+  const changeTtTargetPoints = (pts: number) => {
+    setTtTargetPoints(pts);
+    stateRef.current.ttTargetPoints = pts;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, ttTargetPoints: pts });
+    }
+  };
+
+  const changeTtMaxGames = (games: number) => {
+    setTtMaxGames(games);
+    stateRef.current.ttMaxGames = games;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, ttMaxGames: games });
+    }
+  };
+
+  const changeFootballHalfMinutes = (mins: number) => {
+    setFootballHalfMinutes(mins);
+    setMatchSeconds(mins * 60);
+    stateRef.current.footballHalfMinutes = mins;
+    stateRef.current.matchSeconds = mins * 60;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, footballHalfMinutes: mins, matchSeconds: mins * 60 });
+    }
+  };
+
+  const changeFootballPeriod = (period: string) => {
+    setFootballPeriod(period);
+    stateRef.current.footballPeriod = period;
+    const desc = `Period changed to ${period}`;
+    const nextEvents = [desc, ...events];
+    setEvents(nextEvents);
+    stateRef.current.events = nextEvents;
+    if (activeMatch) {
+      scheduleScoreSync({
+        matchId: activeMatch.id,
+        footballPeriod: period,
+        recentEvents: nextEvents.slice(0, 10),
+        scoreNote: `${period} (${footballHalfMinutes}m)`,
+      });
+    }
+  };
+
+  const changeBasketballMaxQuarters = (quarters: number) => {
+    setBasketballMaxQuarters(quarters);
+    stateRef.current.basketballMaxQuarters = quarters;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, basketballMaxQuarters: quarters });
+    }
+  };
+
+  const changeBasketballQuarterMinutes = (mins: number) => {
+    setBasketballQuarterMinutes(mins);
+    setMatchSeconds(mins * 60);
+    stateRef.current.basketballQuarterMinutes = mins;
+    stateRef.current.matchSeconds = mins * 60;
+    if (activeMatch) {
+      scheduleScoreSync({ matchId: activeMatch.id, basketballQuarterMinutes: mins, matchSeconds: mins * 60 });
+    }
+  };
+
+  const changeBasketballQuarter = (q: number) => {
+    setBasketballQuarter(q);
+    stateRef.current.basketballQuarter = q;
+    const desc = `Quarter changed to Q${q}`;
+    const nextEvents = [desc, ...events];
+    setEvents(nextEvents);
+    stateRef.current.events = nextEvents;
+    if (activeMatch) {
+      scheduleScoreSync({
+        matchId: activeMatch.id,
+        basketballQuarter: q,
+        recentEvents: nextEvents.slice(0, 10),
+        scoreNote: `Quarter ${q} of ${basketballMaxQuarters}`,
+      });
+    }
+  };
 
   // Push score updates directly or through queue
   const pushScoreUpdate = async (
@@ -445,6 +691,22 @@ export default function ScorerLiveConsole() {
         maxOvers: stateRef.current.maxOvers,
         events: [],
         dirtyCount: 0,
+        badmintonTargetPoints: stateRef.current.badmintonTargetPoints,
+        badmintonMaxSets: stateRef.current.badmintonMaxSets,
+        badmintonSets: [],
+        currentSetHome: 0,
+        currentSetAway: 0,
+        ttTargetPoints: stateRef.current.ttTargetPoints,
+        ttMaxGames: stateRef.current.ttMaxGames,
+        ttGames: [],
+        currentGameHome: 0,
+        currentGameAway: 0,
+        footballHalfMinutes: stateRef.current.footballHalfMinutes,
+        footballPeriod: "1st Half",
+        basketballMaxQuarters: stateRef.current.basketballMaxQuarters,
+        basketballQuarterMinutes: stateRef.current.basketballQuarterMinutes,
+        basketballQuarter: 1,
+        matchSeconds: isBasketball ? stateRef.current.basketballQuarterMinutes * 60 : stateRef.current.footballHalfMinutes * 60,
       };
       setHomeScore(0);
       setAwayScore(0);
@@ -455,6 +717,15 @@ export default function ScorerLiveConsole() {
       setStatus("scheduled");
       setSoftwareDecision(null);
       setEvents([]);
+      setBadmintonSets([]);
+      setCurrentSetHome(0);
+      setCurrentSetAway(0);
+      setTtGames([]);
+      setCurrentGameHome(0);
+      setCurrentGameAway(0);
+      setFootballPeriod("1st Half");
+      setBasketballQuarter(1);
+      setMatchSeconds(isBasketball ? basketballQuarterMinutes * 60 : footballHalfMinutes * 60);
       setTimeout(() => setToast(null), 3000);
       await fetchMatches();
     } catch (error: unknown) {
@@ -1424,25 +1695,257 @@ export default function ScorerLiveConsole() {
                     </div>
                   )}
 
-                  {/* Timed Match Clock for court/field sports */}
-                  {!isCricket && !isBadminton && !isTableTennis && (
+                  {/* Badminton Configuration & Clock Bar */}
+                  {isBadminton && (
                     <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Points per Set:
+                          </span>
+                          <select
+                            value={badmintonTargetPoints}
+                            onChange={(e) => changeBadmintonTargetPoints(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-amber-300 focus:outline-none"
+                          >
+                            {[11, 15, 21, 25, 30].map(p => (
+                              <option key={p} value={p}>{p} Points {p === 21 ? "(Official BWF)" : ""}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Match Sets:
+                          </span>
+                          <select
+                            value={badmintonMaxSets}
+                            onChange={(e) => changeBadmintonMaxSets(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-emerald-300 focus:outline-none"
+                          >
+                            <option value={1}>1 Set (Sudden Death)</option>
+                            <option value={3}>Best of 3 Sets</option>
+                            <option value={5}>Best of 5 Sets</option>
+                          </select>
+                        </div>
+                      </div>
+
                       <div className="flex items-center gap-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          {isBasketball ? "Quarter:" : "Period:"}
+                        <span className="text-2xl font-black font-mono text-emerald-400">
+                          ⏱️ {timeFormatted}
                         </span>
-                        {isBasketball ? (
-                          <div className="flex gap-1">
-                            {[1,2,3,4].map(q => (
-                              <button key={q} onClick={() => setBasketballQuarter(q)}
-                                className={`w-8 h-8 rounded-lg text-xs font-bold transition ${basketballQuarter === q ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-400 hover:text-white"}`}>
-                                Q{q}
+                        <button
+                          onClick={() => setTimerRunning(!timerRunning)}
+                          className={`px-3 py-1 rounded-xl text-xs font-bold transition ${timerRunning ? "bg-amber-500 text-slate-950" : "bg-emerald-600 text-white"}`}
+                        >
+                          {timerRunning ? "Pause" : "Start Clock"}
+                        </button>
+                        <button
+                          onClick={() => { setTimerRunning(false); setMatchSeconds(1200); }}
+                          className="px-2.5 py-1 rounded-xl text-xs bg-slate-800 text-slate-400 hover:text-white"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Table Tennis Configuration & Clock Bar */}
+                  {isTableTennis && (
+                    <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Points per Game:
+                          </span>
+                          <select
+                            value={ttTargetPoints}
+                            onChange={(e) => changeTtTargetPoints(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-amber-300 focus:outline-none"
+                          >
+                            {[7, 11, 15, 21].map(p => (
+                              <option key={p} value={p}>{p} Points {p === 11 ? "(ITTF Standard)" : ""}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Total Games:
+                          </span>
+                          <select
+                            value={ttMaxGames}
+                            onChange={(e) => changeTtMaxGames(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-emerald-300 focus:outline-none"
+                          >
+                            <option value={1}>1 Game (Single)</option>
+                            <option value={3}>Best of 3 Games</option>
+                            <option value={5}>Best of 5 Games</option>
+                            <option value={7}>Best of 7 Games</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl font-black font-mono text-emerald-400">
+                          ⏱️ {timeFormatted}
+                        </span>
+                        <button
+                          onClick={() => setTimerRunning(!timerRunning)}
+                          className={`px-3 py-1 rounded-xl text-xs font-bold transition ${timerRunning ? "bg-amber-500 text-slate-950" : "bg-emerald-600 text-white"}`}
+                        >
+                          {timerRunning ? "Pause" : "Start Clock"}
+                        </button>
+                        <button
+                          onClick={() => { setTimerRunning(false); setMatchSeconds(900); }}
+                          className="px-2.5 py-1 rounded-xl text-xs bg-slate-800 text-slate-400 hover:text-white"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Football Configuration & Clock Bar */}
+                  {isFootball && (
+                    <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Half Duration:
+                          </span>
+                          <select
+                            value={footballHalfMinutes}
+                            onChange={(e) => changeFootballHalfMinutes(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-amber-300 focus:outline-none"
+                          >
+                            {[10, 15, 20, 25, 30, 45].map(m => (
+                              <option key={m} value={m}>{m} Mins / Half {m === 15 ? "(Gala Standard)" : m === 45 ? "(Full 90m)" : ""}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Period:
+                          </span>
+                          <div className="flex flex-wrap gap-1">
+                            {["1st Half", "Halftime", "2nd Half", "Extra Time", "Penalties"].map(p => (
+                              <button
+                                key={p}
+                                onClick={() => changeFootballPeriod(p)}
+                                disabled={!isAuthorized || status === "finished"}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${footballPeriod === p ? "bg-amber-400 text-slate-950 shadow" : "bg-slate-800 text-slate-400 hover:text-white"}`}
+                              >
+                                {p}
                               </button>
                             ))}
                           </div>
-                        ) : (
-                          <span className="text-xs text-slate-300 font-mono">30 Mins (Two 15m Halves)</span>
-                        )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl font-black font-mono text-emerald-400">
+                          ⏱️ {timeFormatted}
+                        </span>
+                        <button
+                          onClick={() => setTimerRunning(!timerRunning)}
+                          className={`px-3 py-1 rounded-xl text-xs font-bold transition ${timerRunning ? "bg-amber-500 text-slate-950" : "bg-emerald-600 text-white"}`}
+                        >
+                          {timerRunning ? "Pause" : "Start Clock"}
+                        </button>
+                        <button
+                          onClick={() => { setTimerRunning(false); setMatchSeconds(footballHalfMinutes * 60); }}
+                          className="px-2.5 py-1 rounded-xl text-xs bg-slate-800 text-slate-400 hover:text-white"
+                        >
+                          Reset ({footballHalfMinutes}m)
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Basketball Configuration & Clock Bar */}
+                  {isBasketball && (
+                    <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Total Quarters:
+                          </span>
+                          <select
+                            value={basketballMaxQuarters}
+                            onChange={(e) => changeBasketballMaxQuarters(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-amber-300 focus:outline-none"
+                          >
+                            <option value={2}>2 Quarters (Halves)</option>
+                            <option value={4}>4 Quarters (Standard)</option>
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                            Quarter Length:
+                          </span>
+                          <select
+                            value={basketballQuarterMinutes}
+                            onChange={(e) => changeBasketballQuarterMinutes(Number(e.target.value))}
+                            disabled={!isAuthorized || status === "finished"}
+                            className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-emerald-300 focus:outline-none"
+                          >
+                            {[5, 6, 8, 10, 12].map(m => (
+                              <option key={m} value={m}>{m} Mins {m === 8 ? "(Standard)" : ""}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex items-center gap-1 ml-2">
+                          {Array.from({ length: basketballMaxQuarters }, (_, i) => i + 1).map(q => (
+                            <button
+                              key={q}
+                              onClick={() => changeBasketballQuarter(q)}
+                              disabled={!isAuthorized || status === "finished"}
+                              className={`w-8 h-8 rounded-lg text-xs font-bold transition ${basketballQuarter === q ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-400 hover:text-white"}`}
+                            >
+                              Q{q}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl font-black font-mono text-emerald-400">
+                          ⏱️ {timeFormatted}
+                        </span>
+                        <button
+                          onClick={() => setTimerRunning(!timerRunning)}
+                          className={`px-3 py-1 rounded-xl text-xs font-bold transition ${timerRunning ? "bg-amber-500 text-slate-950" : "bg-emerald-600 text-white"}`}
+                        >
+                          {timerRunning ? "Pause" : "Start Clock"}
+                        </button>
+                        <button
+                          onClick={() => { setTimerRunning(false); setMatchSeconds(basketballQuarterMinutes * 60); }}
+                          className="px-2.5 py-1 rounded-xl text-xs bg-slate-800 text-slate-400 hover:text-white"
+                        >
+                          Reset ({basketballQuarterMinutes}m)
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Generic Timed Sports (Volleyball, etc.) */}
+                  {!isCricket && !isBadminton && !isTableTennis && !isFootball && !isBasketball && (
+                    <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                          Court Match Clock:
+                        </span>
+                        <span className="text-xs text-slate-300 font-mono">20 Mins Standard</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-2xl font-black font-mono text-emerald-400">
@@ -1455,7 +1958,7 @@ export default function ScorerLiveConsole() {
                           {timerRunning ? "Pause" : "Start Clock"}
                         </button>
                         <button
-                          onClick={() => { setTimerRunning(false); setMatchSeconds(isBasketball ? 480 : 1800); }}
+                          onClick={() => { setTimerRunning(false); setMatchSeconds(1200); }}
                           className="px-2.5 py-1 rounded-xl text-xs bg-slate-800 text-slate-400 hover:text-white"
                         >
                           Reset
@@ -1748,142 +2251,546 @@ export default function ScorerLiveConsole() {
                   ) : isBadminton ? (
                     /* ── BADMINTON SCORING PAD ── */
                     <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Set {badmintonSets.length + 1} of 3</span>
-                        <span className="text-xs text-slate-400">21 points to win a set (best of 3 sets)</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                          Set {badmintonSets.length + 1} of {badmintonMaxSets} ({Math.ceil(badmintonMaxSets / 2)} to win)
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          {badmintonTargetPoints} points per set (2-point lead rule)
+                        </span>
                       </div>
+
                       {badmintonSets.length > 0 && (
-                        <div className="flex gap-2 mb-3">
+                        <div className="flex flex-wrap gap-2 mb-3">
                           {badmintonSets.map((s, i) => (
                             <span key={i} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${
                               s.home > s.away ? "bg-emerald-950 border-emerald-700 text-emerald-300" :
                               s.away > s.home ? "bg-red-950 border-red-700 text-red-300" :
                               "bg-slate-800 border-slate-700 text-slate-300"
-                            }`}>Set {i+1}: {s.home}–{s.away}</span>
+                            }`}>
+                              Set {i + 1}: {s.home}–{s.away} ({s.home > s.away ? activeMatch.homeTeamName : activeMatch.awayTeamName})
+                            </span>
                           ))}
                         </div>
                       )}
-                      <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-center mb-2">
-                        <span className="text-3xl font-black text-amber-300 font-mono">{currentSetHome} – {currentSetAway}</span>
-                        <p className="text-xs text-slate-400 mt-1">Current Set Points</p>
+
+                      <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800 text-center mb-2">
+                        <span className="text-4xl font-black text-amber-300 font-mono tracking-wider">
+                          {currentSetHome} – {currentSetAway}
+                        </span>
+                        <p className="text-xs text-slate-400 mt-1 font-semibold">
+                          Current Set #{badmintonSets.length + 1} Points (First to {badmintonTargetPoints} by 2)
+                        </p>
                       </div>
+
                       <div className="grid grid-cols-2 gap-4">
                         <button onClick={() => {
                           const next = currentSetHome + 1;
                           setCurrentSetHome(next);
+                          stateRef.current.currentSetHome = next;
                           const totalHome = homeScore + 1;
                           setHomeScore(totalHome);
-                          const desc = `Point: ${activeMatch.homeTeamName} (Set ${badmintonSets.length + 1}: ${next}–${currentSetAway})`;
+                          stateRef.current.homeScore = totalHome;
+                          const desc = `🏸 Point: ${activeMatch.homeTeamName} (Set ${badmintonSets.length + 1}: ${next}–${currentSetAway})`;
                           const nextEvents = [desc, ...events];
                           setEvents(nextEvents);
-                          pushScoreUpdate("live", totalHome, awayScore, wickets, balls, nextEvents);
-                          if (next >= 21 && next - currentSetAway >= 2) {
+                          stateRef.current.events = nextEvents;
+
+                          if (next >= badmintonTargetPoints && next - currentSetAway >= 2) {
                             const newSets = [...badmintonSets, { home: next, away: currentSetAway }];
                             setBadmintonSets(newSets);
-                            setCurrentSetHome(0); setCurrentSetAway(0);
+                            stateRef.current.badmintonSets = newSets;
+                            setCurrentSetHome(0);
+                            setCurrentSetAway(0);
+                            stateRef.current.currentSetHome = 0;
+                            stateRef.current.currentSetAway = 0;
+
                             const setsWonHome = newSets.filter(s => s.home > s.away).length;
                             const setsWonAway = newSets.filter(s => s.away > s.home).length;
+                            const requiredSets = Math.ceil(badmintonMaxSets / 2);
+
+                            if (setsWonHome >= requiredSets) {
+                              const winReason = `${activeMatch.homeTeamName} won the match by ${setsWonHome}–${setsWonAway} sets!`;
+                              const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+                              const allEvents = [finishDesc, desc, ...nextEvents];
+                              setStatus("finished");
+                              setScoreNote(winReason);
+                              setEvents(allEvents);
+                              setToast(`🏆 Match Finished! ${winReason}`);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                status: "finished",
+                                homeScore: totalHome,
+                                awayScore: awayScore,
+                                currentSetHome: 0,
+                                currentSetAway: 0,
+                                badmintonSets: newSets,
+                                winner: activeMatch.homeTeamId || activeMatch.homeTeamName,
+                                loser: activeMatch.awayTeamId || activeMatch.awayTeamName,
+                                recentEvents: allEvents.slice(0, 10),
+                                scoreNote: winReason,
+                              });
+                              return;
+                            }
+
                             const setDesc = `Set ${newSets.length} won by ${activeMatch.homeTeamName}! (${setsWonHome}–${setsWonAway} sets)`;
-                            pushScoreUpdate("live", totalHome, awayScore, setsWonHome, setsWonAway, [setDesc, ...nextEvents]);
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: totalHome,
+                              awayScore: awayScore,
+                              currentSetHome: 0,
+                              currentSetAway: 0,
+                              badmintonSets: newSets,
+                              recentEvents: [setDesc, ...nextEvents].slice(0, 10),
+                              scoreNote: `${setsWonHome}–${setsWonAway} sets (${newSets.map(s => `${s.home}-${s.away}`).join(", ")})`,
+                            });
+                          } else {
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: totalHome,
+                              awayScore: awayScore,
+                              currentSetHome: next,
+                              currentSetAway: currentSetAway,
+                              recentEvents: nextEvents.slice(0, 10),
+                            });
                           }
                         }}
-                          className="py-4 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
-                          Point: {activeMatch.homeTeamName}
+                          className="py-4 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+                          <span>🏸</span>
+                          <span>Point: {activeMatch.homeTeamName}</span>
                         </button>
+
                         <button onClick={() => {
                           const next = currentSetAway + 1;
                           setCurrentSetAway(next);
+                          stateRef.current.currentSetAway = next;
                           const totalAway = awayScore + 1;
                           setAwayScore(totalAway);
-                          const desc = `Point: ${activeMatch.awayTeamName} (Set ${badmintonSets.length + 1}: ${currentSetHome}–${next})`;
+                          stateRef.current.awayScore = totalAway;
+                          const desc = `🏸 Point: ${activeMatch.awayTeamName} (Set ${badmintonSets.length + 1}: ${currentSetHome}–${next})`;
                           const nextEvents = [desc, ...events];
                           setEvents(nextEvents);
-                          pushScoreUpdate("live", homeScore, totalAway, wickets, balls, nextEvents);
-                          if (next >= 21 && next - currentSetHome >= 2) {
+                          stateRef.current.events = nextEvents;
+
+                          if (next >= badmintonTargetPoints && next - currentSetHome >= 2) {
                             const newSets = [...badmintonSets, { home: currentSetHome, away: next }];
                             setBadmintonSets(newSets);
-                            setCurrentSetHome(0); setCurrentSetAway(0);
+                            stateRef.current.badmintonSets = newSets;
+                            setCurrentSetHome(0);
+                            setCurrentSetAway(0);
+                            stateRef.current.currentSetHome = 0;
+                            stateRef.current.currentSetAway = 0;
+
                             const setsWonHome = newSets.filter(s => s.home > s.away).length;
                             const setsWonAway = newSets.filter(s => s.away > s.home).length;
+                            const requiredSets = Math.ceil(badmintonMaxSets / 2);
+
+                            if (setsWonAway >= requiredSets) {
+                              const winReason = `${activeMatch.awayTeamName} won the match by ${setsWonAway}–${setsWonHome} sets!`;
+                              const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+                              const allEvents = [finishDesc, desc, ...nextEvents];
+                              setStatus("finished");
+                              setScoreNote(winReason);
+                              setEvents(allEvents);
+                              setToast(`🏆 Match Finished! ${winReason}`);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                status: "finished",
+                                homeScore: homeScore,
+                                awayScore: totalAway,
+                                currentSetHome: 0,
+                                currentSetAway: 0,
+                                badmintonSets: newSets,
+                                winner: activeMatch.awayTeamId || activeMatch.awayTeamName,
+                                loser: activeMatch.homeTeamId || activeMatch.homeTeamName,
+                                recentEvents: allEvents.slice(0, 10),
+                                scoreNote: winReason,
+                              });
+                              return;
+                            }
+
                             const setDesc = `Set ${newSets.length} won by ${activeMatch.awayTeamName}! (${setsWonHome}–${setsWonAway} sets)`;
-                            pushScoreUpdate("live", homeScore, totalAway, setsWonHome, setsWonAway, [setDesc, ...nextEvents]);
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: homeScore,
+                              awayScore: totalAway,
+                              currentSetHome: 0,
+                              currentSetAway: 0,
+                              badmintonSets: newSets,
+                              recentEvents: [setDesc, ...nextEvents].slice(0, 10),
+                              scoreNote: `${setsWonHome}–${setsWonAway} sets (${newSets.map(s => `${s.home}-${s.away}`).join(", ")})`,
+                            });
+                          } else {
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: homeScore,
+                              awayScore: totalAway,
+                              currentSetHome: currentSetHome,
+                              currentSetAway: next,
+                              recentEvents: nextEvents.slice(0, 10),
+                            });
                           }
                         }}
-                          className="py-4 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
-                          Point: {activeMatch.awayTeamName}
+                          className="py-4 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+                          <span>🏸</span>
+                          <span>Point: {activeMatch.awayTeamName}</span>
                         </button>
                       </div>
-                      <p className="text-xs text-center text-slate-500">Score auto-advances to next set at 21 pts (2-pt lead rule)</p>
+
+                      {/* Point Corrections and Set Undo */}
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                        {currentSetHome > 0 && (
+                          <button
+                            onClick={() => {
+                              const next = currentSetHome - 1;
+                              setCurrentSetHome(next);
+                              stateRef.current.currentSetHome = next;
+                              const totalHome = Math.max(0, homeScore - 1);
+                              setHomeScore(totalHome);
+                              stateRef.current.homeScore = totalHome;
+                              const desc = `Correction: -1 Pt (${activeMatch.homeTeamName})`;
+                              const nextEvents = [desc, ...events];
+                              setEvents(nextEvents);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                homeScore: totalHome,
+                                currentSetHome: next,
+                                recentEvents: nextEvents.slice(0, 10),
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-red-900/50 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40"
+                          >
+                            -{activeMatch.homeTeamName} 1 Pt
+                          </button>
+                        )}
+                        {currentSetAway > 0 && (
+                          <button
+                            onClick={() => {
+                              const next = currentSetAway - 1;
+                              setCurrentSetAway(next);
+                              stateRef.current.currentSetAway = next;
+                              const totalAway = Math.max(0, awayScore - 1);
+                              setAwayScore(totalAway);
+                              stateRef.current.awayScore = totalAway;
+                              const desc = `Correction: -1 Pt (${activeMatch.awayTeamName})`;
+                              const nextEvents = [desc, ...events];
+                              setEvents(nextEvents);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                awayScore: totalAway,
+                                currentSetAway: next,
+                                recentEvents: nextEvents.slice(0, 10),
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-red-900/50 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40"
+                          >
+                            -{activeMatch.awayTeamName} 1 Pt
+                          </button>
+                        )}
+                        {badmintonSets.length > 0 && (
+                          <button
+                            onClick={() => {
+                              const lastSet = badmintonSets[badmintonSets.length - 1];
+                              const newSets = badmintonSets.slice(0, -1);
+                              setBadmintonSets(newSets);
+                              stateRef.current.badmintonSets = newSets;
+                              setCurrentSetHome(lastSet.home);
+                              setCurrentSetAway(lastSet.away);
+                              stateRef.current.currentSetHome = lastSet.home;
+                              stateRef.current.currentSetAway = lastSet.away;
+                              const desc = `Reopened Set ${badmintonSets.length} (${lastSet.home}–${lastSet.away})`;
+                              const nextEvents = [desc, ...events];
+                              setEvents(nextEvents);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                badmintonSets: newSets,
+                                currentSetHome: lastSet.home,
+                                currentSetAway: lastSet.away,
+                                recentEvents: nextEvents.slice(0, 10),
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-xl text-xs font-semibold border border-amber-500/40 ml-auto"
+                          >
+                            ↩ Reopen Set {badmintonSets.length}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ) : isTableTennis ? (
                     /* ── TABLE TENNIS SCORING PAD ── */
                     <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Game {ttGames.length + 1} of 5</span>
-                        <span className="text-xs text-slate-400">11 points to win a game (best of 5 games)</span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                          Game {ttGames.length + 1} of {ttMaxGames} ({Math.ceil(ttMaxGames / 2)} to win)
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          {ttTargetPoints} points per game (2-point lead rule)
+                        </span>
                       </div>
+
                       {ttGames.length > 0 && (
-                        <div className="flex gap-2 mb-3">
+                        <div className="flex flex-wrap gap-2 mb-3">
                           {ttGames.map((g, i) => (
                             <span key={i} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${
                               g.home > g.away ? "bg-emerald-950 border-emerald-700 text-emerald-300" :
                               g.away > g.home ? "bg-red-950 border-red-700 text-red-300" :
                               "bg-slate-800 border-slate-700 text-slate-300"
-                            }`}>G{i+1}: {g.home}–{g.away}</span>
+                            }`}>
+                              G{i + 1}: {g.home}–{g.away} ({g.home > g.away ? activeMatch.homeTeamName : activeMatch.awayTeamName})
+                            </span>
                           ))}
                         </div>
                       )}
-                      <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-center mb-2">
-                        <span className="text-3xl font-black text-amber-300 font-mono">{currentGameHome} – {currentGameAway}</span>
-                        <p className="text-xs text-slate-400 mt-1">Current Game Points</p>
+
+                      <div className="p-4 bg-slate-950 rounded-2xl border border-slate-800 text-center mb-2">
+                        <span className="text-4xl font-black text-amber-300 font-mono tracking-wider">
+                          {currentGameHome} – {currentGameAway}
+                        </span>
+                        <p className="text-xs text-slate-400 mt-1 font-semibold">
+                          Current Game #{ttGames.length + 1} Points (First to {ttTargetPoints} by 2)
+                        </p>
                       </div>
+
                       <div className="grid grid-cols-2 gap-4">
                         <button onClick={() => {
                           const next = currentGameHome + 1;
                           setCurrentGameHome(next);
+                          stateRef.current.currentGameHome = next;
                           const totalHome = homeScore + 1;
                           setHomeScore(totalHome);
-                          const desc = `Point: ${activeMatch.homeTeamName} (Game ${ttGames.length + 1}: ${next}–${currentGameAway})`;
+                          stateRef.current.homeScore = totalHome;
+                          const desc = `🏓 Point: ${activeMatch.homeTeamName} (Game ${ttGames.length + 1}: ${next}–${currentGameAway})`;
                           const nextEvents = [desc, ...events];
                           setEvents(nextEvents);
-                          pushScoreUpdate("live", totalHome, awayScore, wickets, balls, nextEvents);
-                          if (next >= 11 && next - currentGameAway >= 2) {
+                          stateRef.current.events = nextEvents;
+
+                          if (next >= ttTargetPoints && next - currentGameAway >= 2) {
                             const newGames = [...ttGames, { home: next, away: currentGameAway }];
                             setTtGames(newGames);
-                            setCurrentGameHome(0); setCurrentGameAway(0);
+                            stateRef.current.ttGames = newGames;
+                            setCurrentGameHome(0);
+                            setCurrentGameAway(0);
+                            stateRef.current.currentGameHome = 0;
+                            stateRef.current.currentGameAway = 0;
+
                             const gamesWonHome = newGames.filter(g => g.home > g.away).length;
                             const gamesWonAway = newGames.filter(g => g.away > g.home).length;
+                            const requiredGames = Math.ceil(ttMaxGames / 2);
+
+                            if (gamesWonHome >= requiredGames) {
+                              const winReason = `${activeMatch.homeTeamName} won the match by ${gamesWonHome}–${gamesWonAway} games!`;
+                              const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+                              const allEvents = [finishDesc, desc, ...nextEvents];
+                              setStatus("finished");
+                              setScoreNote(winReason);
+                              setEvents(allEvents);
+                              setToast(`🏆 Match Finished! ${winReason}`);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                status: "finished",
+                                homeScore: totalHome,
+                                awayScore: awayScore,
+                                currentGameHome: 0,
+                                currentGameAway: 0,
+                                ttGames: newGames,
+                                winner: activeMatch.homeTeamId || activeMatch.homeTeamName,
+                                loser: activeMatch.awayTeamId || activeMatch.awayTeamName,
+                                recentEvents: allEvents.slice(0, 10),
+                                scoreNote: winReason,
+                              });
+                              return;
+                            }
+
                             const gameDesc = `Game ${newGames.length} won by ${activeMatch.homeTeamName}! (${gamesWonHome}–${gamesWonAway} games)`;
-                            pushScoreUpdate("live", gamesWonHome, gamesWonAway, gamesWonHome, gamesWonAway, [gameDesc, ...nextEvents]);
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: totalHome,
+                              awayScore: awayScore,
+                              currentGameHome: 0,
+                              currentGameAway: 0,
+                              ttGames: newGames,
+                              recentEvents: [gameDesc, ...nextEvents].slice(0, 10),
+                              scoreNote: `${gamesWonHome}–${gamesWonAway} games (${newGames.map(g => `${g.home}-${g.away}`).join(", ")})`,
+                            });
+                          } else {
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: totalHome,
+                              awayScore: awayScore,
+                              currentGameHome: next,
+                              currentGameAway: currentGameAway,
+                              recentEvents: nextEvents.slice(0, 10),
+                            });
                           }
                         }}
-                          className="py-4 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
-                          🏓 Point: {activeMatch.homeTeamName}
+                          className="py-4 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+                          <span>🏓</span>
+                          <span>Point: {activeMatch.homeTeamName}</span>
                         </button>
+
                         <button onClick={() => {
                           const next = currentGameAway + 1;
                           setCurrentGameAway(next);
+                          stateRef.current.currentGameAway = next;
                           const totalAway = awayScore + 1;
                           setAwayScore(totalAway);
-                          const desc = `Point: ${activeMatch.awayTeamName} (Game ${ttGames.length + 1}: ${currentGameHome}–${next})`;
+                          stateRef.current.awayScore = totalAway;
+                          const desc = `🏓 Point: ${activeMatch.awayTeamName} (Game ${ttGames.length + 1}: ${currentGameHome}–${next})`;
                           const nextEvents = [desc, ...events];
                           setEvents(nextEvents);
-                          pushScoreUpdate("live", homeScore, totalAway, wickets, balls, nextEvents);
-                          if (next >= 11 && next - currentGameHome >= 2) {
+                          stateRef.current.events = nextEvents;
+
+                          if (next >= ttTargetPoints && next - currentGameHome >= 2) {
                             const newGames = [...ttGames, { home: currentGameHome, away: next }];
                             setTtGames(newGames);
-                            setCurrentGameHome(0); setCurrentGameAway(0);
+                            stateRef.current.ttGames = newGames;
+                            setCurrentGameHome(0);
+                            setCurrentGameAway(0);
+                            stateRef.current.currentGameHome = 0;
+                            stateRef.current.currentGameAway = 0;
+
                             const gamesWonHome = newGames.filter(g => g.home > g.away).length;
                             const gamesWonAway = newGames.filter(g => g.away > g.home).length;
+                            const requiredGames = Math.ceil(ttMaxGames / 2);
+
+                            if (gamesWonAway >= requiredGames) {
+                              const winReason = `${activeMatch.awayTeamName} won the match by ${gamesWonAway}–${gamesWonHome} games!`;
+                              const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+                              const allEvents = [finishDesc, desc, ...nextEvents];
+                              setStatus("finished");
+                              setScoreNote(winReason);
+                              setEvents(allEvents);
+                              setToast(`🏆 Match Finished! ${winReason}`);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                status: "finished",
+                                homeScore: homeScore,
+                                awayScore: totalAway,
+                                currentGameHome: 0,
+                                currentGameAway: 0,
+                                ttGames: newGames,
+                                winner: activeMatch.awayTeamId || activeMatch.awayTeamName,
+                                loser: activeMatch.homeTeamId || activeMatch.homeTeamName,
+                                recentEvents: allEvents.slice(0, 10),
+                                scoreNote: winReason,
+                              });
+                              return;
+                            }
+
                             const gameDesc = `Game ${newGames.length} won by ${activeMatch.awayTeamName}! (${gamesWonHome}–${gamesWonAway} games)`;
-                            pushScoreUpdate("live", gamesWonHome, gamesWonAway, gamesWonHome, gamesWonAway, [gameDesc, ...nextEvents]);
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: homeScore,
+                              awayScore: totalAway,
+                              currentGameHome: 0,
+                              currentGameAway: 0,
+                              ttGames: newGames,
+                              recentEvents: [gameDesc, ...nextEvents].slice(0, 10),
+                              scoreNote: `${gamesWonHome}–${gamesWonAway} games (${newGames.map(g => `${g.home}-${g.away}`).join(", ")})`,
+                            });
+                          } else {
+                            scheduleScoreSync({
+                              matchId: activeMatch.id,
+                              status: "live",
+                              homeScore: homeScore,
+                              awayScore: totalAway,
+                              currentGameHome: currentGameHome,
+                              currentGameAway: next,
+                              recentEvents: nextEvents.slice(0, 10),
+                            });
                           }
                         }}
-                          className="py-4 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
-                          🏓 Point: {activeMatch.awayTeamName}
+                          className="py-4 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2">
+                          <span>🏓</span>
+                          <span>Point: {activeMatch.awayTeamName}</span>
                         </button>
                       </div>
-                      <p className="text-xs text-center text-slate-500">Score auto-advances to next game at 11 pts (2-pt lead rule)</p>
+
+                      {/* Point Corrections and Game Undo */}
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                        {currentGameHome > 0 && (
+                          <button
+                            onClick={() => {
+                              const next = currentGameHome - 1;
+                              setCurrentGameHome(next);
+                              stateRef.current.currentGameHome = next;
+                              const totalHome = Math.max(0, homeScore - 1);
+                              setHomeScore(totalHome);
+                              stateRef.current.homeScore = totalHome;
+                              const desc = `Correction: -1 Pt (${activeMatch.homeTeamName})`;
+                              const nextEvents = [desc, ...events];
+                              setEvents(nextEvents);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                homeScore: totalHome,
+                                currentGameHome: next,
+                                recentEvents: nextEvents.slice(0, 10),
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-red-900/50 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40"
+                          >
+                            -{activeMatch.homeTeamName} 1 Pt
+                          </button>
+                        )}
+                        {currentGameAway > 0 && (
+                          <button
+                            onClick={() => {
+                              const next = currentGameAway - 1;
+                              setCurrentGameAway(next);
+                              stateRef.current.currentGameAway = next;
+                              const totalAway = Math.max(0, awayScore - 1);
+                              setAwayScore(totalAway);
+                              stateRef.current.awayScore = totalAway;
+                              const desc = `Correction: -1 Pt (${activeMatch.awayTeamName})`;
+                              const nextEvents = [desc, ...events];
+                              setEvents(nextEvents);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                awayScore: totalAway,
+                                currentGameAway: next,
+                                recentEvents: nextEvents.slice(0, 10),
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-red-900/50 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40"
+                          >
+                            -{activeMatch.awayTeamName} 1 Pt
+                          </button>
+                        )}
+                        {ttGames.length > 0 && (
+                          <button
+                            onClick={() => {
+                              const lastGame = ttGames[ttGames.length - 1];
+                              const newGames = ttGames.slice(0, -1);
+                              setTtGames(newGames);
+                              stateRef.current.ttGames = newGames;
+                              setCurrentGameHome(lastGame.home);
+                              setCurrentGameAway(lastGame.away);
+                              stateRef.current.currentGameHome = lastGame.home;
+                              stateRef.current.currentGameAway = lastGame.away;
+                              const desc = `Reopened Game ${ttGames.length} (${lastGame.home}–${lastGame.away})`;
+                              const nextEvents = [desc, ...events];
+                              setEvents(nextEvents);
+                              scheduleScoreSync({
+                                matchId: activeMatch.id,
+                                ttGames: newGames,
+                                currentGameHome: lastGame.home,
+                                currentGameAway: lastGame.away,
+                                recentEvents: nextEvents.slice(0, 10),
+                              });
+                            }}
+                            className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-xl text-xs font-semibold border border-amber-500/40 ml-auto"
+                          >
+                            ↩ Reopen Game {ttGames.length}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ) : (
                     /* ── GENERIC SPORT SCORING PAD (Volleyball, Tug of War, etc.) ── */
