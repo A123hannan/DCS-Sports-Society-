@@ -581,13 +581,33 @@ export default function AdminDashboard() {
   }, [matches, tournament.status]);
 
   // ── Match Assignment Actions ──
+  const getSportDefaultRules = (sportId: string, sportName: string, gender: string) => {
+    const g = gender.toUpperCase();
+    const sid = sportId.toLowerCase();
+    if (sid.includes("cricket"))
+      return `Rules for ${sportName} (${g}): Full ICC T10/T20 rules apply. ${sid.includes("female") || g === "FEMALE" ? "Women's" : "Men's"} match. Max 10 overs. Report 15 minutes before toss.`;
+    if (sid.includes("football") || sid.includes("soccer"))
+      return `Rules for ${sportName} (${g}): Two 15-minute halves (30 min total). Standard FIFA rules. No offside in gala format. Report 10 minutes before kickoff.`;
+    if (sid.includes("basketball"))
+      return `Rules for ${sportName} (${g}): Four 8-minute quarters (32 min total). 2-point and 3-point shots apply. Standard FIBA rules. Report 10 minutes before tip-off.`;
+    if (sid.includes("badminton"))
+      return `Rules for ${sportName} (${g}): Best of 3 sets, 21 points each. Standard BWF rules. Shuttle provided. Report 10 minutes before match.`;
+    if (sid.includes("tabletennis") || sid.includes("table tennis") || sid.includes("tt"))
+      return `Rules for ${sportName} (${g}): Best of 5 games, 11 points each. Standard ITTF rules. Ball and table provided. Report 10 minutes before match.`;
+    if (sid.includes("tugofwar") || sid.includes("tug"))
+      return `Rules for ${sportName} (${g}): Best of 3 pulls. Standard Tug of War rules apply. Report 10 minutes before event.`;
+    if (sid.includes("volleyball"))
+      return `Rules for ${sportName} (${g}): Best of 3 sets, 25 points each. Standard FIVB rules. Report 10 minutes before match.`;
+    return `Rules for ${sportName} (${g}): Standard DCS Sports Gala rules apply. Duration strictly enforced. Report 10 minutes before start.`;
+  };
+
   const openAssignModal = (match: EnrichedMatch) => {
     setEditingMatch(match);
     setAssignUmpireId(match.assignment?.umpireId || (umpires[0]?.id ? String(umpires[0].id) : ""));
     setAssignTask(match.assignment?.task || "Lead Match Umpire & Live Scorer");
     setAssignRules(
       match.assignment?.rules ||
-      `Rules for ${match.sportName} (${match.gender.toUpperCase()}): Full ICC/Standard rules apply. Report 15 minutes before toss.`
+      getSportDefaultRules(match.sportId, match.sportName, match.gender)
     );
   };
 

@@ -21,6 +21,9 @@ export interface LiveMatchState {
   awayScore: number;
   scoreNote: string;
   currentOver?: string;
+  maxOvers?: number;
+  innings?: 1 | 2;
+  firstInningsScore?: { runs: number; wickets: number; team: string } | null;
   balls?: number;
   wickets?: number;
   battingTeam?: string;
@@ -55,13 +58,18 @@ export interface MatchStoreData {
 import { fetchMatchesStoreFromSupabase, syncMatchesStoreToSupabase } from "./supabase-store";
 
 let inMemoryMatchStore: MatchStoreData | null = null;
+let lastStoreMtime = 0;
 
-function loadStore(): MatchStoreData {
-  if (inMemoryMatchStore) return inMemoryMatchStore;
+export function loadStore(): MatchStoreData {
   try {
     if (fs.existsSync(STORE_PATH)) {
+      const stat = fs.statSync(STORE_PATH);
+      if (inMemoryMatchStore && stat.mtimeMs === lastStoreMtime) {
+        return inMemoryMatchStore;
+      }
       const raw = fs.readFileSync(STORE_PATH, "utf-8");
       const parsed = JSON.parse(raw) as Partial<MatchStoreData>;
+      lastStoreMtime = stat.mtimeMs;
       inMemoryMatchStore = {
         assignments: parsed.assignments ?? {},
         liveStates: parsed.liveStates ?? {},
@@ -73,6 +81,7 @@ function loadStore(): MatchStoreData {
   } catch (err) {
     console.error("Error loading match store:", err);
   }
+  if (inMemoryMatchStore) return inMemoryMatchStore;
   inMemoryMatchStore = { assignments: {}, liveStates: {}, scoreHistory: {}, scoreAudit: [] };
   return inMemoryMatchStore;
 }
@@ -81,6 +90,8 @@ function saveStore(data: MatchStoreData) {
   inMemoryMatchStore = data;
   try {
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
+    const stat = fs.statSync(STORE_PATH);
+    lastStoreMtime = stat.mtimeMs;
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
@@ -220,6 +231,12 @@ export function getAllEnrichedMatches(
       liveState: live
         ? { ...live, canUndo: (store.scoreHistory[m.id]?.length ?? 0) > 0 }
         : null,
+      start: startMinutes,
+      end: endMinutes,
+      home: homeTeamId,
+      away: awayTeamId,
+      feeders: m.feeders,
+      provisional: m.provisional,
       assignment: assignment || null,
     };
   });
@@ -350,6 +367,54 @@ export function undoLastMatchUpdate(matchId: string): LiveMatchState | null {
   store.scoreAudit = store.scoreAudit.slice(-2000);
   saveStore(store);
   return store.liveStates[matchId];
+}
+
+export function resetMatchScore(matchId: string): LiveMatchState {
+  const store = loadStore();
+  const current = store.liveStates[matchId];
+  delete store.scoreHistory[matchId];
+
+  if (current?.winner) {
+    const dependentMatchIds = getDependentMatchIds(getStoredMatches(), matchId);
+    for (const dependentId of dependentMatchIds) {
+      delete store.liveStates[dependentId];
+      delete store.scoreHistory[dependentId];
+      store.scoreAudit.push({
+        matchId: dependentId,
+        action: "downstream_reset",
+        timestamp: new Date().toISOString(),
+        before: store.liveStates[dependentId],
+      });
+    }
+  }
+
+  const resetState: LiveMatchState = {
+    status: "scheduled",
+    homeScore: 0,
+    awayScore: 0,
+    scoreNote: "",
+    currentOver: "0.0",
+    maxOvers: current?.maxOvers ?? 6,
+    innings: 1,
+    firstInningsScore: null,
+    balls: 0,
+    wickets: 0,
+    battingTeam: "home",
+    recentEvents: ["Match score reset to 0-0"],
+    updatedAt: new Date().toISOString(),
+  };
+
+  store.liveStates[matchId] = resetState;
+  store.scoreAudit.push({
+    matchId,
+    action: "score_update",
+    timestamp: new Date().toISOString(),
+    before: current,
+    after: resetState,
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  saveStore(store);
+  return resetState;
 }
 
 export function finishMatch(

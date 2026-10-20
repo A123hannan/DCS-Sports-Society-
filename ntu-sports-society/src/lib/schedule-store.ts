@@ -45,6 +45,31 @@ export function getStoredMatches(): Match[] {
   return [];
 }
 
+export function getStoredMatchesRaw(): Match[] {
+  if (inMemorySchedule && Array.isArray(inMemorySchedule.matches) && inMemorySchedule.matches.length > 0) {
+    return inMemorySchedule.matches;
+  }
+  try {
+    if (fs.existsSync(SCHEDULE_PATH)) {
+      const raw = fs.readFileSync(SCHEDULE_PATH, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (parsed) {
+        const matchesList = Array.isArray(parsed) ? parsed : parsed.matches;
+        if (Array.isArray(matchesList) && matchesList.length > 0) {
+          inMemorySchedule = {
+            matches: matchesList,
+            generatedFor: parsed.generatedFor,
+          };
+          return matchesList;
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Error reading schedule-store raw:", err);
+  }
+  return [];
+}
+
 export function saveStoredMatches(matches: Match[], generatedFor?: string): void {
   inMemorySchedule = { matches, generatedFor };
   const contents = generatedFor ? { matches, generatedFor } : matches;

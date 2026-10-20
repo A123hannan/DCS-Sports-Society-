@@ -2,25 +2,34 @@ import { NextResponse } from "next/server";
 import { loadPortalContent } from "@/lib/content-store";
 import { getStoredMatches } from "@/lib/schedule-store";
 import { getAllEnrichedMatches } from "@/lib/match-store";
+import type { Match } from "@/lib/types";
 
 export async function GET() {
   try {
     const tournament = loadPortalContent().tournament;
-    let matches: ReturnType<typeof getStoredMatches> = [];
+    let matches: Match[] = [];
     if (tournament.status === "live") {
-      const storedMatches = getStoredMatches();
-      const enrichedMatches = new Map(getAllEnrichedMatches(false, storedMatches).map((match) => [match.id, match]));
-      matches = storedMatches.map((match) => {
-        const enriched = enrichedMatches.get(match.id);
-        return enriched
-          ? {
-              ...match,
-              status: enriched.status,
-              score: enriched.score,
-              winner: enriched.winner,
-            }
-          : match;
-      });
+      const enrichedList = getAllEnrichedMatches(true);
+      matches = enrichedList.map((m) => ({
+        id: m.id,
+        sportId: m.sportId,
+        gender: m.gender,
+        round: m.round,
+        rounds: m.rounds,
+        roundName: m.roundName,
+        index: m.index,
+        feeders: m.feeders,
+        home: m.homeTeamId || m.homeTeamName,
+        away: m.awayTeamId || m.awayTeamName,
+        venueId: m.venueId,
+        day: m.day,
+        start: m.startMinutes,
+        end: m.endMinutes,
+        status: m.status as Match["status"],
+        score: m.score,
+        winner: m.winner,
+        provisional: m.provisional,
+      }));
     }
     return NextResponse.json(
       {

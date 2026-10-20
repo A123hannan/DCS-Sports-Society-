@@ -36,6 +36,9 @@ interface EnrichedMatch {
     awayScore: number;
     scoreNote: string;
     currentOver?: string;
+    maxOvers?: number;
+    innings?: 1 | 2;
+    firstInningsScore?: { runs: number; wickets: number; team: "home" | "away" } | null;
     balls?: number;
     wickets?: number;
     battingTeam?: string;
@@ -207,6 +210,9 @@ export default function ScorerLiveConsole() {
       setStatus((live?.status as "scheduled" | "live" | "finished") || activeMatch.status || "scheduled");
       setEvents(live?.recentEvents || []);
       setBattingTeam((live?.battingTeam as "home" | "away") || "home");
+      setMaxOvers(live?.maxOvers ?? 6);
+      setInnings((live?.innings as 1 | 2) ?? 1);
+      setFirstInningsScore((live?.firstInningsScore as { runs: number; wickets: number; team: "home" | "away" }) ?? null);
 
       if ((live?.homeScore ?? 0) > (live?.awayScore ?? 0)) {
         setSelectedWinner("home");
@@ -224,6 +230,23 @@ export default function ScorerLiveConsole() {
   }, [balls]);
 
   const isCricket = activeMatch?.sportId.toLowerCase().includes("cricket");
+  const isBasketball = !isCricket && !!activeMatch?.sportId.toLowerCase().includes("basketball");
+  const isFootball = !isCricket && !!activeMatch?.sportId.toLowerCase().includes("football");
+  const isBadminton = !isCricket && !!activeMatch?.sportId.toLowerCase().includes("badminton");
+  const isTableTennis = !isCricket && (!!activeMatch?.sportId.toLowerCase().includes("tabletennis") || !!activeMatch?.sportId.toLowerCase().includes("table tennis") || !!activeMatch?.sportId.toLowerCase().includes("tt"));
+
+  // Basketball: quarter tracking (4 quarters of 8 mins)
+  const [basketballQuarter, setBasketballQuarter] = useState(1);
+
+  // Badminton: set tracking (best of 3 sets, 21 pts each)
+  const [badmintonSets, setBadmintonSets] = useState<{ home: number; away: number }[]>([]);
+  const [currentSetHome, setCurrentSetHome] = useState(0);
+  const [currentSetAway, setCurrentSetAway] = useState(0);
+
+  // Table Tennis: game tracking (best of 5 games, 11 pts each)
+  const [ttGames, setTtGames] = useState<{ home: number; away: number }[]>([]);
+  const [currentGameHome, setCurrentGameHome] = useState(0);
+  const [currentGameAway, setCurrentGameAway] = useState(0);
 
   // Push score updates to server and live broadcast
   const pushScoreUpdate = async (
@@ -235,12 +258,21 @@ export default function ScorerLiveConsole() {
     newEvents = events,
     newNote = scoreNote,
     winner?: string | null,
-    loser?: string | null
+    loser?: string | null,
+    overrideBatting?: "home" | "away",
+    overrideInnings?: 1 | 2,
+    overrideFirstInnings?: { runs: number; wickets: number; team: "home" | "away" } | null,
+    overrideMaxOvers?: number
   ) => {
     if (!activeMatch) return;
     setSyncing(true);
 
     try {
+      const activeBatting = overrideBatting ?? battingTeam;
+      const activeInnings = overrideInnings ?? innings;
+      const activeFirstInnings = overrideFirstInnings !== undefined ? overrideFirstInnings : firstInningsScore;
+      const activeOvers = overrideMaxOvers ?? maxOvers;
+
       const res = await fetch("/api/scorer/score", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -251,8 +283,11 @@ export default function ScorerLiveConsole() {
           awayScore: newAway,
           wickets: newWickets,
           balls: newBalls,
+          maxOvers: activeOvers,
+          innings: activeInnings,
+          firstInningsScore: activeFirstInnings,
           currentOver: `${Math.floor(newBalls / 6)}.${newBalls % 6}`,
-          battingTeam,
+          battingTeam: activeBatting,
           winner,
           loser,
           recentEvents: newEvents.slice(0, 10),
@@ -283,7 +318,7 @@ export default function ScorerLiveConsole() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not undo the latest score action.");
-      setToast("Last scoring action and any dependent results were reversed.");
+      setToast("Last scoring action was reversed.");
       setTimeout(() => setToast(null), 3000);
       await fetchMatches();
     } catch (error: unknown) {
@@ -294,78 +329,53 @@ export default function ScorerLiveConsole() {
     }
   };
 
-  // Check Software Winner/Loser Rules for Cricket
-  const evaluateCricketRules = useCallback((
-    curHome: number,
-    curAway: number,
-    curWickets: number,
-    curBalls: number,
-    curInnings: 1 | 2,
-    curBatting: "home" | "away"
-  ) => {
+  const undoAllActions = async () => {
     if (!activeMatch) return;
-    const maxBallsAllowed = maxOvers * 6;
-
-    // Innings 1 Completion Check
-    if (curInnings === 1) {
-      if (curBalls >= maxBallsAllowed || curWickets >= 10) {
-        const firstRuns = curBatting === "home" ? curHome : curAway;
-        setFirstInningsScore({ runs: firstRuns, wickets: curWickets, team: curBatting });
-        setToast(`Innings 1 Finished! ${curBatting === "home" ? activeMatch.homeTeamName : activeMatch.awayTeamName} scored ${firstRuns}/${curWickets}. Target is ${firstRuns + 1}.`);
-      }
+    if (!confirm("Are you sure you want to RESET this match back to pristine 0-0? This will undo ALL overs, balls, and score actions.")) {
+      return;
     }
-
-    // Innings 2 Chasing & Software Decision
-    if (curInnings === 2 && firstInningsScore) {
-      const target = firstInningsScore.runs + 1;
-      const chasingRuns = curBatting === "home" ? curHome : curAway;
-      const chasingTeamName = curBatting === "home" ? activeMatch.homeTeamName : activeMatch.awayTeamName;
-      const defendingTeamName = curBatting === "home" ? activeMatch.awayTeamName : activeMatch.homeTeamName;
-
-      // 1. Chasing team reaches target -> Chasing team WINS!
-      if (chasingRuns >= target) {
-        const wicketsLeft = 10 - curWickets;
-        const winReason = `${chasingTeamName} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? "s" : ""} (Target: ${target} achieved in ${Math.floor(curBalls / 6)}.${curBalls % 6} overs)`;
-        setSoftwareDecision({
-          winner: curBatting,
-          winnerName: chasingTeamName,
-          loserName: defendingTeamName,
-          reason: winReason,
-        });
-        setSelectedWinner(curBatting);
-        setResultSummary(winReason);
-      }
-      // 2. Chasing overs exhausted or all out
-      else if (curBalls >= maxBallsAllowed || curWickets >= 10) {
-        if (chasingRuns < firstInningsScore.runs) {
-          const runDiff = firstInningsScore.runs - chasingRuns;
-          const winReason = `${defendingTeamName} won by ${runDiff} run${runDiff > 1 ? "s" : ""}!`;
-          const defendingSide = curBatting === "home" ? "away" : "home";
-          setSoftwareDecision({
-            winner: defendingSide,
-            winnerName: defendingTeamName,
-            loserName: chasingTeamName,
-            reason: winReason,
-          });
-          setSelectedWinner(defendingSide);
-          setResultSummary(winReason);
-        } else if (chasingRuns === firstInningsScore.runs) {
-          const drawReason = `Scores Level (${chasingRuns} - ${firstInningsScore.runs})! Match Tied!`;
-          setSoftwareDecision({
-            winner: "draw",
-            winnerName: "TIE",
-            loserName: "TIE",
-            reason: drawReason,
-          });
-          setSelectedWinner("draw");
-          setResultSummary(drawReason);
-        }
-      }
+    setSyncing(true);
+    try {
+      const response = await fetch("/api/scorer/undo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ matchId: activeMatch.id, action: "reset_all" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not reset match.");
+      setToast("Match score reset completely back to 0-0.");
+      setHomeScore(0);
+      setAwayScore(0);
+      setBalls(0);
+      setWickets(0);
+      setInnings(1);
+      setFirstInningsScore(null);
+      setStatus("scheduled");
+      setSoftwareDecision(null);
+      setEvents([]);
+      setTimeout(() => setToast(null), 3000);
+      await fetchMatches();
+    } catch (error: unknown) {
+      setToast(error instanceof Error ? error.message : "Could not reset match.");
+      setTimeout(() => setToast(null), 4000);
+    } finally {
+      setSyncing(false);
     }
-  }, [activeMatch, maxOvers, firstInningsScore]);
+  };
+
+  const maxBallsAllowed = maxOvers * 6;
+  const isBallsLimitReached = balls >= maxBallsAllowed;
+  const isWicketsLimitReached = wickets >= 10;
+  const isCricketInningsOver = isCricket && (isBallsLimitReached || isWicketsLimitReached);
 
   // Cricket quick ball scoring
-  const addRuns = (r: number) => {
+  const addRuns = async (r: number) => {
+    if (!activeMatch || !isAuthorized || status === "finished") return;
+    if (isCricket && isCricketInningsOver) {
+      setToast(`Innings limit reached (${maxOvers} overs / ${maxBallsAllowed} legal balls).`);
+      return;
+    }
+
     const isHome = battingTeam === "home";
     const nextHome = isHome ? homeScore + r : homeScore;
     const nextAway = !isHome ? awayScore + r : awayScore;
@@ -374,62 +384,336 @@ export default function ScorerLiveConsole() {
     const desc = `${r === 0 ? "Dot ball" : `${r} run${r > 1 ? "s" : ""}`} (Over ${overText})`;
     const nextEvents = [desc, ...events];
 
+    if (isCricket) {
+      // Innings 1 check
+      if (innings === 1) {
+        if (nextBalls >= maxBallsAllowed) {
+          // Automatic completion of Innings 1!
+          const firstRuns = isHome ? nextHome : nextAway;
+          const firstScoreData: { runs: number; wickets: number; team: "home" | "away" } = {
+            runs: firstRuns,
+            wickets,
+            team: battingTeam,
+          };
+          const nextBatting: "home" | "away" = isHome ? "away" : "home";
+          const switchDesc = `Innings 1 Ended (${firstRuns}/${wickets} in ${maxOvers}.0 ov). Target is ${firstRuns + 1} runs. Innings 2 starts!`;
+          const allEvents = [switchDesc, desc, ...events];
+
+          setHomeScore(nextHome);
+          setAwayScore(nextAway);
+          setBalls(0);
+          setWickets(0);
+          setInnings(2);
+          setBattingTeam(nextBatting);
+          setFirstInningsScore(firstScoreData);
+          setStatus("live");
+          setEvents(allEvents);
+          setToast(`Innings 1 Complete! Target: ${firstRuns + 1} runs.`);
+
+          await pushScoreUpdate(
+            "live",
+            nextHome,
+            nextAway,
+            0,
+            0,
+            allEvents,
+            `Target: ${firstRuns + 1} runs`,
+            undefined,
+            undefined,
+            nextBatting,
+            2,
+            firstScoreData
+          );
+          return;
+        }
+      } else if (innings === 2 && firstInningsScore) {
+        // Innings 2 Chasing
+        const target = firstInningsScore.runs + 1;
+        const chasingRuns = isHome ? nextHome : nextAway;
+        const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+        const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
+        const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
+        const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
+
+        // 1. Target chased successfully!
+        if (chasingRuns >= target) {
+          const wicketsLeft = 10 - wickets;
+          const winReason = `${chasingTeamName} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? "s" : ""} (Achieved ${target} in ${overText} overs)!`;
+          const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+          const allEvents = [finishDesc, desc, ...events];
+
+          setHomeScore(nextHome);
+          setAwayScore(nextAway);
+          setBalls(nextBalls);
+          setStatus("finished");
+          setScoreNote(winReason);
+          setEvents(allEvents);
+          setToast(`🏆 Match Finished! ${winReason}`);
+
+          await pushScoreUpdate(
+            "finished",
+            nextHome,
+            nextAway,
+            wickets,
+            nextBalls,
+            allEvents,
+            winReason,
+            chasingTeamId,
+            defendingTeamId
+          );
+          return;
+        }
+
+        // 2. Overs exhausted in Innings 2
+        if (nextBalls >= maxBallsAllowed) {
+          let winReason = "";
+          let winId: string | null = null;
+          let loseId: string | null = null;
+
+          if (chasingRuns < firstInningsScore.runs) {
+            const runDiff = firstInningsScore.runs - chasingRuns;
+            winReason = `${defendingTeamName} won by ${runDiff} run${runDiff > 1 ? "s" : ""}!`;
+            winId = defendingTeamId;
+            loseId = chasingTeamId;
+          } else if (chasingRuns === firstInningsScore.runs) {
+            winReason = `Scores Level (${chasingRuns} - ${firstInningsScore.runs})! Match Tied!`;
+          }
+
+          const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+          const allEvents = [finishDesc, desc, ...events];
+
+          setHomeScore(nextHome);
+          setAwayScore(nextAway);
+          setBalls(nextBalls);
+          setStatus("finished");
+          setScoreNote(winReason);
+          setEvents(allEvents);
+          setToast(`🏆 Match Finished! ${winReason}`);
+
+          await pushScoreUpdate(
+            "finished",
+            nextHome,
+            nextAway,
+            wickets,
+            nextBalls,
+            allEvents,
+            winReason,
+            winId,
+            loseId
+          );
+          return;
+        }
+      }
+    }
+
     setHomeScore(nextHome);
     setAwayScore(nextAway);
     setBalls(nextBalls);
+    setStatus("live");
     setEvents(nextEvents);
-    pushScoreUpdate("live", nextHome, nextAway, wickets, nextBalls, nextEvents);
-
-    evaluateCricketRules(nextHome, nextAway, wickets, nextBalls, innings, battingTeam);
+    await pushScoreUpdate("live", nextHome, nextAway, wickets, nextBalls, nextEvents);
   };
 
-  const addWicket = () => {
+  const addWicket = async () => {
+    if (!activeMatch || !isAuthorized || status === "finished") return;
+    if (isCricket && isCricketInningsOver) {
+      setToast(`Innings limit reached (${maxOvers} overs / ${maxBallsAllowed} legal balls).`);
+      return;
+    }
+
+    const isHome = battingTeam === "home";
     const nextWickets = wickets + 1;
     const nextBalls = balls + 1;
     const overText = `${Math.floor(nextBalls / 6)}.${nextBalls % 6}`;
-    const desc = `OUT! Wicket fallen! (Over ${overText})`;
+    const desc = `OUT! Wicket fallen (${nextWickets}/10) (Over ${overText})`;
     const nextEvents = [desc, ...events];
+
+    if (isCricket) {
+      if (innings === 1) {
+        // If 10 wickets fallen or overs complete on wicket ball
+        if (nextWickets >= 10 || nextBalls >= maxBallsAllowed) {
+          const firstRuns = isHome ? homeScore : awayScore;
+          const firstScoreData: { runs: number; wickets: number; team: "home" | "away" } = {
+            runs: firstRuns,
+            wickets: nextWickets,
+            team: battingTeam,
+          };
+          const nextBatting: "home" | "away" = isHome ? "away" : "home";
+          const switchDesc = `All Out / Innings 1 Ended (${firstRuns}/${nextWickets}). Target is ${firstRuns + 1} runs. Innings 2 starts!`;
+          const allEvents = [switchDesc, desc, ...events];
+
+          setWickets(0);
+          setBalls(0);
+          setInnings(2);
+          setBattingTeam(nextBatting);
+          setFirstInningsScore(firstScoreData);
+          setStatus("live");
+          setEvents(allEvents);
+          setToast(`Innings 1 complete! Target: ${firstRuns + 1} runs.`);
+
+          await pushScoreUpdate(
+            "live",
+            homeScore,
+            awayScore,
+            0,
+            0,
+            allEvents,
+            `Target: ${firstRuns + 1} runs`,
+            undefined,
+            undefined,
+            nextBatting,
+            2,
+            firstScoreData
+          );
+          return;
+        }
+      } else if (innings === 2 && firstInningsScore) {
+        // Innings 2 Chasing
+        const chasingRuns = isHome ? homeScore : awayScore;
+        const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+        const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
+        const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
+        const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
+
+        if (nextWickets >= 10 || nextBalls >= maxBallsAllowed) {
+          let winReason = "";
+          let winId: string | null = null;
+          let loseId: string | null = null;
+
+          if (chasingRuns < firstInningsScore.runs) {
+            const runDiff = firstInningsScore.runs - chasingRuns;
+            winReason = `${defendingTeamName} won by ${runDiff} run${runDiff > 1 ? "s" : ""} (All out for ${chasingRuns})!`;
+            winId = defendingTeamId;
+            loseId = chasingTeamId;
+          } else if (chasingRuns === firstInningsScore.runs) {
+            winReason = `Scores Level (${chasingRuns} - ${firstInningsScore.runs})! Match Tied!`;
+          }
+
+          const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+          const allEvents = [finishDesc, desc, ...events];
+
+          setWickets(nextWickets);
+          setBalls(nextBalls);
+          setStatus("finished");
+          setScoreNote(winReason);
+          setEvents(allEvents);
+          setToast(`🏆 Match Finished! ${winReason}`);
+
+          await pushScoreUpdate(
+            "finished",
+            homeScore,
+            awayScore,
+            nextWickets,
+            nextBalls,
+            allEvents,
+            winReason,
+            winId,
+            loseId
+          );
+          return;
+        }
+      }
+    }
 
     setWickets(nextWickets);
     setBalls(nextBalls);
+    setStatus("live");
     setEvents(nextEvents);
-    pushScoreUpdate("live", homeScore, awayScore, nextWickets, nextBalls, nextEvents);
-
-    evaluateCricketRules(homeScore, awayScore, nextWickets, nextBalls, innings, battingTeam);
+    await pushScoreUpdate("live", homeScore, awayScore, nextWickets, nextBalls, nextEvents);
   };
 
-  const addExtra = (type: "Wide" | "No-Ball") => {
+  const addExtra = async (type: "Wide" | "No-Ball") => {
+    if (!activeMatch || !isAuthorized || status === "finished") return;
+    if (isCricket && isCricketInningsOver) {
+      setToast(`Innings limit reached (${maxOvers} overs).`);
+      return;
+    }
+
     const isHome = battingTeam === "home";
     const nextHome = isHome ? homeScore + 1 : homeScore;
     const nextAway = !isHome ? awayScore + 1 : awayScore;
     const desc = `${type} (+1 run, extra)`;
     const nextEvents = [desc, ...events];
 
+    // In innings 2, check if extra achieves target!
+    if (isCricket && innings === 2 && firstInningsScore) {
+      const target = firstInningsScore.runs + 1;
+      const chasingRuns = isHome ? nextHome : nextAway;
+      const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+      const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
+      const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
+      const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
+
+      if (chasingRuns >= target) {
+        const wicketsLeft = 10 - wickets;
+        const winReason = `${chasingTeamName} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? "s" : ""} (Target ${target} achieved on extra)!`;
+        const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+        const allEvents = [finishDesc, desc, ...events];
+
+        setHomeScore(nextHome);
+        setAwayScore(nextAway);
+        setStatus("finished");
+        setScoreNote(winReason);
+        setEvents(allEvents);
+        setToast(`🏆 Match Finished! ${winReason}`);
+
+        await pushScoreUpdate(
+          "finished",
+          nextHome,
+          nextAway,
+          wickets,
+          balls,
+          allEvents,
+          winReason,
+          chasingTeamId,
+          defendingTeamId
+        );
+        return;
+      }
+    }
+
     setHomeScore(nextHome);
     setAwayScore(nextAway);
+    setStatus("live");
     setEvents(nextEvents);
     // Extra does NOT increment legal balls!
-    pushScoreUpdate("live", nextHome, nextAway, wickets, balls, nextEvents);
-
-    evaluateCricketRules(nextHome, nextAway, wickets, balls, innings, battingTeam);
+    await pushScoreUpdate("live", nextHome, nextAway, wickets, balls, nextEvents);
   };
 
   // Switch Innings
-  const handleSwitchInnings = () => {
+  const handleSwitchInnings = async () => {
+    if (!activeMatch) return;
     const firstScore = battingTeam === "home" ? homeScore : awayScore;
-    setFirstInningsScore({
+    const firstScoreData: { runs: number; wickets: number; team: "home" | "away" } = {
       runs: firstScore,
       wickets,
       team: battingTeam,
-    });
+    };
+    const nextBatting: "home" | "away" = battingTeam === "home" ? "away" : "home";
+    setFirstInningsScore(firstScoreData);
     setInnings(2);
-    setBattingTeam(battingTeam === "home" ? "away" : "home");
+    setBattingTeam(nextBatting);
     setBalls(0);
     setWickets(0);
-    const desc = `Innings 1 Ended. Target set: ${firstScore + 1} runs. Innings 2 begins!`;
+    const desc = `Innings 1 Ended (${firstScore}/${wickets}). Target set: ${firstScore + 1} runs. Innings 2 begins!`;
     const nextEvents = [desc, ...events];
     setEvents(nextEvents);
-    pushScoreUpdate("live", homeScore, awayScore, 0, 0, nextEvents, desc);
+    setToast(`Innings 1 ended. Target is ${firstScore + 1}.`);
+
+    await pushScoreUpdate(
+      "live",
+      homeScore,
+      awayScore,
+      0,
+      0,
+      nextEvents,
+      desc,
+      undefined,
+      undefined,
+      nextBatting,
+      2,
+      firstScoreData
+    );
   };
 
   // Non-cricket sports (Football, Basketball, Badminton, etc.)
@@ -757,13 +1041,9 @@ export default function ScorerLiveConsole() {
                           disabled={!isAuthorized || status === "finished"}
                           className="h-9 px-3 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-amber-300 focus:outline-none"
                         >
-                          <option value={5}>5 Overs Limit</option>
-                          <option value={6}>6 Overs (Standard)</option>
-                          <option value={8}>8 Overs Limit</option>
-                          <option value={10}>10 Overs (Standard Gala)</option>
-                          <option value={12}>12 Overs Limit</option>
-                          <option value={15}>15 Overs Limit</option>
-                          <option value={20}>20 Overs (T20 Maximum)</option>
+                          {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(n => (
+                            <option key={n} value={n}>{n} Over{n > 1 ? "s" : ""}{n === 6 ? " (Standard)" : n === 10 ? " (Gala)" : n === 20 ? " (T20)" : ""}</option>
+                          ))}
                         </select>
                         <span className="text-xs text-slate-400 font-mono">
                           (Max standard limit enforced)
@@ -783,14 +1063,25 @@ export default function ScorerLiveConsole() {
                     </div>
                   )}
 
-                  {/* Timed Match Clock for Football & Court Sports */}
-                  {!isCricket && (
+                  {/* Timed Match Clock for court/field sports */}
+                  {!isCricket && !isBadminton && !isTableTennis && (
                     <div className="mb-6 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          Standard Duration:
+                          {isBasketball ? "Quarter:" : "Period:"}
                         </span>
-                        <span className="text-xs text-slate-300 font-mono">30 Mins (Two 15m Halves)</span>
+                        {isBasketball ? (
+                          <div className="flex gap-1">
+                            {[1,2,3,4].map(q => (
+                              <button key={q} onClick={() => setBasketballQuarter(q)}
+                                className={`w-8 h-8 rounded-lg text-xs font-bold transition ${basketballQuarter === q ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-400 hover:text-white"}`}>
+                                Q{q}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-300 font-mono">30 Mins (Two 15m Halves)</span>
+                        )}
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-2xl font-black font-mono text-emerald-400">
@@ -803,7 +1094,7 @@ export default function ScorerLiveConsole() {
                           {timerRunning ? "Pause" : "Start Clock"}
                         </button>
                         <button
-                          onClick={() => { setTimerRunning(false); setMatchSeconds(1800); }}
+                          onClick={() => { setTimerRunning(false); setMatchSeconds(isBasketball ? 480 : 1800); }}
                           className="px-2.5 py-1 rounded-xl text-xs bg-slate-800 text-slate-400 hover:text-white"
                         >
                           Reset
@@ -889,20 +1180,54 @@ export default function ScorerLiveConsole() {
                         <span>🔒</span> Official Scorer View
                       </span>
                     )}
-                    {activeMatch.liveState?.canUndo && (
-                      <button
-                        type="button"
-                        onClick={undoLastAction}
-                        disabled={!isAuthorized || syncing}
-                        className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Undo last action
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {activeMatch.liveState?.canUndo && (
+                        <button
+                          type="button"
+                          onClick={undoLastAction}
+                          disabled={!isAuthorized || syncing}
+                          className="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1.5"
+                        >
+                          ↩ Undo Last
+                        </button>
+                      )}
+                      {isAuthorized && (
+                        <button
+                          type="button"
+                          onClick={undoAllActions}
+                          disabled={syncing}
+                          className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-300 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1.5"
+                        >
+                          🗑 Reset All (0-0)
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {isCricket ? (
-                    <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
+                    <div className="space-y-4">
+                      {/* Innings over lock banner */}
+                      {isCricketInningsOver && status !== "finished" && innings === 1 && (
+                        <div className="p-4 rounded-2xl bg-amber-500/10 border-2 border-amber-400/50 flex items-center justify-between gap-4">
+                          <div>
+                            <p className="text-xs font-black uppercase tracking-wider text-amber-300">Innings 1 Complete — {balls >= maxBallsAllowed ? `${maxOvers}.0 Overs Bowled` : "All Out 10 Wickets"}</p>
+                            <p className="text-xs text-amber-200/70 mt-0.5">Target = {(battingTeam === "home" ? homeScore : awayScore) + 1} runs. Please switch to Innings 2 to continue scoring.</p>
+                          </div>
+                          <button
+                            onClick={handleSwitchInnings}
+                            disabled={syncing}
+                            className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-xl active:scale-95 transition-all"
+                          >
+                            Start Innings 2 ➔
+                          </button>
+                        </div>
+                      )}
+                      {isCricketInningsOver && status !== "finished" && innings === 2 && (
+                        <div className="p-4 rounded-2xl bg-emerald-500/10 border-2 border-emerald-400/50 text-center">
+                          <p className="text-xs font-black uppercase tracking-wider text-emerald-300">Innings 2 Complete — Use Conclude Match to finalise the result.</p>
+                        </div>
+                      )}
+                      <div className={`space-y-4 ${(!isAuthorized || status === "finished" || isCricketInningsOver) ? "opacity-50 pointer-events-none" : ""}`}>
                       <div>
                         <p className="text-xs text-slate-400 mb-2 font-semibold">
                           Ball / Run Entry (Accurate 6-Ball Legal Overs):
@@ -967,28 +1292,304 @@ export default function ScorerLiveConsole() {
                         >
                           +1 No-Ball (Extra)
                         </button>
-                        <button
-                          onClick={handleSwitchInnings}
-                          className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs ml-auto shadow-md"
-                        >
-                          End Innings 1 & Switch ➔
-                        </button>
+                          {innings === 1 && !isCricketInningsOver && (
+                            <button
+                              onClick={handleSwitchInnings}
+                              className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs ml-auto shadow-md"
+                            >
+                              End Innings 1 &amp; Switch ➔
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
+                  ) : isBasketball ? (
+                    /* ── BASKETBALL SCORING PAD ── */
+                    <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
+                      <div className="grid grid-cols-2 gap-4">
+                        {/* Home Team */}
+                        <div className="space-y-2">
+                          <p className="text-xs font-bold text-slate-300 text-center">{activeMatch.homeTeamName}</p>
+                          <button onClick={() => addGoal("home")}
+                            className="w-full py-3.5 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                            +2 Points
+                          </button>
+                          <button onClick={() => {
+                            const nextHome = homeScore + 3;
+                            const desc = `3-POINTER! ${activeMatch.homeTeamName} scores 3! (${nextHome} - ${awayScore})`;
+                            const nextEvents = [desc, ...events];
+                            setHomeScore(nextHome); setEvents(nextEvents);
+                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
+                          }}
+                            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                            +3 Points (3-Pointer)
+                          </button>
+                          <button onClick={() => {
+                            const nextHome = homeScore + 1;
+                            const desc = `Free Throw made by ${activeMatch.homeTeamName}! (${nextHome} - ${awayScore})`;
+                            const nextEvents = [desc, ...events];
+                            setHomeScore(nextHome); setEvents(nextEvents);
+                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
+                          }}
+                            className="w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-2xl font-semibold text-xs active:scale-95 transition-all">
+                            +1 Free Throw
+                          </button>
+                        </div>
+                        {/* Away Team */}
+                        <div className="space-y-2">
+                          <p className="text-xs font-bold text-slate-300 text-center">{activeMatch.awayTeamName}</p>
+                          <button onClick={() => addGoal("away")}
+                            className="w-full py-3.5 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                            +2 Points
+                          </button>
+                          <button onClick={() => {
+                            const nextAway = awayScore + 3;
+                            const desc = `3-POINTER! ${activeMatch.awayTeamName} scores 3! (${homeScore} - ${nextAway})`;
+                            const nextEvents = [desc, ...events];
+                            setAwayScore(nextAway); setEvents(nextEvents);
+                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
+                          }}
+                            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                            +3 Points (3-Pointer)
+                          </button>
+                          <button onClick={() => {
+                            const nextAway = awayScore + 1;
+                            const desc = `Free Throw made by ${activeMatch.awayTeamName}! (${homeScore} - ${nextAway})`;
+                            const nextEvents = [desc, ...events];
+                            setAwayScore(nextAway); setEvents(nextEvents);
+                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
+                          }}
+                            className="w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-2xl font-semibold text-xs active:scale-95 transition-all">
+                            +1 Free Throw
+                          </button>
+                        </div>
+                      </div>
+                      <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-2">
+                        <span className="text-xs text-slate-400 font-semibold self-center">Quarter {basketballQuarter} of 4 · 8 min period</span>
+                        {homeScore > 0 && (
+                          <button onClick={() => {
+                            const nextHome = Math.max(0, homeScore - 2);
+                            setHomeScore(nextHome);
+                            const desc = `Score correction: ${activeMatch.homeTeamName} -2 pts`;
+                            const nextEvents = [desc, ...events];
+                            setEvents(nextEvents);
+                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
+                          }}
+                            className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
+                            -{activeMatch.homeTeamName} -2 (Correction)
+                          </button>
+                        )}
+                        {awayScore > 0 && (
+                          <button onClick={() => {
+                            const nextAway = Math.max(0, awayScore - 2);
+                            setAwayScore(nextAway);
+                            const desc = `Score correction: ${activeMatch.awayTeamName} -2 pts`;
+                            const nextEvents = [desc, ...events];
+                            setEvents(nextEvents);
+                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
+                          }}
+                            className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
+                            -{activeMatch.awayTeamName} -2 (Correction)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : isFootball ? (
+                    /* ── FOOTBALL SCORING PAD ── */
+                    <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
+                      <div className="grid grid-cols-2 gap-4">
+                        <button onClick={() => addGoal("home")}
+                          className="py-5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-base shadow-lg active:scale-95 transition-all">
+                          ⚽ GOAL! ({activeMatch.homeTeamName})
+                        </button>
+                        <button onClick={() => addGoal("away")}
+                          className="py-5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-base shadow-lg active:scale-95 transition-all">
+                          ⚽ GOAL! ({activeMatch.awayTeamName})
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                        {homeScore > 0 && (
+                          <button onClick={() => {
+                            const nextHome = Math.max(0, homeScore - 1);
+                            setHomeScore(nextHome);
+                            const desc = `Goal cancelled/correction: ${activeMatch.homeTeamName} -1`;
+                            const nextEvents = [desc, ...events];
+                            setEvents(nextEvents);
+                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
+                          }}
+                            className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
+                            Cancel {activeMatch.homeTeamName} Goal
+                          </button>
+                        )}
+                        {awayScore > 0 && (
+                          <button onClick={() => {
+                            const nextAway = Math.max(0, awayScore - 1);
+                            setAwayScore(nextAway);
+                            const desc = `Goal cancelled/correction: ${activeMatch.awayTeamName} -1`;
+                            const nextEvents = [desc, ...events];
+                            setEvents(nextEvents);
+                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
+                          }}
+                            className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
+                            Cancel {activeMatch.awayTeamName} Goal
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : isBadminton ? (
+                    /* ── BADMINTON SCORING PAD ── */
+                    <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Set {badmintonSets.length + 1} of 3</span>
+                        <span className="text-xs text-slate-400">21 points to win a set (best of 3 sets)</span>
+                      </div>
+                      {badmintonSets.length > 0 && (
+                        <div className="flex gap-2 mb-3">
+                          {badmintonSets.map((s, i) => (
+                            <span key={i} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${
+                              s.home > s.away ? "bg-emerald-950 border-emerald-700 text-emerald-300" :
+                              s.away > s.home ? "bg-red-950 border-red-700 text-red-300" :
+                              "bg-slate-800 border-slate-700 text-slate-300"
+                            }`}>Set {i+1}: {s.home}–{s.away}</span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-center mb-2">
+                        <span className="text-3xl font-black text-amber-300 font-mono">{currentSetHome} – {currentSetAway}</span>
+                        <p className="text-xs text-slate-400 mt-1">Current Set Points</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <button onClick={() => {
+                          const next = currentSetHome + 1;
+                          setCurrentSetHome(next);
+                          const totalHome = homeScore + 1;
+                          setHomeScore(totalHome);
+                          const desc = `Point: ${activeMatch.homeTeamName} (Set ${badmintonSets.length + 1}: ${next}–${currentSetAway})`;
+                          const nextEvents = [desc, ...events];
+                          setEvents(nextEvents);
+                          pushScoreUpdate("live", totalHome, awayScore, wickets, balls, nextEvents);
+                          if (next >= 21 && next - currentSetAway >= 2) {
+                            const newSets = [...badmintonSets, { home: next, away: currentSetAway }];
+                            setBadmintonSets(newSets);
+                            setCurrentSetHome(0); setCurrentSetAway(0);
+                            const setsWonHome = newSets.filter(s => s.home > s.away).length;
+                            const setsWonAway = newSets.filter(s => s.away > s.home).length;
+                            const setDesc = `Set ${newSets.length} won by ${activeMatch.homeTeamName}! (${setsWonHome}–${setsWonAway} sets)`;
+                            pushScoreUpdate("live", totalHome, awayScore, setsWonHome, setsWonAway, [setDesc, ...nextEvents]);
+                          }
+                        }}
+                          className="py-4 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                          Point: {activeMatch.homeTeamName}
+                        </button>
+                        <button onClick={() => {
+                          const next = currentSetAway + 1;
+                          setCurrentSetAway(next);
+                          const totalAway = awayScore + 1;
+                          setAwayScore(totalAway);
+                          const desc = `Point: ${activeMatch.awayTeamName} (Set ${badmintonSets.length + 1}: ${currentSetHome}–${next})`;
+                          const nextEvents = [desc, ...events];
+                          setEvents(nextEvents);
+                          pushScoreUpdate("live", homeScore, totalAway, wickets, balls, nextEvents);
+                          if (next >= 21 && next - currentSetHome >= 2) {
+                            const newSets = [...badmintonSets, { home: currentSetHome, away: next }];
+                            setBadmintonSets(newSets);
+                            setCurrentSetHome(0); setCurrentSetAway(0);
+                            const setsWonHome = newSets.filter(s => s.home > s.away).length;
+                            const setsWonAway = newSets.filter(s => s.away > s.home).length;
+                            const setDesc = `Set ${newSets.length} won by ${activeMatch.awayTeamName}! (${setsWonHome}–${setsWonAway} sets)`;
+                            pushScoreUpdate("live", homeScore, totalAway, setsWonHome, setsWonAway, [setDesc, ...nextEvents]);
+                          }
+                        }}
+                          className="py-4 bg-emerald-700 hover:bg-emerald-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                          Point: {activeMatch.awayTeamName}
+                        </button>
+                      </div>
+                      <p className="text-xs text-center text-slate-500">Score auto-advances to next set at 21 pts (2-pt lead rule)</p>
+                    </div>
+                  ) : isTableTennis ? (
+                    /* ── TABLE TENNIS SCORING PAD ── */
+                    <div className={`space-y-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Game {ttGames.length + 1} of 5</span>
+                        <span className="text-xs text-slate-400">11 points to win a game (best of 5 games)</span>
+                      </div>
+                      {ttGames.length > 0 && (
+                        <div className="flex gap-2 mb-3">
+                          {ttGames.map((g, i) => (
+                            <span key={i} className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${
+                              g.home > g.away ? "bg-emerald-950 border-emerald-700 text-emerald-300" :
+                              g.away > g.home ? "bg-red-950 border-red-700 text-red-300" :
+                              "bg-slate-800 border-slate-700 text-slate-300"
+                            }`}>G{i+1}: {g.home}–{g.away}</span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="p-3 bg-slate-950 rounded-2xl border border-slate-800 text-center mb-2">
+                        <span className="text-3xl font-black text-amber-300 font-mono">{currentGameHome} – {currentGameAway}</span>
+                        <p className="text-xs text-slate-400 mt-1">Current Game Points</p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <button onClick={() => {
+                          const next = currentGameHome + 1;
+                          setCurrentGameHome(next);
+                          const totalHome = homeScore + 1;
+                          setHomeScore(totalHome);
+                          const desc = `Point: ${activeMatch.homeTeamName} (Game ${ttGames.length + 1}: ${next}–${currentGameAway})`;
+                          const nextEvents = [desc, ...events];
+                          setEvents(nextEvents);
+                          pushScoreUpdate("live", totalHome, awayScore, wickets, balls, nextEvents);
+                          if (next >= 11 && next - currentGameAway >= 2) {
+                            const newGames = [...ttGames, { home: next, away: currentGameAway }];
+                            setTtGames(newGames);
+                            setCurrentGameHome(0); setCurrentGameAway(0);
+                            const gamesWonHome = newGames.filter(g => g.home > g.away).length;
+                            const gamesWonAway = newGames.filter(g => g.away > g.home).length;
+                            const gameDesc = `Game ${newGames.length} won by ${activeMatch.homeTeamName}! (${gamesWonHome}–${gamesWonAway} games)`;
+                            pushScoreUpdate("live", gamesWonHome, gamesWonAway, gamesWonHome, gamesWonAway, [gameDesc, ...nextEvents]);
+                          }
+                        }}
+                          className="py-4 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                          🏓 Point: {activeMatch.homeTeamName}
+                        </button>
+                        <button onClick={() => {
+                          const next = currentGameAway + 1;
+                          setCurrentGameAway(next);
+                          const totalAway = awayScore + 1;
+                          setAwayScore(totalAway);
+                          const desc = `Point: ${activeMatch.awayTeamName} (Game ${ttGames.length + 1}: ${currentGameHome}–${next})`;
+                          const nextEvents = [desc, ...events];
+                          setEvents(nextEvents);
+                          pushScoreUpdate("live", homeScore, totalAway, wickets, balls, nextEvents);
+                          if (next >= 11 && next - currentGameHome >= 2) {
+                            const newGames = [...ttGames, { home: currentGameHome, away: next }];
+                            setTtGames(newGames);
+                            setCurrentGameHome(0); setCurrentGameAway(0);
+                            const gamesWonHome = newGames.filter(g => g.home > g.away).length;
+                            const gamesWonAway = newGames.filter(g => g.away > g.home).length;
+                            const gameDesc = `Game ${newGames.length} won by ${activeMatch.awayTeamName}! (${gamesWonHome}–${gamesWonAway} games)`;
+                            pushScoreUpdate("live", gamesWonHome, gamesWonAway, gamesWonHome, gamesWonAway, [gameDesc, ...nextEvents]);
+                          }
+                        }}
+                          className="py-4 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
+                          🏓 Point: {activeMatch.awayTeamName}
+                        </button>
+                      </div>
+                      <p className="text-xs text-center text-slate-500">Score auto-advances to next game at 11 pts (2-pt lead rule)</p>
+                    </div>
                   ) : (
-                    /* Non-cricket sports (Football, Badminton, Basketball) */
+                    /* ── GENERIC SPORT SCORING PAD (Volleyball, Tug of War, etc.) ── */
                     <div className={`grid grid-cols-2 gap-4 ${!isAuthorized || status === "finished" ? "opacity-50 pointer-events-none" : ""}`}>
                       <button
                         onClick={() => addGoal("home")}
                         className="py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-base shadow-lg transition-all active:scale-95"
                       >
-                        +1 Point / Goal ({activeMatch.homeTeamName})
+                        +1 Point ({activeMatch.homeTeamName})
                       </button>
                       <button
                         onClick={() => addGoal("away")}
                         className="py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-base shadow-lg transition-all active:scale-95"
                       >
-                        +1 Point / Goal ({activeMatch.awayTeamName})
+                        +1 Point ({activeMatch.awayTeamName})
                       </button>
                     </div>
                   )}

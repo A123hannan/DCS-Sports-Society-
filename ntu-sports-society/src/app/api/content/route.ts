@@ -5,15 +5,19 @@ import { getAllEnrichedMatches } from "@/lib/match-store";
 export async function GET() {
   try {
     const content = loadPortalContent();
-    const enrichedMatches = getAllEnrichedMatches();
-    const liveMatches = content.tournament.status === "live"
+    const enrichedMatches = getAllEnrichedMatches(true);
+    const isLive = content.tournament.status === "live";
+    const liveMatches = isLive
       ? enrichedMatches.filter((m) => m.status === "live")
       : [];
+    const nextMatch = enrichedMatches.find(
+      (m) => m.status === "scheduled" && m.venueId
+    ) || null;
 
     return NextResponse.json({
       ok: true,
       tournament:
-        content.tournament.status === "live"
+        isLive
           ? content.tournament
           : {
               id: content.tournament.id,
@@ -27,6 +31,7 @@ export async function GET() {
       gallery: content.gallery,
       champions: content.champions,
       liveMatches,
+      nextMatch,
     });
   } catch (err) {
     return NextResponse.json(

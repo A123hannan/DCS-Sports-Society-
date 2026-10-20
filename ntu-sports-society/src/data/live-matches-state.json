@@ -1,7 +1,1949 @@
 {
-  "assignments": {},
-  "liveStates": {},
-  "scoreHistory": {},
+  "assignments": {
+    "cricket-m-r1-m01": {
+      "umpireId": "official-1",
+      "umpireName": "Prof. Tariq Mahmood",
+      "umpireEmail": "tariq@ntu.edu.pk",
+      "task": "Lead Match Umpire & Live Scorer",
+      "rules": "Rules for Cricket (MALE): Full ICC T10/T20 rules apply. Men's match. Max 10 overs. Report 15 minutes before toss.",
+      "matchId": "cricket-m-r1-m01",
+      "updatedAt": "2026-10-20T16:27:14.888Z"
+    }
+  },
+  "liveStates": {
+    "cricket-m-r1-m01": {
+      "status": "scheduled",
+      "homeScore": 0,
+      "awayScore": 0,
+      "scoreNote": "",
+      "updatedAt": "2026-10-20T17:30:00.000Z",
+      "currentOver": "0.0",
+      "maxOvers": 6,
+      "innings": 1,
+      "firstInningsScore": null,
+      "balls": 0,
+      "wickets": 0,
+      "battingTeam": "home",
+      "recentEvents": []
+    }
+  },
+  "scoreHistory": {
+    "cricket-m-r1-m01": [
+      {
+        "previousState": {
+          "status": "scheduled",
+          "homeScore": 0,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T16:49:02.358Z"
+        },
+        "timestamp": "2026-10-20T16:49:19.994Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 0,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T16:50:56.221Z",
+          "currentOver": "0.0",
+          "balls": 0,
+          "wickets": 0,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T16:51:05.121Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 1,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T16:51:05.121Z",
+          "currentOver": "0.1",
+          "balls": 1,
+          "wickets": 0,
+          "battingTeam": "home",
+          "recentEvents": [
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:27.350Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 1,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:27.350Z",
+          "currentOver": "0.2",
+          "balls": 2,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:34.872Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 7,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:34.872Z",
+          "currentOver": "0.3",
+          "balls": 3,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:34.887Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 13,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:34.886Z",
+          "currentOver": "0.4",
+          "balls": 4,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:36.034Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 19,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:36.034Z",
+          "currentOver": "0.5",
+          "balls": 5,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:36.460Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 25,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:36.460Z",
+          "currentOver": "1.0",
+          "balls": 6,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:36.782Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 31,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:36.782Z",
+          "currentOver": "1.1",
+          "balls": 7,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:36.798Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 37,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:36.798Z",
+          "currentOver": "1.2",
+          "balls": 8,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:37.121Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 43,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:37.121Z",
+          "currentOver": "1.3",
+          "balls": 9,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)",
+            "Match marked as LIVE"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:38.088Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 47,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:38.088Z",
+          "currentOver": "1.4",
+          "balls": 10,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)",
+            "1 run (Over 0.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:38.606Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 51,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:38.606Z",
+          "currentOver": "1.5",
+          "balls": 11,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)",
+            "OUT! Wicket fallen! (Over 0.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:38.623Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:38.623Z",
+          "currentOver": "2.0",
+          "balls": 12,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)",
+            "6 runs (Over 0.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:40.062Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 63,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:40.062Z",
+          "currentOver": "2.2",
+          "balls": 14,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 2.2)",
+            "4 runs (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:40.146Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 67,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:40.145Z",
+          "currentOver": "2.3",
+          "balls": 15,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 2.3)",
+            "4 runs (Over 2.2)",
+            "4 runs (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:40.155Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 59,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:40.155Z",
+          "currentOver": "2.1",
+          "balls": 13,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:40.841Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 68,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:40.841Z",
+          "currentOver": "2.4",
+          "balls": 16,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "1 run (Over 2.4)",
+            "4 runs (Over 2.3)",
+            "4 runs (Over 2.2)",
+            "4 runs (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:41.878Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:41.878Z",
+          "currentOver": "2.1",
+          "balls": 13,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)",
+            "6 runs (Over 0.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:43.982Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:45.086Z",
+          "currentOver": "2.2",
+          "balls": 14,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)",
+            "6 runs (Over 0.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:54.471Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:54.471Z",
+          "currentOver": "2.4",
+          "balls": 16,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:54.483Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:54.483Z",
+          "currentOver": "3.0",
+          "balls": 18,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:54.493Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:54.493Z",
+          "currentOver": "2.3",
+          "balls": 15,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:54.498Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:54.498Z",
+          "currentOver": "2.5",
+          "balls": 17,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:54.617Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:54.617Z",
+          "currentOver": "3.1",
+          "balls": 19,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.569Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.569Z",
+          "currentOver": "3.2",
+          "balls": 20,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.639Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.639Z",
+          "currentOver": "4.0",
+          "balls": 24,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.646Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.646Z",
+          "currentOver": "3.4",
+          "balls": 22,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.660Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.660Z",
+          "currentOver": "3.3",
+          "balls": 21,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.676Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.676Z",
+          "currentOver": "3.5",
+          "balls": 23,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)",
+            "Dot ball (Over 2.3)",
+            "Dot ball (Over 2.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.838Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.838Z",
+          "currentOver": "4.1",
+          "balls": 25,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)",
+            "Dot ball (Over 2.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.926Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.926Z",
+          "currentOver": "4.2",
+          "balls": 26,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)",
+            "Dot ball (Over 2.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.980Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.980Z",
+          "currentOver": "4.3",
+          "balls": 27,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)",
+            "Dot ball (Over 3.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.990Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.990Z",
+          "currentOver": "4.4",
+          "balls": 28,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)",
+            "Dot ball (Over 3.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:55.995Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:55.995Z",
+          "currentOver": "5.0",
+          "balls": 30,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.000Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.000Z",
+          "currentOver": "4.5",
+          "balls": 29,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)",
+            "Dot ball (Over 3.3)",
+            "Dot ball (Over 3.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.204Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.204Z",
+          "currentOver": "5.1",
+          "balls": 31,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "Dot ball (Over 3.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.248Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.248Z",
+          "currentOver": "5.2",
+          "balls": 32,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.345Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.345Z",
+          "currentOver": "5.4",
+          "balls": 34,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.355Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 55,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.355Z",
+          "currentOver": "5.3",
+          "balls": 33,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.365Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 59,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.364Z",
+          "currentOver": "5.5",
+          "balls": 35,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 5.5)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Dot ball (Over 4.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.371Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 63,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.371Z",
+          "currentOver": "6.0",
+          "balls": 36,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "4 runs (Over 6.0)",
+            "4 runs (Over 5.5)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.530Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 61,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.530Z",
+          "currentOver": "2.3",
+          "balls": 15,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)",
+            "6 runs (Over 1.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.569Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 67,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.569Z",
+          "currentOver": "2.4",
+          "balls": 16,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)",
+            "6 runs (Over 1.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:12:56.577Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 73,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:12:56.577Z",
+          "currentOver": "2.5",
+          "balls": 17,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)",
+            "6 runs (Over 1.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:00.087Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 79,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:00.086Z",
+          "currentOver": "3.0",
+          "balls": 18,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)",
+            "6 runs (Over 1.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:01.538Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 85,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:01.538Z",
+          "currentOver": "3.1",
+          "balls": 19,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)",
+            "4 runs (Over 1.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:01.814Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 91,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:01.814Z",
+          "currentOver": "3.2",
+          "balls": 20,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)",
+            "4 runs (Over 1.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:02.521Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 97,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:02.521Z",
+          "currentOver": "3.3",
+          "balls": 21,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)",
+            "4 runs (Over 2.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:02.530Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 103,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:02.530Z",
+          "currentOver": "3.4",
+          "balls": 22,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)",
+            "Dot ball (Over 2.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:06.565Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 103,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:06.565Z",
+          "currentOver": "3.5",
+          "balls": 23,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)",
+            "Dot ball (Over 2.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:08.618Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 103,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:08.618Z",
+          "currentOver": "4.0",
+          "balls": 24,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)",
+            "6 runs (Over 2.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:09.347Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 103,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:09.347Z",
+          "currentOver": "4.1",
+          "balls": 25,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)",
+            "6 runs (Over 2.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:09.352Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 103,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:09.352Z",
+          "currentOver": "4.2",
+          "balls": 26,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)",
+            "6 runs (Over 2.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:10.072Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:10.072Z",
+          "currentOver": "4.2",
+          "balls": 26,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)",
+            "6 runs (Over 3.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:10.396Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:12.214Z",
+          "currentOver": "4.3",
+          "balls": 27,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)",
+            "6 runs (Over 3.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:12.223Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:12.223Z",
+          "currentOver": "4.4",
+          "balls": 28,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)",
+            "6 runs (Over 3.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:12.900Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:12.900Z",
+          "currentOver": "4.5",
+          "balls": 29,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)",
+            "6 runs (Over 3.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:13.102Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:13.102Z",
+          "currentOver": "4.5",
+          "balls": 29,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:13.557Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 106,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:13.557Z",
+          "currentOver": "4.5",
+          "balls": 29,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Wide (+1 run, extra)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:14.802Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:14.802Z",
+          "currentOver": "5.0",
+          "balls": 30,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)",
+            "6 runs (Over 3.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:15.794Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:15.794Z",
+          "currentOver": "5.1",
+          "balls": 31,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)",
+            "Dot ball (Over 3.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:15.943Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:15.943Z",
+          "currentOver": "5.2",
+          "balls": 32,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)",
+            "Dot ball (Over 4.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:16.402Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:16.402Z",
+          "currentOver": "5.4",
+          "balls": 34,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:16.408Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:16.408Z",
+          "currentOver": "5.3",
+          "balls": 33,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)",
+            "Dot ball (Over 4.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:20.040Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 104,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:20.040Z",
+          "currentOver": "5.4",
+          "balls": 34,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 4.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:22.791Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:22.791Z",
+          "currentOver": "5.4",
+          "balls": 34,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)",
+            "Wide (+1 run, extra)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:24.421Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:24.421Z",
+          "currentOver": "5.5",
+          "balls": 35,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)",
+            "Dot ball (Over 4.3)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:25.306Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:25.306Z",
+          "currentOver": "6.0",
+          "balls": 36,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:25.316Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:25.316Z",
+          "currentOver": "6.1",
+          "balls": 37,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 6.1)",
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:25.389Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:25.389Z",
+          "currentOver": "6.0",
+          "balls": 36,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)",
+            "Dot ball (Over 4.4)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:25.521Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:25.521Z",
+          "currentOver": "6.1",
+          "balls": 37,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 6.1)",
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)",
+            "Dot ball (Over 4.5)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:26.284Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:26.284Z",
+          "currentOver": "6.2",
+          "balls": 38,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 6.2)",
+            "Dot ball (Over 6.1)",
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)",
+            "Dot ball (Over 5.0)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:13:26.512Z"
+      },
+      {
+        "previousState": {
+          "status": "live",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:13:27.263Z",
+          "currentOver": "6.3",
+          "balls": 39,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Dot ball (Over 6.3)",
+            "Dot ball (Over 6.2)",
+            "Dot ball (Over 6.1)",
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)",
+            "Dot ball (Over 5.1)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:16:17.544Z"
+      },
+      {
+        "previousState": {
+          "status": "scheduled",
+          "homeScore": 105,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-10-20T17:16:17.544Z",
+          "currentOver": "6.3",
+          "balls": 39,
+          "wickets": 1,
+          "battingTeam": "home",
+          "recentEvents": [
+            "Match marked as SCHEDULED",
+            "Dot ball (Over 6.3)",
+            "Dot ball (Over 6.2)",
+            "Dot ball (Over 6.1)",
+            "Dot ball (Over 6.0)",
+            "Dot ball (Over 5.5)",
+            "Wide (+1 run, extra)",
+            "Dot ball (Over 5.4)",
+            "Dot ball (Over 5.3)",
+            "Dot ball (Over 5.2)"
+          ]
+        },
+        "timestamp": "2026-10-20T17:17:21.154Z"
+      }
+    ]
+  },
   "scoreAudit": [
     {
       "matchId": "*",
@@ -42,6 +1984,3827 @@
       "matchId": "*",
       "action": "schedule_reset",
       "timestamp": "2026-10-20T15:38:53.749Z"
+    },
+    {
+      "matchId": "*",
+      "action": "tournament_reset",
+      "timestamp": "2026-10-20T16:47:02.427Z"
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T16:48:24.581Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:48:24.581Z"
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:48:24.581Z",
+        "currentOver": "0.0",
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "undo",
+      "timestamp": "2026-10-20T16:49:02.358Z",
+      "before": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:48:24.581Z",
+        "currentOver": "0.0",
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:49:02.358Z"
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T16:49:19.994Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:49:02.358Z"
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:49:19.994Z",
+        "currentOver": "0.0",
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T16:51:05.121Z",
+      "before": {
+        "status": "live",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:50:56.221Z",
+        "currentOver": "0.0",
+        "balls": 0,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 1,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:51:05.121Z",
+        "currentOver": "0.1",
+        "balls": 1,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:27.350Z",
+      "before": {
+        "status": "live",
+        "homeScore": 1,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T16:51:05.121Z",
+        "currentOver": "0.1",
+        "balls": 1,
+        "wickets": 0,
+        "battingTeam": "home",
+        "recentEvents": [
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 1,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:27.350Z",
+        "currentOver": "0.2",
+        "balls": 2,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:34.872Z",
+      "before": {
+        "status": "live",
+        "homeScore": 1,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:27.350Z",
+        "currentOver": "0.2",
+        "balls": 2,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 7,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:34.872Z",
+        "currentOver": "0.3",
+        "balls": 3,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:34.887Z",
+      "before": {
+        "status": "live",
+        "homeScore": 7,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:34.872Z",
+        "currentOver": "0.3",
+        "balls": 3,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 13,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:34.886Z",
+        "currentOver": "0.4",
+        "balls": 4,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:36.034Z",
+      "before": {
+        "status": "live",
+        "homeScore": 13,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:34.886Z",
+        "currentOver": "0.4",
+        "balls": 4,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 19,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.034Z",
+        "currentOver": "0.5",
+        "balls": 5,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:36.460Z",
+      "before": {
+        "status": "live",
+        "homeScore": 19,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.034Z",
+        "currentOver": "0.5",
+        "balls": 5,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 25,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.460Z",
+        "currentOver": "1.0",
+        "balls": 6,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:36.782Z",
+      "before": {
+        "status": "live",
+        "homeScore": 25,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.460Z",
+        "currentOver": "1.0",
+        "balls": 6,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 31,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.782Z",
+        "currentOver": "1.1",
+        "balls": 7,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:36.798Z",
+      "before": {
+        "status": "live",
+        "homeScore": 31,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.782Z",
+        "currentOver": "1.1",
+        "balls": 7,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 37,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.798Z",
+        "currentOver": "1.2",
+        "balls": 8,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:37.121Z",
+      "before": {
+        "status": "live",
+        "homeScore": 37,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:36.798Z",
+        "currentOver": "1.2",
+        "balls": 8,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 43,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:37.121Z",
+        "currentOver": "1.3",
+        "balls": 9,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:38.088Z",
+      "before": {
+        "status": "live",
+        "homeScore": 43,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:37.121Z",
+        "currentOver": "1.3",
+        "balls": 9,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)",
+          "Match marked as LIVE"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 47,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:38.088Z",
+        "currentOver": "1.4",
+        "balls": 10,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:38.606Z",
+      "before": {
+        "status": "live",
+        "homeScore": 47,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:38.088Z",
+        "currentOver": "1.4",
+        "balls": 10,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)",
+          "1 run (Over 0.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 51,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:38.606Z",
+        "currentOver": "1.5",
+        "balls": 11,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:38.623Z",
+      "before": {
+        "status": "live",
+        "homeScore": 51,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:38.606Z",
+        "currentOver": "1.5",
+        "balls": 11,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)",
+          "OUT! Wicket fallen! (Over 0.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:38.623Z",
+        "currentOver": "2.0",
+        "balls": 12,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:40.062Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:38.623Z",
+        "currentOver": "2.0",
+        "balls": 12,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)",
+          "6 runs (Over 0.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 63,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.062Z",
+        "currentOver": "2.2",
+        "balls": 14,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.2)",
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:40.146Z",
+      "before": {
+        "status": "live",
+        "homeScore": 63,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.062Z",
+        "currentOver": "2.2",
+        "balls": 14,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.2)",
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 67,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.145Z",
+        "currentOver": "2.3",
+        "balls": 15,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.3)",
+          "4 runs (Over 2.2)",
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:40.155Z",
+      "before": {
+        "status": "live",
+        "homeScore": 67,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.145Z",
+        "currentOver": "2.3",
+        "balls": 15,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.3)",
+          "4 runs (Over 2.2)",
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 59,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.155Z",
+        "currentOver": "2.1",
+        "balls": 13,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:40.841Z",
+      "before": {
+        "status": "live",
+        "homeScore": 59,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.155Z",
+        "currentOver": "2.1",
+        "balls": 13,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 68,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.841Z",
+        "currentOver": "2.4",
+        "balls": 16,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "1 run (Over 2.4)",
+          "4 runs (Over 2.3)",
+          "4 runs (Over 2.2)",
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:41.878Z",
+      "before": {
+        "status": "live",
+        "homeScore": 68,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:40.841Z",
+        "currentOver": "2.4",
+        "balls": 16,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "1 run (Over 2.4)",
+          "4 runs (Over 2.3)",
+          "4 runs (Over 2.2)",
+          "4 runs (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:41.878Z",
+        "currentOver": "2.1",
+        "balls": 13,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:43.982Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:41.878Z",
+        "currentOver": "2.1",
+        "balls": 13,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)",
+          "6 runs (Over 0.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:43.981Z",
+        "currentOver": "2.2",
+        "balls": 14,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:54.471Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:45.086Z",
+        "currentOver": "2.2",
+        "balls": 14,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)",
+          "6 runs (Over 0.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.471Z",
+        "currentOver": "2.4",
+        "balls": 16,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:54.483Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.471Z",
+        "currentOver": "2.4",
+        "balls": 16,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.483Z",
+        "currentOver": "3.0",
+        "balls": 18,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:54.493Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.483Z",
+        "currentOver": "3.0",
+        "balls": 18,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.493Z",
+        "currentOver": "2.3",
+        "balls": 15,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:54.498Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.493Z",
+        "currentOver": "2.3",
+        "balls": 15,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.498Z",
+        "currentOver": "2.5",
+        "balls": 17,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:54.617Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.498Z",
+        "currentOver": "2.5",
+        "balls": 17,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.617Z",
+        "currentOver": "3.1",
+        "balls": 19,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.569Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:54.617Z",
+        "currentOver": "3.1",
+        "balls": 19,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.569Z",
+        "currentOver": "3.2",
+        "balls": 20,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.639Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.569Z",
+        "currentOver": "3.2",
+        "balls": 20,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.639Z",
+        "currentOver": "4.0",
+        "balls": 24,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.646Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.639Z",
+        "currentOver": "4.0",
+        "balls": 24,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.646Z",
+        "currentOver": "3.4",
+        "balls": 22,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.660Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.646Z",
+        "currentOver": "3.4",
+        "balls": 22,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.660Z",
+        "currentOver": "3.3",
+        "balls": 21,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.676Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.660Z",
+        "currentOver": "3.3",
+        "balls": 21,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.676Z",
+        "currentOver": "3.5",
+        "balls": 23,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.838Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.676Z",
+        "currentOver": "3.5",
+        "balls": 23,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)",
+          "Dot ball (Over 2.3)",
+          "Dot ball (Over 2.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.838Z",
+        "currentOver": "4.1",
+        "balls": 25,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.926Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.838Z",
+        "currentOver": "4.1",
+        "balls": 25,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)",
+          "Dot ball (Over 2.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.926Z",
+        "currentOver": "4.2",
+        "balls": 26,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.980Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.926Z",
+        "currentOver": "4.2",
+        "balls": 26,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)",
+          "Dot ball (Over 2.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.980Z",
+        "currentOver": "4.3",
+        "balls": 27,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.990Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.980Z",
+        "currentOver": "4.3",
+        "balls": 27,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)",
+          "Dot ball (Over 3.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.990Z",
+        "currentOver": "4.4",
+        "balls": 28,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:55.995Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.990Z",
+        "currentOver": "4.4",
+        "balls": 28,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)",
+          "Dot ball (Over 3.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.995Z",
+        "currentOver": "5.0",
+        "balls": 30,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.000Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:55.995Z",
+        "currentOver": "5.0",
+        "balls": 30,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.000Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.205Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.000Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)",
+          "Dot ball (Over 3.3)",
+          "Dot ball (Over 3.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.204Z",
+        "currentOver": "5.1",
+        "balls": 31,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.248Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.204Z",
+        "currentOver": "5.1",
+        "balls": 31,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "Dot ball (Over 3.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.248Z",
+        "currentOver": "5.2",
+        "balls": 32,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.345Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.248Z",
+        "currentOver": "5.2",
+        "balls": 32,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.345Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.355Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.345Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.355Z",
+        "currentOver": "5.3",
+        "balls": 33,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.365Z",
+      "before": {
+        "status": "live",
+        "homeScore": 55,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.355Z",
+        "currentOver": "5.3",
+        "balls": 33,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 59,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.364Z",
+        "currentOver": "5.5",
+        "balls": 35,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 5.5)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.371Z",
+      "before": {
+        "status": "live",
+        "homeScore": 59,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.364Z",
+        "currentOver": "5.5",
+        "balls": 35,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 5.5)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Dot ball (Over 4.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 63,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.371Z",
+        "currentOver": "6.0",
+        "balls": 36,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 6.0)",
+          "4 runs (Over 5.5)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.530Z",
+      "before": {
+        "status": "live",
+        "homeScore": 63,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.371Z",
+        "currentOver": "6.0",
+        "balls": 36,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "4 runs (Over 6.0)",
+          "4 runs (Over 5.5)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 61,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.530Z",
+        "currentOver": "2.3",
+        "balls": 15,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.569Z",
+      "before": {
+        "status": "live",
+        "homeScore": 61,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.530Z",
+        "currentOver": "2.3",
+        "balls": 15,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)",
+          "6 runs (Over 1.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 67,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.569Z",
+        "currentOver": "2.4",
+        "balls": 16,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:12:56.577Z",
+      "before": {
+        "status": "live",
+        "homeScore": 67,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.569Z",
+        "currentOver": "2.4",
+        "balls": 16,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)",
+          "6 runs (Over 1.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 73,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.577Z",
+        "currentOver": "2.5",
+        "balls": 17,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:00.087Z",
+      "before": {
+        "status": "live",
+        "homeScore": 73,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:12:56.577Z",
+        "currentOver": "2.5",
+        "balls": 17,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)",
+          "6 runs (Over 1.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 79,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:00.086Z",
+        "currentOver": "3.0",
+        "balls": 18,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:01.538Z",
+      "before": {
+        "status": "live",
+        "homeScore": 79,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:00.086Z",
+        "currentOver": "3.0",
+        "balls": 18,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)",
+          "6 runs (Over 1.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 85,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:01.538Z",
+        "currentOver": "3.1",
+        "balls": 19,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:01.814Z",
+      "before": {
+        "status": "live",
+        "homeScore": 85,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:01.538Z",
+        "currentOver": "3.1",
+        "balls": 19,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)",
+          "4 runs (Over 1.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 91,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:01.814Z",
+        "currentOver": "3.2",
+        "balls": 20,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:02.521Z",
+      "before": {
+        "status": "live",
+        "homeScore": 91,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:01.814Z",
+        "currentOver": "3.2",
+        "balls": 20,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)",
+          "4 runs (Over 1.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 97,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:02.521Z",
+        "currentOver": "3.3",
+        "balls": 21,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:02.530Z",
+      "before": {
+        "status": "live",
+        "homeScore": 97,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:02.521Z",
+        "currentOver": "3.3",
+        "balls": 21,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)",
+          "4 runs (Over 2.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:02.530Z",
+        "currentOver": "3.4",
+        "balls": 22,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:06.565Z",
+      "before": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:02.530Z",
+        "currentOver": "3.4",
+        "balls": 22,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)",
+          "Dot ball (Over 2.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:06.565Z",
+        "currentOver": "3.5",
+        "balls": 23,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:08.618Z",
+      "before": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:06.565Z",
+        "currentOver": "3.5",
+        "balls": 23,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)",
+          "Dot ball (Over 2.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:08.618Z",
+        "currentOver": "4.0",
+        "balls": 24,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:09.348Z",
+      "before": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:08.618Z",
+        "currentOver": "4.0",
+        "balls": 24,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)",
+          "6 runs (Over 2.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:09.347Z",
+        "currentOver": "4.1",
+        "balls": 25,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:09.352Z",
+      "before": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:09.347Z",
+        "currentOver": "4.1",
+        "balls": 25,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)",
+          "6 runs (Over 2.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:09.352Z",
+        "currentOver": "4.2",
+        "balls": 26,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:10.072Z",
+      "before": {
+        "status": "live",
+        "homeScore": 103,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:09.352Z",
+        "currentOver": "4.2",
+        "balls": 26,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)",
+          "6 runs (Over 2.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:10.072Z",
+        "currentOver": "4.2",
+        "balls": 26,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:10.396Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:10.072Z",
+        "currentOver": "4.2",
+        "balls": 26,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)",
+          "6 runs (Over 3.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:10.396Z",
+        "currentOver": "4.3",
+        "balls": 27,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:12.223Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:12.214Z",
+        "currentOver": "4.3",
+        "balls": 27,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)",
+          "6 runs (Over 3.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:12.223Z",
+        "currentOver": "4.4",
+        "balls": 28,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:12.900Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:12.223Z",
+        "currentOver": "4.4",
+        "balls": 28,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)",
+          "6 runs (Over 3.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:12.900Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:13.102Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:12.900Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)",
+          "6 runs (Over 3.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:13.102Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:13.557Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:13.102Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 106,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:13.557Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:14.802Z",
+      "before": {
+        "status": "live",
+        "homeScore": 106,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:13.557Z",
+        "currentOver": "4.5",
+        "balls": 29,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:14.802Z",
+        "currentOver": "5.0",
+        "balls": 30,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:15.794Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:14.802Z",
+        "currentOver": "5.0",
+        "balls": 30,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)",
+          "6 runs (Over 3.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:15.794Z",
+        "currentOver": "5.1",
+        "balls": 31,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:15.943Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:15.794Z",
+        "currentOver": "5.1",
+        "balls": 31,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)",
+          "Dot ball (Over 3.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:15.943Z",
+        "currentOver": "5.2",
+        "balls": 32,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:16.402Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:15.943Z",
+        "currentOver": "5.2",
+        "balls": 32,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)",
+          "Dot ball (Over 4.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:16.402Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:16.409Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:16.402Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:16.408Z",
+        "currentOver": "5.3",
+        "balls": 33,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:20.040Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:16.408Z",
+        "currentOver": "5.3",
+        "balls": 33,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)",
+          "Dot ball (Over 4.1)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:20.040Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:22.791Z",
+      "before": {
+        "status": "live",
+        "homeScore": 104,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:20.040Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 4.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:22.791Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:24.421Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:22.791Z",
+        "currentOver": "5.4",
+        "balls": 34,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)",
+          "Wide (+1 run, extra)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:24.421Z",
+        "currentOver": "5.5",
+        "balls": 35,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:25.306Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:24.421Z",
+        "currentOver": "5.5",
+        "balls": 35,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)",
+          "Dot ball (Over 4.3)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.306Z",
+        "currentOver": "6.0",
+        "balls": 36,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:25.316Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.306Z",
+        "currentOver": "6.0",
+        "balls": 36,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.316Z",
+        "currentOver": "6.1",
+        "balls": 37,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:25.389Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.316Z",
+        "currentOver": "6.1",
+        "balls": 37,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.389Z",
+        "currentOver": "6.0",
+        "balls": 36,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:25.521Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.389Z",
+        "currentOver": "6.0",
+        "balls": 36,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)",
+          "Dot ball (Over 4.4)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.521Z",
+        "currentOver": "6.1",
+        "balls": 37,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:26.284Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:25.521Z",
+        "currentOver": "6.1",
+        "balls": 37,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)",
+          "Dot ball (Over 4.5)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:26.284Z",
+        "currentOver": "6.2",
+        "balls": 38,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:13:26.512Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:26.284Z",
+        "currentOver": "6.2",
+        "balls": 38,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)",
+          "Dot ball (Over 5.0)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:26.512Z",
+        "currentOver": "6.3",
+        "balls": 39,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.3)",
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:16:17.544Z",
+      "before": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:13:27.263Z",
+        "currentOver": "6.3",
+        "balls": 39,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Dot ball (Over 6.3)",
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)",
+          "Dot ball (Over 5.1)"
+        ]
+      },
+      "after": {
+        "status": "scheduled",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:16:17.544Z",
+        "currentOver": "6.3",
+        "balls": 39,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as SCHEDULED",
+          "Dot ball (Over 6.3)",
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)"
+        ]
+      }
+    },
+    {
+      "matchId": "cricket-m-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-10-20T17:17:21.154Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:16:17.544Z",
+        "currentOver": "6.3",
+        "balls": 39,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as SCHEDULED",
+          "Dot ball (Over 6.3)",
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)",
+          "Dot ball (Over 5.2)"
+        ]
+      },
+      "after": {
+        "status": "live",
+        "homeScore": 105,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-10-20T17:17:21.153Z",
+        "currentOver": "6.3",
+        "balls": 39,
+        "wickets": 1,
+        "battingTeam": "home",
+        "recentEvents": [
+          "Match marked as LIVE",
+          "Match marked as SCHEDULED",
+          "Dot ball (Over 6.3)",
+          "Dot ball (Over 6.2)",
+          "Dot ball (Over 6.1)",
+          "Dot ball (Over 6.0)",
+          "Dot ball (Over 5.5)",
+          "Wide (+1 run, extra)",
+          "Dot ball (Over 5.4)",
+          "Dot ball (Over 5.3)"
+        ]
+      }
     }
   ]
 }

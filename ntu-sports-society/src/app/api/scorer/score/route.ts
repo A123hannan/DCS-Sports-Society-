@@ -10,11 +10,21 @@ import { canScoreMatch, getScorerIdentity } from "@/lib/auth/scorer-authorizatio
 
 const ScoreUpdateSchema = z.object({
   matchId: z.string().trim().min(1),
-  status: z.enum(["scheduled", "live", "finished"]).optional(),
+  status: z.enum(["scheduled", "live", "finished", "completed"]).optional(),
   homeScore: z.number().int().min(0).optional(),
   awayScore: z.number().int().min(0).optional(),
   scoreNote: z.string().max(500).optional(),
   currentOver: z.string().max(20).optional(),
+  maxOvers: z.number().int().min(1).max(50).optional(),
+  innings: z.union([z.literal(1), z.literal(2)]).optional(),
+  firstInningsScore: z
+    .object({
+      runs: z.number().int(),
+      wickets: z.number().int(),
+      team: z.string(),
+    })
+    .nullable()
+    .optional(),
   balls: z.number().int().min(0).optional(),
   wickets: z.number().int().min(0).max(10).optional(),
   battingTeam: z.enum(["home", "away"]).optional(),
@@ -39,6 +49,9 @@ export async function POST(req: NextRequest) {
       awayScore,
       scoreNote,
       currentOver,
+      maxOvers,
+      innings,
+      firstInningsScore,
       balls,
       wickets,
       battingTeam,
@@ -74,11 +87,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "The winner must be one of the teams in this match." }, { status: 400 });
     }
 
-    const update: Partial<LiveMatchState> = { status: status || "live" };
+    const normalizedStatus = status === "completed" ? "finished" : (status || "live");
+    const update: Partial<LiveMatchState> = { status: normalizedStatus };
     if (homeScore !== undefined) update.homeScore = homeScore;
     if (awayScore !== undefined) update.awayScore = awayScore;
     if (scoreNote !== undefined) update.scoreNote = scoreNote;
     if (currentOver !== undefined) update.currentOver = currentOver;
+    if (maxOvers !== undefined) update.maxOvers = maxOvers;
+    if (innings !== undefined) update.innings = innings;
+    if (firstInningsScore !== undefined) update.firstInningsScore = firstInningsScore;
     if (balls !== undefined) update.balls = balls;
     if (wickets !== undefined) update.wickets = wickets;
     if (battingTeam !== undefined) update.battingTeam = battingTeam;

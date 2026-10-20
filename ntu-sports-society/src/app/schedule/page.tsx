@@ -71,8 +71,10 @@ function ScheduleContent() {
       }
     };
     void loadSchedule();
+    const interval = setInterval(loadSchedule, 5000);
     return () => {
       cancelled = true;
+      clearInterval(interval);
     };
   }, []);
 
@@ -312,10 +314,17 @@ function ScheduleContent() {
                 {
                   header: "Status",
                   cell: (row) => (
-                    <StatusPill
-                      status={row.status}
-                      provisional={row.provisional}
-                    />
+                    <div className="flex items-center gap-2">
+                      <StatusPill
+                        status={row.status}
+                        provisional={row.provisional}
+                      />
+                      {row.status === "live" && row.score && (
+                        <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300 animate-pulse">
+                          {row.score.home} - {row.score.away}
+                        </span>
+                      )}
+                    </div>
                   ),
                 },
               ]}

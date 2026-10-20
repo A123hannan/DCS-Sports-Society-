@@ -53,6 +53,16 @@ export function middleware(req: NextRequest) {
 
   const session = getSession(req);
 
+  // 3b. Allow authenticated scorers, heads, and admins to fetch complete match schedule
+  if (
+    pathname === "/api/admin/matches" &&
+    req.method === "GET" &&
+    session &&
+    ["admin", "scorer", "head"].includes(session.role)
+  ) {
+    return NextResponse.next();
+  }
+
   // 4. Protect /admin and admin mutation APIs
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
     if (!session) {

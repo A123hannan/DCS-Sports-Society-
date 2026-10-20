@@ -4,6 +4,8 @@ import { getClasses, getSports } from "@/lib/data";
 import { getAnnouncements, getChampions, getGallery } from "@/lib/portal-data";
 import { loadPortalContent } from "@/lib/content-store";
 import { getStoredMatches } from "@/lib/schedule-store";
+import { getAllEnrichedMatches } from "@/lib/match-store";
+import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { NoteCallout } from "@/components/ui/NoteCallout";
@@ -20,7 +22,7 @@ export default function HomePage() {
   const sports = getSports();
   const portalContent = loadPortalContent();
   const tournament = portalContent.tournament;
-  const allMatches = tournament.status === "live" ? getStoredMatches() : [];
+  const allMatches = tournament.status === "live" ? getAllEnrichedMatches(true) : [];
   const champions = getChampions();
   const announcements = getAnnouncements();
   const gallery = getGallery();
@@ -28,9 +30,11 @@ export default function HomePage() {
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
   const day1Matches = allMatches.filter((m) => m.day === 1).slice(0, 8);
-  const nextMatch = allMatches.find(
+  const liveMatch = allMatches.find((match) => match.status === "live");
+  const nextScheduledMatch = allMatches.find(
     (match) => match.status === "scheduled" && match.venueId
   );
+  const activeFeaturedMatch = liveMatch || nextScheduledMatch;
 
   const latestChampionYear = Math.max(
     ...champions.map((champion) => champion.year),
@@ -94,53 +98,109 @@ export default function HomePage() {
                 Find my team
               </Link>
             </div>
-          </div>
-
-          {/* Current fixtures are intentionally absent until the tournament is live. */}
+          </div>          {/* Current / Live fixtures display */}
           {tournament.status === "live" && (
             <div className="lg:col-span-5">
-              <Card className="p-6 shadow-[0_16px_40px_rgba(15,42,36,0.08)]">
+              <Card className="p-6 shadow-[0_16px_40px_rgba(15,42,36,0.08)] border-2 border-primary/20">
                 <div className="flex items-center justify-between border-b border-surface-alt pb-3">
-                  <span className="rounded-md border border-[#E6C687] bg-[#FFF6E3] px-2.5 py-0.5 text-xs font-bold text-[#6B4600]">
-                    {nextMatch ? "Up next" : "Fixtures"}
-                  </span>
+                  {liveMatch ? (
+                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-700 animate-pulse">
+                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+                      LIVE MATCH NOW
+                    </span>
+                  ) : (
+                    <span className="rounded-md border border-[#E6C687] bg-[#FFF6E3] px-2.5 py-0.5 text-xs font-bold text-[#6B4600]">
+                      {activeFeaturedMatch ? "Up next" : "Fixtures"}
+                    </span>
+                  )}
                   <span className="text-xs text-muted">
-                    {nextMatch
-                      ? `Day ${nextMatch.day} · Official schedule`
+                    {activeFeaturedMatch
+                      ? `Day ${activeFeaturedMatch.day} · ${liveMatch ? "Live Court Action" : "Official schedule"}`
                       : "No upcoming fixtures"}
                   </span>
                 </div>
 
-                {nextMatch ? (
+                {activeFeaturedMatch ? (
                   <>
                     <div className="mt-4 flex items-center gap-2">
                       <SportBadge
-                        sportId={nextMatch.sportId}
-                        name={
-                          sports.find((sport) => sport.id === nextMatch.sportId)
-                            ?.name
-                        }
+                        sportId={activeFeaturedMatch.sportId}
+                        name={activeFeaturedMatch.sportName}
                         size="sm"
                       />
-                      <GenderTag gender={nextMatch.gender} size="sm" />
+                      <GenderTag gender={activeFeaturedMatch.gender} size="sm" />
                     </div>
+
                     <div className="mt-3 font-display text-2xl font-bold text-ink">
-                      {nextMatch.home ?? "Winner of feeder"}{" "}
+                      {activeFeaturedMatch.homeTeamName}{" "}
                       <span className="text-muted font-normal text-lg">vs</span>{" "}
-                      {nextMatch.away ?? "Winner of feeder"}
+                      {activeFeaturedMatch.awayTeamName}
                     </div>
-                    <p className="mt-1 text-sm text-muted">
-                      {nextMatch.venueId} · {hhmm(nextMatch.start)}
+
+                    {liveMatch && (
+                      <div className="mt-3 p-3.5 rounded-xl bg-slate-950 text-white shadow-inner border border-slate-800">
+                        <div className="flex items-baseline justify-between">
+                          <div>
+                            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold block">
+                              {liveMatch.homeTeamName}
+                            </span>
+                            <span className="text-2xl font-mono font-black text-amber-400">
+                              {liveMatch.liveState?.homeScore ?? 0}
+                              {liveMatch.sportId.includes("cricket") && (
+                                <span className="text-sm font-semibold text-slate-400">
+                                  /{liveMatch.liveState?.wickets ?? 0}
+                                </span>
+                              )}
+                            </span>
+                          </div>
+                          <span className="text-xs font-bold text-slate-500 font-mono">VS</span>
+                          <div className="text-right">
+                            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold block">
+                              {liveMatch.awayTeamName}
+                            </span>
+                            <span className="text-2xl font-mono font-black text-amber-400">
+                              {liveMatch.liveState?.awayScore ?? 0}
+                            </span>
+                          </div>
+                        </div>
+
+                        {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.currentOver && (
+                          <div className="mt-2 text-center text-xs font-mono text-emerald-400 border-t border-slate-800/80 pt-1.5 flex items-center justify-between">
+                            <span>Overs: <strong>{liveMatch.liveState.currentOver}</strong></span>
+                            <span>Balls: <strong>{liveMatch.liveState.balls ?? 0}</strong></span>
+                            <span>Batting: <strong>{liveMatch.liveState.battingTeam === "away" ? liveMatch.awayTeamName : liveMatch.homeTeamName}</strong></span>
+                          </div>
+                        )}
+
+                        {liveMatch.liveState?.recentEvents && liveMatch.liveState.recentEvents.length > 0 && (
+                          <div className="mt-2 p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-emerald-300 flex items-center gap-1.5 truncate">
+                            <span className="animate-pulse">⚡</span>
+                            <span className="truncate">{liveMatch.liveState.recentEvents[0]}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <p className="mt-2 text-xs text-muted flex items-center justify-between">
+                      <span>📍 {activeFeaturedMatch.venueName || activeFeaturedMatch.venueId}</span>
+                      <span>⏰ {activeFeaturedMatch.startTimeFormatted || hhmm(activeFeaturedMatch.startMinutes)}</span>
                     </p>
-                    <NoteCallout variant="rest" className="mt-5">
-                      Fixtures and times are generated from the configured
-                      tournament.
+
+                    {activeFeaturedMatch.assignment?.umpireName && (
+                      <p className="mt-1 text-xs text-slate-500">
+                        ⚖️ Lead Official: <strong className="text-slate-700">{activeFeaturedMatch.assignment.umpireName}</strong>
+                      </p>
+                    )}
+
+                    <NoteCallout variant={liveMatch ? "success" : "rest"} className="mt-4">
+                      {liveMatch
+                        ? "Official live scorecard streaming in real-time from the court."
+                        : "Fixtures and times are generated from the configured tournament."}
                     </NoteCallout>
                   </>
                 ) : (
                   <p className="mt-4 text-sm text-muted">
-                    The tournament is live, but there are no scheduled matches
-                    remaining.
+                    The tournament is live, but there are no scheduled matches remaining.
                   </p>
                 )}
               </Card>
@@ -148,6 +208,9 @@ export default function HomePage() {
           )}
         </div>
       </section>
+
+      {/* Live Broadcast & Scorecard Center */}
+      <LiveMatchesBroadcast />
 
       {/* Tournament at a glance */}
       {tournament.status === "live" && allMatches.length > 0 && (
@@ -257,7 +320,7 @@ export default function HomePage() {
                   header: "Time",
                   cell: (row) => (
                     <span className="font-bold text-ink">
-                      {hhmm(row.start)}
+                      {row.startTimeFormatted || hhmm(row.startMinutes ?? row.start)}
                     </span>
                   ),
                 },
@@ -272,12 +335,16 @@ export default function HomePage() {
                 {
                   header: "Match",
                   cell: (row) => {
-                    const h = row.home
-                      ? classMap.get(row.home.replace(/-[mf]$/, "")) || row.home
-                      : "TBD";
-                    const a = row.away
-                      ? classMap.get(row.away.replace(/-[mf]$/, "")) || row.away
-                      : "TBD";
+                    const h =
+                      row.homeTeamName ||
+                      (row.homeTeamId
+                        ? classMap.get(row.homeTeamId.replace(/-[mf]$/, "")) || row.homeTeamId
+                        : "TBD");
+                    const a =
+                      row.awayTeamName ||
+                      (row.awayTeamId
+                        ? classMap.get(row.awayTeamId.replace(/-[mf]$/, "")) || row.awayTeamId
+                        : "TBD");
                     return (
                       <span className="font-semibold text-ink">
                         {h} <span className="font-normal text-muted">vs</span>{" "}
@@ -288,7 +355,11 @@ export default function HomePage() {
                 },
                 {
                   header: "Venue",
-                  accessorKey: "venueId",
+                  cell: (row) => (
+                    <span className="text-muted text-xs">
+                      {row.venueName || row.venueId}
+                    </span>
+                  ),
                 },
                 {
                   header: "Round",
@@ -297,10 +368,17 @@ export default function HomePage() {
                 {
                   header: "Status",
                   cell: (row) => (
-                    <StatusPill
-                      status={row.status}
-                      provisional={row.provisional}
-                    />
+                    <div className="flex items-center gap-2">
+                      <StatusPill
+                        status={row.status}
+                        provisional={row.provisional}
+                      />
+                      {row.status === "live" && row.score && (
+                        <span className="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300 animate-pulse">
+                          {row.score.home} - {row.score.away}
+                        </span>
+                      )}
+                    </div>
                   ),
                 },
               ]}
