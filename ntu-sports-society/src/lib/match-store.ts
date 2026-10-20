@@ -181,6 +181,12 @@ export function getAllEnrichedMatches(
       const f0 = m.feeders[0];
       if ("match" in f0 && matchWinners.has(f0.match)) {
         homeTeamId = matchWinners.get(f0.match) || null;
+      } else if ("team" in f0) {
+        const otherFeeder = m.feeders[1];
+        const otherReady = otherFeeder && "match" in otherFeeder ? matchWinners.has(otherFeeder.match) : false;
+        if (otherReady) {
+          homeTeamId = f0.team;
+        }
       }
     }
 
@@ -188,6 +194,12 @@ export function getAllEnrichedMatches(
       const f1 = m.feeders[1];
       if ("match" in f1 && matchWinners.has(f1.match)) {
         awayTeamId = matchWinners.get(f1.match) || null;
+      } else if ("team" in f1) {
+        const otherFeeder = m.feeders[0];
+        const otherReady = otherFeeder && "match" in otherFeeder ? matchWinners.has(otherFeeder.match) : false;
+        if (otherReady) {
+          awayTeamId = f1.team;
+        }
       }
     }
 

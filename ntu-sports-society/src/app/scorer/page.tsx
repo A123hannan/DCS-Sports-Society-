@@ -198,26 +198,130 @@ export default function ScorerLiveConsole() {
     return !!(emailMatches || nameMatches);
   }, [currentUser, activeMatch]);
 
-  // Sync active match fields into local state when match changes
+  // Active match true state ref - immune to closure lag & rapid clicks
+  const stateRef = useRef({
+    matchId: "",
+    homeScore: 0,
+    awayScore: 0,
+    wickets: 0,
+    balls: 0,
+    status: "scheduled" as "scheduled" | "live" | "finished",
+    events: [] as string[],
+    battingTeam: "home" as "home" | "away",
+    maxOvers: 6,
+    innings: 1 as 1 | 2,
+    firstInningsScore: null as { runs: number; wickets: number; team: "home" | "away" } | null,
+    scoreNote: "",
+    dirtyCount: 0,
+  });
+
+  const isSyncingRef = useRef(false);
+  const pendingSyncPayloadRef = useRef<{
+    matchId: string;
+    status: string;
+    homeScore: number;
+    awayScore: number;
+    wickets: number;
+    balls: number;
+    maxOvers: number;
+    innings: 1 | 2;
+    firstInningsScore: { runs: number; wickets: number; team: "home" | "away" } | null;
+    currentOver: string;
+    battingTeam: "home" | "away";
+    winner?: string | null;
+    loser?: string | null;
+    recentEvents: string[];
+    scoreNote: string;
+  } | null>(null);
+
+  // Background queue runner to send updates sequentially without racing or lagging
+  const scheduleScoreSync = (payload: NonNullable<typeof pendingSyncPayloadRef.current>) => {
+    pendingSyncPayloadRef.current = payload;
+    if (!isSyncingRef.current) {
+      runScoreSyncQueue();
+    }
+  };
+
+  const runScoreSyncQueue = async () => {
+    if (isSyncingRef.current) return;
+    isSyncingRef.current = true;
+    setSyncing(true);
+
+    while (pendingSyncPayloadRef.current) {
+      const payload = pendingSyncPayloadRef.current;
+      pendingSyncPayloadRef.current = null;
+
+      try {
+        const res = await fetch("/api/scorer/score", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          setToast("Score synced & broadcasted live across NTU portal!");
+          setTimeout(() => setToast(null), 1500);
+        }
+      } catch (err) {
+        console.error("Score sync error:", err);
+      }
+    }
+
+    // Finished syncing all queued items
+    stateRef.current.dirtyCount = 0;
+    isSyncingRef.current = false;
+    setSyncing(false);
+    await fetchMatches();
+  };
+
+  // Sync active match fields into local state when match changes or when no local clicks are dirty
   useEffect(() => {
     if (activeMatch) {
-      const live = activeMatch.liveState;
-      setHomeScore(live?.homeScore ?? activeMatch.score?.home ?? 0);
-      setAwayScore(live?.awayScore ?? activeMatch.score?.away ?? 0);
-      setWickets(live?.wickets ?? 0);
-      setBalls(live?.balls ?? 0);
-      setScoreNote(live?.scoreNote ?? activeMatch.score?.note ?? "");
-      setStatus((live?.status as "scheduled" | "live" | "finished") || activeMatch.status || "scheduled");
-      setEvents(live?.recentEvents || []);
-      setBattingTeam((live?.battingTeam as "home" | "away") || "home");
-      setMaxOvers(live?.maxOvers ?? 6);
-      setInnings((live?.innings as 1 | 2) ?? 1);
-      setFirstInningsScore((live?.firstInningsScore as { runs: number; wickets: number; team: "home" | "away" }) ?? null);
+      const isDifferentMatch = stateRef.current.matchId !== activeMatch.id;
+      // Do not overwrite local state if user is actively entering scores
+      if (isDifferentMatch || stateRef.current.dirtyCount === 0) {
+        const live = activeMatch.liveState;
+        const h = live?.homeScore ?? activeMatch.score?.home ?? 0;
+        const a = live?.awayScore ?? activeMatch.score?.away ?? 0;
+        const w = live?.wickets ?? 0;
+        const b = live?.balls ?? 0;
+        const s = ((live?.status as "scheduled" | "live" | "finished") || activeMatch.status || "scheduled");
+        const ev = live?.recentEvents || [];
+        const bat = ((live?.battingTeam as "home" | "away") || "home");
+        const mo = live?.maxOvers ?? 6;
+        const inn = ((live?.innings as 1 | 2) ?? 1);
+        const fs = ((live?.firstInningsScore as { runs: number; wickets: number; team: "home" | "away" }) ?? null);
+        const note = live?.scoreNote ?? activeMatch.score?.note ?? "";
 
-      if ((live?.homeScore ?? 0) > (live?.awayScore ?? 0)) {
-        setSelectedWinner("home");
-      } else if ((live?.awayScore ?? 0) > (live?.homeScore ?? 0)) {
-        setSelectedWinner("away");
+        stateRef.current = {
+          matchId: activeMatch.id,
+          homeScore: h,
+          awayScore: a,
+          wickets: w,
+          balls: b,
+          status: s,
+          events: ev,
+          battingTeam: bat,
+          maxOvers: mo,
+          innings: inn,
+          firstInningsScore: fs,
+          scoreNote: note,
+          dirtyCount: 0,
+        };
+
+        setHomeScore(h);
+        setAwayScore(a);
+        setWickets(w);
+        setBalls(b);
+        setStatus(s);
+        setEvents(ev);
+        setBattingTeam(bat);
+        setMaxOvers(mo);
+        setInnings(inn);
+        setFirstInningsScore(fs);
+        setScoreNote(note);
+
+        if (h > a) setSelectedWinner("home");
+        else if (a > h) setSelectedWinner("away");
       }
     }
   }, [activeMatch]);
@@ -248,7 +352,7 @@ export default function ScorerLiveConsole() {
   const [currentGameHome, setCurrentGameHome] = useState(0);
   const [currentGameAway, setCurrentGameAway] = useState(0);
 
-  // Push score updates to server and live broadcast
+  // Push score updates directly or through queue
   const pushScoreUpdate = async (
     newStatus = status,
     newHome = homeScore,
@@ -265,46 +369,28 @@ export default function ScorerLiveConsole() {
     overrideMaxOvers?: number
   ) => {
     if (!activeMatch) return;
-    setSyncing(true);
+    const activeBatting = overrideBatting ?? stateRef.current.battingTeam;
+    const activeInnings = overrideInnings ?? stateRef.current.innings;
+    const activeFirstInnings = overrideFirstInnings !== undefined ? overrideFirstInnings : stateRef.current.firstInningsScore;
+    const activeOvers = overrideMaxOvers ?? stateRef.current.maxOvers;
 
-    try {
-      const activeBatting = overrideBatting ?? battingTeam;
-      const activeInnings = overrideInnings ?? innings;
-      const activeFirstInnings = overrideFirstInnings !== undefined ? overrideFirstInnings : firstInningsScore;
-      const activeOvers = overrideMaxOvers ?? maxOvers;
-
-      const res = await fetch("/api/scorer/score", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          matchId: activeMatch.id,
-          status: newStatus,
-          homeScore: newHome,
-          awayScore: newAway,
-          wickets: newWickets,
-          balls: newBalls,
-          maxOvers: activeOvers,
-          innings: activeInnings,
-          firstInningsScore: activeFirstInnings,
-          currentOver: `${Math.floor(newBalls / 6)}.${newBalls % 6}`,
-          battingTeam: activeBatting,
-          winner,
-          loser,
-          recentEvents: newEvents.slice(0, 10),
-          scoreNote: newNote,
-        }),
-      });
-
-      if (res.ok) {
-        setToast("Official score synced & broadcasted live across NTU portal!");
-        setTimeout(() => setToast(null), 2500);
-        await fetchMatches();
-      }
-    } catch {
-      alert("Failed to broadcast score.");
-    } finally {
-      setSyncing(false);
-    }
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: newStatus,
+      homeScore: newHome,
+      awayScore: newAway,
+      wickets: newWickets,
+      balls: newBalls,
+      maxOvers: activeOvers,
+      innings: activeInnings,
+      firstInningsScore: activeFirstInnings,
+      currentOver: `${Math.floor(newBalls / 6)}.${newBalls % 6}`,
+      battingTeam: activeBatting,
+      winner,
+      loser,
+      recentEvents: newEvents.slice(0, 10),
+      scoreNote: newNote,
+    });
   };
 
   const undoLastAction = async () => {
@@ -320,6 +406,7 @@ export default function ScorerLiveConsole() {
       if (!response.ok) throw new Error(data.error || "Could not undo the latest score action.");
       setToast("Last scoring action was reversed.");
       setTimeout(() => setToast(null), 3000);
+      stateRef.current.dirtyCount = 0;
       await fetchMatches();
     } catch (error: unknown) {
       setToast(error instanceof Error ? error.message : "Could not undo the latest score action.");
@@ -344,6 +431,21 @@ export default function ScorerLiveConsole() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not reset match.");
       setToast("Match score reset completely back to 0-0.");
+      stateRef.current = {
+        matchId: activeMatch.id,
+        homeScore: 0,
+        awayScore: 0,
+        balls: 0,
+        wickets: 0,
+        innings: 1,
+        firstInningsScore: null,
+        status: "scheduled",
+        scoreNote: "",
+        battingTeam: "home",
+        maxOvers: stateRef.current.maxOvers,
+        events: [],
+        dirtyCount: 0,
+      };
       setHomeScore(0);
       setAwayScore(0);
       setBalls(0);
@@ -368,179 +470,245 @@ export default function ScorerLiveConsole() {
   const isWicketsLimitReached = wickets >= 10;
   const isCricketInningsOver = isCricket && (isBallsLimitReached || isWicketsLimitReached);
 
-  // Cricket quick ball scoring
-  const addRuns = async (r: number) => {
-    if (!activeMatch || !isAuthorized || status === "finished") return;
-    if (isCricket && isCricketInningsOver) {
-      setToast(`Innings limit reached (${maxOvers} overs / ${maxBallsAllowed} legal balls).`);
+  // Cricket quick ball scoring - executes synchronously with 0 lag
+  const addRuns = (r: number) => {
+    if (!activeMatch || !isAuthorized || stateRef.current.status === "finished") return;
+    const cur = stateRef.current;
+    const maxAllowed = cur.maxOvers * 6;
+
+    if (isCricket && (cur.balls >= maxAllowed || cur.wickets >= 10)) {
+      setToast(`Innings limit reached (${cur.maxOvers} overs / ${maxAllowed} legal balls).`);
       return;
     }
 
-    const isHome = battingTeam === "home";
-    const nextHome = isHome ? homeScore + r : homeScore;
-    const nextAway = !isHome ? awayScore + r : awayScore;
-    const nextBalls = balls + 1;
+    const isHome = cur.battingTeam === "home";
+    const nextHome = isHome ? cur.homeScore + r : cur.homeScore;
+    const nextAway = !isHome ? cur.awayScore + r : cur.awayScore;
+    const nextBalls = cur.balls + 1;
     const overText = `${Math.floor(nextBalls / 6)}.${nextBalls % 6}`;
     const desc = `${r === 0 ? "Dot ball" : `${r} run${r > 1 ? "s" : ""}`} (Over ${overText})`;
-    const nextEvents = [desc, ...events];
+    const nextEvents = [desc, ...cur.events];
 
-    if (isCricket) {
-      // Innings 1 check
-      if (innings === 1) {
-        if (nextBalls >= maxBallsAllowed) {
-          // Automatic completion of Innings 1!
-          const firstRuns = isHome ? nextHome : nextAway;
-          const firstScoreData: { runs: number; wickets: number; team: "home" | "away" } = {
-            runs: firstRuns,
-            wickets,
-            team: battingTeam,
-          };
-          const nextBatting: "home" | "away" = isHome ? "away" : "home";
-          const switchDesc = `Innings 1 Ended (${firstRuns}/${wickets} in ${maxOvers}.0 ov). Target is ${firstRuns + 1} runs. Innings 2 starts!`;
-          const allEvents = [switchDesc, desc, ...events];
+    // Innings 1 check
+    if (isCricket && cur.innings === 1 && nextBalls >= maxAllowed) {
+      const firstRuns = isHome ? nextHome : nextAway;
+      const firstScoreData = { runs: firstRuns, wickets: cur.wickets, team: cur.battingTeam };
+      const nextBatting: "home" | "away" = isHome ? "away" : "home";
+      const switchDesc = `Innings 1 Ended (${firstRuns}/${cur.wickets} in ${cur.maxOvers}.0 ov). Target is ${firstRuns + 1} runs. Innings 2 starts!`;
+      const allEvents = [switchDesc, desc, ...cur.events];
 
-          setHomeScore(nextHome);
-          setAwayScore(nextAway);
-          setBalls(0);
-          setWickets(0);
-          setInnings(2);
-          setBattingTeam(nextBatting);
-          setFirstInningsScore(firstScoreData);
-          setStatus("live");
-          setEvents(allEvents);
-          setToast(`Innings 1 Complete! Target: ${firstRuns + 1} runs.`);
+      cur.homeScore = nextHome;
+      cur.awayScore = nextAway;
+      cur.balls = 0;
+      cur.wickets = 0;
+      cur.innings = 2;
+      cur.battingTeam = nextBatting;
+      cur.firstInningsScore = firstScoreData;
+      cur.status = "live";
+      cur.events = allEvents;
+      cur.dirtyCount += 1;
 
-          await pushScoreUpdate(
-            "live",
-            nextHome,
-            nextAway,
-            0,
-            0,
-            allEvents,
-            `Target: ${firstRuns + 1} runs`,
-            undefined,
-            undefined,
-            nextBatting,
-            2,
-            firstScoreData
-          );
-          return;
+      setHomeScore(nextHome);
+      setAwayScore(nextAway);
+      setBalls(0);
+      setWickets(0);
+      setInnings(2);
+      setBattingTeam(nextBatting);
+      setFirstInningsScore(firstScoreData);
+      setStatus("live");
+      setEvents(allEvents);
+      setToast(`Innings 1 Complete! Target: ${firstRuns + 1} runs.`);
+
+      scheduleScoreSync({
+        matchId: activeMatch.id,
+        status: "live",
+        homeScore: nextHome,
+        awayScore: nextAway,
+        wickets: 0,
+        balls: 0,
+        maxOvers: cur.maxOvers,
+        innings: 2,
+        firstInningsScore: firstScoreData,
+        currentOver: "0.0",
+        battingTeam: nextBatting,
+        recentEvents: allEvents.slice(0, 10),
+        scoreNote: `Target: ${firstRuns + 1} runs`,
+      });
+      return;
+    }
+
+    // Innings 2 Chasing
+    if (isCricket && cur.innings === 2 && cur.firstInningsScore) {
+      const target = cur.firstInningsScore.runs + 1;
+      const chasingRuns = isHome ? nextHome : nextAway;
+      const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+      const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
+      const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
+      const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
+
+      // Target chased successfully!
+      if (chasingRuns >= target) {
+        const wicketsLeft = 10 - cur.wickets;
+        const winReason = `${chasingTeamName} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? "s" : ""} (Achieved ${target} in ${overText} overs)!`;
+        const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+        const allEvents = [finishDesc, desc, ...cur.events];
+
+        cur.homeScore = nextHome;
+        cur.awayScore = nextAway;
+        cur.balls = nextBalls;
+        cur.status = "finished";
+        cur.scoreNote = winReason;
+        cur.events = allEvents;
+        cur.dirtyCount += 1;
+
+        setHomeScore(nextHome);
+        setAwayScore(nextAway);
+        setBalls(nextBalls);
+        setStatus("finished");
+        setScoreNote(winReason);
+        setEvents(allEvents);
+        setToast(`🏆 Match Finished! ${winReason}`);
+
+        scheduleScoreSync({
+          matchId: activeMatch.id,
+          status: "finished",
+          homeScore: nextHome,
+          awayScore: nextAway,
+          wickets: cur.wickets,
+          balls: nextBalls,
+          maxOvers: cur.maxOvers,
+          innings: 2,
+          firstInningsScore: cur.firstInningsScore,
+          currentOver: overText,
+          battingTeam: cur.battingTeam,
+          winner: chasingTeamId,
+          loser: defendingTeamId,
+          recentEvents: allEvents.slice(0, 10),
+          scoreNote: winReason,
+        });
+        return;
+      }
+
+      // Overs exhausted in Innings 2
+      if (nextBalls >= maxAllowed) {
+        let winReason = "";
+        let winId: string | null = null;
+        let loseId: string | null = null;
+
+        if (chasingRuns < cur.firstInningsScore.runs) {
+          const runDiff = cur.firstInningsScore.runs - chasingRuns;
+          winReason = `${defendingTeamName} won by ${runDiff} run${runDiff > 1 ? "s" : ""}!`;
+          winId = defendingTeamId;
+          loseId = chasingTeamId;
+        } else if (chasingRuns === cur.firstInningsScore.runs) {
+          winReason = `Scores Level (${chasingRuns} - ${cur.firstInningsScore.runs})! Match Tied!`;
         }
-      } else if (innings === 2 && firstInningsScore) {
-        // Innings 2 Chasing
-        const target = firstInningsScore.runs + 1;
-        const chasingRuns = isHome ? nextHome : nextAway;
-        const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
-        const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
-        const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
-        const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
 
-        // 1. Target chased successfully!
-        if (chasingRuns >= target) {
-          const wicketsLeft = 10 - wickets;
-          const winReason = `${chasingTeamName} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? "s" : ""} (Achieved ${target} in ${overText} overs)!`;
-          const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
-          const allEvents = [finishDesc, desc, ...events];
+        const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
+        const allEvents = [finishDesc, desc, ...cur.events];
 
-          setHomeScore(nextHome);
-          setAwayScore(nextAway);
-          setBalls(nextBalls);
-          setStatus("finished");
-          setScoreNote(winReason);
-          setEvents(allEvents);
-          setToast(`🏆 Match Finished! ${winReason}`);
+        cur.homeScore = nextHome;
+        cur.awayScore = nextAway;
+        cur.balls = nextBalls;
+        cur.status = "finished";
+        cur.scoreNote = winReason;
+        cur.events = allEvents;
+        cur.dirtyCount += 1;
 
-          await pushScoreUpdate(
-            "finished",
-            nextHome,
-            nextAway,
-            wickets,
-            nextBalls,
-            allEvents,
-            winReason,
-            chasingTeamId,
-            defendingTeamId
-          );
-          return;
-        }
+        setHomeScore(nextHome);
+        setAwayScore(nextAway);
+        setBalls(nextBalls);
+        setStatus("finished");
+        setScoreNote(winReason);
+        setEvents(allEvents);
+        setToast(`🏆 Match Finished! ${winReason}`);
 
-        // 2. Overs exhausted in Innings 2
-        if (nextBalls >= maxBallsAllowed) {
-          let winReason = "";
-          let winId: string | null = null;
-          let loseId: string | null = null;
-
-          if (chasingRuns < firstInningsScore.runs) {
-            const runDiff = firstInningsScore.runs - chasingRuns;
-            winReason = `${defendingTeamName} won by ${runDiff} run${runDiff > 1 ? "s" : ""}!`;
-            winId = defendingTeamId;
-            loseId = chasingTeamId;
-          } else if (chasingRuns === firstInningsScore.runs) {
-            winReason = `Scores Level (${chasingRuns} - ${firstInningsScore.runs})! Match Tied!`;
-          }
-
-          const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
-          const allEvents = [finishDesc, desc, ...events];
-
-          setHomeScore(nextHome);
-          setAwayScore(nextAway);
-          setBalls(nextBalls);
-          setStatus("finished");
-          setScoreNote(winReason);
-          setEvents(allEvents);
-          setToast(`🏆 Match Finished! ${winReason}`);
-
-          await pushScoreUpdate(
-            "finished",
-            nextHome,
-            nextAway,
-            wickets,
-            nextBalls,
-            allEvents,
-            winReason,
-            winId,
-            loseId
-          );
-          return;
-        }
+        scheduleScoreSync({
+          matchId: activeMatch.id,
+          status: "finished",
+          homeScore: nextHome,
+          awayScore: nextAway,
+          wickets: cur.wickets,
+          balls: nextBalls,
+          maxOvers: cur.maxOvers,
+          innings: 2,
+          firstInningsScore: cur.firstInningsScore,
+          currentOver: overText,
+          battingTeam: cur.battingTeam,
+          winner: winId,
+          loser: loseId,
+          recentEvents: allEvents.slice(0, 10),
+          scoreNote: winReason,
+        });
+        return;
       }
     }
+
+    // Normal ball
+    cur.homeScore = nextHome;
+    cur.awayScore = nextAway;
+    cur.balls = nextBalls;
+    cur.status = "live";
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
 
     setHomeScore(nextHome);
     setAwayScore(nextAway);
     setBalls(nextBalls);
     setStatus("live");
     setEvents(nextEvents);
-    await pushScoreUpdate("live", nextHome, nextAway, wickets, nextBalls, nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: "live",
+      homeScore: nextHome,
+      awayScore: nextAway,
+      wickets: cur.wickets,
+      balls: nextBalls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: overText,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
   };
 
-  const addWicket = async () => {
-    if (!activeMatch || !isAuthorized || status === "finished") return;
-    if (isCricket && isCricketInningsOver) {
-      setToast(`Innings limit reached (${maxOvers} overs / ${maxBallsAllowed} legal balls).`);
+  const addWicket = () => {
+    if (!activeMatch || !isAuthorized || stateRef.current.status === "finished") return;
+    const cur = stateRef.current;
+    const maxAllowed = cur.maxOvers * 6;
+
+    if (isCricket && (cur.balls >= maxAllowed || cur.wickets >= 10)) {
+      setToast(`Innings limit reached (${cur.maxOvers} overs / ${maxAllowed} legal balls).`);
       return;
     }
 
-    const isHome = battingTeam === "home";
-    const nextWickets = wickets + 1;
-    const nextBalls = balls + 1;
+    const isHome = cur.battingTeam === "home";
+    const nextWickets = cur.wickets + 1;
+    const nextBalls = cur.balls + 1;
     const overText = `${Math.floor(nextBalls / 6)}.${nextBalls % 6}`;
     const desc = `OUT! Wicket fallen (${nextWickets}/10) (Over ${overText})`;
-    const nextEvents = [desc, ...events];
+    const nextEvents = [desc, ...cur.events];
 
     if (isCricket) {
-      if (innings === 1) {
-        // If 10 wickets fallen or overs complete on wicket ball
-        if (nextWickets >= 10 || nextBalls >= maxBallsAllowed) {
-          const firstRuns = isHome ? homeScore : awayScore;
-          const firstScoreData: { runs: number; wickets: number; team: "home" | "away" } = {
-            runs: firstRuns,
-            wickets: nextWickets,
-            team: battingTeam,
-          };
+      if (cur.innings === 1) {
+        if (nextWickets >= 10 || nextBalls >= maxAllowed) {
+          const firstRuns = isHome ? cur.homeScore : cur.awayScore;
+          const firstScoreData = { runs: firstRuns, wickets: nextWickets, team: cur.battingTeam };
           const nextBatting: "home" | "away" = isHome ? "away" : "home";
           const switchDesc = `All Out / Innings 1 Ended (${firstRuns}/${nextWickets}). Target is ${firstRuns + 1} runs. Innings 2 starts!`;
-          const allEvents = [switchDesc, desc, ...events];
+          const allEvents = [switchDesc, desc, ...cur.events];
+
+          cur.wickets = 0;
+          cur.balls = 0;
+          cur.innings = 2;
+          cur.battingTeam = nextBatting;
+          cur.firstInningsScore = firstScoreData;
+          cur.status = "live";
+          cur.events = allEvents;
+          cur.dirtyCount += 1;
 
           setWickets(0);
           setBalls(0);
@@ -551,46 +719,53 @@ export default function ScorerLiveConsole() {
           setEvents(allEvents);
           setToast(`Innings 1 complete! Target: ${firstRuns + 1} runs.`);
 
-          await pushScoreUpdate(
-            "live",
-            homeScore,
-            awayScore,
-            0,
-            0,
-            allEvents,
-            `Target: ${firstRuns + 1} runs`,
-            undefined,
-            undefined,
-            nextBatting,
-            2,
-            firstScoreData
-          );
+          scheduleScoreSync({
+            matchId: activeMatch.id,
+            status: "live",
+            homeScore: cur.homeScore,
+            awayScore: cur.awayScore,
+            wickets: 0,
+            balls: 0,
+            maxOvers: cur.maxOvers,
+            innings: 2,
+            firstInningsScore: firstScoreData,
+            currentOver: "0.0",
+            battingTeam: nextBatting,
+            recentEvents: allEvents.slice(0, 10),
+            scoreNote: `Target: ${firstRuns + 1} runs`,
+          });
           return;
         }
-      } else if (innings === 2 && firstInningsScore) {
-        // Innings 2 Chasing
-        const chasingRuns = isHome ? homeScore : awayScore;
+      } else if (cur.innings === 2 && cur.firstInningsScore) {
+        const chasingRuns = isHome ? cur.homeScore : cur.awayScore;
         const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
         const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
         const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
         const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
 
-        if (nextWickets >= 10 || nextBalls >= maxBallsAllowed) {
+        if (nextWickets >= 10 || nextBalls >= maxAllowed) {
           let winReason = "";
           let winId: string | null = null;
           let loseId: string | null = null;
 
-          if (chasingRuns < firstInningsScore.runs) {
-            const runDiff = firstInningsScore.runs - chasingRuns;
+          if (chasingRuns < cur.firstInningsScore.runs) {
+            const runDiff = cur.firstInningsScore.runs - chasingRuns;
             winReason = `${defendingTeamName} won by ${runDiff} run${runDiff > 1 ? "s" : ""} (All out for ${chasingRuns})!`;
             winId = defendingTeamId;
             loseId = chasingTeamId;
-          } else if (chasingRuns === firstInningsScore.runs) {
-            winReason = `Scores Level (${chasingRuns} - ${firstInningsScore.runs})! Match Tied!`;
+          } else if (chasingRuns === cur.firstInningsScore.runs) {
+            winReason = `Scores Level (${chasingRuns} - ${cur.firstInningsScore.runs})! Match Tied!`;
           }
 
           const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
-          const allEvents = [finishDesc, desc, ...events];
+          const allEvents = [finishDesc, desc, ...cur.events];
+
+          cur.wickets = nextWickets;
+          cur.balls = nextBalls;
+          cur.status = "finished";
+          cur.scoreNote = winReason;
+          cur.events = allEvents;
+          cur.dirtyCount += 1;
 
           setWickets(nextWickets);
           setBalls(nextBalls);
@@ -599,45 +774,68 @@ export default function ScorerLiveConsole() {
           setEvents(allEvents);
           setToast(`🏆 Match Finished! ${winReason}`);
 
-          await pushScoreUpdate(
-            "finished",
-            homeScore,
-            awayScore,
-            nextWickets,
-            nextBalls,
-            allEvents,
-            winReason,
-            winId,
-            loseId
-          );
+          scheduleScoreSync({
+            matchId: activeMatch.id,
+            status: "finished",
+            homeScore: cur.homeScore,
+            awayScore: cur.awayScore,
+            wickets: nextWickets,
+            balls: nextBalls,
+            maxOvers: cur.maxOvers,
+            innings: 2,
+            firstInningsScore: cur.firstInningsScore,
+            currentOver: overText,
+            battingTeam: cur.battingTeam,
+            winner: winId,
+            loser: loseId,
+            recentEvents: allEvents.slice(0, 10),
+            scoreNote: winReason,
+          });
           return;
         }
       }
     }
 
+    cur.wickets = nextWickets;
+    cur.balls = nextBalls;
+    cur.status = "live";
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
+
     setWickets(nextWickets);
     setBalls(nextBalls);
     setStatus("live");
     setEvents(nextEvents);
-    await pushScoreUpdate("live", homeScore, awayScore, nextWickets, nextBalls, nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: "live",
+      homeScore: cur.homeScore,
+      awayScore: cur.awayScore,
+      wickets: nextWickets,
+      balls: nextBalls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: overText,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
   };
 
-  const addExtra = async (type: "Wide" | "No-Ball") => {
-    if (!activeMatch || !isAuthorized || status === "finished") return;
-    if (isCricket && isCricketInningsOver) {
-      setToast(`Innings limit reached (${maxOvers} overs).`);
-      return;
-    }
-
-    const isHome = battingTeam === "home";
-    const nextHome = isHome ? homeScore + 1 : homeScore;
-    const nextAway = !isHome ? awayScore + 1 : awayScore;
+  const addExtra = (type: "Wide" | "No-Ball") => {
+    if (!activeMatch || !isAuthorized || stateRef.current.status === "finished") return;
+    const cur = stateRef.current;
+    const isHome = cur.battingTeam === "home";
+    const nextHome = isHome ? cur.homeScore + 1 : cur.homeScore;
+    const nextAway = !isHome ? cur.awayScore + 1 : cur.awayScore;
     const desc = `${type} (+1 run, extra)`;
-    const nextEvents = [desc, ...events];
+    const nextEvents = [desc, ...cur.events];
 
     // In innings 2, check if extra achieves target!
-    if (isCricket && innings === 2 && firstInningsScore) {
-      const target = firstInningsScore.runs + 1;
+    if (isCricket && cur.innings === 2 && cur.firstInningsScore) {
+      const target = cur.firstInningsScore.runs + 1;
       const chasingRuns = isHome ? nextHome : nextAway;
       const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
       const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
@@ -645,10 +843,17 @@ export default function ScorerLiveConsole() {
       const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
 
       if (chasingRuns >= target) {
-        const wicketsLeft = 10 - wickets;
+        const wicketsLeft = 10 - cur.wickets;
         const winReason = `${chasingTeamName} won by ${wicketsLeft} wicket${wicketsLeft > 1 ? "s" : ""} (Target ${target} achieved on extra)!`;
         const finishDesc = `🏆 MATCH FINISHED: ${winReason}`;
-        const allEvents = [finishDesc, desc, ...events];
+        const allEvents = [finishDesc, desc, ...cur.events];
+
+        cur.homeScore = nextHome;
+        cur.awayScore = nextAway;
+        cur.status = "finished";
+        cur.scoreNote = winReason;
+        cur.events = allEvents;
+        cur.dirtyCount += 1;
 
         setHomeScore(nextHome);
         setAwayScore(nextAway);
@@ -657,90 +862,246 @@ export default function ScorerLiveConsole() {
         setEvents(allEvents);
         setToast(`🏆 Match Finished! ${winReason}`);
 
-        await pushScoreUpdate(
-          "finished",
-          nextHome,
-          nextAway,
-          wickets,
-          balls,
-          allEvents,
-          winReason,
-          chasingTeamId,
-          defendingTeamId
-        );
+        scheduleScoreSync({
+          matchId: activeMatch.id,
+          status: "finished",
+          homeScore: nextHome,
+          awayScore: nextAway,
+          wickets: cur.wickets,
+          balls: cur.balls,
+          maxOvers: cur.maxOvers,
+          innings: 2,
+          firstInningsScore: cur.firstInningsScore,
+          currentOver: `${Math.floor(cur.balls / 6)}.${cur.balls % 6}`,
+          battingTeam: cur.battingTeam,
+          winner: chasingTeamId,
+          loser: defendingTeamId,
+          recentEvents: allEvents.slice(0, 10),
+          scoreNote: winReason,
+        });
         return;
       }
     }
+
+    cur.homeScore = nextHome;
+    cur.awayScore = nextAway;
+    cur.status = "live";
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
 
     setHomeScore(nextHome);
     setAwayScore(nextAway);
     setStatus("live");
     setEvents(nextEvents);
-    // Extra does NOT increment legal balls!
-    await pushScoreUpdate("live", nextHome, nextAway, wickets, balls, nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: "live",
+      homeScore: nextHome,
+      awayScore: nextAway,
+      wickets: cur.wickets,
+      balls: cur.balls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: `${Math.floor(cur.balls / 6)}.${cur.balls % 6}`,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
   };
 
   // Switch Innings
-  const handleSwitchInnings = async () => {
+  const handleSwitchInnings = () => {
     if (!activeMatch) return;
-    const firstScore = battingTeam === "home" ? homeScore : awayScore;
-    const firstScoreData: { runs: number; wickets: number; team: "home" | "away" } = {
+    const cur = stateRef.current;
+    const firstScore = cur.battingTeam === "home" ? cur.homeScore : cur.awayScore;
+    const firstScoreData = {
       runs: firstScore,
-      wickets,
-      team: battingTeam,
+      wickets: cur.wickets,
+      team: cur.battingTeam,
     };
-    const nextBatting: "home" | "away" = battingTeam === "home" ? "away" : "home";
+    const nextBatting: "home" | "away" = cur.battingTeam === "home" ? "away" : "home";
+    const desc = `Innings 1 Ended (${firstScore}/${cur.wickets}). Target set: ${firstScore + 1} runs. Innings 2 begins!`;
+    const nextEvents = [desc, ...cur.events];
+
+    cur.firstInningsScore = firstScoreData;
+    cur.innings = 2;
+    cur.battingTeam = nextBatting;
+    cur.balls = 0;
+    cur.wickets = 0;
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
+
     setFirstInningsScore(firstScoreData);
     setInnings(2);
     setBattingTeam(nextBatting);
     setBalls(0);
     setWickets(0);
-    const desc = `Innings 1 Ended (${firstScore}/${wickets}). Target set: ${firstScore + 1} runs. Innings 2 begins!`;
-    const nextEvents = [desc, ...events];
     setEvents(nextEvents);
     setToast(`Innings 1 ended. Target is ${firstScore + 1}.`);
 
-    await pushScoreUpdate(
-      "live",
-      homeScore,
-      awayScore,
-      0,
-      0,
-      nextEvents,
-      desc,
-      undefined,
-      undefined,
-      nextBatting,
-      2,
-      firstScoreData
-    );
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: "live",
+      homeScore: cur.homeScore,
+      awayScore: cur.awayScore,
+      wickets: 0,
+      balls: 0,
+      maxOvers: cur.maxOvers,
+      innings: 2,
+      firstInningsScore: firstScoreData,
+      currentOver: "0.0",
+      battingTeam: nextBatting,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: desc,
+    });
   };
 
-  // Non-cricket sports (Football, Basketball, Badminton, etc.)
+  // Football & Generic Court Sports scoring
   const addGoal = (team: "home" | "away") => {
-    const nextHome = team === "home" ? homeScore + 1 : homeScore;
-    const nextAway = team === "away" ? awayScore + 1 : awayScore;
-    const teamName = team === "home" ? activeMatch?.homeTeamName : activeMatch?.awayTeamName;
-    const desc = `POINT / GOAL scored by ${teamName}! (Current: ${nextHome} - ${nextAway})`;
-    const nextEvents = [desc, ...events];
+    if (!activeMatch || !isAuthorized) return;
+    const cur = stateRef.current;
+    const nextHome = team === "home" ? cur.homeScore + 1 : cur.homeScore;
+    const nextAway = team === "away" ? cur.awayScore + 1 : cur.awayScore;
+    const teamName = team === "home" ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+    const desc = `GOAL / POINT scored by ${teamName}! (${nextHome} - ${nextAway})`;
+    const nextEvents = [desc, ...cur.events];
+
+    cur.homeScore = nextHome;
+    cur.awayScore = nextAway;
+    cur.status = "live";
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
+
+    setHomeScore(nextHome);
+    setAwayScore(nextAway);
+    setStatus("live");
+    setEvents(nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: "live",
+      homeScore: nextHome,
+      awayScore: nextAway,
+      wickets: cur.wickets,
+      balls: cur.balls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: `${Math.floor(cur.balls / 6)}.${cur.balls % 6}`,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
+  };
+
+  // Basketball point addition (+1, +2, +3)
+  const addBasketballPoints = (team: "home" | "away", points: number, label: string) => {
+    if (!activeMatch || !isAuthorized) return;
+    const cur = stateRef.current;
+    const nextHome = team === "home" ? cur.homeScore + points : cur.homeScore;
+    const nextAway = team === "away" ? cur.awayScore + points : cur.awayScore;
+    const teamName = team === "home" ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+    const desc = `${label}! ${teamName} +${points} pts (${nextHome} - ${nextAway})`;
+    const nextEvents = [desc, ...cur.events];
+
+    cur.homeScore = nextHome;
+    cur.awayScore = nextAway;
+    cur.status = "live";
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
+
+    setHomeScore(nextHome);
+    setAwayScore(nextAway);
+    setStatus("live");
+    setEvents(nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: "live",
+      homeScore: nextHome,
+      awayScore: nextAway,
+      wickets: cur.wickets,
+      balls: cur.balls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: `${Math.floor(cur.balls / 6)}.${cur.balls % 6}`,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
+  };
+
+  // Score correction (decrement)
+  const adjustScore = (team: "home" | "away", delta: number, label: string) => {
+    if (!activeMatch || !isAuthorized) return;
+    const cur = stateRef.current;
+    const nextHome = team === "home" ? Math.max(0, cur.homeScore + delta) : cur.homeScore;
+    const nextAway = team === "away" ? Math.max(0, cur.awayScore + delta) : cur.awayScore;
+    const teamName = team === "home" ? activeMatch.homeTeamName : activeMatch.awayTeamName;
+    const desc = `Score correction: ${teamName} ${delta > 0 ? `+${delta}` : delta} (${nextHome} - ${nextAway})`;
+    const nextEvents = [desc, ...cur.events];
+
+    cur.homeScore = nextHome;
+    cur.awayScore = nextAway;
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
 
     setHomeScore(nextHome);
     setAwayScore(nextAway);
     setEvents(nextEvents);
-    pushScoreUpdate("live", nextHome, nextAway, wickets, balls, nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: cur.status,
+      homeScore: nextHome,
+      awayScore: nextAway,
+      wickets: cur.wickets,
+      balls: cur.balls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: `${Math.floor(cur.balls / 6)}.${cur.balls % 6}`,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
   };
 
   const toggleStatus = (nextStat: "scheduled" | "live") => {
-    setStatus(nextStat);
+    if (!activeMatch) return;
+    const cur = stateRef.current;
+    cur.status = nextStat;
     const desc = `Match marked as ${nextStat.toUpperCase()}`;
-    const nextEvents = [desc, ...events];
+    const nextEvents = [desc, ...cur.events];
+    cur.events = nextEvents;
+    cur.dirtyCount += 1;
+
+    setStatus(nextStat);
     setEvents(nextEvents);
     if (nextStat === "live") {
       setTimerRunning(true);
     } else {
       setTimerRunning(false);
     }
-    pushScoreUpdate(nextStat, homeScore, awayScore, wickets, balls, nextEvents);
+
+    scheduleScoreSync({
+      matchId: activeMatch.id,
+      status: nextStat,
+      homeScore: cur.homeScore,
+      awayScore: cur.awayScore,
+      wickets: cur.wickets,
+      balls: cur.balls,
+      maxOvers: cur.maxOvers,
+      innings: cur.innings,
+      firstInningsScore: cur.firstInningsScore,
+      currentOver: `${Math.floor(cur.balls / 6)}.${cur.balls % 6}`,
+      battingTeam: cur.battingTeam,
+      recentEvents: nextEvents.slice(0, 10),
+      scoreNote: cur.scoreNote,
+    });
   };
 
   // Conclude Match & Advance Bracket
@@ -1310,27 +1671,15 @@ export default function ScorerLiveConsole() {
                         {/* Home Team */}
                         <div className="space-y-2">
                           <p className="text-xs font-bold text-slate-300 text-center">{activeMatch.homeTeamName}</p>
-                          <button onClick={() => addGoal("home")}
+                          <button onClick={() => addBasketballPoints("home", 2, "+2 Points")}
                             className="w-full py-3.5 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
                             +2 Points
                           </button>
-                          <button onClick={() => {
-                            const nextHome = homeScore + 3;
-                            const desc = `3-POINTER! ${activeMatch.homeTeamName} scores 3! (${nextHome} - ${awayScore})`;
-                            const nextEvents = [desc, ...events];
-                            setHomeScore(nextHome); setEvents(nextEvents);
-                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => addBasketballPoints("home", 3, "3-POINTER")}
                             className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
                             +3 Points (3-Pointer)
                           </button>
-                          <button onClick={() => {
-                            const nextHome = homeScore + 1;
-                            const desc = `Free Throw made by ${activeMatch.homeTeamName}! (${nextHome} - ${awayScore})`;
-                            const nextEvents = [desc, ...events];
-                            setHomeScore(nextHome); setEvents(nextEvents);
-                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => addBasketballPoints("home", 1, "Free Throw")}
                             className="w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-2xl font-semibold text-xs active:scale-95 transition-all">
                             +1 Free Throw
                           </button>
@@ -1338,27 +1687,15 @@ export default function ScorerLiveConsole() {
                         {/* Away Team */}
                         <div className="space-y-2">
                           <p className="text-xs font-bold text-slate-300 text-center">{activeMatch.awayTeamName}</p>
-                          <button onClick={() => addGoal("away")}
+                          <button onClick={() => addBasketballPoints("away", 2, "+2 Points")}
                             className="w-full py-3.5 bg-sky-700 hover:bg-sky-600 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
                             +2 Points
                           </button>
-                          <button onClick={() => {
-                            const nextAway = awayScore + 3;
-                            const desc = `3-POINTER! ${activeMatch.awayTeamName} scores 3! (${homeScore} - ${nextAway})`;
-                            const nextEvents = [desc, ...events];
-                            setAwayScore(nextAway); setEvents(nextEvents);
-                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => addBasketballPoints("away", 3, "3-POINTER")}
                             className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-bold text-sm active:scale-95 transition-all shadow-lg">
                             +3 Points (3-Pointer)
                           </button>
-                          <button onClick={() => {
-                            const nextAway = awayScore + 1;
-                            const desc = `Free Throw made by ${activeMatch.awayTeamName}! (${homeScore} - ${nextAway})`;
-                            const nextEvents = [desc, ...events];
-                            setAwayScore(nextAway); setEvents(nextEvents);
-                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => addBasketballPoints("away", 1, "Free Throw")}
                             className="w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-2xl font-semibold text-xs active:scale-95 transition-all">
                             +1 Free Throw
                           </button>
@@ -1367,27 +1704,13 @@ export default function ScorerLiveConsole() {
                       <div className="pt-3 border-t border-slate-800 flex flex-wrap gap-2">
                         <span className="text-xs text-slate-400 font-semibold self-center">Quarter {basketballQuarter} of 4 · 8 min period</span>
                         {homeScore > 0 && (
-                          <button onClick={() => {
-                            const nextHome = Math.max(0, homeScore - 2);
-                            setHomeScore(nextHome);
-                            const desc = `Score correction: ${activeMatch.homeTeamName} -2 pts`;
-                            const nextEvents = [desc, ...events];
-                            setEvents(nextEvents);
-                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => adjustScore("home", -2, "Correction")}
                             className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
                             -{activeMatch.homeTeamName} -2 (Correction)
                           </button>
                         )}
                         {awayScore > 0 && (
-                          <button onClick={() => {
-                            const nextAway = Math.max(0, awayScore - 2);
-                            setAwayScore(nextAway);
-                            const desc = `Score correction: ${activeMatch.awayTeamName} -2 pts`;
-                            const nextEvents = [desc, ...events];
-                            setEvents(nextEvents);
-                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => adjustScore("away", -2, "Correction")}
                             className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
                             -{activeMatch.awayTeamName} -2 (Correction)
                           </button>
@@ -1409,27 +1732,13 @@ export default function ScorerLiveConsole() {
                       </div>
                       <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
                         {homeScore > 0 && (
-                          <button onClick={() => {
-                            const nextHome = Math.max(0, homeScore - 1);
-                            setHomeScore(nextHome);
-                            const desc = `Goal cancelled/correction: ${activeMatch.homeTeamName} -1`;
-                            const nextEvents = [desc, ...events];
-                            setEvents(nextEvents);
-                            pushScoreUpdate("live", nextHome, awayScore, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => adjustScore("home", -1, "Cancel Goal")}
                             className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
                             Cancel {activeMatch.homeTeamName} Goal
                           </button>
                         )}
                         {awayScore > 0 && (
-                          <button onClick={() => {
-                            const nextAway = Math.max(0, awayScore - 1);
-                            setAwayScore(nextAway);
-                            const desc = `Goal cancelled/correction: ${activeMatch.awayTeamName} -1`;
-                            const nextEvents = [desc, ...events];
-                            setEvents(nextEvents);
-                            pushScoreUpdate("live", homeScore, nextAway, wickets, balls, nextEvents);
-                          }}
+                          <button onClick={() => adjustScore("away", -1, "Cancel Goal")}
                             className="px-3 py-1.5 bg-red-900/60 hover:bg-red-800/60 text-red-300 rounded-xl text-xs font-semibold border border-red-800/40">
                             Cancel {activeMatch.awayTeamName} Goal
                           </button>

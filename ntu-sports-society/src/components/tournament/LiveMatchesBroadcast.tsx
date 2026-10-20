@@ -31,6 +31,9 @@ export interface LiveMatchItem {
     balls?: number;
     wickets?: number;
     battingTeam?: string;
+    maxOvers?: number;
+    innings?: 1 | 2;
+    firstInningsScore?: { runs: number; wickets: number; team: "home" | "away" } | null;
     recentEvents?: string[];
   } | null;
 }
@@ -231,8 +234,13 @@ export function LiveMatchesBroadcast() {
                           </span>
                         )}
                       </div>
+                      {isCricket && m.liveState?.firstInningsScore && m.liveState.firstInningsScore.team === "home" && (
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          1st Inn: {m.liveState.firstInningsScore.runs}/{m.liveState.firstInningsScore.wickets}
+                        </div>
+                      )}
                       {m.liveState?.battingTeam === "home" && isCricket && (
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block mt-0.5">
                           🏏 Batting
                         </span>
                       )}
@@ -249,19 +257,44 @@ export function LiveMatchesBroadcast() {
                       </div>
                       <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono mt-0.5">
                         {m.liveState?.awayScore ?? 0}
+                        {isCricket && m.liveState?.innings === 2 && m.liveState?.battingTeam === "away" && (
+                          <span className="text-sm font-semibold text-slate-400">
+                            /{m.liveState?.wickets ?? 0}
+                          </span>
+                        )}
                       </div>
+                      {isCricket && m.liveState?.firstInningsScore && m.liveState.firstInningsScore.team === "away" && (
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          1st Inn: {m.liveState.firstInningsScore.runs}/{m.liveState.firstInningsScore.wickets}
+                        </div>
+                      )}
                       {m.liveState?.battingTeam === "away" && isCricket && (
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block mt-0.5">
                           🏏 Batting
                         </span>
                       )}
                     </div>
                   </div>
 
+                  {/* Cricket Target Banner if in Innings 2 */}
+                  {isCricket && m.liveState?.innings === 2 && m.liveState?.firstInningsScore && (
+                    <div className="mb-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-amber-500/20 border border-amber-400/50 flex items-center justify-between text-xs font-mono shadow-md">
+                      <div className="flex items-center gap-1.5 font-black text-amber-300">
+                        <span>🎯 TARGET:</span>
+                        <span className="text-sm text-white font-black">{m.liveState.firstInningsScore.runs + 1}</span>
+                      </div>
+                      <div className="text-emerald-300 font-bold text-[11px]">
+                        Need <strong className="text-white text-xs">{Math.max(0, m.liveState.firstInningsScore.runs + 1 - (m.liveState.battingTeam === "home" ? (m.liveState.homeScore ?? 0) : (m.liveState.awayScore ?? 0)))}</strong> from <strong className="text-white text-xs">{Math.max(0, ((m.liveState.maxOvers || 6) * 6) - (m.liveState.balls ?? 0))}</strong> balls
+                      </div>
+                    </div>
+                  )}
+
                   {/* Sport Specific Details */}
                   {isCricket && m.liveState?.currentOver && (
-                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1 rounded-lg border border-slate-800/60">
-                      Overs: <strong className="text-emerald-300">{m.liveState.currentOver}</strong> · Balls: <strong className="text-white">{m.liveState.balls ?? 0}</strong>
+                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                      <span>Overs: <strong className="text-emerald-300">{m.liveState.currentOver}</strong> / {m.liveState.maxOvers || 6}.0</span>
+                      <span>Balls: <strong className="text-white">{m.liveState.balls ?? 0}</strong></span>
+                      <span className="text-amber-400 font-bold">Inn {m.liveState.innings || 1}/2</span>
                     </div>
                   )}
 

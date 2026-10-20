@@ -1,4 +1,5 @@
 import type { Settings, Sport, Tournament } from "../types";
+import sportsData from "../../data/sports.json";
 
 export interface TournamentScheduleConfig {
   settings: Settings;
@@ -57,13 +58,14 @@ export function buildTournamentScheduleConfig(
         errors.push(`${sport.name} is enabled for ${gender} teams but has no venue configured.`);
       }
     }
+    const defaultSport = (sportsData as Sport[]).find((s) => s.id === sport.sportId);
     return {
       id: sport.sportId,
       name: sport.name,
       minutes: sport.matchDurationMinutes,
       buffer: sport.bufferMinutes,
       venues: sport.venues,
-      startDay: [1, 1, 1, 1, 1],
+      startDay: defaultSport?.startDay ?? [1, 1, 1, 1, 1],
       enabled: { male: sport.maleEnabled, female: sport.femaleEnabled },
     };
   });

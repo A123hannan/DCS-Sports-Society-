@@ -36,6 +36,31 @@ export default function HomePage() {
   );
   const activeFeaturedMatch = liveMatch || nextScheduledMatch;
 
+  // Find all scheduled matches sorted by day and nearest start time
+  const scheduledMatchesSorted = [...allMatches]
+    .filter((m) => m.status === "scheduled")
+    .sort((a, b) => {
+      if (a.day !== b.day) return a.day - b.day;
+      return (a.startMinutes || 0) - (b.startMinutes || 0);
+    });
+
+  // Upcoming matches that come after the current live match, or nearest with respect to time across all sports
+  const upcomingNextMatches = liveMatch
+    ? scheduledMatchesSorted
+        .filter(
+          (m) =>
+            m.id !== liveMatch.id &&
+            (m.day > liveMatch.day ||
+              (m.day === liveMatch.day && (m.startMinutes || 0) >= (liveMatch.startMinutes || 0)))
+        )
+        .slice(0, 3)
+    : scheduledMatchesSorted.filter((m) => m.id !== nextScheduledMatch?.id).slice(0, 3);
+
+  const displayUpcomingMatches =
+    upcomingNextMatches.length > 0
+      ? upcomingNextMatches
+      : scheduledMatchesSorted.filter((m) => m.id !== activeFeaturedMatch?.id).slice(0, 3);
+
   const latestChampionYear = Math.max(
     ...champions.map((champion) => champion.year),
     0
@@ -152,6 +177,11 @@ export default function HomePage() {
                                 </span>
                               )}
                             </span>
+                            {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.firstInningsScore?.team === "home" && (
+                              <span className="text-[10px] text-slate-400 font-mono block">
+                                1st Inn: {liveMatch.liveState.firstInningsScore.runs}/{liveMatch.liveState.firstInningsScore.wickets}
+                              </span>
+                            )}
                           </div>
                           <span className="text-xs font-bold text-slate-500 font-mono">VS</span>
                           <div className="text-right">
@@ -160,13 +190,36 @@ export default function HomePage() {
                             </span>
                             <span className="text-2xl font-mono font-black text-amber-400">
                               {liveMatch.liveState?.awayScore ?? 0}
+                              {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.innings === 2 && liveMatch.liveState?.battingTeam === "away" && (
+                                <span className="text-sm font-semibold text-slate-400">
+                                  /{liveMatch.liveState?.wickets ?? 0}
+                                </span>
+                              )}
                             </span>
+                            {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.firstInningsScore?.team === "away" && (
+                              <span className="text-[10px] text-slate-400 font-mono block">
+                                1st Inn: {liveMatch.liveState.firstInningsScore.runs}/{liveMatch.liveState.firstInningsScore.wickets}
+                              </span>
+                            )}
                           </div>
                         </div>
 
+                        {/* Cricket Target Banner if in Innings 2 */}
+                        {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.innings === 2 && liveMatch.liveState?.firstInningsScore && (
+                          <div className="mt-2.5 p-2 rounded-lg bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-amber-500/20 border border-amber-400/40 flex items-center justify-between text-xs font-mono">
+                            <div className="flex items-center gap-1 font-black text-amber-300">
+                              <span>🎯 TARGET:</span>
+                              <span className="text-sm text-white font-black">{liveMatch.liveState.firstInningsScore.runs + 1}</span>
+                            </div>
+                            <div className="text-emerald-300 font-bold text-[11px]">
+                              Need <strong className="text-white">{Math.max(0, liveMatch.liveState.firstInningsScore.runs + 1 - (liveMatch.liveState.battingTeam === "home" ? (liveMatch.liveState.homeScore ?? 0) : (liveMatch.liveState.awayScore ?? 0)))}</strong> from <strong className="text-white">{Math.max(0, ((liveMatch.liveState.maxOvers || 6) * 6) - (liveMatch.liveState.balls ?? 0))}</strong> b
+                            </div>
+                          </div>
+                        )}
+
                         {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.currentOver && (
                           <div className="mt-2 text-center text-xs font-mono text-emerald-400 border-t border-slate-800/80 pt-1.5 flex items-center justify-between">
-                            <span>Overs: <strong>{liveMatch.liveState.currentOver}</strong></span>
+                            <span>Overs: <strong>{liveMatch.liveState.currentOver}</strong> / {liveMatch.liveState.maxOvers || 6}.0</span>
                             <span>Balls: <strong>{liveMatch.liveState.balls ?? 0}</strong></span>
                             <span>Batting: <strong>{liveMatch.liveState.battingTeam === "away" ? liveMatch.awayTeamName : liveMatch.homeTeamName}</strong></span>
                           </div>
@@ -197,6 +250,41 @@ export default function HomePage() {
                         ? "Official live scorecard streaming in real-time from the court."
                         : "Fixtures and times are generated from the configured tournament."}
                     </NoteCallout>
+
+                    {/* Up Next Matches Across Sports */}
+                    {displayUpcomingMatches.length > 0 && (
+                      <div className="mt-5 pt-4 border-t border-line/80">
+                        <div className="flex items-center justify-between mb-2.5">
+                          <span className="text-xs font-black uppercase tracking-wider text-ink flex items-center gap-1.5">
+                            <span>⏭️</span> Up Next Across Sports
+                          </span>
+                          <Link href="/schedule" className="text-[11px] font-bold text-primary hover:underline">
+                            Full Draw ({scheduledMatchesSorted.length}) →
+                          </Link>
+                        </div>
+                        <div className="space-y-2">
+                          {displayUpcomingMatches.map((nextM) => (
+                            <div
+                              key={nextM.id}
+                              className="flex items-center justify-between p-2.5 rounded-xl bg-surface-alt/70 hover:bg-surface-alt border border-line/60 transition-all text-xs"
+                            >
+                              <div className="flex items-center gap-2 min-w-0 pr-2">
+                                <SportBadge sportId={nextM.sportId} name={nextM.sportName} size="sm" />
+                                <div className="truncate">
+                                  <span className="font-bold text-ink">{nextM.homeTeamName}</span>
+                                  <span className="text-muted mx-1">vs</span>
+                                  <span className="font-bold text-ink">{nextM.awayTeamName}</span>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0 text-[11px] font-mono">
+                                <span className="font-bold text-ink block">⏰ {nextM.startTimeFormatted || hhmm(nextM.startMinutes)}</span>
+                                <span className="text-[10px] text-muted">📍 {nextM.venueName || nextM.venueId}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <p className="mt-4 text-sm text-muted">

@@ -17,6 +17,11 @@ export function placeTournamentMatches(
   const rounds = Math.ceil(Math.log2(tournament.classes.length));
   const roundOffset = 5 - rounds;
   const sports = configuredSports.map((sport) => {
+    if (sport.startDay && sport.startDay.length === 5 && rounds === 5) {
+      const adjusted = [...sport.startDay] as Sport["startDay"];
+      if (finalDay > 5) adjusted[4] = finalDay;
+      return { ...sport, startDay: adjusted };
+    }
     const startDay: Sport["startDay"] = [1, 1, 1, 1, 1];
     for (let round = 0; round < rounds; round += 1) {
       const tupleIndex = roundOffset + round;
