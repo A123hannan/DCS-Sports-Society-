@@ -58,11 +58,23 @@ describe("admin-configured tournament schedule", () => {
     }
   });
 
-  it("produces the same seeded draw and placement for the same tournament", () => {
+  it("produces the same seeded draw and placement for the same tournament when given a fixed seed", () => {
     const tournament = makeTournament(4);
-    expect(generateTournamentSchedule(tournament)).toEqual(
-      generateTournamentSchedule(tournament)
+    expect(generateTournamentSchedule(tournament, 2026)).toEqual(
+      generateTournamentSchedule(tournament, 2026)
     );
+  });
+
+  it("produces randomized schedules across different generation runs", () => {
+    const tournament = makeTournament(4);
+    tournament.classes = ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"];
+    const run1 = generateTournamentSchedule(tournament);
+    const run2 = generateTournamentSchedule(tournament);
+    expect(run1.success).toBe(true);
+    expect(run2.success).toBe(true);
+    const keys1 = run1.matches.map((m) => `${m.id}:${m.home}v${m.away}:${m.day}`).join(",");
+    const keys2 = run2.matches.map((m) => `${m.id}:${m.home}v${m.away}:${m.day}`).join(",");
+    expect(keys1).not.toEqual(keys2);
   });
 
   it("rejects an enabled division without a configured venue", () => {

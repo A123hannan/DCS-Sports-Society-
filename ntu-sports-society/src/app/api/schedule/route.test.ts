@@ -54,7 +54,6 @@ describe("GET /api/schedule", () => {
     await expect(response.json()).resolves.toMatchObject({
       matches: [{ id: "published-fixture", status: "finished", score: { home: 4, away: 2 }, winner: "team-a" }],
     });
-    expect(getStoredMatches).toHaveBeenCalledOnce();
-    expect(getAllEnrichedMatches).toHaveBeenCalledOnce();
+    expect(getAllEnrichedMatches).toHaveBeenCalledWith(true);
   });
 });

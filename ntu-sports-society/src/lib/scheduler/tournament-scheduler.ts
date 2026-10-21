@@ -12,40 +12,47 @@ export interface ScheduleGenerationResult {
 
 export function generateTournamentSchedule(
   tournament: Tournament,
-  seed = 2026
+  seed?: number
 ): ScheduleGenerationResult {
   const { settings, sports, errors } = buildTournamentScheduleConfig(tournament);
   if (errors.length > 0) {
     return { success: false, matches: [], error: errors.join(" ") };
   }
 
-  const matches = buildTournamentDraw(tournament, sports, seed);
-  if (matches.length === 0) {
-    return {
-      success: false,
-      matches: [],
-      error: "Enable at least one sport and one gender division with participating teams.",
-    };
-  }
+  const maxAttempts = seed !== undefined ? 1 : 12;
+  let lastError = "";
+  let lastViolations: ReturnType<typeof placeTournamentMatches>["violations"] = [];
 
-  try {
-    const placement = placeTournamentMatches(tournament, matches, sports, settings);
-    if (placement.violations.length > 0) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const currentSeed = seed !== undefined ? seed : Math.floor(Math.random() * 2147483647);
+    const matches = buildTournamentDraw(tournament, sports, currentSeed);
+    if (matches.length === 0) {
       return {
         success: false,
         matches: [],
-        error: `Generated schedule violates ${placement.violations.length} tournament rule(s).`,
-        violations: placement.violations,
+        error: "Enable at least one sport and one gender division with participating teams.",
       };
     }
-    return { success: true, matches: placement.matches, violations: [] };
-  } catch (error: unknown) {
-    return {
-      success: false,
-      matches: [],
-      error: error instanceof Error
+
+    try {
+      const placement = placeTournamentMatches(tournament, matches, sports, settings);
+      if (placement.violations.length > 0) {
+        lastError = `Generated schedule violates ${placement.violations.length} tournament rule(s).`;
+        lastViolations = placement.violations;
+        continue;
+      }
+      return { success: true, matches: placement.matches, violations: [] };
+    } catch (error: unknown) {
+      lastError = error instanceof Error
         ? `Could not fit the matches into the configured days, time windows, and venues: ${error.message}`
-        : "Could not fit the matches into the configured days, time windows, and venues.",
-    };
+        : "Could not fit the matches into the configured days, time windows, and venues.";
+    }
   }
+
+  return {
+    success: false,
+    matches: [],
+    error: lastError || "Failed to generate schedule",
+    violations: lastViolations,
+  };
 }

@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { getTeams, getSports, getVenues } from "@/lib/data";
 import { loadPortalContent } from "@/lib/content-store";
-import { clearStoredMatches, getStoredMatches } from "@/lib/schedule-store";
+import { clearStoredMatches, clearStoredMatchesAsync, getStoredMatches } from "@/lib/schedule-store";
 import type { Match } from "@/lib/types";
 
 export interface MatchAssignment {
@@ -119,18 +119,51 @@ function saveStore(data: MatchStoreData) {
   });
 }
 
-export function clearMatchOperationalData() {
+export function clearMatchOperationalData(purgeAudit = false) {
   const store = loadStore();
   store.assignments = {};
   store.liveStates = {};
   store.scoreHistory = {};
-  store.scoreAudit.push({
-    matchId: "*",
-    action: "schedule_reset",
-    timestamp: new Date().toISOString(),
-  });
-  store.scoreAudit = store.scoreAudit.slice(-2000);
+  if (purgeAudit) {
+    store.scoreAudit = [];
+  } else {
+    store.scoreAudit.push({
+      matchId: "*",
+      action: "schedule_reset",
+      timestamp: new Date().toISOString(),
+    });
+    store.scoreAudit = store.scoreAudit.slice(-2000);
+  }
   saveStore(store);
+}
+
+export async function clearMatchOperationalDataAsync(purgeAudit = false): Promise<void> {
+  const store = loadStore();
+  store.assignments = {};
+  store.liveStates = {};
+  store.scoreHistory = {};
+  if (purgeAudit) {
+    store.scoreAudit = [];
+  } else {
+    store.scoreAudit.push({
+      matchId: "*",
+      action: "schedule_reset",
+      timestamp: new Date().toISOString(),
+    });
+    store.scoreAudit = store.scoreAudit.slice(-2000);
+  }
+  inMemoryMatchStore = store;
+  try {
+    fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf-8");
+    const stat = fs.statSync(STORE_PATH);
+    lastStoreMtime = stat.mtimeMs;
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local matches-store.json:", errorMsg);
+    }
+  }
+  await syncMatchesStoreToSupabase(store);
 }
 
 export function resetMatchProgressForLaunch() {
@@ -146,9 +179,14 @@ export function resetMatchProgressForLaunch() {
   saveStore(store);
 }
 
-export function invalidateStoredSchedule() {
+export function invalidateStoredSchedule(purgeAudit = false) {
   clearStoredMatches();
-  clearMatchOperationalData();
+  clearMatchOperationalData(purgeAudit);
+}
+
+export async function invalidateStoredScheduleAsync(purgeAudit = false): Promise<void> {
+  await clearStoredMatchesAsync();
+  await clearMatchOperationalDataAsync(purgeAudit);
 }
 
 function formatGameTime(mins: number): string {

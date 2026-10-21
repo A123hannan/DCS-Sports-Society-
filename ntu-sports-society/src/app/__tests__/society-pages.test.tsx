@@ -40,6 +40,10 @@ describe("Phase 4: Society Pages Render", () => {
   });
 
   it("ChampionsPage handles missing verified champion data honestly", () => {
+    vi.spyOn(portalContentStore, "loadPortalContent").mockReturnValue({
+      ...portalContentStore.loadPortalContent(),
+      champions: [],
+    });
     const html = renderToString(<ChampionsPage />);
     expect(html).toContain("Hall of Fame");
     expect(html).toContain("Defending champions");

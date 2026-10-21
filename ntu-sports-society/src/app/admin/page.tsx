@@ -318,8 +318,8 @@ export default function AdminDashboard() {
           data.scheduleInvalidated
             ? "Tournament settings saved. Regenerate the schedule before publishing."
             : newStatus
-            ? `Tournament status changed to ${newStatus.toUpperCase()}!`
-            : "Tournament details saved successfully!"
+              ? `Tournament status changed to ${newStatus.toUpperCase()}!`
+              : "Tournament details saved successfully!"
         );
         setTimeout(() => setSuccessToast(null), 3500);
         return true;
@@ -1266,2867 +1266,2868 @@ export default function AdminDashboard() {
     );
   }
 
-      return (
-        <div className="admin-dashboard min-h-screen w-full min-w-0 overflow-x-clip bg-slate-950 text-slate-100 pb-20">
-          {/* Top Banner / Hero Header */}
-          <div className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
-            <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-              <div className="flex min-w-0 items-center gap-3">
-                <Image
-                  src="/Images/DCS Sports society Logo.jpg"
-                  alt="DCS Sports Society"
-                  width={44}
-                  height={44}
-                  className="rounded-xl object-cover ring-2 ring-amber-400/40"
-                />
-                <div className="min-w-0">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <h1 className="text-lg font-black tracking-tight text-white sm:text-xl">DCS Sports Gala</h1>
-                    <span className="rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300 sm:text-xs">
-                      ADMIN COMMAND CENTER
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400">NTU Faisalabad · Complete Tournament & Society Control</p>
-                </div>
+  return (
+    <div className="admin-dashboard min-h-screen w-full min-w-0 overflow-x-clip bg-slate-950 text-slate-100 pb-20">
+      {/* Top Banner / Hero Header */}
+      <div className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <Image
+              src="/Images/DCS Sports society Logo.jpg"
+              alt="DCS Sports Society"
+              width={44}
+              height={44}
+              className="rounded-xl object-cover ring-2 ring-amber-400/40"
+            />
+            <div className="min-w-0">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <h1 className="text-lg font-black tracking-tight text-white sm:text-xl">DCS Sports Gala</h1>
+                <span className="rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300 sm:text-xs">
+                  ADMIN COMMAND CENTER
+                </span>
               </div>
-
-              <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-                <Link
-                  href="/scorer"
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all flex items-center gap-1.5"
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Umpire Panel View
-                </Link>
-                <Link
-                  href="/"
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all"
-                >
-                  Public Portal
-                </Link>
-              </div>
+              <p className="text-xs text-slate-400">NTU Faisalabad · Complete Tournament & Society Control</p>
             </div>
           </div>
 
-          <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-            {/* Toast */}
-            {adminLoadError && (
-              <p role="alert" className="mb-6 rounded-xl border border-red-800 bg-red-950/60 p-4 text-sm text-red-200">
-                Admin data could not be fully loaded: {adminLoadError}
-              </p>
-            )}
-            {successToast && (
-              <div className="mb-6 p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-sm flex items-center justify-between shadow-2xl">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">✓</span>
-                  <span>{successToast}</span>
-                </div>
-                <button onClick={() => setSuccessToast(null)} className="text-emerald-400 hover:text-white">✕</button>
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+            <Link
+              href="/scorer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all flex items-center gap-1.5"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              Umpire Panel View
+            </Link>
+            <Link
+              href="/"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all"
+            >
+              Public Portal
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        {/* Toast */}
+        {adminLoadError && (
+          <p role="alert" className="mb-6 rounded-xl border border-red-800 bg-red-950/60 p-4 text-sm text-red-200">
+            Admin data could not be fully loaded: {adminLoadError}
+          </p>
+        )}
+        {successToast && (
+          <div className="mb-6 p-4 rounded-xl bg-emerald-950/90 border border-emerald-500/40 text-emerald-200 text-sm flex items-center justify-between shadow-2xl">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">✓</span>
+              <span>{successToast}</span>
+            </div>
+            <button onClick={() => setSuccessToast(null)} className="text-emerald-400 hover:text-white">✕</button>
+          </div>
+        )}
+
+        {/* Generated Credentials Popup Alert */}
+        {generatedCredentials && (
+          <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-amber-500/20 via-slate-900 to-amber-500/20 border-2 border-amber-400 shadow-2xl relative">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wider">
+                  🎉 New Umpire Registered & Credentials Generated!
+                </span>
+                <h3 className="text-lg font-black text-white mt-2">
+                  Official Account for {generatedCredentials.name}
+                </h3>
+                <p className="text-xs text-slate-300 mt-1">
+                  Share these login credentials with the umpire. They can login at <code className="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">/auth/login</code> and immediately manage their assigned fixtures in the Umpire Console.
+                </p>
               </div>
-            )}
+              <button
+                onClick={() => setGeneratedCredentials(null)}
+                className="text-slate-400 hover:text-white text-lg font-bold"
+              >
+                ✕
+              </button>
+            </div>
 
-            {/* Generated Credentials Popup Alert */}
-            {generatedCredentials && (
-              <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-amber-500/20 via-slate-900 to-amber-500/20 border-2 border-amber-400 shadow-2xl relative">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 uppercase tracking-wider">
-                      🎉 New Umpire Registered & Credentials Generated!
-                    </span>
-                    <h3 className="text-lg font-black text-white mt-2">
-                      Official Account for {generatedCredentials.name}
-                    </h3>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Share these login credentials with the umpire. They can login at <code className="bg-slate-950 px-1.5 py-0.5 rounded text-amber-300">/auth/login</code> and immediately manage their assigned fixtures in the Umpire Console.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setGeneratedCredentials(null)}
-                    className="text-slate-400 hover:text-white text-lg font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/90 p-4 rounded-xl border border-slate-800">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                      Generated Email ID:
-                    </span>
-                    <div className="font-mono text-sm font-bold text-amber-300 flex items-center justify-between">
-                      <span>{generatedCredentials.email}</span>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(generatedCredentials.email);
-                          alert("Email copied!");
-                        }}
-                        className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
-                      >
-                        Copy Email
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                      Generated Secure Password:
-                    </span>
-                    <div className="font-mono text-sm font-bold text-emerald-400 flex items-center justify-between">
-                      <span>{generatedCredentials.password}</span>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(generatedCredentials.password);
-                          alert("Password copied!");
-                        }}
-                        className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
-                      >
-                        Copy Password
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex justify-end">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                  Generated Email ID:
+                </span>
+                <div className="font-mono text-sm font-bold text-amber-300 flex items-center justify-between">
+                  <span>{generatedCredentials.email}</span>
                   <button
                     onClick={() => {
-                      const txt = `NTU DCS Sports Gala - Umpire Credentials:\nName: ${generatedCredentials.name}\nEmail: ${generatedCredentials.email}\nPassword: ${generatedCredentials.password}\nLogin URL: http://localhost:3000/auth/login`;
-                      navigator.clipboard.writeText(txt);
-                      alert("Full credentials text copied to clipboard!");
+                      navigator.clipboard.writeText(generatedCredentials.email);
+                      alert("Email copied!");
                     }}
-                    className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95"
+                    className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
                   >
-                    📋 Copy All Login Details
+                    Copy Email
                   </button>
                 </div>
               </div>
-            )}
 
-            {/* Generated Class Rep Credentials Popup Alert */}
-            {generatedRepCredentials && (
-              <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-blue-500/20 via-slate-900 to-blue-500/20 border-2 border-blue-400 shadow-2xl relative">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-400 text-slate-950 uppercase tracking-wider">
-                      🎉 Class Representative Account Created!
-                    </span>
-                    <h3 className="text-lg font-black text-white mt-2">
-                      Representative Account for {generatedRepCredentials.name} ({generatedRepCredentials.classId.toUpperCase()})
-                    </h3>
-                    <p className="text-xs text-slate-300 mt-1">
-                      Share these login credentials with the Class Representative. They can login at <code className="bg-slate-950 px-1.5 py-0.5 rounded text-blue-300">/auth/login</code> and will be taken directly to their Class Squads portal.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setGeneratedRepCredentials(null)}
-                    className="text-slate-400 hover:text-white text-lg font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/90 p-4 rounded-xl border border-slate-800">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                      Generated Rep Email ID:
-                    </span>
-                    <div className="font-mono text-sm font-bold text-blue-300 flex items-center justify-between">
-                      <span>{generatedRepCredentials.email}</span>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(generatedRepCredentials.email);
-                          alert("Rep Email copied!");
-                        }}
-                        className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
-                      >
-                        Copy Email
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
-                      Generated Secure Password:
-                    </span>
-                    <div className="font-mono text-sm font-bold text-blue-300 flex items-center justify-between">
-                      <span>{generatedRepCredentials.password}</span>
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(generatedRepCredentials.password);
-                          alert("Rep Password copied!");
-                        }}
-                        className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
-                      >
-                        Copy Password
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex justify-end">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                  Generated Secure Password:
+                </span>
+                <div className="font-mono text-sm font-bold text-emerald-400 flex items-center justify-between">
+                  <span>{generatedCredentials.password}</span>
                   <button
                     onClick={() => {
-                      const txt = `NTU DCS Sports Gala - Class Rep Credentials:\nName: ${generatedRepCredentials.name}\nClass: ${generatedRepCredentials.classId.toUpperCase()}\nEmail: ${generatedRepCredentials.email}\nPassword: ${generatedRepCredentials.password}\nLogin URL: http://localhost:3000/auth/login`;
-                      navigator.clipboard.writeText(txt);
-                      alert("Full rep credentials text copied to clipboard!");
+                      navigator.clipboard.writeText(generatedCredentials.password);
+                      alert("Password copied!");
                     }}
-                    className="px-4 py-2 bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95"
+                    className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
                   >
-                    📋 Copy All Login Details
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* ── TOURNAMENT CONTROL CENTER CARD (Admin Live / Coming Soon Switcher) ── */}
-            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-2 border-slate-700/80 rounded-3xl p-5 sm:p-6 mb-8 shadow-xl">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">🏆</span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                          Tournament Control Center
-                        </span>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${tournament.status === "live"
-                              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                              : tournament.status === "upcoming"
-                                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                                : "bg-slate-700 text-slate-300"
-                            }`}
-                        >
-                          {tournament.status === "live"
-                            ? "🟢 LIVE (Schedule Visible to Students)"
-                            : tournament.status === "upcoming"
-                              ? "🟡 UPCOMING (Students See 'Coming Soon')"
-                              : "⚪ COMPLETED"}
-                        </span>
-                      </div>
-                      <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
-                        {tournament.name}
-                      </h2>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 pl-9">
-                    <span>📅 <strong className="text-slate-200">{tournament.startDate} to {tournament.endDate}</strong></span>
-                    <span>⏰ <strong className="text-slate-200">{formatTournamentTime(tournament.dayStartTime)} – {formatTournamentTime(tournament.dayEndTime)} daily</strong></span>
-                    <span>📍 <strong className="text-slate-200">{tournament.venue}</strong></span>
-                    <span>🎓 <strong className="text-slate-200">Session: {tournament.session}</strong></span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 pl-9 md:pl-0">
-                  {tournament.status === "live" ? (
-                    <button
-                      disabled={savingTournament}
-                      onClick={() => handleSaveTournament("upcoming")}
-                      className="px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl text-xs transition-all shadow-sm active:scale-95 flex items-center gap-2"
-                    >
-                      <span>⏳</span>
-                      <span>Set to Coming Soon</span>
-                    </button>
-                  ) : (
-                    <button
-                    disabled={savingTournament || matches.length === 0}
-                      title={matches.length === 0 ? "Generate a current schedule before publishing the tournament." : undefined}
-                      onClick={() => handleSaveTournament("live")}
-                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2"
-                    >
-                      <span>🚀</span>
-                      <span>Make Tournament Live Now</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => setActiveTab("tournament")}
-                    className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs transition-all shadow-sm"
-                  >
-                    ⚙️ Tournament Settings
+                    Copy Password
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-                <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
-                  {tournament.status === "live" ? "Total Fixtures" : "Draft Fixtures"}
-                </p>
-                <p className="text-3xl font-extrabold text-white mt-1">{stats.total}</p>
-                <p className="text-xs text-slate-500 mt-1">
-                  {tournament.status === "live" ? "Across configured sports" : "Private until the tournament is live"}
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={() => {
+                  const txt = `NTU DCS Sports Gala - Umpire Credentials:\nName: ${generatedCredentials.name}\nEmail: ${generatedCredentials.email}\nPassword: ${generatedCredentials.password}\nLogin URL: http://localhost:3000/auth/login`;
+                  navigator.clipboard.writeText(txt);
+                  alert("Full credentials text copied to clipboard!");
+                }}
+                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95"
+              >
+                📋 Copy All Login Details
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Generated Class Rep Credentials Popup Alert */}
+        {generatedRepCredentials && (
+          <div className="mb-8 p-6 rounded-2xl bg-gradient-to-r from-blue-500/20 via-slate-900 to-blue-500/20 border-2 border-blue-400 shadow-2xl relative">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-400 text-slate-950 uppercase tracking-wider">
+                  🎉 Class Representative Account Created!
+                </span>
+                <h3 className="text-lg font-black text-white mt-2">
+                  Representative Account for {generatedRepCredentials.name} ({generatedRepCredentials.classId.toUpperCase()})
+                </h3>
+                <p className="text-xs text-slate-300 mt-1">
+                  Share these login credentials with the Class Representative. They can login at <code className="bg-slate-950 px-1.5 py-0.5 rounded text-blue-300">/auth/login</code> and will be taken directly to their Class Squads portal.
                 </p>
               </div>
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-                <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold">Umpires Assigned</p>
-                <p className="text-3xl font-extrabold text-amber-300 mt-1">{stats.assigned}</p>
-                <p className="text-xs text-slate-500 mt-1">{stats.total - stats.assigned} unassigned</p>
+              <button
+                onClick={() => setGeneratedRepCredentials(null)}
+                className="text-slate-400 hover:text-white text-lg font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                  Generated Rep Email ID:
+                </span>
+                <div className="font-mono text-sm font-bold text-blue-300 flex items-center justify-between">
+                  <span>{generatedRepCredentials.email}</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(generatedRepCredentials.email);
+                      alert("Rep Email copied!");
+                    }}
+                    className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
+                  >
+                    Copy Email
+                  </button>
+                </div>
               </div>
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-                <p className="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Live Broadcasts</p>
-                <p className="text-3xl font-extrabold text-emerald-300 mt-1 flex items-center gap-2">
-                  {stats.live}
-                  {stats.live > 0 && <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />}
-                </p>
-                <p className="text-xs text-slate-500 mt-1">Simultaneous active games</p>
-              </div>
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-                <p className="text-xs uppercase tracking-wider text-sky-400 font-semibold">Completed</p>
-                <p className="text-3xl font-extrabold text-sky-300 mt-1">{stats.finished}</p>
-                <p className="text-xs text-slate-500 mt-1">With winner/loser saved</p>
+
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                  Generated Secure Password:
+                </span>
+                <div className="font-mono text-sm font-bold text-blue-300 flex items-center justify-between">
+                  <span>{generatedRepCredentials.password}</span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(generatedRepCredentials.password);
+                      alert("Rep Password copied!");
+                    }}
+                    className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
+                  >
+                    Copy Password
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Navigation Tabs */}
-            <div className="mb-6 flex min-w-0 flex-wrap gap-2 border-b border-slate-800 pb-3">
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={() => {
+                  const txt = `NTU DCS Sports Gala - Class Rep Credentials:\nName: ${generatedRepCredentials.name}\nClass: ${generatedRepCredentials.classId.toUpperCase()}\nEmail: ${generatedRepCredentials.email}\nPassword: ${generatedRepCredentials.password}\nLogin URL: http://localhost:3000/auth/login`;
+                  navigator.clipboard.writeText(txt);
+                  alert("Full rep credentials text copied to clipboard!");
+                }}
+                className="px-4 py-2 bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95"
+              >
+                📋 Copy All Login Details
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── TOURNAMENT CONTROL CENTER CARD (Admin Live / Coming Soon Switcher) ── */}
+        <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-2 border-slate-700/80 rounded-3xl p-5 sm:p-6 mb-8 shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🏆</span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Tournament Control Center
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${tournament.status === "live"
+                        ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                        : tournament.status === "upcoming"
+                          ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                          : "bg-slate-700 text-slate-300"
+                        }`}
+                    >
+                      {tournament.status === "live"
+                        ? "🟢 LIVE (Schedule Visible to Students)"
+                        : tournament.status === "upcoming"
+                          ? "🟡 UPCOMING (Students See 'Coming Soon')"
+                          : "⚪ COMPLETED"}
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                    {tournament.name}
+                  </h2>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 pl-9">
+                <span>📅 <strong className="text-slate-200">{tournament.startDate} to {tournament.endDate}</strong></span>
+                <span>⏰ <strong className="text-slate-200">{formatTournamentTime(tournament.dayStartTime)} – {formatTournamentTime(tournament.dayEndTime)} daily</strong></span>
+                <span>📍 <strong className="text-slate-200">{tournament.venue}</strong></span>
+                <span>🎓 <strong className="text-slate-200">Session: {tournament.session}</strong></span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pl-9 md:pl-0">
+              {tournament.status === "live" ? (
+                <button
+                  disabled={savingTournament}
+                  onClick={() => handleSaveTournament("upcoming")}
+                  className="px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl text-xs transition-all shadow-sm active:scale-95 flex items-center gap-2"
+                >
+                  <span>⏳</span>
+                  <span>Set to Coming Soon</span>
+                </button>
+              ) : (
+                <button
+                  disabled={savingTournament || matches.length === 0}
+                  title={matches.length === 0 ? "Generate a current schedule before publishing the tournament." : undefined}
+                  onClick={() => handleSaveTournament("live")}
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2"
+                >
+                  <span>🚀</span>
+                  <span>Make Tournament Live Now</span>
+                </button>
+              )}
+
               <button
                 onClick={() => setActiveTab("tournament")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "tournament"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
+                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs transition-all shadow-sm"
               >
-                🏆 Tournament Status
-              </button>
-              <button
-                onClick={() => setActiveTab("classes")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "classes"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                🏛️ Class Pool ({classPool.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("reps")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "reps"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                👤 Class Reps ({classReps.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("matches")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "matches"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                {tournament.status === "live" ? "Matches & Assignments" : "Draft Schedule & Assignments"} ({matches.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("umpires")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "umpires"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                Umpires & Scorers ({umpires.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("heads")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "heads"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                Sports Heads
-              </button>
-              <button
-                onClick={() => setActiveTab("rules")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "rules"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                Rules & Directives ({rules.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("announcements")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "announcements"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                Announcements ({announcements.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("committee")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "committee"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                About & Committee ({committee.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("contact")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "contact"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                Contact Details
-              </button>
-              <button
-                onClick={() => setActiveTab("squads")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "squads"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                Squads & Rosters ({squads.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("champions")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "champions"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                🏆 Champions & Roll of Honour ({champions.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("gallery")}
-                className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "gallery"
-                    ? "bg-amber-400 text-slate-950 shadow-md"
-                    : "bg-slate-900 text-slate-400 hover:text-white"
-                  }`}
-              >
-                📸 Gala Moments & Photos ({gallery.length})
+                ⚙️ Tournament Settings
               </button>
             </div>
+          </div>
+        </div>
 
-            {/* ── TAB 0: TOURNAMENT LIFE CYCLE & CONFIGURATION ── */}
-            {activeTab === "tournament" && (
-              <div className="space-y-6">
-                <section className="rounded-3xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
-                  <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <h3 className="text-lg font-bold text-white">Tournament Management</h3>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Create drafts, switch the current tournament, or permanently remove a tournament and its unshared operations.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNewTournamentStartDate(tournament.startDate);
-                        setNewTournamentName("");
-                        setNewTournamentSession("");
-                        setShowCreateTournament((visible) => !visible);
-                      }}
-                      className="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
+            <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+              {tournament.status === "live" ? "Total Fixtures" : "Draft Fixtures"}
+            </p>
+            <p className="text-3xl font-extrabold text-white mt-1">{stats.total}</p>
+            <p className="text-xs text-slate-500 mt-1">
+              {tournament.status === "live" ? "Across configured sports" : "Private until the tournament is live"}
+            </p>
+          </div>
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
+            <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold">Umpires Assigned</p>
+            <p className="text-3xl font-extrabold text-amber-300 mt-1">{stats.assigned}</p>
+            <p className="text-xs text-slate-500 mt-1">{stats.total - stats.assigned} unassigned</p>
+          </div>
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
+            <p className="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Live Broadcasts</p>
+            <p className="text-3xl font-extrabold text-emerald-300 mt-1 flex items-center gap-2">
+              {stats.live}
+              {stats.live > 0 && <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">Simultaneous active games</p>
+          </div>
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
+            <p className="text-xs uppercase tracking-wider text-sky-400 font-semibold">Completed</p>
+            <p className="text-3xl font-extrabold text-sky-300 mt-1">{stats.finished}</p>
+            <p className="text-xs text-slate-500 mt-1">With winner/loser saved</p>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="mb-6 flex min-w-0 flex-wrap gap-2 border-b border-slate-800 pb-3">
+          <button
+            onClick={() => setActiveTab("tournament")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "tournament"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            🏆 Tournament Status
+          </button>
+          <button
+            onClick={() => setActiveTab("classes")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "classes"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            🏛️ Class Pool ({classPool.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("reps")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "reps"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            👤 Class Reps ({classReps.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("matches")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "matches"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            {tournament.status === "live" ? "Matches & Assignments" : "Draft Schedule & Assignments"} ({matches.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("umpires")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "umpires"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            Umpires & Scorers ({umpires.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("heads")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "heads"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            Sports Heads
+          </button>
+          <button
+            onClick={() => setActiveTab("rules")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "rules"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            Rules & Directives ({rules.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("announcements")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "announcements"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            Announcements ({announcements.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("committee")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "committee"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            About & Committee ({committee.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("contact")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "contact"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            Contact Details
+          </button>
+          <button
+            onClick={() => setActiveTab("squads")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "squads"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            Squads & Rosters ({squads.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("champions")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "champions"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            🏆 Champions & Roll of Honour ({champions.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("gallery")}
+            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "gallery"
+              ? "bg-amber-400 text-slate-950 shadow-md"
+              : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+          >
+            📸 Gala Moments & Photos ({gallery.length})
+          </button>
+        </div>
+
+        {/* ── TAB 0: TOURNAMENT LIFE CYCLE & CONFIGURATION ── */}
+        {activeTab === "tournament" && (
+          <div className="space-y-6">
+            <section className="rounded-3xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-white">Tournament Management</h3>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Create drafts, switch the current tournament, or permanently remove a tournament and its unshared operations.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNewTournamentStartDate(tournament.startDate);
+                    setNewTournamentName("");
+                    setNewTournamentSession("");
+                    setShowCreateTournament((visible) => !visible);
+                  }}
+                  className="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-300"
+                >
+                  {showCreateTournament ? "Cancel" : "+ Create Tournament"}
+                </button>
+              </div>
+
+              {showCreateTournament && (
+                <div className="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-700 bg-slate-950/70 p-4 sm:grid-cols-2 lg:grid-cols-5">
+                  <label className="text-xs text-slate-300">
+                    Tournament name
+                    <input
+                      required
+                      value={newTournamentName}
+                      onChange={(event) => setNewTournamentName(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                      placeholder="e.g. Spring Sports Gala"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-300">
+                    Session
+                    <input
+                      value={newTournamentSession}
+                      onChange={(event) => setNewTournamentSession(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                      placeholder="e.g. Spring 2027"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-300">
+                    Start date
+                    <input
+                      type="date"
+                      required
+                      value={newTournamentStartDate}
+                      onChange={(event) => setNewTournamentStartDate(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                    />
+                  </label>
+                  <label className="text-xs text-slate-300">
+                    Event days
+                    <input
+                      type="number"
+                      min={2}
+                      max={30}
+                      required
+                      value={newTournamentDays}
+                      onChange={(event) => setNewTournamentDays(Number(event.target.value))}
+                      className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!newTournamentName.trim() || !newTournamentStartDate}
+                    onClick={handleCreateTournament}
+                    className="self-end rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Save Draft
+                  </button>
+                </div>
+              )}
+
+              {tournaments.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">
+                  No tournaments found.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {tournaments.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      {showCreateTournament ? "Cancel" : "+ Create Tournament"}
-                    </button>
-                  </div>
-
-                  {showCreateTournament && (
-                    <div className="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-slate-700 bg-slate-950/70 p-4 sm:grid-cols-2 lg:grid-cols-5">
-                      <label className="text-xs text-slate-300">
-                        Tournament name
-                        <input
-                          required
-                          value={newTournamentName}
-                          onChange={(event) => setNewTournamentName(event.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
-                          placeholder="e.g. Spring Sports Gala"
-                        />
-                      </label>
-                      <label className="text-xs text-slate-300">
-                        Session
-                        <input
-                          value={newTournamentSession}
-                          onChange={(event) => setNewTournamentSession(event.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
-                          placeholder="e.g. Spring 2027"
-                        />
-                      </label>
-                      <label className="text-xs text-slate-300">
-                        Start date
-                        <input
-                          type="date"
-                          required
-                          value={newTournamentStartDate}
-                          onChange={(event) => setNewTournamentStartDate(event.target.value)}
-                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
-                        />
-                      </label>
-                      <label className="text-xs text-slate-300">
-                        Event days
-                        <input
-                          type="number"
-                          min={2}
-                          max={30}
-                          required
-                          value={newTournamentDays}
-                          onChange={(event) => setNewTournamentDays(Number(event.target.value))}
-                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        disabled={!newTournamentName.trim() || !newTournamentStartDate}
-                        onClick={handleCreateTournament}
-                        className="self-end rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        Save Draft
-                      </button>
-                    </div>
-                  )}
-
-                  {tournaments.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-slate-700 p-4 text-sm text-slate-400">
-                      No tournaments found.
-                    </p>
-                  ) : (
-                    <ul className="space-y-2">
-                      {tournaments.map((item) => (
-                        <li
-                          key={item.id}
-                          className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-950/50 p-3 sm:flex-row sm:items-center sm:justify-between"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-white">{item.name}</p>
-                            <p className="mt-0.5 text-xs text-slate-400">
-                              {item.session} · {item.startDate} · {item.days} days · {item.status}
-                              {item.id === tournament.id ? " · CURRENT" : ""}
-                            </p>
-                          </div>
-                          <div className="flex shrink-0 gap-2">
-                            {item.id !== tournament.id && item.status !== "completed" && (
-                              <button
-                                type="button"
-                                onClick={() => handleMakeTournamentCurrent(item.id)}
-                                className="rounded-lg border border-sky-500/40 px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/10"
-                              >
-                                Make Current
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTournament(item)}
-                              className="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-bold text-red-300 hover:bg-red-500/10"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
-                    <div>
-                      <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <span>🏆</span> Tournament Life Cycle & Public Visibility
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-1">
-                        Control tournament edition details and whether the schedule is published live to students or displayed as Coming Soon.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        disabled={savingTournament || (tournament.status !== "live" && matches.length === 0)}
-                        title={matches.length === 0 ? "Generate a current schedule before publishing the tournament." : undefined}
-                        onClick={() => handleSaveTournament(tournament.status === "live" ? "upcoming" : "live")}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${tournament.status === "live"
-                            ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
-                            : "bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-extrabold"
-                          }`}
-                      >
-                        {tournament.status === "live" ? "⏳ Set to Coming Soon" : "🚀 Launch & Go Live Now"}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Dynamic Schedule Engine Card */}
-                  <div className="bg-gradient-to-r from-amber-500/15 via-slate-950 to-amber-500/15 border-2 border-amber-400/50 rounded-2xl p-5 mb-6 shadow-xl">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
-                          ⚡ Dynamic Tournament Engine
-                        </span>
-                        <h4 className="text-base font-black text-white mt-1.5 flex items-center gap-2">
-                          Generate Clash-Free Single-Elimination Schedule
-                        </h4>
-                        <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                          Builds fixtures from the saved tournament days and each day&apos;s configured time window, then schedules the finals on the configured final day. The draft remains private until you publish the tournament live.
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-white">{item.name}</p>
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          {item.session} · {item.startDate} · {item.days} days · {item.status}
+                          {item.id === tournament.id ? " · CURRENT" : ""}
                         </p>
                       </div>
-                      <button
-                        disabled={isGeneratingSchedule}
-                        onClick={handleGenerateSchedule}
-                        className="px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
-                      >
-                        <span>⚡</span>
-                        <span>{isGeneratingSchedule ? "Generating Schedule..." : "Generate Dynamic Schedule Now"}</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Status Radio / Buttons */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div
-                      onClick={() => setTournament({ ...tournament, status: "upcoming" })}
-                      className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "upcoming"
-                          ? "bg-amber-500/10 border-amber-400/80 shadow-md ring-1 ring-amber-400"
-                          : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xl">⏳</span>
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
-                          Default Draft State
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-white mt-3">Upcoming / Coming Soon</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                        Students visiting the portal see a prominent &ldquo;Tournament Coming Soon&rdquo; notice with dates. Public schedule is locked until launch.
-                      </p>
-                    </div>
-
-                    <div
-                      onClick={() => setTournament({ ...tournament, status: "live" })}
-                      className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "live"
-                          ? "bg-emerald-500/10 border-emerald-400/80 shadow-md ring-1 ring-emerald-400"
-                          : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xl">🟢</span>
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
-                          Active
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-white mt-3">Live & Publicly Active</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                        Full match schedule, real-time court scoring, umpire calls, and live broadcasts are live and accessible to all students.
-                      </p>
-                    </div>
-
-                    <div
-                      onClick={() => setTournament({ ...tournament, status: "completed" })}
-                      className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "completed"
-                          ? "bg-sky-500/10 border-sky-400/80 shadow-md ring-1 ring-sky-400"
-                          : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xl">🏆</span>
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">
-                          Concluded
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-white mt-3">Tournament Concluded</h4>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                        Gala has concluded. Final results, hall of fame, and trophy winners are permanently archived.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Tournament Config Form */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Tournament Name
-                      </label>
-                      <input
-                        type="text"
-                        value={tournament.name}
-                        onChange={(e) => setTournament({ ...tournament, name: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                        placeholder="e.g. NTU DCS Annual Sports Gala 2026"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Academic Session / Cohort
-                      </label>
-                      <input
-                        type="text"
-                        value={tournament.session}
-                        onChange={(e) => setTournament({ ...tournament, session: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                        placeholder="e.g. Fall 2026 / 2026-2027"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Tournament Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={tournament.startDate}
-                        onChange={(e) => setTournament({
-                          ...tournament,
-                          startDate: e.target.value,
-                          endDate: getTournamentEndDate(e.target.value, tournament.days),
-                        })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Number of Tournament Days
-                      </label>
-                      <input
-                        type="number"
-                        min={2}
-                        max={30}
-                        value={tournament.days}
-                        onChange={(e) => {
-                          const days = Number(e.target.value);
-                          if (!Number.isInteger(days) || days < 2 || days > 30) return;
-                          setTournament({
-                            ...tournament,
-                            days,
-                            endDate: getTournamentEndDate(tournament.startDate, days),
-                            dayTimings: Array.from({ length: days }, (_, index) => ({
-                              day: index + 1,
-                              startTime: tournament.dayTimings[index]?.startTime ?? tournament.dayStartTime,
-                              endTime: tournament.dayTimings[index]?.endTime ?? tournament.dayEndTime,
-                            })),
-                          });
-                        }}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                      <p className="mt-1 text-xs text-slate-500">
-                        Day {tournament.days} is reserved for finals.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Tournament End Date (Finals Day)
-                      </label>
-                      <input
-                        type="date"
-                        value={getTournamentEndDate(tournament.startDate, tournament.days)}
-                        readOnly
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-
-                    <fieldset className="md:col-span-2 rounded-xl border border-slate-700 p-4">
-                      <legend className="px-2 text-xs font-semibold text-slate-300">
-                        Daily tournament windows
-                      </legend>
-                      <div className="space-y-3">
-                        {tournament.dayTimings.map((timing, index) => (
-                          <div
-                            key={timing.day}
-                            className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr] sm:items-center"
+                      <div className="flex shrink-0 gap-2">
+                        {item.id !== tournament.id && item.status !== "completed" && (
+                          <button
+                            type="button"
+                            onClick={() => handleMakeTournamentCurrent(item.id)}
+                            className="rounded-lg border border-sky-500/40 px-3 py-2 text-xs font-bold text-sky-300 hover:bg-sky-500/10"
                           >
-                            <span className="text-sm font-semibold text-slate-200">
-                              Day {timing.day}
-                            </span>
-                            <label className="text-xs text-slate-400">
-                              Start time
-                              <input
-                                type="time"
-                                value={timing.startTime}
-                                onChange={(event) => {
-                                  const dayTimings = [...tournament.dayTimings];
-                                  dayTimings[index] = { ...timing, startTime: event.target.value };
-                                  setTournament({ ...tournament, dayTimings });
-                                }}
-                                className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
-                              />
-                            </label>
-                            <label className="text-xs text-slate-400">
-                              End time
-                              <input
-                                type="time"
-                                value={timing.endTime}
-                                onChange={(event) => {
-                                  const dayTimings = [...tournament.dayTimings];
-                                  dayTimings[index] = { ...timing, endTime: event.target.value };
-                                  setTournament({ ...tournament, dayTimings });
-                                }}
-                                className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
-                              />
-                            </label>
-                          </div>
-                        ))}
+                            Make Current
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTournament(item)}
+                          className="rounded-lg border border-red-500/40 px-3 py-2 text-xs font-bold text-red-300 hover:bg-red-500/10"
+                        >
+                          Delete
+                        </button>
                       </div>
-                      <p className="mt-3 text-xs text-slate-500">
-                        Schedule generation uses each day&apos;s configured window. Matches that cannot fit cause generation to fail instead of being forced into an invalid slot.
-                      </p>
-                    </fieldset>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Main Venue
-                      </label>
-                      <input
-                        type="text"
-                        value={tournament.venue}
-                        onChange={(e) => setTournament({ ...tournament, venue: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                        placeholder="e.g. NTU Main Sports Complex & Grounds"
-                      />
-                    </div>
-
-                    <div className="md:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Public Announcement Notice (Shown on Student Header & Schedule)
-                      </label>
-                      <input
-                        type="text"
-                        value={tournament.announcementNotice}
-                        onChange={(e) => setTournament({ ...tournament, announcementNotice: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                        placeholder="e.g. Official schedule and brackets are finalized. Report to grounds 15 mins before match."
-                      />
-                    </div>
-
-                    <div className="md:col-span-2">
-                      <label className="block text-xs font-semibold text-slate-300 mb-1">
-                        Tournament Overview & Description
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={tournament.description}
-                        onChange={(e) => setTournament({ ...tournament, description: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                        placeholder="Describe tournament sports, student cohorts, clash-free scheduling rules..."
-                      />
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-5">
-                    <div className="text-xs text-slate-400">
-                      Status changes take effect immediately across all student pages.
-                    </div>
-                    <button
-                      disabled={savingTournament}
-                      onClick={() => handleSaveTournament()}
-                      className="px-6 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-sm shadow-md transition-all active:scale-95 disabled:opacity-50"
-                    >
-                      {savingTournament ? "Saving..." : "💾 Save Tournament Settings"}
-                    </button>
-                  </div>
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+                <div>
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <span>🏆</span> Tournament Life Cycle & Public Visibility
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Control tournament edition details and whether the schedule is published live to students or displayed as Coming Soon.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={savingTournament || (tournament.status !== "live" && matches.length === 0)}
+                    title={matches.length === 0 ? "Generate a current schedule before publishing the tournament." : undefined}
+                    onClick={() => handleSaveTournament(tournament.status === "live" ? "upcoming" : "live")}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${tournament.status === "live"
+                      ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
+                      : "bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-extrabold"
+                      }`}
+                  >
+                    {tournament.status === "live" ? "⏳ Set to Coming Soon" : "🚀 Launch & Go Live Now"}
+                  </button>
                 </div>
               </div>
-            )}
 
-            {/* ── TAB: CLASS POOL MANAGEMENT ── */}
-            {activeTab === "classes" && (
-              <div className="space-y-6">
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
-                    <div>
-                      <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <span>🏛️</span> Department Class Pool ({classPool.length})
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-1">
-                        Manage departmental cohorts eligible for tournament participation. Selected pool classes will compete in sports brackets.
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setShowAddClassModal(true)}
-                      className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center gap-2 whitespace-nowrap"
-                    >
-                      <span>+</span>
-                      <span>Add Class to Pool</span>
-                    </button>
+              {/* Dynamic Schedule Engine Card */}
+              <div className="bg-gradient-to-r from-amber-500/15 via-slate-950 to-amber-500/15 border-2 border-amber-400/50 rounded-2xl p-5 mb-6 shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                      ⚡ Dynamic Tournament Engine
+                    </span>
+                    <h4 className="text-base font-black text-white mt-1.5 flex items-center gap-2">
+                      Generate Clash-Free Single-Elimination Schedule
+                    </h4>
+                    <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
+                      Builds fixtures from the saved tournament days and each day&apos;s configured time window, then schedules the finals on the configured final day. The draft remains private until you publish the tournament live.
+                    </p>
                   </div>
+                  <button
+                    disabled={isGeneratingSchedule}
+                    onClick={handleGenerateSchedule}
+                    className="px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
+                  >
+                    <span>⚡</span>
+                    <span>{isGeneratingSchedule ? "Generating Schedule..." : "Generate Dynamic Schedule Now"}</span>
+                  </button>
+                </div>
+              </div>
 
-                  {/* Class Pool Cards Grid */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                    {classPool.map((c) => (
+              {/* Status Radio / Buttons */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div
+                  onClick={() => setTournament({ ...tournament, status: "upcoming" })}
+                  className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "upcoming"
+                    ? "bg-amber-500/10 border-amber-400/80 shadow-md ring-1 ring-amber-400"
+                    : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                    }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xl">⏳</span>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
+                      Default Draft State
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-bold text-white mt-3">Upcoming / Coming Soon</h4>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Students visiting the portal see a prominent &ldquo;Tournament Coming Soon&rdquo; notice with dates. Public schedule is locked until launch.
+                  </p>
+                </div>
+
+                <div
+                  onClick={() => setTournament({ ...tournament, status: "live" })}
+                  className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "live"
+                    ? "bg-emerald-500/10 border-emerald-400/80 shadow-md ring-1 ring-emerald-400"
+                    : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                    }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xl">🟢</span>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                      Active
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-bold text-white mt-3">Live & Publicly Active</h4>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Full match schedule, real-time court scoring, umpire calls, and live broadcasts are live and accessible to all students.
+                  </p>
+                </div>
+
+                <div
+                  onClick={() => setTournament({ ...tournament, status: "completed" })}
+                  className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "completed"
+                    ? "bg-sky-500/10 border-sky-400/80 shadow-md ring-1 ring-sky-400"
+                    : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                    }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xl">🏆</span>
+                    <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">
+                      Concluded
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-bold text-white mt-3">Tournament Concluded</h4>
+                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Gala has concluded. Final results, hall of fame, and trophy winners are permanently archived.
+                  </p>
+                </div>
+              </div>
+
+              {/* Tournament Config Form */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Tournament Name
+                  </label>
+                  <input
+                    type="text"
+                    value={tournament.name}
+                    onChange={(e) => setTournament({ ...tournament, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    placeholder="e.g. NTU DCS Annual Sports Gala 2026"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Academic Session / Cohort
+                  </label>
+                  <input
+                    type="text"
+                    value={tournament.session}
+                    onChange={(e) => setTournament({ ...tournament, session: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    placeholder="e.g. Fall 2026 / 2026-2027"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Tournament Start Date
+                  </label>
+                  <input
+                    type="date"
+                    value={tournament.startDate}
+                    onChange={(e) => setTournament({
+                      ...tournament,
+                      startDate: e.target.value,
+                      endDate: getTournamentEndDate(e.target.value, tournament.days),
+                    })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Number of Tournament Days
+                  </label>
+                  <input
+                    type="number"
+                    min={2}
+                    max={30}
+                    value={tournament.days}
+                    onChange={(e) => {
+                      const days = Number(e.target.value);
+                      if (!Number.isInteger(days) || days < 2 || days > 30) return;
+                      setTournament({
+                        ...tournament,
+                        days,
+                        endDate: getTournamentEndDate(tournament.startDate, days),
+                        dayTimings: Array.from({ length: days }, (_, index) => ({
+                          day: index + 1,
+                          startTime: tournament.dayTimings[index]?.startTime ?? tournament.dayStartTime,
+                          endTime: tournament.dayTimings[index]?.endTime ?? tournament.dayEndTime,
+                        })),
+                      });
+                    }}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                  <p className="mt-1 text-xs text-slate-500">
+                    Day {tournament.days} is reserved for finals.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Tournament End Date (Finals Day)
+                  </label>
+                  <input
+                    type="date"
+                    value={getTournamentEndDate(tournament.startDate, tournament.days)}
+                    readOnly
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <fieldset className="md:col-span-2 rounded-xl border border-slate-700 p-4">
+                  <legend className="px-2 text-xs font-semibold text-slate-300">
+                    Daily tournament windows
+                  </legend>
+                  <div className="space-y-3">
+                    {tournament.dayTimings.map((timing, index) => (
                       <div
-                        key={c.id}
-                        className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between"
+                        key={timing.day}
+                        className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr] sm:items-center"
                       >
-                        <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-800 text-amber-300">
-                              {c.program}
-                            </span>
-                            <button
-                              onClick={() => handleDeleteClassPoolEntry(c.id, c.name)}
-                              className="text-slate-500 hover:text-red-400 text-xs font-bold"
-                              title="Remove from pool"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                          <h4 className="font-extrabold text-sm text-white">{c.name}</h4>
-                          <p className="text-[11px] text-slate-400 mt-0.5">
-                            Sem {c.semester} · Sec {c.section}
-                          </p>
-                        </div>
+                        <span className="text-sm font-semibold text-slate-200">
+                          Day {timing.day}
+                        </span>
+                        <label className="text-xs text-slate-400">
+                          Start time
+                          <input
+                            type="time"
+                            value={timing.startTime}
+                            onChange={(event) => {
+                              const dayTimings = [...tournament.dayTimings];
+                              dayTimings[index] = { ...timing, startTime: event.target.value };
+                              setTournament({ ...tournament, dayTimings });
+                            }}
+                            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                          />
+                        </label>
+                        <label className="text-xs text-slate-400">
+                          End time
+                          <input
+                            type="time"
+                            value={timing.endTime}
+                            onChange={(event) => {
+                              const dayTimings = [...tournament.dayTimings];
+                              dayTimings[index] = { ...timing, endTime: event.target.value };
+                              setTournament({ ...tournament, dayTimings });
+                            }}
+                            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+                          />
+                        </label>
                       </div>
                     ))}
                   </div>
+                  <p className="mt-3 text-xs text-slate-500">
+                    Schedule generation uses each day&apos;s configured window. Matches that cannot fit cause generation to fail instead of being forced into an invalid slot.
+                  </p>
+                </fieldset>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Main Venue
+                  </label>
+                  <input
+                    type="text"
+                    value={tournament.venue}
+                    onChange={(e) => setTournament({ ...tournament, venue: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    placeholder="e.g. NTU Main Sports Complex & Grounds"
+                  />
                 </div>
 
-                {/* Add Class Modal */}
-                {showAddClassModal && (
-                  <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-lg font-bold text-white">Add Class to Department Pool</h3>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Public Announcement Notice (Shown on Student Header & Schedule)
+                  </label>
+                  <input
+                    type="text"
+                    value={tournament.announcementNotice}
+                    onChange={(e) => setTournament({ ...tournament, announcementNotice: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    placeholder="e.g. Official schedule and brackets are finalized. Report to grounds 15 mins before match."
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Tournament Overview & Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={tournament.description}
+                    onChange={(e) => setTournament({ ...tournament, description: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    placeholder="Describe tournament sports, student cohorts, clash-free scheduling rules..."
+                  />
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-5">
+                <div className="text-xs text-slate-400">
+                  Status changes take effect immediately across all student pages.
+                </div>
+                <button
+                  disabled={savingTournament}
+                  onClick={() => handleSaveTournament()}
+                  className="px-6 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-xl text-sm shadow-md transition-all active:scale-95 disabled:opacity-50"
+                >
+                  {savingTournament ? "Saving..." : "💾 Save Tournament Settings"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── TAB: CLASS POOL MANAGEMENT ── */}
+        {activeTab === "classes" && (
+          <div className="space-y-6">
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+                <div>
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <span>🏛️</span> Department Class Pool ({classPool.length})
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Manage departmental cohorts eligible for tournament participation. Selected pool classes will compete in sports brackets.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowAddClassModal(true)}
+                  className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center gap-2 whitespace-nowrap"
+                >
+                  <span>+</span>
+                  <span>Add Class to Pool</span>
+                </button>
+              </div>
+
+              {/* Class Pool Cards Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                {classPool.map((c) => (
+                  <div
+                    key={c.id}
+                    className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-800 text-amber-300">
+                          {c.program}
+                        </span>
                         <button
-                          onClick={() => setShowAddClassModal(false)}
-                          className="text-slate-400 hover:text-white"
+                          onClick={() => handleDeleteClassPoolEntry(c.id, c.name)}
+                          className="text-slate-500 hover:text-red-400 text-xs font-bold"
+                          title="Remove from pool"
                         >
                           ✕
                         </button>
                       </div>
-
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Degree Program
-                          </label>
-                          <select
-                            value={newClassProgram}
-                            onChange={(e) => setNewClassProgram(e.target.value)}
-                            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                          >
-                            <option value="BSCS">BSCS (Computer Science)</option>
-                            <option value="SE">SE (Software Engineering)</option>
-                            <option value="AI">AI (Artificial Intelligence)</option>
-                            <option value="CET">CET (Computational Engineering)</option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Semester (Number)
-                          </label>
-                          <input
-                            type="number"
-                            min={1}
-                            max={8}
-                            value={newClassSemester}
-                            onChange={(e) => setNewClassSemester(Number(e.target.value))}
-                            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Section Letter
-                          </label>
-                          <input
-                            type="text"
-                            maxLength={2}
-                            value={newClassSection}
-                            onChange={(e) => setNewClassSection(e.target.value.toUpperCase())}
-                            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                            placeholder="e.g. A, B, C, D, E"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="mt-6 flex justify-end gap-3">
-                        <button
-                          onClick={() => setShowAddClassModal(false)}
-                          className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleAddClassPoolEntry}
-                          className="px-5 py-2 bg-amber-400 text-slate-950 rounded-xl text-xs font-bold hover:bg-amber-300"
-                        >
-                          Add Class
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ── TAB: CLASS REPRESENTATIVES ── */}
-            {activeTab === "reps" && (
-              <div className="space-y-6">
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
-                    <div>
-                      <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <span>👤</span> Class Representatives & Squad Managers ({classReps.length})
-                      </h3>
-                      <p className="text-xs text-slate-400 mt-1">
-                        Create representative accounts with automatically generated login credentials. Reps submit team rosters for their cohort.
+                      <h4 className="font-extrabold text-sm text-white">{c.name}</h4>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Sem {c.semester} · Sec {c.section}
                       </p>
                     </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Add Class Modal */}
+            {showAddClassModal && (
+              <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-white">Add Class to Department Pool</h3>
                     <button
-                      onClick={() => setShowAddRepModal(true)}
-                      className="px-5 py-2.5 bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center gap-2 whitespace-nowrap"
+                      onClick={() => setShowAddClassModal(false)}
+                      className="text-slate-400 hover:text-white"
                     >
-                      <span>+</span>
-                      <span>Register Class Rep</span>
+                      ✕
                     </button>
                   </div>
 
-                  {/* Class Reps Table */}
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm text-slate-300">
-                      <thead className="text-[11px] uppercase tracking-wider bg-slate-950 text-slate-400 border-b border-slate-800">
-                        <tr>
-                          <th className="py-3 px-4">Representative</th>
-                          <th className="py-3 px-4">Assigned Class</th>
-                          <th className="py-3 px-4">Login Email ID</th>
-                          <th className="py-3 px-4">Password</th>
-                          <th className="py-3 px-4">Allowed Sports</th>
-                          <th className="py-3 px-4 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800">
-                        {classReps.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} className="text-center py-12 text-slate-500">
-                              No class representatives registered yet. Click &quot;Register Class Rep&quot; to create one.
-                            </td>
-                          </tr>
-                        ) : (
-                          classReps.map((rep) => (
-                            <tr key={rep.id} className="hover:bg-slate-800/40">
-                              <td className="py-3.5 px-4 font-bold text-white">
-                                {rep.name}
-                              </td>
-                              <td className="py-3.5 px-4">
-                                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                                  {rep.classId.toUpperCase()}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-4 font-mono text-xs text-amber-300">
-                                {rep.email}
-                              </td>
-                              <td className="py-3.5 px-4 font-mono text-xs text-slate-300">
-                                {rep.password}
-                              </td>
-                              <td className="py-3.5 px-4">
-                                <div className="flex flex-wrap gap-1">
-                                  {rep.sportIds.map((s) => (
-                                    <span
-                                      key={s}
-                                      className="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 font-medium capitalize"
-                                    >
-                                      {s}
-                                    </span>
-                                  ))}
-                                </div>
-                              </td>
-                              <td className="min-w-[190px] py-3.5 px-4 text-right">
-                                <div className="flex min-w-max items-center justify-end gap-2 whitespace-nowrap">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const text = `Representative: ${rep.name}\nClass: ${rep.classId.toUpperCase()}\nEmail: ${rep.email}\nPassword: ${rep.password}\nLogin URL: ${window.location.origin}/auth/login`;
-                                      void copyTextToClipboard(text, `Login details for ${rep.name} copied.`);
-                                    }}
-                                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 text-xs font-bold text-sky-200 transition hover:border-sky-300/60 hover:bg-sky-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-                                    title="Copy representative login details"
-                                  >
-                                    <span aria-hidden="true">▣</span>
-                                    Copy details
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteClassRep(rep.id, rep.name)}
-                                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-red-400/25 bg-red-500/10 px-3 text-xs font-bold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
-                                    title="Revoke representative account"
-                                  >
-                                    <span aria-hidden="true">⊖</span>
-                                    Revoke
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        Degree Program
+                      </label>
+                      <select
+                        value={newClassProgram}
+                        onChange={(e) => setNewClassProgram(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                      >
+                        <option value="BSCS">BSCS (Computer Science)</option>
+                        <option value="SE">SE (Software Engineering)</option>
+                        <option value="AI">AI (Artificial Intelligence)</option>
+                        <option value="CET">CET (Computational Engineering)</option>
+                        <option value="DA">CET (Data Analysis)</option>
+                      </select>
+                    </div>
 
-                {/* Add Class Rep Modal */}
-                {showAddRepModal && (
-                  <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-lg shadow-2xl">
-                      <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-lg font-bold text-white">Register Class Representative</h3>
-                        <button
-                          onClick={() => setShowAddRepModal(false)}
-                          className="text-slate-400 hover:text-white"
-                        >
-                          ✕
-                        </button>
-                      </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        Semester (Number)
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={8}
+                        value={newClassSemester}
+                        onChange={(e) => setNewClassSemester(Number(e.target.value))}
+                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
 
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Representative Full Name *
-                          </label>
-                          <input
-                            type="text"
-                            value={newRepName}
-                            onChange={(e) => setNewRepName(e.target.value)}
-                            placeholder="e.g. Hamza Tariq"
-                            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-400"
-                            required
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-1">
-                            Assigned Class *
-                          </label>
-                          <select
-                            value={newRepClassId}
-                            onChange={(e) => setNewRepClassId(e.target.value)}
-                            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-400"
-                            required
-                          >
-                            <option value="">-- Select Class from Pool --</option>
-                            {classPool.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {c.name} ({c.id})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 mb-2">
-                            Authorized Sports (Squad management permissions)
-                          </label>
-                          <div className="grid grid-cols-2 gap-2">
-                            {["cricket", "football", "basketball", "badminton", "tugofwar", "tabletennis"].map((sp) => {
-                              const checked = newRepSports.includes(sp);
-                              return (
-                                <label
-                                  key={sp}
-                                  className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer capitalize ${checked
-                                      ? "bg-blue-500/10 border-blue-400 text-blue-200"
-                                      : "bg-slate-950 border-slate-800 text-slate-400"
-                                    }`}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => {
-                                      if (checked) {
-                                        setNewRepSports(newRepSports.filter((s) => s !== sp));
-                                      } else {
-                                        setNewRepSports([...newRepSports, sp]);
-                                      }
-                                    }}
-                                  />
-                                  <span>{sp}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-6 flex justify-end gap-3">
-                        <button
-                          onClick={() => setShowAddRepModal(false)}
-                          className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleAddClassRep}
-                          className="px-5 py-2 bg-blue-500 text-slate-950 rounded-xl text-xs font-bold hover:bg-blue-400"
-                        >
-                          Generate Account & Password
-                        </button>
-                      </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        Section Letter
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={2}
+                        value={newClassSection}
+                        onChange={(e) => setNewClassSection(e.target.value.toUpperCase())}
+                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                        placeholder="e.g. A, B, C, D, E"
+                      />
                     </div>
                   </div>
-                )}
-              </div>
-            )}
-            {activeTab === "matches" && (
-              <div>
-                {tournament.status !== "live" && (
-                  <div className="mb-5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4">
-                    <p className="text-sm font-bold text-amber-300">Private draft schedule — not published</p>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      Admins can prepare fixtures and assign officials here. Students and public pages will not see any schedule or results until you publish this tournament live.
-                    </p>
-                  </div>
-                )}
-                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-wrap gap-4 items-center justify-between">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <input
-                      type="text"
-                      placeholder="Search teams, venue, match ID..."
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      className="px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-64"
-                    />
 
-                    <select
-                      value={selectedSport}
-                      onChange={(e) => setSelectedSport(e.target.value)}
-                      className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  <div className="mt-6 flex justify-end gap-3">
+                    <button
+                      onClick={() => setShowAddClassModal(false)}
+                      className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold"
                     >
-                      <option value="all">All Sports</option>
-                      {sportsList.map((sp) => (
-                        <option key={sp} value={sp}>{sp}</option>
-                      ))}
-                    </select>
-
-                    <select
-                      value={selectedDay}
-                      onChange={(e) => setSelectedDay(e.target.value)}
-                      className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleAddClassPoolEntry}
+                      className="px-5 py-2 bg-amber-400 text-slate-950 rounded-xl text-xs font-bold hover:bg-amber-300"
                     >
-                      <option value="all">All Days</option>
-                      {Array.from({ length: tournament.days }, (_, index) => (
-                        <option key={index + 1} value={String(index + 1)}>Day {index + 1}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="text-xs text-slate-400">
-                    Showing <strong className="text-white">{filteredMatches.length}</strong> fixtures
+                      Add Class
+                    </button>
                   </div>
                 </div>
+              </div>
+            )}
+          </div>
+        )}
 
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-sm">
-                      <thead>
-                        <tr className="bg-slate-950/80 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                          <th className="py-3.5 px-4">Match / Sport</th>
-                          <th className="py-3.5 px-4">Teams</th>
-                          <th className="py-3.5 px-4">Schedule</th>
-                          <th className="py-3.5 px-4">Venue</th>
-                          <th className="py-3.5 px-4">Assigned Umpire</th>
-                          <th className="py-3.5 px-4">Status & Score</th>
-                          <th className="py-3.5 px-4 text-right">Actions</th>
+        {/* ── TAB: CLASS REPRESENTATIVES ── */}
+        {activeTab === "reps" && (
+          <div className="space-y-6">
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+                <div>
+                  <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                    <span>👤</span> Class Representatives & Squad Managers ({classReps.length})
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Create representative accounts with automatically generated login credentials. Reps submit team rosters for their cohort.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowAddRepModal(true)}
+                  className="px-5 py-2.5 bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95 flex items-center gap-2 whitespace-nowrap"
+                >
+                  <span>+</span>
+                  <span>Register Class Rep</span>
+                </button>
+              </div>
+
+              {/* Class Reps Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm text-slate-300">
+                  <thead className="text-[11px] uppercase tracking-wider bg-slate-950 text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th className="py-3 px-4">Representative</th>
+                      <th className="py-3 px-4">Assigned Class</th>
+                      <th className="py-3 px-4">Login Email ID</th>
+                      <th className="py-3 px-4">Password</th>
+                      <th className="py-3 px-4">Allowed Sports</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800">
+                    {classReps.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="text-center py-12 text-slate-500">
+                          No class representatives registered yet. Click &quot;Register Class Rep&quot; to create one.
+                        </td>
+                      </tr>
+                    ) : (
+                      classReps.map((rep) => (
+                        <tr key={rep.id} className="hover:bg-slate-800/40">
+                          <td className="py-3.5 px-4 font-bold text-white">
+                            {rep.name}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                              {rep.classId.toUpperCase()}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-xs text-amber-300">
+                            {rep.email}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-xs text-slate-300">
+                            {rep.password}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="flex flex-wrap gap-1">
+                              {rep.sportIds.map((s) => (
+                                <span
+                                  key={s}
+                                  className="px-1.5 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300 font-medium capitalize"
+                                >
+                                  {s}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="min-w-[190px] py-3.5 px-4 text-right">
+                            <div className="flex min-w-max items-center justify-end gap-2 whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const text = `Representative: ${rep.name}\nClass: ${rep.classId.toUpperCase()}\nEmail: ${rep.email}\nPassword: ${rep.password}\nLogin URL: ${window.location.origin}/auth/login`;
+                                  void copyTextToClipboard(text, `Login details for ${rep.name} copied.`);
+                                }}
+                                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 text-xs font-bold text-sky-200 transition hover:border-sky-300/60 hover:bg-sky-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                                title="Copy representative login details"
+                              >
+                                <span aria-hidden="true">▣</span>
+                                Copy details
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteClassRep(rep.id, rep.name)}
+                                className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-red-400/25 bg-red-500/10 px-3 text-xs font-bold text-red-300 transition hover:border-red-400/50 hover:bg-red-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                                title="Revoke representative account"
+                              >
+                                <span aria-hidden="true">⊖</span>
+                                Revoke
+                              </button>
+                            </div>
+                          </td>
                         </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-800/60">
-                        {filteredMatches.length === 0 && (
-                          <tr>
-                            <td colSpan={7} className="px-6 py-12 text-center text-sm text-slate-400">
-                              {matches.length === 0 ? (
-                                <div>
-                                  <p>No current schedule has been generated for these tournament settings.</p>
-                                  <button
-                                    type="button"
-                                    onClick={() => setActiveTab("tournament")}
-                                    className="mt-3 font-bold text-amber-300 hover:text-amber-200"
-                                  >
-                                    Configure the tournament and generate its schedule
-                                  </button>
-                                </div>
-                              ) : (
-                                "No fixtures match the selected filters."
-                              )}
-                            </td>
-                          </tr>
-                        )}
-                        {filteredMatches.slice(0, 50).map((m) => {
-                          const isAssigned = !!m.assignment?.umpireName;
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Add Class Rep Modal */}
+            {showAddRepModal && (
+              <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 w-full max-w-lg shadow-2xl">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-bold text-white">Register Class Representative</h3>
+                    <button
+                      onClick={() => setShowAddRepModal(false)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        Representative Full Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={newRepName}
+                        onChange={(e) => setNewRepName(e.target.value)}
+                        placeholder="e.g. Hamza Tariq"
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-400"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        Assigned Class *
+                      </label>
+                      <select
+                        value={newRepClassId}
+                        onChange={(e) => setNewRepClassId(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-400"
+                        required
+                      >
+                        <option value="">-- Select Class from Pool --</option>
+                        {classPool.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} ({c.id})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-2">
+                        Authorized Sports (Squad management permissions)
+                      </label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {["cricket", "football", "basketball", "badminton", "tugofwar", "tabletennis"].map((sp) => {
+                          const checked = newRepSports.includes(sp);
                           return (
-                            <tr key={m.id} className="hover:bg-slate-800/40 transition-colors">
-                              <td className="py-3.5 px-4">
-                                <div className="font-bold text-white flex items-center gap-2">
-                                  <span
-                                    className="w-2.5 h-2.5 rounded-full"
-                                    style={{ backgroundColor: m.sportColor || "#1A6FBF" }}
-                                  />
-                                  {m.sportName}
-                                </div>
-                                <div className="text-xs text-slate-500 font-mono mt-0.5">
-                                  {m.roundName} · {m.gender.toUpperCase()}
-                                </div>
-                              </td>
-
-                              <td className="py-3.5 px-4">
-                                <div className="font-semibold text-slate-200">
-                                  {m.homeTeamName}
-                                  <span className="text-amber-400 text-xs font-bold mx-1.5">vs</span>
-                                  {m.awayTeamName}
-                                </div>
-                                {m.winner && (
-                                  <div className="text-xs text-amber-300 font-bold mt-0.5">
-                                    🏆 Winner: {m.winner}
-                                  </div>
-                                )}
-                              </td>
-
-                              <td className="py-3.5 px-4">
-                                <div className="text-slate-200 font-medium">Day {m.day}</div>
-                                <div className="text-xs text-slate-400">{m.startTimeFormatted}</div>
-                              </td>
-
-                              <td className="py-3.5 px-4 text-slate-300">{m.venueName}</td>
-
-                              <td className="py-3.5 px-4">
-                                {isAssigned ? (
-                                  <div>
-                                    <div className="font-semibold text-amber-300 flex items-center gap-1.5">
-                                      <span>👤</span>
-                                      {m.assignment?.umpireName}
-                                    </div>
-                                    <div className="text-xs text-slate-400 truncate max-w-[180px]">
-                                      {m.assignment?.task}
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-950/60 text-red-400 border border-red-800/40">
-                                    Unassigned
-                                  </span>
-                                )}
-                              </td>
-
-                              <td className="py-3.5 px-4">
-                                {m.status === "live" ? (
-                                  <div>
-                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                      LIVE
-                                    </span>
-                                    <div className="text-xs font-mono text-emerald-300 mt-1 font-bold">
-                                      {m.liveState?.homeScore ?? 0} - {m.liveState?.awayScore ?? 0}
-                                    </div>
-                                  </div>
-                                ) : m.status === "finished" ? (
-                                  <div>
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">
-                                      Finished
-                                    </span>
-                                    <div className="text-xs font-mono text-slate-400 mt-0.5">
-                                      {m.score ? `${m.score.home} - ${m.score.away}` : "Recorded"}
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-950/60 text-sky-400 border border-sky-800/40">
-                                    Scheduled
-                                  </span>
-                                )}
-                              </td>
-
-                              <td className="py-3.5 px-4 text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                  <button
-                                    onClick={() => openAssignModal(m)}
-                                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all shadow-md active:scale-95"
-                                  >
-                                    {isAssigned ? "Edit" : "Assign"}
-                                  </button>
-                                  {/* Flaw Solved: Instant Unassign Button */}
-                                  {isAssigned && (
-                                    <button
-                                      onClick={() => handleUnassign(m.id)}
-                                      title="Unassign umpire from match"
-                                      className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/60 transition-all active:scale-95"
-                                    >
-                                      Unassign
-                                    </button>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
+                            <label
+                              key={sp}
+                              className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer capitalize ${checked
+                                ? "bg-blue-500/10 border-blue-400 text-blue-200"
+                                : "bg-slate-950 border-slate-800 text-slate-400"
+                                }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => {
+                                  if (checked) {
+                                    setNewRepSports(newRepSports.filter((s) => s !== sp));
+                                  } else {
+                                    setNewRepSports([...newRepSports, sp]);
+                                  }
+                                }}
+                              />
+                              <span>{sp}</span>
+                            </label>
                           );
                         })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ── TAB 2: UMPIRES & SCORERS MANAGEMENT ── */}
-            {activeTab === "umpires" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">Registered Match Umpires & Scorers</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Adding an umpire automatically generates official email login credentials and a secure password.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setShowAddUmpireModal(true)}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
-                  >
-                    <span>➕</span>
-                    <span>Add Umpire (Auto-Gen Credentials)</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {umpires.map((u) => {
-                    const assignedMatches = matches.filter(
-                      (m) =>
-                        m.assignment?.umpireEmail?.toLowerCase() === u.email.toLowerCase() ||
-                        m.assignment?.umpireName?.toLowerCase() === u.name.toLowerCase()
-                    );
-
-                    return (
-                      <div key={u.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="w-10 h-10 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center border border-amber-500/30 text-base">
-                              {u.name.charAt(0)}
-                            </div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
-                              {u.role}
-                            </span>
-                          </div>
-
-                          <h3 className="font-bold text-white text-base">{u.name}</h3>
-
-                          <div className="mt-3 space-y-1.5 text-xs text-slate-300 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 font-mono">
-                            <div>
-                              <span className="text-slate-500 font-sans block text-[10px] uppercase font-bold">Email ID:</span>
-                              <span className="text-amber-300 select-all">{u.email}</span>
-                            </div>
-                            {u.password && (
-                              <div className="pt-1.5 border-t border-slate-800/80">
-                                <span className="text-slate-500 font-sans block text-[10px] uppercase font-bold">Password:</span>
-                                <span className="text-emerald-400 select-all font-bold">{u.password}</span>
-                              </div>
-                            )}
-                            {u.phone && (
-                              <div className="pt-1.5 border-t border-slate-800/80 text-[11px] text-slate-400 font-sans">
-                                📞 {u.phone}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-                          <span className="text-slate-400">
-                            Assigned: <strong className="text-white">{assignedMatches.length}</strong> matches
-                          </span>
-                          <button
-                            onClick={() => handleDeleteUmpire(String(u.id), u.name)}
-                            className="px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded-lg transition-all"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* ── TAB 3: TOURNAMENT RULES & REGULATIONS ── */}
-            {activeTab === "heads" && <HeadManagement />}
-
-            {activeTab === "rules" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">Tournament Ground Rules & Sport Directives</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Rules and directives added here immediately reflect on the user platform and umpire consoles.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setEditingRule({ category: "General Rules", title: "", content: "" });
-                      setIsRuleModalOpen(true);
-                    }}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
-                  >
-                    <span>➕</span>
-                    <span>Add New Rule / Directive</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  {rules.map((r) => (
-                    <div key={r.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                            {r.category} {r.sportId ? `· ${r.sportId.toUpperCase()}` : ""}
-                          </span>
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => {
-                                setEditingRule(r);
-                                setIsRuleModalOpen(true);
-                              }}
-                              className="text-xs text-slate-400 hover:text-amber-300"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => handleDeleteRule(r.id)}
-                              className="text-xs text-red-400 hover:text-red-300"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                        <h3 className="font-bold text-white text-base mt-1">{r.title}</h3>
-                        <p className="text-xs text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{r.content}</p>
                       </div>
                     </div>
-                  ))}
+                  </div>
+
+                  <div className="mt-6 flex justify-end gap-3">
+                    <button
+                      onClick={() => setShowAddRepModal(false)}
+                      className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleAddClassRep}
+                      className="px-5 py-2 bg-blue-500 text-slate-950 rounded-xl text-xs font-bold hover:bg-blue-400"
+                    >
+                      Generate Account & Password
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
+          </div>
+        )}
+        {activeTab === "matches" && (
+          <div>
+            {tournament.status !== "live" && (
+              <div className="mb-5 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4">
+                <p className="text-sm font-bold text-amber-300">Private draft schedule — not published</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                  Admins can prepare fixtures and assign officials here. Students and public pages will not see any schedule or results until you publish this tournament live.
+                </p>
+              </div>
+            )}
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-wrap gap-4 items-center justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="text"
+                  placeholder="Search teams, venue, match ID..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-64"
+                />
 
-            {/* ── TAB 4: ANNOUNCEMENTS & NOTICES ── */}
-            {activeTab === "announcements" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">Public Announcements & Notice Board</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Announcements published here appear immediately on the normal user homepage and notice board.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setEditingAnn({ title: "", summary: "", category: "General", priority: "normal" });
-                      setIsAnnModalOpen(true);
-                    }}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
-                  >
-                    <span>➕</span>
-                    <span>Post Announcement</span>
-                  </button>
-                </div>
+                <select
+                  value={selectedSport}
+                  onChange={(e) => setSelectedSport(e.target.value)}
+                  className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="all">All Sports</option>
+                  {sportsList.map((sp) => (
+                    <option key={sp} value={sp}>{sp}</option>
+                  ))}
+                </select>
 
-                <div className="space-y-4">
-                  {announcements.map((a) => (
-                    <div key={a.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
-                      <div className="flex-1 min-w-[280px]">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-slate-800 text-amber-300">
-                            {a.category || "General"}
-                          </span>
-                          {a.priority === "high" && (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-red-950 text-red-400 border border-red-800/40">
-                              Urgent
-                            </span>
+                <select
+                  value={selectedDay}
+                  onChange={(e) => setSelectedDay(e.target.value)}
+                  className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="all">All Days</option>
+                  {Array.from({ length: tournament.days }, (_, index) => (
+                    <option key={index + 1} value={String(index + 1)}>Day {index + 1}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="text-xs text-slate-400">
+                Showing <strong className="text-white">{filteredMatches.length}</strong> fixtures
+              </div>
+            </div>
+
+            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-slate-950/80 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                      <th className="py-3.5 px-4">Match / Sport</th>
+                      <th className="py-3.5 px-4">Teams</th>
+                      <th className="py-3.5 px-4">Schedule</th>
+                      <th className="py-3.5 px-4">Venue</th>
+                      <th className="py-3.5 px-4">Assigned Umpire</th>
+                      <th className="py-3.5 px-4">Status & Score</th>
+                      <th className="py-3.5 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {filteredMatches.length === 0 && (
+                      <tr>
+                        <td colSpan={7} className="px-6 py-12 text-center text-sm text-slate-400">
+                          {matches.length === 0 ? (
+                            <div>
+                              <p>No current schedule has been generated for these tournament settings.</p>
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("tournament")}
+                                className="mt-3 font-bold text-amber-300 hover:text-amber-200"
+                              >
+                                Configure the tournament and generate its schedule
+                              </button>
+                            </div>
+                          ) : (
+                            "No fixtures match the selected filters."
                           )}
-                          <span className="text-xs text-slate-500 font-mono">{a.date}</span>
+                        </td>
+                      </tr>
+                    )}
+                    {filteredMatches.slice(0, 50).map((m) => {
+                      const isAssigned = !!m.assignment?.umpireName;
+                      return (
+                        <tr key={m.id} className="hover:bg-slate-800/40 transition-colors">
+                          <td className="py-3.5 px-4">
+                            <div className="font-bold text-white flex items-center gap-2">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full"
+                                style={{ backgroundColor: m.sportColor || "#1A6FBF" }}
+                              />
+                              {m.sportName}
+                            </div>
+                            <div className="text-xs text-slate-500 font-mono mt-0.5">
+                              {m.roundName} · {m.gender.toUpperCase()}
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            <div className="font-semibold text-slate-200">
+                              {m.homeTeamName}
+                              <span className="text-amber-400 text-xs font-bold mx-1.5">vs</span>
+                              {m.awayTeamName}
+                            </div>
+                            {m.winner && (
+                              <div className="text-xs text-amber-300 font-bold mt-0.5">
+                                🏆 Winner: {m.winner}
+                              </div>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            <div className="text-slate-200 font-medium">Day {m.day}</div>
+                            <div className="text-xs text-slate-400">{m.startTimeFormatted}</div>
+                          </td>
+
+                          <td className="py-3.5 px-4 text-slate-300">{m.venueName}</td>
+
+                          <td className="py-3.5 px-4">
+                            {isAssigned ? (
+                              <div>
+                                <div className="font-semibold text-amber-300 flex items-center gap-1.5">
+                                  <span>👤</span>
+                                  {m.assignment?.umpireName}
+                                </div>
+                                <div className="text-xs text-slate-400 truncate max-w-[180px]">
+                                  {m.assignment?.task}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-950/60 text-red-400 border border-red-800/40">
+                                Unassigned
+                              </span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            {m.status === "live" ? (
+                              <div>
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                  LIVE
+                                </span>
+                                <div className="text-xs font-mono text-emerald-300 mt-1 font-bold">
+                                  {m.liveState?.homeScore ?? 0} - {m.liveState?.awayScore ?? 0}
+                                </div>
+                              </div>
+                            ) : m.status === "finished" ? (
+                              <div>
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-800 text-slate-300">
+                                  Finished
+                                </span>
+                                <div className="text-xs font-mono text-slate-400 mt-0.5">
+                                  {m.score ? `${m.score.home} - ${m.score.away}` : "Recorded"}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-sky-950/60 text-sky-400 border border-sky-800/40">
+                                Scheduled
+                              </span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => openAssignModal(m)}
+                                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition-all shadow-md active:scale-95"
+                              >
+                                {isAssigned ? "Edit" : "Assign"}
+                              </button>
+                              {/* Flaw Solved: Instant Unassign Button */}
+                              {isAssigned && (
+                                <button
+                                  onClick={() => handleUnassign(m.id)}
+                                  title="Unassign umpire from match"
+                                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/60 transition-all active:scale-95"
+                                >
+                                  Unassign
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── TAB 2: UMPIRES & SCORERS MANAGEMENT ── */}
+        {activeTab === "umpires" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">Registered Match Umpires & Scorers</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Adding an umpire automatically generates official email login credentials and a secure password.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowAddUmpireModal(true)}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Add Umpire (Auto-Gen Credentials)</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {umpires.map((u) => {
+                const assignedMatches = matches.filter(
+                  (m) =>
+                    m.assignment?.umpireEmail?.toLowerCase() === u.email.toLowerCase() ||
+                    m.assignment?.umpireName?.toLowerCase() === u.name.toLowerCase()
+                );
+
+                return (
+                  <div key={u.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="w-10 h-10 rounded-full bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center border border-amber-500/30 text-base">
+                          {u.name.charAt(0)}
                         </div>
-                        <h3 className="font-bold text-white text-base">{a.title}</h3>
-                        <p className="text-xs text-slate-300 mt-1">{a.summary}</p>
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
+                          {u.role}
+                        </span>
                       </div>
 
+                      <h3 className="font-bold text-white text-base">{u.name}</h3>
+
+                      <div className="mt-3 space-y-1.5 text-xs text-slate-300 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 font-mono">
+                        <div>
+                          <span className="text-slate-500 font-sans block text-[10px] uppercase font-bold">Email ID:</span>
+                          <span className="text-amber-300 select-all">{u.email}</span>
+                        </div>
+                        {u.password && (
+                          <div className="pt-1.5 border-t border-slate-800/80">
+                            <span className="text-slate-500 font-sans block text-[10px] uppercase font-bold">Password:</span>
+                            <span className="text-emerald-400 select-all font-bold">{u.password}</span>
+                          </div>
+                        )}
+                        {u.phone && (
+                          <div className="pt-1.5 border-t border-slate-800/80 text-[11px] text-slate-400 font-sans">
+                            📞 {u.phone}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                      <span className="text-slate-400">
+                        Assigned: <strong className="text-white">{assignedMatches.length}</strong> matches
+                      </span>
+                      <button
+                        onClick={() => handleDeleteUmpire(String(u.id), u.name)}
+                        className="px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/50 rounded-lg transition-all"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* ── TAB 3: TOURNAMENT RULES & REGULATIONS ── */}
+        {activeTab === "heads" && <HeadManagement />}
+
+        {activeTab === "rules" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">Tournament Ground Rules & Sport Directives</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Rules and directives added here immediately reflect on the user platform and umpire consoles.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setEditingRule({ category: "General Rules", title: "", content: "" });
+                  setIsRuleModalOpen(true);
+                }}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Add New Rule / Directive</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {rules.map((r) => (
+                <div key={r.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                        {r.category} {r.sportId ? `· ${r.sportId.toUpperCase()}` : ""}
+                      </span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => {
-                            setEditingAnn(a);
-                            setIsAnnModalOpen(true);
+                            setEditingRule(r);
+                            setIsRuleModalOpen(true);
                           }}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200"
+                          className="text-xs text-slate-400 hover:text-amber-300"
                         >
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDeleteAnnouncement(a.id)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-950/80 hover:bg-red-900 text-red-300"
+                          onClick={() => handleDeleteRule(r.id)}
+                          className="text-xs text-red-400 hover:text-red-300"
                         >
                           Delete
                         </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ── TAB 5: ABOUT & COMMITTEE MEMBERS ── */}
-            {activeTab === "committee" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">Executive Committee Members & Society Info</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Update student leadership team and about info displayed on the public About page.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setCommitteePhoto(null);
-                      setEditingMember({ name: "", role: "", image: "", department: "Department of Computer Science" });
-                      setIsMemberModalOpen(true);
-                    }}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
-                  >
-                    <span>➕</span>
-                    <span>Add Committee Member</span>
-                  </button>
-                </div>
-
-                {/* Society About Mission Description Card */}
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                  <h3 className="font-bold text-white text-sm mb-2">Society Mission & About Description</h3>
-                  <textarea
-                    rows={3}
-                    value={contact.aboutDescription}
-                    onChange={(e) => setContact({ ...contact, aboutDescription: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
-                  />
-                  <div className="mt-3 flex justify-end">
-                    <button
-                      onClick={handleSaveContact}
-                      className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs"
-                    >
-                      Save Society Description
-                    </button>
+                    <h3 className="font-bold text-white text-base mt-1">{r.title}</h3>
+                    <p className="text-xs text-slate-300 mt-2 leading-relaxed whitespace-pre-wrap">{r.content}</p>
                   </div>
                 </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-                {/* Committee Members Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-                  {committee.map((m) => (
-                    <div key={m.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex items-center gap-4">
-                      <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-950 relative flex-shrink-0 border border-slate-700">
-                        <PhotoLightbox
-                          src={m.image || "/Images/DCS Sports society Logo.jpg"}
-                          alt={`${m.name} photo`}
-                          className="absolute inset-0 h-full w-full"
-                          imageClassName="object-contain"
-                          sizes="80px"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-white text-sm truncate">{m.name}</h4>
-                        <p className="text-xs text-amber-300 font-semibold truncate">{m.role}</p>
-                        <p className="text-[11px] text-slate-400 truncate mt-0.5">{m.department || "DCS NTU"}</p>
-                        {m.email && <p className="mt-1 truncate text-[11px] text-slate-400">{m.email}</p>}
-                        {m.phone && <p className="truncate text-[11px] text-slate-400">{m.phone}</p>}
-                        <div className="mt-2 flex items-center gap-2">
-                          <button
-                            onClick={() => {
-                              setCommitteePhoto(null);
-                              setEditingMember(m);
-                              setIsMemberModalOpen(true);
-                            }}
-                            className="text-[11px] font-bold text-slate-400 hover:text-white"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            onClick={() => handleDeleteMember(m.id)}
-                            className="text-[11px] font-bold text-red-400 hover:text-red-300"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ── TAB 6: CONTACT DETAILS ── */}
-            {activeTab === "contact" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl max-w-3xl">
-                <h2 className="text-lg font-black text-white mb-1">Official Society Contact Details</h2>
-                <p className="text-xs text-slate-400 mb-6">
-                  These details are published on the public user platform and contact page.
+        {/* ── TAB 4: ANNOUNCEMENTS & NOTICES ── */}
+        {activeTab === "announcements" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">Public Announcements & Notice Board</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Announcements published here appear immediately on the normal user homepage and notice board.
                 </p>
+              </div>
+              <button
+                onClick={() => {
+                  setEditingAnn({ title: "", summary: "", category: "General", priority: "normal" });
+                  setIsAnnModalOpen(true);
+                }}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Post Announcement</span>
+              </button>
+            </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Official Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={contact.email}
-                      onChange={(e) => setContact({ ...contact, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
+            <div className="space-y-4">
+              {announcements.map((a) => (
+                <div key={a.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex-1 min-w-[280px]">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-slate-800 text-amber-300">
+                        {a.category || "General"}
+                      </span>
+                      {a.priority === "high" && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-red-950 text-red-400 border border-red-800/40">
+                          Urgent
+                        </span>
+                      )}
+                      <span className="text-xs text-slate-500 font-mono">{a.date}</span>
+                    </div>
+                    <h3 className="font-bold text-white text-base">{a.title}</h3>
+                    <p className="text-xs text-slate-300 mt-1">{a.summary}</p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        WhatsApp Helpline Number
-                      </label>
-                      <input
-                        type="text"
-                        value={contact.whatsapp}
-                        onChange={(e) => setContact({ ...contact, whatsapp: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        Instagram Handle
-                      </label>
-                      <input
-                        type="text"
-                        value={contact.instagram}
-                        onChange={(e) => setContact({ ...contact, instagram: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        Phone / Extension
-                      </label>
-                      <input
-                        type="text"
-                        value={contact.phone}
-                        onChange={(e) => setContact({ ...contact, phone: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        Office Timings
-                      </label>
-                      <input
-                        type="text"
-                        value={contact.timings}
-                        onChange={(e) => setContact({ ...contact, timings: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Physical Office Desk Location
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={contact.office}
-                      onChange={(e) => setContact({ ...contact, office: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div className="pt-4 flex justify-end">
+                  <div className="flex items-center gap-2">
                     <button
-                      onClick={handleSaveContact}
-                      className="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg transition-all active:scale-95"
+                      onClick={() => {
+                        setEditingAnn(a);
+                        setIsAnnModalOpen(true);
+                      }}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200"
                     >
-                      Save & Publish Contact Details
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDeleteAnnouncement(a.id)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-950/80 hover:bg-red-900 text-red-300"
+                    >
+                      Delete
                     </button>
                   </div>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
+          </div>
+        )}
 
-            {/* ── TAB 7: SQUADS & PLAYER ROSTERS ── */}
-            {activeTab === "squads" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">Class Squads & Player Management</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Admin can add or remove complete team squads, and add or remove individual playing squad members.
-                    </p>
+        {/* ── TAB 5: ABOUT & COMMITTEE MEMBERS ── */}
+        {activeTab === "committee" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">Executive Committee Members & Society Info</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Update student leadership team and about info displayed on the public About page.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setCommitteePhoto(null);
+                  setEditingMember({ name: "", role: "", image: "", department: "Department of Computer Science" });
+                  setIsMemberModalOpen(true);
+                }}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Add Committee Member</span>
+              </button>
+            </div>
+
+            {/* Society About Mission Description Card */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+              <h3 className="font-bold text-white text-sm mb-2">Society Mission & About Description</h3>
+              <textarea
+                rows={3}
+                value={contact.aboutDescription}
+                onChange={(e) => setContact({ ...contact, aboutDescription: e.target.value })}
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+              />
+              <div className="mt-3 flex justify-end">
+                <button
+                  onClick={handleSaveContact}
+                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs"
+                >
+                  Save Society Description
+                </button>
+              </div>
+            </div>
+
+            {/* Committee Members Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+              {committee.map((m) => (
+                <div key={m.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex items-center gap-4">
+                  <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-950 relative flex-shrink-0 border border-slate-700">
+                    <PhotoLightbox
+                      src={m.image || "/Images/DCS Sports society Logo.jpg"}
+                      alt={`${m.name} photo`}
+                      className="absolute inset-0 h-full w-full"
+                      imageClassName="object-contain"
+                      sizes="80px"
+                    />
                   </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-white text-sm truncate">{m.name}</h4>
+                    <p className="text-xs text-amber-300 font-semibold truncate">{m.role}</p>
+                    <p className="text-[11px] text-slate-400 truncate mt-0.5">{m.department || "DCS NTU"}</p>
+                    {m.email && <p className="mt-1 truncate text-[11px] text-slate-400">{m.email}</p>}
+                    {m.phone && <p className="truncate text-[11px] text-slate-400">{m.phone}</p>}
+                    <div className="mt-2 flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setCommitteePhoto(null);
+                          setEditingMember(m);
+                          setIsMemberModalOpen(true);
+                        }}
+                        className="text-[11px] font-bold text-slate-400 hover:text-white"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMember(m.id)}
+                        className="text-[11px] font-bold text-red-400 hover:text-red-300"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── TAB 6: CONTACT DETAILS ── */}
+        {activeTab === "contact" && (
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl max-w-3xl">
+            <h2 className="text-lg font-black text-white mb-1">Official Society Contact Details</h2>
+            <p className="text-xs text-slate-400 mb-6">
+              These details are published on the public user platform and contact page.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Official Email Address
+                </label>
+                <input
+                  type="email"
+                  value={contact.email}
+                  onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    WhatsApp Helpline Number
+                  </label>
+                  <input
+                    type="text"
+                    value={contact.whatsapp}
+                    onChange={(e) => setContact({ ...contact, whatsapp: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Instagram Handle
+                  </label>
+                  <input
+                    type="text"
+                    value={contact.instagram}
+                    onChange={(e) => setContact({ ...contact, instagram: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Phone / Extension
+                  </label>
+                  <input
+                    type="text"
+                    value={contact.phone}
+                    onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Office Timings
+                  </label>
+                  <input
+                    type="text"
+                    value={contact.timings}
+                    onChange={(e) => setContact({ ...contact, timings: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Physical Office Desk Location
+                </label>
+                <textarea
+                  rows={2}
+                  value={contact.office}
+                  onChange={(e) => setContact({ ...contact, office: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="pt-4 flex justify-end">
+                <button
+                  onClick={handleSaveContact}
+                  className="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg transition-all active:scale-95"
+                >
+                  Save & Publish Contact Details
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── TAB 7: SQUADS & PLAYER ROSTERS ── */}
+        {activeTab === "squads" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">Class Squads & Player Management</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Admin can add or remove complete team squads, and add or remove individual playing squad members.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowAddSquadModal(true)}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Add Squad for Selected Team</span>
+              </button>
+            </div>
+
+            {/* Selector Toolbar */}
+            <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-wrap gap-4 items-center">
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Sport</label>
+                <select
+                  value={selectedSquadSport}
+                  onChange={(e) => setSelectedSquadSport(e.target.value)}
+                  className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  {sportsListArray.map((sp) => (
+                    <option key={sp.id} value={sp.id}>{sp.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Gender</label>
+                <div className="flex items-center gap-1.5">
                   <button
-                    onClick={() => setShowAddSquadModal(true)}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+                    onClick={() => setSelectedSquadGender("male")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold ${selectedSquadGender === "male"
+                      ? "bg-amber-400 text-slate-950"
+                      : "bg-slate-950 text-slate-400"
+                      }`}
                   >
-                    <span>➕</span>
-                    <span>Add Squad for Selected Team</span>
+                    Men
+                  </button>
+                  <button
+                    onClick={() => setSelectedSquadGender("female")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold ${selectedSquadGender === "female"
+                      ? "bg-amber-400 text-slate-950"
+                      : "bg-slate-950 text-slate-400"
+                      }`}
+                  >
+                    Women
                   </button>
                 </div>
+              </div>
 
-                {/* Selector Toolbar */}
-                <div className="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-wrap gap-4 items-center">
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Sport</label>
-                    <select
-                      value={selectedSquadSport}
-                      onChange={(e) => setSelectedSquadSport(e.target.value)}
-                      className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    >
-                      {sportsListArray.map((sp) => (
-                        <option key={sp.id} value={sp.id}>{sp.name}</option>
-                      ))}
-                    </select>
-                  </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Class</label>
+                <select
+                  value={selectedSquadClass}
+                  onChange={(e) => setSelectedSquadClass(e.target.value)}
+                  className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  {classesList.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
 
+              <div className="ml-auto text-xs text-slate-400 self-end pb-2">
+                Viewing Squad: <strong className="text-amber-300 uppercase">{currentSelectedTeamId}</strong>
+              </div>
+            </div>
+
+            {/* Active Squad Card & Roster */}
+            {activeSquad ? (
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Gender</label>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => setSelectedSquadGender("male")}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold ${selectedSquadGender === "male"
-                            ? "bg-amber-400 text-slate-950"
-                            : "bg-slate-950 text-slate-400"
-                          }`}
-                      >
-                        Men
-                      </button>
-                      <button
-                        onClick={() => setSelectedSquadGender("female")}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold ${selectedSquadGender === "female"
-                            ? "bg-amber-400 text-slate-950"
-                            : "bg-slate-950 text-slate-400"
-                          }`}
-                      >
-                        Women
-                      </button>
+                    <h3 className="text-xl font-black text-white">
+                      {selectedSquadClass.toUpperCase()} ({selectedSquadGender === "male" ? "Men" : "Women"}) — {selectedSquadSport.toUpperCase()}
+                    </h3>
+                    <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-300">
+                      <span>Captain: <strong className="text-amber-300">{activeSquad.captain}</strong></span>
+                      {activeSquad.captainPhone && <span>Captain phone: <strong className="text-slate-200">{activeSquad.captainPhone}</strong></span>}
+                      {activeSquad.viceCaptain && <span>Vice-Captain: <strong className="text-slate-200">{activeSquad.viceCaptain}</strong></span>}
+                      {activeSquad.viceCaptainPhone && <span>Vice-Captain phone: <strong className="text-slate-200">{activeSquad.viceCaptainPhone}</strong></span>}
+                      {activeSquad.manager && <span>Manager: <strong className="text-slate-200">{activeSquad.manager}</strong></span>}
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Class</label>
-                    <select
-                      value={selectedSquadClass}
-                      onChange={(e) => setSelectedSquadClass(e.target.value)}
-                      className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setShowAddPlayerModal({ teamId: currentSelectedTeamId, sportId: selectedSquadSport })}
+                      className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md"
                     >
-                      {classesList.map((c) => (
-                        <option key={c.id} value={c.id}>{c.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="ml-auto text-xs text-slate-400 self-end pb-2">
-                    Viewing Squad: <strong className="text-amber-300 uppercase">{currentSelectedTeamId}</strong>
+                      <span>➕</span>
+                      <span>Add Player</span>
+                    </button>
+                    <button
+                      onClick={() => handleDeleteSquad(currentSelectedTeamId, selectedSquadSport)}
+                      className="px-3.5 py-2 bg-red-950 hover:bg-red-900 text-red-300 border border-red-800/40 font-bold rounded-xl text-xs"
+                    >
+                      Delete Entire Squad
+                    </button>
                   </div>
                 </div>
 
-                {/* Active Squad Card & Roster */}
-                {activeSquad ? (
-                  <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-                    <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800">
-                      <div>
-                        <h3 className="text-xl font-black text-white">
-                          {selectedSquadClass.toUpperCase()} ({selectedSquadGender === "male" ? "Men" : "Women"}) — {selectedSquadSport.toUpperCase()}
-                        </h3>
-                        <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-300">
-                          <span>Captain: <strong className="text-amber-300">{activeSquad.captain}</strong></span>
-                          {activeSquad.captainPhone && <span>Captain phone: <strong className="text-slate-200">{activeSquad.captainPhone}</strong></span>}
-                          {activeSquad.viceCaptain && <span>Vice-Captain: <strong className="text-slate-200">{activeSquad.viceCaptain}</strong></span>}
-                          {activeSquad.viceCaptainPhone && <span>Vice-Captain phone: <strong className="text-slate-200">{activeSquad.viceCaptainPhone}</strong></span>}
-                          {activeSquad.manager && <span>Manager: <strong className="text-slate-200">{activeSquad.manager}</strong></span>}
-                        </div>
-                      </div>
+                {/* Players Table */}
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                  Registered Squad Players ({activeSquad.players?.length || 0})
+                </h4>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => setShowAddPlayerModal({ teamId: currentSelectedTeamId, sportId: selectedSquadSport })}
-                          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md"
-                        >
-                          <span>➕</span>
-                          <span>Add Player</span>
-                        </button>
-                        <button
-                          onClick={() => handleDeleteSquad(currentSelectedTeamId, selectedSquadSport)}
-                          className="px-3.5 py-2 bg-red-950 hover:bg-red-900 text-red-300 border border-red-800/40 font-bold rounded-xl text-xs"
-                        >
-                          Delete Entire Squad
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Players Table */}
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                      Registered Squad Players ({activeSquad.players?.length || 0})
-                    </h4>
-
-                    {(!activeSquad.players || activeSquad.players.length === 0) ? (
-                      <p className="text-xs text-slate-500 italic p-4 bg-slate-950 rounded-xl">No players in this roster yet. Click &quot;Add Player&quot; above.</p>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm border-collapse">
-                          <thead>
-                            <tr className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                              <th className="py-2.5 px-4">#</th>
-                              <th className="py-2.5 px-4">Player Name</th>
-                              <th className="py-2.5 px-4">Roll Number</th>
-                              <th className="py-2.5 px-4">Playing Role</th>
-                              <th className="py-2.5 px-4 text-right">Action</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-800/60">
-                            {activeSquad.players.map((p, idx) => (
-                              <tr key={p.rollNo || idx} className="hover:bg-slate-800/40">
-                                <td className="py-2.5 px-4 font-mono text-slate-500">{idx + 1}</td>
-                                <td className="py-2.5 px-4 font-bold text-white">{p.name}</td>
-                                <td className="py-2.5 px-4 font-mono text-amber-300 text-xs">{p.rollNo}</td>
-                                <td className="py-2.5 px-4 text-slate-300 text-xs">{p.position || "Player"}</td>
-                                <td className="py-2.5 px-4 text-right">
-                                  <button
-                                    onClick={() => handleRemovePlayer(currentSelectedTeamId, selectedSquadSport, p.rollNo, p.name)}
-                                    className="px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/60 rounded-lg transition-all"
-                                  >
-                                    Remove
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
+                {(!activeSquad.players || activeSquad.players.length === 0) ? (
+                  <p className="text-xs text-slate-500 italic p-4 bg-slate-950 rounded-xl">No players in this roster yet. Click &quot;Add Player&quot; above.</p>
                 ) : (
-                  <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center">
-                    <p className="text-slate-400 text-sm mb-4">
-                      No squad roster exists for <strong className="text-white">{currentSelectedTeamId.toUpperCase()}</strong> in <strong className="text-amber-300">{selectedSquadSport.toUpperCase()}</strong>.
-                    </p>
-                    <button
-                      onClick={() => setShowAddSquadModal(true)}
-                      className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs"
-                    >
-                      Create Squad for {currentSelectedTeamId.toUpperCase()}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ── TAB 8: CHAMPIONS & ROLL OF HONOUR ── */}
-            {activeTab === "champions" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">🏆 Hall of Fame & Tournament Champions</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Record official departmental champions, runner-ups, and championship final scores for each sport and academic season.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setChampionPhoto(null);
-                      setEditingChampion({
-                        year: 2025,
-                        sportId: "cricket",
-                        gender: "male",
-                        championClassId: "bscs-5a",
-                        runnerUpClassId: "se-5a",
-                        scoreSummary: "Won by 4 wickets (Chased 128 in 9.2 overs)",
-                      });
-                      setIsChampionModalOpen(true);
-                    }}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
-                  >
-                    <span>➕</span>
-                    <span>Add Champion Record</span>
-                  </button>
-                </div>
-
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm border-collapse">
                       <thead>
                         <tr className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
-                          <th className="py-3 px-4">Season</th>
-                          <th className="py-3 px-4">Sport</th>
-                          <th className="py-3 px-4">Gender</th>
-                          <th className="py-3 px-4">Champion Class</th>
-                          <th className="py-3 px-4">Runner-Up Class</th>
-                          <th className="py-3 px-4">Final Match Summary</th>
-                          <th className="py-3 px-4">Photo</th>
-                          <th className="py-3 px-4 text-right">Actions</th>
+                          <th className="py-2.5 px-4">#</th>
+                          <th className="py-2.5 px-4">Player Name</th>
+                          <th className="py-2.5 px-4">Roll Number</th>
+                          <th className="py-2.5 px-4">Playing Role</th>
+                          <th className="py-2.5 px-4 text-right">Action</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800/60">
-                        {champions.length === 0 ? (
-                          <tr>
-                            <td colSpan={8} className="p-8 text-center text-slate-500 italic">
-                              No champion records stored. Click &quot;Add Champion Record&quot; to inaugurate the Hall of Fame.
+                        {activeSquad.players.map((p, idx) => (
+                          <tr key={p.rollNo || idx} className="hover:bg-slate-800/40">
+                            <td className="py-2.5 px-4 font-mono text-slate-500">{idx + 1}</td>
+                            <td className="py-2.5 px-4 font-bold text-white">{p.name}</td>
+                            <td className="py-2.5 px-4 font-mono text-amber-300 text-xs">{p.rollNo}</td>
+                            <td className="py-2.5 px-4 text-slate-300 text-xs">{p.position || "Player"}</td>
+                            <td className="py-2.5 px-4 text-right">
+                              <button
+                                onClick={() => handleRemovePlayer(currentSelectedTeamId, selectedSquadSport, p.rollNo, p.name)}
+                                className="px-2.5 py-1 text-xs text-red-400 hover:text-red-300 hover:bg-red-950/60 rounded-lg transition-all"
+                              >
+                                Remove
+                              </button>
                             </td>
                           </tr>
-                        ) : (
-                          champions.map((c) => (
-                            <tr key={c.id} className="hover:bg-slate-800/40">
-                              <td className="py-3 px-4 font-mono font-bold text-amber-300">{c.year}</td>
-                              <td className="py-3 px-4 uppercase font-bold text-white text-xs">{c.sportId}</td>
-                              <td className="py-3 px-4">
-                                <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${c.gender === "male" ? "bg-sky-950 text-sky-400 border border-sky-800" : "bg-pink-950 text-pink-400 border border-pink-800"}`}>
-                                  {c.gender}
-                                </span>
-                              </td>
-                              <td className="py-3 px-4 font-black text-emerald-400 uppercase">{c.championClassId}</td>
-                              <td className="py-3 px-4 font-semibold text-slate-300 uppercase">{c.runnerUpClassId || "–"}</td>
-                              <td className="py-3 px-4 text-xs text-slate-400 max-w-xs truncate">{c.scoreSummary || "Official Winner"}</td>
-                              <td className="py-3 px-4">
-                                {c.photoUrl ? (
-                                  <PhotoLightbox src={c.photoUrl} alt={`${c.championClassId} champion photo`} className="relative h-12 w-16 overflow-hidden rounded-md border border-slate-700 bg-slate-950" imageClassName="object-contain" sizes="64px" />
-                                ) : <span className="text-xs text-slate-500">No photo</span>}
-                              </td>
-                              <td className="py-3 px-4 text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                  <button
-                                    onClick={() => {
-                                      setChampionPhoto(null);
-                                      setEditingChampion(c);
-                                      setIsChampionModalOpen(true);
-                                    }}
-                                    className="px-2.5 py-1 text-xs font-semibold text-amber-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg"
-                                  >
-                                    Edit
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteChampion(c.id)}
-                                    className="px-2.5 py-1 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-950/60 rounded-lg"
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        )}
+                        ))}
                       </tbody>
                     </table>
                   </div>
-                </div>
+                )}
+              </div>
+            ) : (
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center">
+                <p className="text-slate-400 text-sm mb-4">
+                  No squad roster exists for <strong className="text-white">{currentSelectedTeamId.toUpperCase()}</strong> in <strong className="text-amber-300">{selectedSquadSport.toUpperCase()}</strong>.
+                </p>
+                <button
+                  onClick={() => setShowAddSquadModal(true)}
+                  className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs"
+                >
+                  Create Squad for {currentSelectedTeamId.toUpperCase()}
+                </button>
               </div>
             )}
+          </div>
+        )}
 
-            {/* ── TAB 9: GALA MOMENTS & PHOTOS ── */}
-            {activeTab === "gallery" && (
-              <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">📸 Gala Moments & Tournament Gallery</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      Manage sports gala photos, award ceremonies, and athlete moments featured on the public portal.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setGalleryPhoto(null);
-                      setEditingGalleryItem({
-                        label: "Cricket Championship Final Celebration",
-                        sport: "cricket",
-                        color: "#1A6FBF",
-                      });
-                      setIsGalleryModalOpen(true);
-                    }}
-                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
-                  >
-                    <span>➕</span>
-                    <span>Add Gala Moment</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {gallery.map((g) => (
-                    <div key={g.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-3">
-                      <div
-                        className="relative h-36 overflow-hidden rounded-xl border border-slate-700 bg-slate-950"
-                      >
-                        {g.photoUrl ? (
-                          <PhotoLightbox src={g.photoUrl} alt={g.label} className="absolute inset-0 h-full w-full" imageClassName="object-contain" sizes="(max-width: 640px) 100vw, 25vw" />
-                        ) : (
-                          <div className="flex h-full items-center justify-center p-3 text-center text-sm font-bold text-slate-400" style={{ backgroundColor: g.color || "#1A6FBF" }}>
-                            {g.label}
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400 block mb-1">
-                          {g.sport}
-                        </span>
-                        <h3 className="font-bold text-white text-sm">{g.label}</h3>
-                      </div>
-                      <div className="pt-2 border-t border-slate-800/80 flex justify-end">
-                        <button
-                          onClick={() => handleDeleteGalleryItem(g.id)}
-                          className="text-xs text-red-400 hover:text-red-300 hover:underline"
-                        >
-                          Delete Moment
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </main>
-
-          {/* ── MODALS ── */}
-
-          {/* MODAL: CHAMPION RECORD */}
-          {isChampionModalOpen && editingChampion && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">
-                  {editingChampion.id ? "Edit Champion Record" : "Add Tournament Champion"}
-                </h2>
-                <p className="text-xs text-slate-400 mb-5">
-                  Honors recorded will instantly appear in the public Hall of Fame.
+        {/* ── TAB 8: CHAMPIONS & ROLL OF HONOUR ── */}
+        {activeTab === "champions" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">🏆 Hall of Fame & Tournament Champions</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Record official departmental champions, runner-ups, and championship final scores for each sport and academic season.
                 </p>
+              </div>
+              <button
+                onClick={() => {
+                  setChampionPhoto(null);
+                  setEditingChampion({
+                    year: 2025,
+                    sportId: "cricket",
+                    gender: "male",
+                    championClassId: "bscs-5a",
+                    runnerUpClassId: "se-5a",
+                    scoreSummary: "Won by 4 wickets (Chased 128 in 9.2 overs)",
+                  });
+                  setIsChampionModalOpen(true);
+                }}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Add Champion Record</span>
+              </button>
+            </div>
 
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Season Year *
-                      </label>
-                      <input
-                        type="number"
-                        value={editingChampion.year || 2025}
-                        onChange={(e) => setEditingChampion({ ...editingChampion, year: Number(e.target.value) })}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Gender *
-                      </label>
-                      <select
-                        value={editingChampion.gender || "male"}
-                        onChange={(e) => setEditingChampion({ ...editingChampion, gender: e.target.value as "male" | "female" })}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      >
-                        <option value="male">Men</option>
-                        <option value="female">Women</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Sport *
-                    </label>
-                    <select
-                      value={editingChampion.sportId || "cricket"}
-                      onChange={(e) => setEditingChampion({ ...editingChampion, sportId: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    >
-                      <option value="cricket">Cricket</option>
-                      <option value="football">Football</option>
-                      <option value="basketball">Basketball</option>
-                      <option value="badminton">Badminton</option>
-                      <option value="tugofwar">Tug of War</option>
-                      <option value="tabletennis">Table Tennis</option>
-                    </select>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Champion Class *
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. BSCS 5A"
-                        value={editingChampion.championClassId || ""}
-                        onChange={(e) => setEditingChampion({ ...editingChampion, championClassId: e.target.value })}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Runner-Up Class
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. SE 5A"
-                        value={editingChampion.runnerUpClassId || ""}
-                        onChange={(e) => setEditingChampion({ ...editingChampion, runnerUpClassId: e.target.value })}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Final Match Summary
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Won by 4 wickets / 2-1 on penalties"
-                      value={editingChampion.scoreSummary || ""}
-                      onChange={(e) => setEditingChampion({ ...editingChampion, scoreSummary: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                  <ImageUploadField
-                    label="Champion / Final Photo"
-                    value={editingChampion.photoUrl}
-                    onFileChange={setChampionPhoto}
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => {
-                      setIsChampionModalOpen(false);
-                      setChampionPhoto(null);
-                    }}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveChampion}
-                    disabled={savingContentPhoto}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
-                  >
-                    {savingContentPhoto ? "Uploading & Saving..." : "Save Champion Record"}
-                  </button>
-                </div>
+            <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm border-collapse">
+                  <thead>
+                    <tr className="bg-slate-950 text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                      <th className="py-3 px-4">Season</th>
+                      <th className="py-3 px-4">Sport</th>
+                      <th className="py-3 px-4">Gender</th>
+                      <th className="py-3 px-4">Champion Class</th>
+                      <th className="py-3 px-4">Runner-Up Class</th>
+                      <th className="py-3 px-4">Final Match Summary</th>
+                      <th className="py-3 px-4">Photo</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {champions.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className="p-8 text-center text-slate-500 italic">
+                          No champion records stored. Click &quot;Add Champion Record&quot; to inaugurate the Hall of Fame.
+                        </td>
+                      </tr>
+                    ) : (
+                      champions.map((c) => (
+                        <tr key={c.id} className="hover:bg-slate-800/40">
+                          <td className="py-3 px-4 font-mono font-bold text-amber-300">{c.year}</td>
+                          <td className="py-3 px-4 uppercase font-bold text-white text-xs">{c.sportId}</td>
+                          <td className="py-3 px-4">
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${c.gender === "male" ? "bg-sky-950 text-sky-400 border border-sky-800" : "bg-pink-950 text-pink-400 border border-pink-800"}`}>
+                              {c.gender}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-black text-emerald-400 uppercase">{c.championClassId}</td>
+                          <td className="py-3 px-4 font-semibold text-slate-300 uppercase">{c.runnerUpClassId || "–"}</td>
+                          <td className="py-3 px-4 text-xs text-slate-400 max-w-xs truncate">{c.scoreSummary || "Official Winner"}</td>
+                          <td className="py-3 px-4">
+                            {c.photoUrl ? (
+                              <PhotoLightbox src={c.photoUrl} alt={`${c.championClassId} champion photo`} className="relative h-12 w-16 overflow-hidden rounded-md border border-slate-700 bg-slate-950" imageClassName="object-contain" sizes="64px" />
+                            ) : <span className="text-xs text-slate-500">No photo</span>}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                onClick={() => {
+                                  setChampionPhoto(null);
+                                  setEditingChampion(c);
+                                  setIsChampionModalOpen(true);
+                                }}
+                                className="px-2.5 py-1 text-xs font-semibold text-amber-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                onClick={() => handleDeleteChampion(c.id)}
+                                className="px-2.5 py-1 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-950/60 rounded-lg"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* MODAL: GALLERY MOMENT */}
-          {isGalleryModalOpen && editingGalleryItem && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">Add Gala Photo Moment</h2>
-                <p className="text-xs text-slate-400 mb-5">
-                  Highlight unforgettable tournament memories on the student portal.
+        {/* ── TAB 9: GALA MOMENTS & PHOTOS ── */}
+        {activeTab === "gallery" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-5 rounded-2xl border border-slate-800">
+              <div>
+                <h2 className="text-lg font-bold text-white">📸 Gala Moments & Tournament Gallery</h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Manage sports gala photos, award ceremonies, and athlete moments featured on the public portal.
                 </p>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Moment Label / Title *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Cricket Championship Winning Moment"
-                      value={editingGalleryItem.label || ""}
-                      onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, label: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Associated Sport
-                    </label>
-                    <select
-                      value={editingGalleryItem.sport || "cricket"}
-                      onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, sport: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    >
-                      <option value="cricket">Cricket</option>
-                      <option value="football">Football</option>
-                      <option value="basketball">Basketball</option>
-                      <option value="badminton">Badminton</option>
-                      <option value="tugofwar">Tug of War</option>
-                      <option value="tabletennis">Table Tennis</option>
-                    </select>
-                  </div>
-
-                  <ImageUploadField
-                    label="Moment Photo *"
-                    value={editingGalleryItem.photoUrl}
-                    onFileChange={setGalleryPhoto}
-                  />
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Accent Card Color
-                    </label>
-                    <input
-                      type="color"
-                      value={editingGalleryItem.color || "#1A6FBF"}
-                      onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, color: e.target.value })}
-                      className="w-full h-10 px-2 py-1 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => {
-                      setIsGalleryModalOpen(false);
-                      setGalleryPhoto(null);
-                    }}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveGalleryItem}
-                    disabled={savingContentPhoto}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {savingContentPhoto ? "Uploading & Saving..." : "Save Moment"}
-                  </button>
-                </div>
               </div>
+              <button
+                onClick={() => {
+                  setGalleryPhoto(null);
+                  setEditingGalleryItem({
+                    label: "Cricket Championship Final Celebration",
+                    sport: "cricket",
+                    color: "#1A6FBF",
+                  });
+                  setIsGalleryModalOpen(true);
+                }}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95"
+              >
+                <span>➕</span>
+                <span>Add Gala Moment</span>
+              </button>
             </div>
-          )}
 
-          {/* 1. MATCH ASSIGNMENT MODAL (Includes Unassign Option) */}
-          {editingMatch && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-bold text-white mb-1">Assign Official / Umpire</h2>
-                <p className="text-xs text-slate-400 mb-5">
-                  {editingMatch.sportName} · {editingMatch.homeTeamName} vs {editingMatch.awayTeamName} (Day {editingMatch.day}, {editingMatch.startTimeFormatted})
-                </p>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Select Official / Umpire
-                    </label>
-                    <select
-                      value={assignUmpireId}
-                      onChange={(e) => setAssignUmpireId(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    >
-                      {umpires.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.name} ({u.role}) — {u.email}
-                        </option>
-                      ))}
-                    </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {gallery.map((g) => (
+                <div key={g.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col justify-between space-y-3">
+                  <div
+                    className="relative h-36 overflow-hidden rounded-xl border border-slate-700 bg-slate-950"
+                  >
+                    {g.photoUrl ? (
+                      <PhotoLightbox src={g.photoUrl} alt={g.label} className="absolute inset-0 h-full w-full" imageClassName="object-contain" sizes="(max-width: 640px) 100vw, 25vw" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center p-3 text-center text-sm font-bold text-slate-400" style={{ backgroundColor: g.color || "#1A6FBF" }}>
+                        {g.label}
+                      </div>
+                    )}
                   </div>
-
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Assigned Duty / Task
-                    </label>
-                    <input
-                      type="text"
-                      value={assignTask}
-                      onChange={(e) => setAssignTask(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400 block mb-1">
+                      {g.sport}
+                    </span>
+                    <h3 className="font-bold text-white text-sm">{g.label}</h3>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Specific Match Rules & Ground Directives
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={assignRules}
-                      onChange={(e) => setAssignRules(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-800">
-                  {editingMatch.assignment?.umpireName ? (
+                  <div className="pt-2 border-t border-slate-800/80 flex justify-end">
                     <button
-                      type="button"
-                      onClick={() => handleUnassign(editingMatch.id)}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-400 bg-red-950/60 border border-red-800/40 hover:bg-red-900/60"
+                      onClick={() => handleDeleteGalleryItem(g.id)}
+                      className="text-xs text-red-400 hover:text-red-300 hover:underline"
                     >
-                      Unassign Umpire
-                    </button>
-                  ) : <div />}
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => setEditingMatch(null)}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={handleSaveAssignment}
-                      disabled={savingAssignment}
-                      className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all shadow-lg disabled:opacity-50"
-                    >
-                      {savingAssignment ? "Saving..." : "Confirm Assignment"}
+                      Delete Moment
                     </button>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
-          )}
+          </div>
+        )}
+      </main>
 
-          {/* 2. ADD UMPIRE MODAL */}
-          {showAddUmpireModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">Add New Match Umpire / Scorer</h2>
-                <p className="text-xs text-slate-400 mb-5">
-                  The system will automatically generate an official email ID and a secure password for this umpire.
-                </p>
+      {/* ── MODALS ── */}
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Umpire Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Asad Ullah Khan"
-                      value={newUmpireName}
-                      onChange={(e) => setNewUmpireName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
+      {/* MODAL: CHAMPION RECORD */}
+      {isChampionModalOpen && editingChampion && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">
+              {editingChampion.id ? "Edit Champion Record" : "Add Tournament Champion"}
+            </h2>
+            <p className="text-xs text-slate-400 mb-5">
+              Honors recorded will instantly appear in the public Hall of Fame.
+            </p>
 
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                      Designation / Role
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Lead Cricket Umpire, Field Referee"
-                      value={newUmpireRole}
-                      onChange={(e) => setNewUmpireRole(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        Specialty Sport
-                      </label>
-                      <select
-                        value={newUmpireSport}
-                        onChange={(e) => setNewUmpireSport(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      >
-                        <option value="Cricket">Cricket</option>
-                        <option value="Football">Football</option>
-                        <option value="Badminton">Badminton</option>
-                        <option value="Basketball">Basketball</option>
-                        <option value="Table Tennis">Table Tennis</option>
-                        <option value="All Sports">All Sports</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
-                        Phone / WhatsApp
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 0300-1234567"
-                        value={newUmpirePhone}
-                        onChange={(e) => setNewUmpirePhone(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => setShowAddUmpireModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleAddUmpire}
-                    disabled={addingUmpire}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:opacity-50"
-                  >
-                    {addingUmpire ? "Generating..." : "Generate & Register Umpire"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 3. RULES MODAL */}
-          {isRuleModalOpen && editingRule && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">
-                  {editingRule.id ? "Edit Rule / Directive" : "Add New Tournament Rule"}
-                </h2>
-
-                <div className="space-y-4 mt-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Category
-                    </label>
-                    <select
-                      value={editingRule.category || "General Rules"}
-                      onChange={(e) => setEditingRule({ ...editingRule, category: e.target.value as TournamentRule["category"] })}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    >
-                      <option value="General Rules">General Rules</option>
-                      <option value="Sport Directives">Sport Directives</option>
-                      <option value="Code of Conduct">Code of Conduct</option>
-                      <option value="Eligibility">Eligibility</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Rule Title
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Reporting Time & Walkovers"
-                      value={editingRule.title || ""}
-                      onChange={(e) => setEditingRule({ ...editingRule, title: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Content / Details
-                    </label>
-                    <textarea
-                      rows={4}
-                      placeholder="Full text of the rule or ground directive..."
-                      value={editingRule.content || ""}
-                      onChange={(e) => setEditingRule({ ...editingRule, content: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => setIsRuleModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveRule}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
-                  >
-                    Save Rule
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 4. ANNOUNCEMENTS MODAL */}
-          {isAnnModalOpen && editingAnn && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">
-                  {editingAnn.id ? "Edit Announcement" : "Create Announcement"}
-                </h2>
-
-                <div className="space-y-4 mt-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Title
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Schedule Change for Day 2"
-                      value={editingAnn.title || ""}
-                      onChange={(e) => setEditingAnn({ ...editingAnn, title: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Category
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="General / Urgent / Match Update"
-                        value={editingAnn.category || ""}
-                        onChange={(e) => setEditingAnn({ ...editingAnn, category: e.target.value })}
-                        className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Priority
-                      </label>
-                      <select
-                        value={editingAnn.priority || "normal"}
-                        onChange={(e) => setEditingAnn({ ...editingAnn, priority: e.target.value as "normal" | "high" })}
-                        className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                      >
-                        <option value="normal">Normal</option>
-                        <option value="high">High (Urgent Banner)</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Summary / Message
-                    </label>
-                    <textarea
-                      rows={3}
-                      placeholder="One or two sentences explaining the announcement..."
-                      value={editingAnn.summary || ""}
-                      onChange={(e) => setEditingAnn({ ...editingAnn, summary: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => setIsAnnModalOpen(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveAnnouncement}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
-                  >
-                    Publish Announcement
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 5. COMMITTEE MEMBER MODAL */}
-          {isMemberModalOpen && editingMember && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">
-                  {editingMember.id ? "Edit Committee Member" : "Add Committee Member"}
-                </h2>
-
-                <div className="space-y-4 mt-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Talha Mehmood"
-                      value={editingMember.name || ""}
-                      onChange={(e) => setEditingMember({ ...editingMember, name: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Role / Title
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. President, Vice President, General Secretary"
-                      value={editingMember.role || ""}
-                      onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Contact Email
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="member@ntu.edu.pk"
-                      value={editingMember.email || ""}
-                      onChange={(e) => setEditingMember({ ...editingMember, email: e.target.value })}
-                      required
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Contact Phone
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="+92 300 0000000"
-                      value={editingMember.phone || ""}
-                      onChange={(e) => setEditingMember({ ...editingMember, phone: e.target.value })}
-                      required
-                      pattern="[+()0-9][0-9\s()+-]{2,39}"
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <ImageUploadField
-                    label="Committee Member Photo"
-                    value={editingMember.image}
-                    onFileChange={setCommitteePhoto}
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Season Year *
+                  </label>
+                  <input
+                    type="number"
+                    value={editingChampion.year || 2025}
+                    onChange={(e) => setEditingChampion({ ...editingChampion, year: Number(e.target.value) })}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                   />
                 </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => {
-                      setIsMemberModalOpen(false);
-                      setCommitteePhoto(null);
-                    }}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Gender *
+                  </label>
+                  <select
+                    value={editingChampion.gender || "male"}
+                    onChange={(e) => setEditingChampion({ ...editingChampion, gender: e.target.value as "male" | "female" })}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveMember}
-                    disabled={savingContentPhoto}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {savingContentPhoto ? "Uploading & Saving..." : "Save Member"}
-                  </button>
+                    <option value="male">Men</option>
+                    <option value="female">Women</option>
+                  </select>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* 6. CREATE SQUAD MODAL */}
-          {showAddSquadModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">Create New Squad</h2>
-                <p className="text-xs text-slate-400 mb-5">
-                  Creating squad for <strong className="text-amber-300 uppercase">{currentSelectedTeamId}</strong> in <strong className="text-white uppercase">{selectedSquadSport}</strong>.
-                </p>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Sport *
+                </label>
+                <select
+                  value={editingChampion.sportId || "cricket"}
+                  onChange={(e) => setEditingChampion({ ...editingChampion, sportId: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="cricket">Cricket</option>
+                  <option value="football">Football</option>
+                  <option value="basketball">Basketball</option>
+                  <option value="badminton">Badminton</option>
+                  <option value="tugofwar">Tug of War</option>
+                  <option value="tabletennis">Table Tennis</option>
+                </select>
+              </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Captain Name *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Muhammad Ahmad"
-                      value={newSquadCaptain}
-                      onChange={(e) => setNewSquadCaptain(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Vice-Captain Name
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Hamza Ali"
-                      value={newSquadViceCaptain}
-                      onChange={(e) => setNewSquadViceCaptain(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Team Manager
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Prof. / Student Manager"
-                      value={newSquadManager}
-                      onChange={(e) => setNewSquadManager(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Champion Class *
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. BSCS 5A"
+                    value={editingChampion.championClassId || ""}
+                    onChange={(e) => setEditingChampion({ ...editingChampion, championClassId: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
                 </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => setShowAddSquadModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleCreateSquad}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
-                  >
-                    Create Squad
-                  </button>
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Runner-Up Class
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. SE 5A"
+                    value={editingChampion.runnerUpClassId || ""}
+                    onChange={(e) => setEditingChampion({ ...editingChampion, runnerUpClassId: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* 7. ADD PLAYER MODAL */}
-          {showAddPlayerModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
-                <h2 className="text-lg font-black text-white mb-1">Add Player to Roster</h2>
-                <p className="text-xs text-slate-400 mb-5">
-                  Squad: <strong className="text-amber-300 uppercase">{showAddPlayerModal.teamId}</strong> ({showAddPlayerModal.sportId})
-                </p>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Player Name *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Abdullah Sadiq"
-                      value={newPlayerName}
-                      onChange={(e) => setNewPlayerName(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Student Roll Number *
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 23-NTU-CS-1045"
-                      value={newPlayerRollNo}
-                      onChange={(e) => setNewPlayerRollNo(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Position / Specialty
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Opening Batsman, Striker, Goalkeeper"
-                      value={newPlayerPosition}
-                      onChange={(e) => setNewPlayerPosition(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-end gap-3 mt-6">
-                  <button
-                    onClick={() => setShowAddPlayerModal(null)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleAddPlayer}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg"
-                  >
-                    Add Player to Roster
-                  </button>
-                </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Final Match Summary
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Won by 4 wickets / 2-1 on penalties"
+                  value={editingChampion.scoreSummary || ""}
+                  onChange={(e) => setEditingChampion({ ...editingChampion, scoreSummary: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
               </div>
+              <ImageUploadField
+                label="Champion / Final Photo"
+                value={editingChampion.photoUrl}
+                onFileChange={setChampionPhoto}
+              />
             </div>
-          )}
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setIsChampionModalOpen(false);
+                  setChampionPhoto(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveChampion}
+                disabled={savingContentPhoto}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
+              >
+                {savingContentPhoto ? "Uploading & Saving..." : "Save Champion Record"}
+              </button>
+            </div>
+          </div>
         </div>
-      );
-    }
+      )}
+
+      {/* MODAL: GALLERY MOMENT */}
+      {isGalleryModalOpen && editingGalleryItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">Add Gala Photo Moment</h2>
+            <p className="text-xs text-slate-400 mb-5">
+              Highlight unforgettable tournament memories on the student portal.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Moment Label / Title *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Cricket Championship Winning Moment"
+                  value={editingGalleryItem.label || ""}
+                  onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, label: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Associated Sport
+                </label>
+                <select
+                  value={editingGalleryItem.sport || "cricket"}
+                  onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, sport: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="cricket">Cricket</option>
+                  <option value="football">Football</option>
+                  <option value="basketball">Basketball</option>
+                  <option value="badminton">Badminton</option>
+                  <option value="tugofwar">Tug of War</option>
+                  <option value="tabletennis">Table Tennis</option>
+                </select>
+              </div>
+
+              <ImageUploadField
+                label="Moment Photo *"
+                value={editingGalleryItem.photoUrl}
+                onFileChange={setGalleryPhoto}
+              />
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Accent Card Color
+                </label>
+                <input
+                  type="color"
+                  value={editingGalleryItem.color || "#1A6FBF"}
+                  onChange={(e) => setEditingGalleryItem({ ...editingGalleryItem, color: e.target.value })}
+                  className="w-full h-10 px-2 py-1 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setIsGalleryModalOpen(false);
+                  setGalleryPhoto(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveGalleryItem}
+                disabled={savingContentPhoto}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {savingContentPhoto ? "Uploading & Saving..." : "Save Moment"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 1. MATCH ASSIGNMENT MODAL (Includes Unassign Option) */}
+      {editingMatch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-bold text-white mb-1">Assign Official / Umpire</h2>
+            <p className="text-xs text-slate-400 mb-5">
+              {editingMatch.sportName} · {editingMatch.homeTeamName} vs {editingMatch.awayTeamName} (Day {editingMatch.day}, {editingMatch.startTimeFormatted})
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Select Official / Umpire
+                </label>
+                <select
+                  value={assignUmpireId}
+                  onChange={(e) => setAssignUmpireId(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  {umpires.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name} ({u.role}) — {u.email}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Assigned Duty / Task
+                </label>
+                <input
+                  type="text"
+                  value={assignTask}
+                  onChange={(e) => setAssignTask(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Specific Match Rules & Ground Directives
+                </label>
+                <textarea
+                  rows={3}
+                  value={assignRules}
+                  onChange={(e) => setAssignRules(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-800">
+              {editingMatch.assignment?.umpireName ? (
+                <button
+                  type="button"
+                  onClick={() => handleUnassign(editingMatch.id)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-400 bg-red-950/60 border border-red-800/40 hover:bg-red-900/60"
+                >
+                  Unassign Umpire
+                </button>
+              ) : <div />}
+
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setEditingMatch(null)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveAssignment}
+                  disabled={savingAssignment}
+                  className="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all shadow-lg disabled:opacity-50"
+                >
+                  {savingAssignment ? "Saving..." : "Confirm Assignment"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. ADD UMPIRE MODAL */}
+      {showAddUmpireModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">Add New Match Umpire / Scorer</h2>
+            <p className="text-xs text-slate-400 mb-5">
+              The system will automatically generate an official email ID and a secure password for this umpire.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Umpire Full Name *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Asad Ullah Khan"
+                  value={newUmpireName}
+                  onChange={(e) => setNewUmpireName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Designation / Role
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Lead Cricket Umpire, Field Referee"
+                  value={newUmpireRole}
+                  onChange={(e) => setNewUmpireRole(e.target.value)}
+                  className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Specialty Sport
+                  </label>
+                  <select
+                    value={newUmpireSport}
+                    onChange={(e) => setNewUmpireSport(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="Cricket">Cricket</option>
+                    <option value="Football">Football</option>
+                    <option value="Badminton">Badminton</option>
+                    <option value="Basketball">Basketball</option>
+                    <option value="Table Tennis">Table Tennis</option>
+                    <option value="All Sports">All Sports</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    Phone / WhatsApp
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 0300-1234567"
+                    value={newUmpirePhone}
+                    onChange={(e) => setNewUmpirePhone(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowAddUmpireModal(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAddUmpire}
+                disabled={addingUmpire}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:opacity-50"
+              >
+                {addingUmpire ? "Generating..." : "Generate & Register Umpire"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. RULES MODAL */}
+      {isRuleModalOpen && editingRule && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">
+              {editingRule.id ? "Edit Rule / Directive" : "Add New Tournament Rule"}
+            </h2>
+
+            <div className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Category
+                </label>
+                <select
+                  value={editingRule.category || "General Rules"}
+                  onChange={(e) => setEditingRule({ ...editingRule, category: e.target.value as TournamentRule["category"] })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                >
+                  <option value="General Rules">General Rules</option>
+                  <option value="Sport Directives">Sport Directives</option>
+                  <option value="Code of Conduct">Code of Conduct</option>
+                  <option value="Eligibility">Eligibility</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Rule Title
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Reporting Time & Walkovers"
+                  value={editingRule.title || ""}
+                  onChange={(e) => setEditingRule({ ...editingRule, title: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Content / Details
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Full text of the rule or ground directive..."
+                  value={editingRule.content || ""}
+                  onChange={(e) => setEditingRule({ ...editingRule, content: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => setIsRuleModalOpen(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveRule}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
+              >
+                Save Rule
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. ANNOUNCEMENTS MODAL */}
+      {isAnnModalOpen && editingAnn && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">
+              {editingAnn.id ? "Edit Announcement" : "Create Announcement"}
+            </h2>
+
+            <div className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Title
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Schedule Change for Day 2"
+                  value={editingAnn.title || ""}
+                  onChange={(e) => setEditingAnn({ ...editingAnn, title: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Category
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="General / Urgent / Match Update"
+                    value={editingAnn.category || ""}
+                    onChange={(e) => setEditingAnn({ ...editingAnn, category: e.target.value })}
+                    className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                    Priority
+                  </label>
+                  <select
+                    value={editingAnn.priority || "normal"}
+                    onChange={(e) => setEditingAnn({ ...editingAnn, priority: e.target.value as "normal" | "high" })}
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="normal">Normal</option>
+                    <option value="high">High (Urgent Banner)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Summary / Message
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="One or two sentences explaining the announcement..."
+                  value={editingAnn.summary || ""}
+                  onChange={(e) => setEditingAnn({ ...editingAnn, summary: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => setIsAnnModalOpen(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveAnnouncement}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
+              >
+                Publish Announcement
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. COMMITTEE MEMBER MODAL */}
+      {isMemberModalOpen && editingMember && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">
+              {editingMember.id ? "Edit Committee Member" : "Add Committee Member"}
+            </h2>
+
+            <div className="space-y-4 mt-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Talha Mehmood"
+                  value={editingMember.name || ""}
+                  onChange={(e) => setEditingMember({ ...editingMember, name: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Role / Title
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. President, Vice President, General Secretary"
+                  value={editingMember.role || ""}
+                  onChange={(e) => setEditingMember({ ...editingMember, role: e.target.value })}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Contact Email
+                </label>
+                <input
+                  type="email"
+                  placeholder="member@ntu.edu.pk"
+                  value={editingMember.email || ""}
+                  onChange={(e) => setEditingMember({ ...editingMember, email: e.target.value })}
+                  required
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Contact Phone
+                </label>
+                <input
+                  type="tel"
+                  placeholder="+92 300 0000000"
+                  value={editingMember.phone || ""}
+                  onChange={(e) => setEditingMember({ ...editingMember, phone: e.target.value })}
+                  required
+                  pattern="[+()0-9][0-9\s()+-]{2,39}"
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <ImageUploadField
+                label="Committee Member Photo"
+                value={editingMember.image}
+                onFileChange={setCommitteePhoto}
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => {
+                  setIsMemberModalOpen(false);
+                  setCommitteePhoto(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveMember}
+                disabled={savingContentPhoto}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {savingContentPhoto ? "Uploading & Saving..." : "Save Member"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. CREATE SQUAD MODAL */}
+      {showAddSquadModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">Create New Squad</h2>
+            <p className="text-xs text-slate-400 mb-5">
+              Creating squad for <strong className="text-amber-300 uppercase">{currentSelectedTeamId}</strong> in <strong className="text-white uppercase">{selectedSquadSport}</strong>.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Captain Name *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Muhammad Ahmad"
+                  value={newSquadCaptain}
+                  onChange={(e) => setNewSquadCaptain(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Vice-Captain Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Hamza Ali"
+                  value={newSquadViceCaptain}
+                  onChange={(e) => setNewSquadViceCaptain(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Team Manager
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Prof. / Student Manager"
+                  value={newSquadManager}
+                  onChange={(e) => setNewSquadManager(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowAddSquadModal(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCreateSquad}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg"
+              >
+                Create Squad
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 7. ADD PLAYER MODAL */}
+      {showAddPlayerModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h2 className="text-lg font-black text-white mb-1">Add Player to Roster</h2>
+            <p className="text-xs text-slate-400 mb-5">
+              Squad: <strong className="text-amber-300 uppercase">{showAddPlayerModal.teamId}</strong> ({showAddPlayerModal.sportId})
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Player Name *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Abdullah Sadiq"
+                  value={newPlayerName}
+                  onChange={(e) => setNewPlayerName(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Student Roll Number *
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 23-NTU-CS-1045"
+                  value={newPlayerRollNo}
+                  onChange={(e) => setNewPlayerRollNo(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+                  Position / Specialty
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Opening Batsman, Striker, Goalkeeper"
+                  value={newPlayerPosition}
+                  onChange={(e) => setNewPlayerPosition(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowAddPlayerModal(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAddPlayer}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg"
+              >
+                Add Player to Roster
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

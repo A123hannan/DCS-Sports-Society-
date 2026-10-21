@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Match } from "@/lib/types";
 
 const { fileState, fsMock, loadPortalContent } = vi.hoisted(() => {
@@ -40,6 +40,12 @@ const tournamentConfig = {
 const fixture = { id: "fixture-1" } as Match;
 
 describe("tournament-bound schedule store", () => {
+  beforeEach(() => {
+    fileState.content = "";
+    loadPortalContent.mockReset();
+    loadPortalContent.mockReturnValue({ tournament: tournamentConfig });
+  });
+
   afterEach(() => {
     fileState.content = "";
     loadPortalContent.mockReset();

@@ -20,7 +20,7 @@ import {
 } from "@/lib/content-store";
 import { getClassPool } from "@/lib/class-pool-store";
 import { deleteClassRepsForClasses, getClassReps } from "@/lib/class-reps-store";
-import { invalidateStoredSchedule, resetMatchProgressForLaunch } from "@/lib/match-store";
+import { invalidateStoredSchedule, invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import { z } from "zod";
 import type { Tournament } from "@/lib/types";
@@ -316,7 +316,8 @@ export async function DELETE(req: NextRequest) {
 
     let config = currentConfig;
     if (removesCurrent) {
-      invalidateStoredSchedule();
+      // Permanently wipe all matches, live match states, assignments, and scores for the deleted current tournament
+      await invalidateStoredScheduleAsync(true);
       const replacement = remaining.find((tournament) => tournament.status !== "completed");
       if (replacement) {
         const activated = setTournamentStatus(replacement.id, "registration");

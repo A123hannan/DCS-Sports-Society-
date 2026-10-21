@@ -4,9 +4,10 @@ import { buildBracket, rng } from "./bracket";
 export function buildTournamentDraw(
   tournament: Tournament,
   sports: Sport[],
-  seed = 2026
+  seed?: number
 ): Match[] {
-  const random = rng(seed);
+  const actualSeed = seed !== undefined ? seed : Math.floor(Math.random() * 2147483647);
+  const random = rng(actualSeed);
   const matches: Match[] = [];
 
   for (const sport of sports) {

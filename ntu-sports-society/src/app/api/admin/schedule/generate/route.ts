@@ -4,7 +4,8 @@ import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import { getClassPool } from "@/lib/class-pool-store";
 import { loadPortalContent } from "@/lib/content-store";
 import { generateTournamentSchedule } from "@/lib/scheduler/tournament-scheduler";
-import { getScheduleFingerprint, saveStoredMatches } from "@/lib/schedule-store";
+import { getScheduleFingerprint, saveStoredMatchesAsync } from "@/lib/schedule-store";
+import { invalidateStoredScheduleAsync } from "@/lib/match-store";
 import type { DayTiming, Tournament } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -64,6 +65,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Clear previous schedule and live match operational data permanently so schedule is generated fresh from scratch
+    await invalidateStoredScheduleAsync(true);
+
     const result = generateTournamentSchedule(tournament);
 
     if (!result.success) {
@@ -73,7 +77,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    saveStoredMatches(result.matches, getScheduleFingerprint(config));
+    await saveStoredMatchesAsync(result.matches, getScheduleFingerprint(config));
 
     return NextResponse.json({
       success: true,

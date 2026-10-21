@@ -92,10 +92,10 @@ export async function saveStoredMatchesAsync(matches: Match[], generatedFor?: st
 }
 
 export function clearStoredMatches(): void {
-  inMemorySchedule = { matches: [] };
+  inMemorySchedule = { matches: [], generatedFor: "" };
   try {
     if (fs.existsSync(SCHEDULE_PATH)) {
-      fs.writeFileSync(SCHEDULE_PATH, "[]", "utf-8");
+      fs.writeFileSync(SCHEDULE_PATH, JSON.stringify({ matches: [], generatedFor: "" }, null, 2), "utf-8");
     }
   } catch {
     // ignore read-only fs
@@ -103,6 +103,11 @@ export function clearStoredMatches(): void {
   syncScheduleToSupabase([], "").catch((err) => {
     console.warn("Could not clear schedule in Supabase:", err);
   });
+}
+
+export async function clearStoredMatchesAsync(): Promise<void> {
+  clearStoredMatches();
+  await syncScheduleToSupabase([], "");
 }
 
 export function isScheduleGenerated(expectedFingerprint?: string): boolean {

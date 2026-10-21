@@ -2,7 +2,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Match } from "@/lib/types";
 
 const { fileState, fsMock, getStoredMatches, loadPortalContent } = vi.hoisted(() => {
-  const state = { content: "" };
+  let _content = "";
+  let _mtimeMs = 1;
+  const state = {
+    get content() {
+      return _content;
+    },
+    set content(val: string) {
+      _content = val;
+      _mtimeMs += 1;
+    },
+    get mtimeMs() {
+      return _mtimeMs;
+    },
+    set mtimeMs(val: number) {
+      _mtimeMs = val;
+    },
+  };
   return {
     fileState: state,
     fsMock: {
@@ -11,6 +27,7 @@ const { fileState, fsMock, getStoredMatches, loadPortalContent } = vi.hoisted(()
       writeFileSync: (_path: string, content: string) => {
         state.content = content;
       },
+      statSync: () => ({ mtimeMs: state.mtimeMs }),
     },
     getStoredMatches: vi.fn(() => [] as Match[]),
     loadPortalContent: vi.fn(() => ({ tournament: { status: "upcoming" } })),

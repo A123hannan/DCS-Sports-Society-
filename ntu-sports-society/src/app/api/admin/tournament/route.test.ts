@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   deleteClassRepsForClasses: vi.fn(),
   getClassReps: vi.fn(),
   invalidateStoredSchedule: vi.fn(),
+  invalidateStoredScheduleAsync: vi.fn(async () => {}),
   resetMatchProgressForLaunch: vi.fn(),
   getScheduleFingerprint: vi.fn(),
   isScheduleGenerated: vi.fn(),
@@ -29,6 +30,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/tournament-store", () => ({
   getAllTournaments: mocks.getAllTournaments,
+  getAllTournamentsAsync: vi.fn(async () => mocks.getAllTournaments()),
   getActiveTournament: mocks.getActiveTournament,
   getTournamentById: mocks.getTournamentById,
   createTournament: mocks.createTournament,
@@ -45,6 +47,7 @@ vi.mock("@/lib/tournament-store", () => ({
 }));
 vi.mock("@/lib/content-store", () => ({
   loadPortalContent: mocks.loadPortalContent,
+  loadPortalContentAsync: vi.fn(async () => mocks.loadPortalContent()),
   resetTournamentConfig: mocks.resetTournamentConfig,
   updateTournamentConfig: mocks.updateTournamentConfig,
 }));
@@ -55,6 +58,9 @@ vi.mock("@/lib/class-reps-store", () => ({
 }));
 vi.mock("@/lib/match-store", () => ({
   invalidateStoredSchedule: mocks.invalidateStoredSchedule,
+  invalidateStoredScheduleAsync: vi.fn(async (purgeAudit?: boolean) => {
+    mocks.invalidateStoredSchedule(purgeAudit);
+  }),
   resetMatchProgressForLaunch: mocks.resetMatchProgressForLaunch,
 }));
 vi.mock("@/lib/schedule-store", () => ({
