@@ -71,7 +71,7 @@ export interface MatchStoreData {
   scoreAudit: ScoreAuditEntry[];
 }
 
-import { fetchMatchesStoreFromSupabase, syncMatchesStoreToSupabase } from "./supabase-store";
+import { syncMatchesStoreToSupabase } from "./supabase-store";
 
 let inMemoryMatchStore: MatchStoreData | null = null;
 let lastStoreMtime = 0;

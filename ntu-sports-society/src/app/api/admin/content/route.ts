@@ -22,7 +22,6 @@ import {
   updateChampion,
   deleteChampion,
 } from "@/lib/content-store";
-import { syncPortalContentToSupabase } from "@/lib/supabase-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import { invalidateStoredSchedule, resetMatchProgressForLaunch } from "@/lib/match-store";
 import { getClassPool } from "@/lib/class-pool-store";

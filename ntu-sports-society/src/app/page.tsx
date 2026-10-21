@@ -3,7 +3,6 @@ import Link from "next/link";
 import { getClasses, getSports } from "@/lib/data";
 import { getAnnouncements, getChampions, getGallery } from "@/lib/portal-data";
 import { loadPortalContent } from "@/lib/content-store";
-import { getStoredMatches } from "@/lib/schedule-store";
 import { getAllEnrichedMatches } from "@/lib/match-store";
 import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
 import { SportBadge } from "@/components/ui/SportBadge";

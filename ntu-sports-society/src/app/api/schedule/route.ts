@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { loadPortalContent } from "@/lib/content-store";
-import { getStoredMatches } from "@/lib/schedule-store";
 import { getAllEnrichedMatches } from "@/lib/match-store";
 import type { Match } from "@/lib/types";
 

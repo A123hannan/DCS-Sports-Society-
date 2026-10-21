@@ -1009,7 +1009,6 @@ export default function ScorerLiveConsole() {
         }
       } else if (cur.innings === 2 && cur.firstInningsScore) {
         const chasingRuns = isHome ? cur.homeScore : cur.awayScore;
-        const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
         const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
         const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
         const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
@@ -1109,7 +1108,6 @@ export default function ScorerLiveConsole() {
       const target = cur.firstInningsScore.runs + 1;
       const chasingRuns = isHome ? nextHome : nextAway;
       const chasingTeamName = isHome ? activeMatch.homeTeamName : activeMatch.awayTeamName;
-      const defendingTeamName = isHome ? activeMatch.awayTeamName : activeMatch.homeTeamName;
       const chasingTeamId = isHome ? (activeMatch.homeTeamId || activeMatch.homeTeamName) : (activeMatch.awayTeamId || activeMatch.awayTeamName);
       const defendingTeamId = isHome ? (activeMatch.awayTeamId || activeMatch.awayTeamName) : (activeMatch.homeTeamId || activeMatch.homeTeamName);
 
@@ -1312,7 +1310,7 @@ export default function ScorerLiveConsole() {
     const nextHome = team === "home" ? Math.max(0, cur.homeScore + delta) : cur.homeScore;
     const nextAway = team === "away" ? Math.max(0, cur.awayScore + delta) : cur.awayScore;
     const teamName = team === "home" ? activeMatch.homeTeamName : activeMatch.awayTeamName;
-    const desc = `Score correction: ${teamName} ${delta > 0 ? `+${delta}` : delta} (${nextHome} - ${nextAway})`;
+    const desc = `${label || "Score correction"}: ${teamName} ${delta > 0 ? `+${delta}` : delta} (${nextHome} - ${nextAway})`;
     const nextEvents = [desc, ...cur.events];
 
     cur.homeScore = nextHome;

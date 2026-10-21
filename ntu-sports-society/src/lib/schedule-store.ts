@@ -97,7 +97,7 @@ export function clearStoredMatches(): void {
     if (fs.existsSync(SCHEDULE_PATH)) {
       fs.writeFileSync(SCHEDULE_PATH, "[]", "utf-8");
     }
-  } catch (err: unknown) {
+  } catch {
     // ignore read-only fs
   }
   syncScheduleToSupabase([], "").catch((err) => {

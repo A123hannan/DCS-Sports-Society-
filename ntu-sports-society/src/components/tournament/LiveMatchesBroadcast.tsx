@@ -57,7 +57,6 @@ export interface LiveMatchItem {
 export function LiveMatchesBroadcast() {
   const [liveMatches, setLiveMatches] = useState<LiveMatchItem[]>([]);
   const [isTournamentLive, setIsTournamentLive] = useState(true);
-  const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const fetchLiveMatches = async () => {
@@ -74,8 +73,6 @@ export function LiveMatchesBroadcast() {
       setLastUpdated(new Date());
     } catch (e) {
       console.warn("Could not poll live matches:", e);
-    } finally {
-      setLoading(false);
     }
   };
 
