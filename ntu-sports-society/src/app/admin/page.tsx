@@ -2200,7 +2200,7 @@ export default function AdminDashboard() {
                         <option value="SE">SE (Software Engineering)</option>
                         <option value="AI">AI (Artificial Intelligence)</option>
                         <option value="CET">CET (Computational Engineering)</option>
-                        <option value="DA">CET (Data Analysis)</option>
+                        <option value="DA">DA (Data Analytics)</option>
                       </select>
                     </div>
 
