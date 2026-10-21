@@ -2197,10 +2197,10 @@ export default function AdminDashboard() {
                         className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                       >
                         <option value="BSCS">BSCS (Computer Science)</option>
-                        <option value="SE">SE (Software Engineering)</option>
-                        <option value="AI">AI (Artificial Intelligence)</option>
-                        <option value="CET">CET (Computational Engineering)</option>
-                        <option value="DA">DA (Data Analytics)</option>
+                        <option value="SE">BSSE (Software Engineering)</option>
+                        <option value="AI">BSAI (Artificial Intelligence)</option>
+                        <option value="CET">BSCET (Computational Engineering)</option>
+                        <option value="DA">BSDA (Data Analytics)</option>
                       </select>
                     </div>
 
