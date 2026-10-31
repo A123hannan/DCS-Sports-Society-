@@ -33,6 +33,14 @@ export function validateSchedule(
         message: `${m.id} outside the day window (${start}-${end}) on day ${m.day}: ${m.start}-${m.end}`,
       });
     }
+    const minSportStart = config.sportMinStartTime?.[m.sportId];
+    if (minSportStart !== undefined && m.start < minSportStart) {
+      violations.push({
+        rule: "H4",
+        ids: [m.id],
+        message: `${m.id} (${m.sportId}) starts at ${m.start} min before required start time ${minSportStart} min (1:00 PM)`,
+      });
+    }
     for (const blackout of config.blackouts) {
       const blackoutStart = typeof blackout.start === "number" ? blackout.start : Number(blackout.start);
       const blackoutEnd = typeof blackout.end === "number" ? blackout.end : Number(blackout.end);

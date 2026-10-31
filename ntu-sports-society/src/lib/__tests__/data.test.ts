@@ -13,19 +13,19 @@ import { getAnnouncements, getChampions, getCommittee } from "../portal-data";
 import { SchoolClassSchema } from "../schemas";
 
 describe("Phase 1 Data Layer", () => {
-  it("loads 31 classes exactly matching tournament spec", () => {
+  it("loads 32 classes exactly matching tournament spec", () => {
     const classes = getClasses();
-    expect(classes).toHaveLength(31);
-    expect(classes.every((c) => ["BSCS", "SE", "AI", "CET"].includes(c.program))).toBe(true);
+    expect(classes).toHaveLength(32);
+    expect(classes.every((c) => ["BSCS", "SE", "AI", "CET", "BSDA"].includes(c.program))).toBe(true);
   });
 
-  it("loads 62 teams (31 classes x 2 genders)", () => {
+  it("loads 64 teams (32 classes x 2 genders)", () => {
     const teams = getTeams();
-    expect(teams).toHaveLength(62);
+    expect(teams).toHaveLength(64);
     const maleTeams = teams.filter((t) => t.gender === "male");
     const femaleTeams = teams.filter((t) => t.gender === "female");
-    expect(maleTeams).toHaveLength(31);
-    expect(femaleTeams).toHaveLength(31);
+    expect(maleTeams).toHaveLength(32);
+    expect(femaleTeams).toHaveLength(32);
   });
 
   it("loads 6 sports with their durations and venues", () => {
@@ -80,15 +80,15 @@ describe("Phase 1 Data Layer", () => {
   it("validates all data successfully", () => {
     const res = validateAllData();
     expect(res.valid).toBe(true);
-    expect(res.summary.classes).toBe(31);
-    expect(res.summary.teams).toBe(62);
+    expect(res.summary.classes).toBe(32);
+    expect(res.summary.teams).toBe(64);
     expect(res.summary.sports).toBe(6);
   });
 
   it("fails with readable error message when data is invalid", () => {
     const invalidClass = {
       id: "invalid-1",
-      program: "INVALID_PROGRAM", // not BSCS/SE/AI/CET
+      program: "", // empty program string is invalid
       semester: 1,
       section: "A",
       name: "Invalid",

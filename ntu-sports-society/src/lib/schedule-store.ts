@@ -143,3 +143,19 @@ export async function getStoredMatchesAsync(): Promise<Match[]> {
   }
   return getStoredMatches();
 }
+
+export function updateStoredMatch(matchId: string, updates: Partial<Match>): Match | null {
+  const matches = getStoredMatchesRaw();
+  const index = matches.findIndex((m) => m.id === matchId);
+  if (index === -1) return null;
+  const current = matches[index];
+  const updated: Match = {
+    ...current,
+    ...updates,
+    id: current.id,
+  };
+  matches[index] = updated;
+  saveStoredMatches(matches, inMemorySchedule?.generatedFor);
+  return updated;
+}
+

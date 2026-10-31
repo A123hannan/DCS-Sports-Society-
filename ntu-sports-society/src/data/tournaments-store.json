@@ -71,7 +71,7 @@
         "sportId": "football",
         "name": "Football",
         "maleEnabled": true,
-        "femaleEnabled": true,
+        "femaleEnabled": false,
         "matchDurationMinutes": 30,
         "bufferMinutes": 5,
         "halvesMinutes": 15,
@@ -94,7 +94,7 @@
         "sportId": "basketball",
         "name": "Basketball",
         "maleEnabled": true,
-        "femaleEnabled": true,
+        "femaleEnabled": false,
         "matchDurationMinutes": 25,
         "bufferMinutes": 5,
         "venues": {
@@ -226,11 +226,13 @@
       "bscs-7b",
       "se-7a",
       "se-7b",
-      "ai-7"
+      "ai-7",
+      "bsda-1a",
+      "bsda-1b"
     ],
     "announcementText": "Tournament details and fixtures will be announced by the society.",
-    "createdAt": "2026-10-20T15:42:19.621Z",
-    "updatedAt": "2026-10-20T16:47:02.425Z",
+    "createdAt": "2026-10-31T11:14:24.367Z",
+    "updatedAt": "2026-10-31T11:15:07.153Z",
     "endDate": "2026-10-25"
   }
 ]

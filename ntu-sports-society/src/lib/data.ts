@@ -20,6 +20,7 @@ import {
   MatchSchema,
   SquadSchema,
 } from "./schemas";
+import classPoolJson from "@/data/class-pool-store.json";
 
 import type {
   SchoolClass,
@@ -47,11 +48,49 @@ function validateData<T extends z.ZodTypeAny>(
 }
 
 export function getClasses(): SchoolClass[] {
-  return validateData(z.array(SchoolClassSchema), classesJson, "classes.json");
+  const list = validateData(z.array(SchoolClassSchema), classesJson, "classes.json");
+  const existingIds = new Set(list.map((c) => c.id));
+  try {
+    const pool = classPoolJson as Array<{ id: string; program: string; semester: number; section: string; name: string }>;
+    for (const c of pool) {
+      if (!existingIds.has(c.id)) {
+        list.push({
+          id: c.id,
+          program: c.program,
+          semester: c.semester,
+          section: c.section,
+          name: c.name,
+        });
+        existingIds.add(c.id);
+      }
+    }
+  } catch {
+    // fallback
+  }
+  return list;
 }
 
 export function getTeams(): Team[] {
-  return validateData(z.array(TeamSchema), teamsJson, "teams.json");
+  const teams = validateData(z.array(TeamSchema), teamsJson, "teams.json");
+  const existingIds = new Set(teams.map((t) => t.id));
+  try {
+    const pool = classPoolJson as Array<{ id: string; name: string }>;
+    for (const c of pool) {
+      const maleId = `${c.id}-m`;
+      const femaleId = `${c.id}-f`;
+      if (!existingIds.has(maleId)) {
+        teams.push({ id: maleId, classId: c.id, gender: "male", name: c.name });
+        existingIds.add(maleId);
+      }
+      if (!existingIds.has(femaleId)) {
+        teams.push({ id: femaleId, classId: c.id, gender: "female", name: c.name });
+        existingIds.add(femaleId);
+      }
+    }
+  } catch {
+    // fallback
+  }
+  return teams;
 }
 
 export function getSports(): Sport[] {

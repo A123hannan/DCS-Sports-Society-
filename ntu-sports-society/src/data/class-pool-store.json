@@ -246,5 +246,21 @@
     "section": "",
     "name": "AI 7",
     "addedAt": "2026-10-15T09:25:06.511Z"
+  },
+  {
+    "id": "bsda-1a",
+    "program": "BSDA",
+    "semester": 1,
+    "section": "A",
+    "name": "BSDA 1A",
+    "addedAt": "2026-10-31T11:09:56.314Z"
+  },
+  {
+    "id": "bsda-1b",
+    "program": "BSDA",
+    "semester": 1,
+    "section": "B",
+    "name": "BSDA 1B",
+    "addedAt": "2026-10-31T11:13:07.749Z"
   }
 ]

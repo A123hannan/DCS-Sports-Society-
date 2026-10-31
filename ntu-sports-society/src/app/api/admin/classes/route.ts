@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  getClassPool,
-  addClassPoolEntry,
-  updateClassPoolEntry,
-  deleteClassPoolEntry,
+  getClassPoolAsync,
+  addClassPoolEntryAsync,
+  updateClassPoolEntryAsync,
+  deleteClassPoolEntryAsync,
 } from "@/lib/class-pool-store";
-import { invalidateStoredSchedule } from "@/lib/match-store";
+import { invalidateStoredScheduleAsync } from "@/lib/match-store";
 
 export async function GET() {
   try {
-    const classes = getClassPool();
+    const classes = await getClassPoolAsync();
     return NextResponse.json({ classes });
   } catch (err: unknown) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to load class pool" }, { status: 500 });
@@ -29,14 +29,14 @@ export async function POST(req: NextRequest) {
     const id = body.id || `${program.toLowerCase()}-${semester}${section.toLowerCase()}`;
     const name = body.name || `${program} ${semester}${section}`;
 
-    const entry = addClassPoolEntry({
+    const entry = await addClassPoolEntryAsync({
       id,
       program,
       semester,
       section,
       name,
     });
-    invalidateStoredSchedule();
+    await invalidateStoredScheduleAsync(true);
     return NextResponse.json({ class: entry });
   } catch (err: unknown) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to add class to pool" }, { status: 500 });
@@ -50,11 +50,11 @@ export async function PUT(req: NextRequest) {
     if (!id) {
       return NextResponse.json({ error: "Class ID required" }, { status: 400 });
     }
-    const updated = updateClassPoolEntry(id, rest);
+    const updated = await updateClassPoolEntryAsync(id, rest);
     if (!updated) {
       return NextResponse.json({ error: "Class not found in pool" }, { status: 404 });
     }
-    invalidateStoredSchedule();
+    await invalidateStoredScheduleAsync(true);
     return NextResponse.json({ class: updated });
   } catch (err: unknown) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to update class in pool" }, { status: 500 });
@@ -67,11 +67,11 @@ export async function DELETE(req: NextRequest) {
     if (!id) {
       return NextResponse.json({ error: "Class ID required" }, { status: 400 });
     }
-    const success = deleteClassPoolEntry(id);
+    const success = await deleteClassPoolEntryAsync(id);
     if (!success) {
       return NextResponse.json({ error: "Class not found in pool" }, { status: 404 });
     }
-    invalidateStoredSchedule();
+    await invalidateStoredScheduleAsync(true);
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to delete class from pool" }, { status: 500 });

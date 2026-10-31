@@ -370,5 +370,17 @@
     "classId": "ai-7",
     "gender": "female",
     "name": "AI 7"
+  },
+  {
+    "id": "bsda-1a-m",
+    "classId": "bsda-1a",
+    "gender": "male",
+    "name": "BSDA 1A"
+  },
+  {
+    "id": "bsda-1a-f",
+    "classId": "bsda-1a",
+    "gender": "female",
+    "name": "BSDA 1A"
   }
 ]

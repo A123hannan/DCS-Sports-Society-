@@ -8,6 +8,7 @@ import {
   removePlayerFromSquad,
 } from "@/lib/squad-store";
 import { getClasses, getSports } from "@/lib/data";
+import { getClassPoolAsync } from "@/lib/class-pool-store";
 
 export async function GET(req: NextRequest) {
   try {
@@ -21,7 +22,16 @@ export async function GET(req: NextRequest) {
     }
 
     const squads = getAllSquads();
-    const classes = getClasses();
+    const staticClasses = getClasses();
+    const poolClasses = await getClassPoolAsync();
+    const classMap = new Map<string, { id: string; name: string }>();
+    for (const c of staticClasses) {
+      classMap.set(c.id, { id: c.id, name: c.name });
+    }
+    for (const c of poolClasses) {
+      classMap.set(c.id, { id: c.id, name: c.name });
+    }
+    const classes = Array.from(classMap.values());
     const sports = getSports();
 
     return NextResponse.json({ ok: true, squads, classes, sports });

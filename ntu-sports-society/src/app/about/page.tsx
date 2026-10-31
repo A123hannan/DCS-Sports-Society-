@@ -24,8 +24,8 @@ export default function AboutPage() {
       desc: "Every sport features parallel tournaments for men and women, ensuring equal competitive representation.",
     },
     {
-      title: "All 31 classes",
-      desc: "BSCS, SE, AI and CET classes from 1st, 3rd, 5th, and 7th semesters compete for departmental glory.",
+      title: "All Pool Classes",
+      desc: "BSCS, SE, AI, CET, and BSDA classes across semesters compete for departmental glory.",
     },
     {
       title: "Fair, clash-free play",

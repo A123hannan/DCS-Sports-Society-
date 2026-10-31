@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { loadPortalContent } from "@/lib/content-store";
 import { getAllEnrichedMatches } from "@/lib/match-store";
+import { getClassPool } from "@/lib/class-pool-store";
 import type { Match } from "@/lib/types";
 
 export async function GET() {
@@ -30,6 +31,8 @@ export async function GET() {
         provisional: m.provisional,
       }));
     }
+    // Include the live class pool so the schedule page filter dropdown is always in sync
+    const classPool = getClassPool().map((c) => ({ id: c.id, name: c.name }));
     return NextResponse.json(
       {
         tournament: {
@@ -38,6 +41,7 @@ export async function GET() {
           status: tournament.status,
           days: tournament.status === "live" ? tournament.days : 0,
         },
+        classes: classPool,
         matches,
       },
       { headers: { "Cache-Control": "no-store, max-age=0" } }

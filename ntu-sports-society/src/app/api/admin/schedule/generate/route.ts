@@ -23,9 +23,8 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       );
     }
-    const classIds = storedTournament?.classes.length
-      ? storedTournament.classes
-      : getClassPool().map((entry) => entry.id);
+    // Always use the live class pool so newly added classes are included
+    const classIds = getClassPool().map((entry) => entry.id);
     const timeToMinutes = (time: string) => {
       const [hours, minutes] = time.split(":").map(Number);
       return hours * 60 + minutes;

@@ -1,5 +1,5 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import type { Match, Tournament } from "./types";
+import type { Match, Tournament, ClassPoolEntry } from "./types";
 import type { PortalContentData } from "./content-store";
 import type { MatchStoreData } from "./match-store";
 
@@ -181,6 +181,45 @@ export async function syncMatchesStoreToSupabase(data: MatchStoreData): Promise<
     return true;
   } catch (err) {
     console.warn("Failed to sync matches_store to Supabase:", err);
+    return false;
+  }
+}
+
+// ── 5. Class Pool Store ────────────────────────────────────────
+export async function fetchClassPoolFromSupabase(): Promise<ClassPoolEntry[] | null> {
+  const client = getSupabaseStoreClient();
+  if (!client) return null;
+  try {
+    const { data, error } = await client
+      .from("portal_content")
+      .select("data")
+      .eq("id", "class_pool")
+      .maybeSingle();
+
+    if (error || !data || !Array.isArray(data.data)) return null;
+    return data.data as ClassPoolEntry[];
+  } catch (err) {
+    console.warn("Could not fetch class_pool from Supabase:", err);
+    return null;
+  }
+}
+
+export async function syncClassPoolToSupabase(pool: ClassPoolEntry[]): Promise<boolean> {
+  const client = getSupabaseStoreClient();
+  if (!client) return false;
+  try {
+    const { error } = await client.from("portal_content").upsert({
+      id: "class_pool",
+      data: pool,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) {
+      console.warn("Error syncing class_pool to Supabase:", error.message);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("Failed to sync class_pool to Supabase:", err);
     return false;
   }
 }

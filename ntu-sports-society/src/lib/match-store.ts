@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { getTeams, getSports, getVenues } from "@/lib/data";
 import { loadPortalContent } from "@/lib/content-store";
-import { clearStoredMatches, clearStoredMatchesAsync, getStoredMatches } from "@/lib/schedule-store";
+import { clearStoredMatches, clearStoredMatchesAsync, getStoredMatches, updateStoredMatch } from "@/lib/schedule-store";
 import type { Match } from "@/lib/types";
 
 export interface MatchAssignment {
@@ -227,40 +227,30 @@ export function getAllEnrichedMatches(
     const assignment = store.assignments[m.id];
     const live = tournamentIsLive ? store.liveStates[m.id] : undefined;
 
-    // Dynamic resolution from feeders if home or away is not yet set
+    // Dynamic resolution from feeders
     let homeTeamId = m.home;
     let awayTeamId = m.away;
 
-    if (!homeTeamId && m.feeders && m.feeders[0]) {
+    if (m.feeders && m.feeders[0]) {
       const f0 = m.feeders[0];
-      if ("match" in f0 && matchWinners.has(f0.match)) {
+      if ("match" in f0) {
         homeTeamId = matchWinners.get(f0.match) || null;
       } else if ("team" in f0) {
-        const otherFeeder = m.feeders[1];
-        const otherReady = otherFeeder && "match" in otherFeeder ? matchWinners.has(otherFeeder.match) : false;
-        if (otherReady) {
-          homeTeamId = f0.team;
-        }
+        homeTeamId = f0.team;
       }
     }
 
-    if (!awayTeamId && m.feeders && m.feeders[1]) {
+    if (m.feeders && m.feeders[1]) {
       const f1 = m.feeders[1];
-      if ("match" in f1 && matchWinners.has(f1.match)) {
+      if ("match" in f1) {
         awayTeamId = matchWinners.get(f1.match) || null;
       } else if ("team" in f1) {
-        const otherFeeder = m.feeders[0];
-        const otherReady = otherFeeder && "match" in otherFeeder ? matchWinners.has(otherFeeder.match) : false;
-        if (otherReady) {
-          awayTeamId = f1.team;
-        }
+        awayTeamId = f1.team;
       }
     }
 
-    const currentStatus = tournamentIsLive
-      ? live?.status || m.status || "scheduled"
-      : "scheduled";
-    const winnerId = tournamentIsLive ? live?.winner || m.winner || null : null;
+    const currentStatus = live?.status || m.status || "scheduled";
+    const winnerId = live?.winner || m.winner || null;
     const loserId = live?.loser || (winnerId && homeTeamId && awayTeamId ? (winnerId === homeTeamId ? awayTeamId : homeTeamId) : null);
 
     const startMinutes = m.start;
@@ -501,3 +491,63 @@ export function finishMatch(
     recentEvents: [`Match finished! Winner: ${winnerId}`],
   });
 }
+
+export function editMatchFixture(
+  matchId: string,
+  updates: {
+    day?: number;
+    start?: number;
+    end?: number;
+    venueId?: string;
+    home?: string | null;
+    away?: string | null;
+    status?: "scheduled" | "live" | "finished" | "postponed";
+    winner?: string | null;
+    score?: { home: number; away: number; note?: string };
+  }
+) {
+  const matchUpdates: Partial<Match> = {};
+  if (updates.day !== undefined) matchUpdates.day = updates.day;
+  if (updates.start !== undefined) matchUpdates.start = updates.start;
+  if (updates.end !== undefined) matchUpdates.end = updates.end;
+  if (updates.venueId !== undefined) matchUpdates.venueId = updates.venueId;
+  if (updates.home !== undefined) matchUpdates.home = updates.home;
+  if (updates.away !== undefined) matchUpdates.away = updates.away;
+  if (updates.status !== undefined) {
+    matchUpdates.status = updates.status;
+  } else if (updates.winner) {
+    matchUpdates.status = "finished";
+  }
+  if (updates.winner !== undefined) matchUpdates.winner = updates.winner;
+  if (updates.score !== undefined) matchUpdates.score = updates.score;
+
+  updateStoredMatch(matchId, matchUpdates);
+
+  if (
+    updates.status !== undefined ||
+    updates.winner !== undefined ||
+    updates.score !== undefined
+  ) {
+    const liveUpdate: Partial<LiveMatchState> = {};
+    if (updates.status) {
+      liveUpdate.status = updates.status === "postponed" ? "scheduled" : updates.status;
+    } else if (updates.winner) {
+      liveUpdate.status = "finished";
+    }
+    if (updates.winner !== undefined) {
+      liveUpdate.winner = updates.winner;
+      if (updates.winner && updates.home && updates.away) {
+        liveUpdate.loser = updates.winner === updates.home ? updates.away : updates.home;
+      }
+    }
+    if (updates.score) {
+      liveUpdate.homeScore = updates.score.home;
+      liveUpdate.awayScore = updates.score.away;
+      liveUpdate.scoreNote = updates.score.note || "";
+    }
+    updateMatchLiveScore(matchId, liveUpdate);
+  }
+
+  return getAllEnrichedMatches(true).find((m) => m.id === matchId) || null;
+}
+

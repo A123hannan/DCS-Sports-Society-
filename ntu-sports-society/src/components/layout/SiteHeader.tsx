@@ -38,7 +38,7 @@ export function SiteHeader() {
         const data = JSON.parse(atob(val));
         setSession(data);
       }
-    } catch {}
+    } catch { }
 
     // Fetch verified session from API
     fetch("/api/auth/me")
@@ -50,7 +50,7 @@ export function SiteHeader() {
           setSession(null);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     fetch("/api/schedule", { cache: "no-store" })
       .then(async (response) => {
@@ -78,7 +78,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white shadow-sm">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-8">
         {/* Brand with Logo */}
         <Link href="/" className="flex items-center gap-3">
           <Image
@@ -101,7 +101,7 @@ export function SiteHeader() {
         {/* Navigation */}
         <nav
           aria-label="Main Navigation"
-          className="order-3 flex w-full items-center gap-6 overflow-x-auto text-[15px] font-medium whitespace-nowrap pb-1 sm:order-2 sm:w-auto sm:pb-0"
+          className="order-3 flex w-full items-center gap-4 sm:gap-6 overflow-x-auto text-[13px] sm:text-[15px] font-medium whitespace-nowrap pb-1.5 pt-0.5 sm:order-2 sm:w-auto sm:pb-0 sm:pt-0 no-scrollbar"
         >
           {navLinks
             .filter(
@@ -118,11 +118,10 @@ export function SiteHeader() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`py-1 transition-colors ${
-                    isActive
-                      ? "font-bold text-primary"
-                      : "text-ink hover:text-primary"
-                  }`}
+                  className={`py-1 transition-colors shrink-0 ${isActive
+                    ? "font-bold text-primary"
+                    : "text-ink hover:text-primary"
+                    }`}
                 >
                   {link.label}
                 </Link>

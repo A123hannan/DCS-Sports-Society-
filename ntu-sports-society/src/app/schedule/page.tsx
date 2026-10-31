@@ -19,6 +19,7 @@ interface PublicTournamentSchedule {
     status: "upcoming" | "live" | "completed";
     days: number;
   };
+  classes?: Array<{ id: string; name: string }>;
   matches: Match[];
   error?: string;
 }
@@ -28,8 +29,16 @@ function ScheduleContent() {
   const router = useRouter();
 
   const sports = getSports();
-  const classes = getClasses();
-  const classMap = new Map(classes.map((c) => [c.id, c.name]));
+  const initialClasses = getClasses();
+  const [classesList, setClassesList] = useState<Array<{ id: string; name: string }>>([]);
+
+  const displayClasses = useMemo(() => {
+    return classesList.length > 0 ? classesList : initialClasses;
+  }, [classesList, initialClasses]);
+
+  const classMap = useMemo(() => {
+    return new Map(displayClasses.map((c) => [c.id, c.name]));
+  }, [displayClasses]);
 
   // Filters from query params with defaults
   const currentDay = Number(searchParams.get("day") ?? "1");
@@ -61,6 +70,9 @@ function ScheduleContent() {
         if (!cancelled) {
           setTournament(data.tournament);
           setAllMatches(data.matches);
+          if (Array.isArray(data.classes) && data.classes.length > 0) {
+            setClassesList(data.classes);
+          }
           setLoading(false);
         }
       } catch (err) {
@@ -88,15 +100,34 @@ function ScheduleContent() {
     router.replace(`/schedule?${params.toString()}`, { scroll: false });
   }, [day, router, searchParams, tournament]);
 
+  // Sports available for currently selected gender
+  const availableSports = useMemo(() => {
+    const sportIdsWithMatches = new Set(
+      allMatches.filter((m) => m.gender === gender).map((m) => m.sportId)
+    );
+    if (sportIdsWithMatches.size === 0) return sports;
+    return sports.filter((s) => sportIdsWithMatches.has(s.id));
+  }, [allMatches, gender, sports]);
+
   const updateFilters = (newDay: number, newG: Gender, newSport: string, newClass: string) => {
+    // If sport is not valid in the new gender category, reset to "all"
+    let effectiveSport = newSport;
+    if (newSport !== "all" && allMatches.length > 0) {
+      const sportHasGenderMatches = allMatches.some(
+        (m) => m.gender === newG && m.sportId === newSport
+      );
+      if (!sportHasGenderMatches) {
+        effectiveSport = "all";
+      }
+    }
     setDay(newDay);
     setGender(newG);
-    setSport(newSport);
+    setSport(effectiveSport);
     setSelectedClass(newClass);
     const params = new URLSearchParams();
     params.set("day", String(newDay));
     params.set("g", newG);
-    if (newSport !== "all") params.set("sport", newSport);
+    if (effectiveSport !== "all") params.set("sport", effectiveSport);
     if (newClass !== "all") params.set("class", newClass);
     router.replace(`/schedule?${params.toString()}`, { scroll: false });
   };
@@ -226,8 +257,8 @@ function ScheduleContent() {
               onChange={(e) => updateFilters(day, gender, sport, e.target.value)}
               className="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
             >
-              <option value="all">All 31 classes</option>
-              {classes.map((c) => (
+              <option value="all">All {displayClasses.length} classes</option>
+              {displayClasses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -248,7 +279,7 @@ function ScheduleContent() {
             >
               All sports
             </Chip>
-            {sports.map((s) => (
+            {availableSports.map((s) => (
               <Chip
                 key={s.id}
                 active={sport === s.id}

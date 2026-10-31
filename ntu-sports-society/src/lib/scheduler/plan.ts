@@ -18,6 +18,7 @@ export class Schedule {
   byId = new Map<string, Match>();
   byVenue = new Map<string, Match[]>();
   byTeam = new Map<string, Match[]>();
+  byClass = new Map<string, Match[]>();
   dependents = new Map<string, { m: Match; side: 0 | 1 }>();
   sports: Map<string, Sport>;
   config: Settings;
@@ -56,7 +57,10 @@ export class Schedule {
       this.indexVenue(m);
     }
     for (const t of [m.home, m.away]) {
-      if (t) this.indexTeam(t, m);
+      if (t) {
+        this.indexTeam(t, m);
+        this.indexClass(t.replace(/-[mf]$/, ""), m);
+      }
     }
   }
 
@@ -83,6 +87,12 @@ export class Schedule {
     this.byTeam.set(team, list);
   }
 
+  private indexClass(classId: string, m: Match) {
+    const list = this.byClass.get(classId) ?? [];
+    if (!list.includes(m)) list.push(m);
+    this.byClass.set(classId, list);
+  }
+
   setSlot(m: Match, day: number, start: number, venueId: string) {
     if (m.venueId) {
       this.byVenue.set(
@@ -95,12 +105,19 @@ export class Schedule {
     m.end = start + (this.sports.get(m.sportId)?.minutes ?? 30);
     m.venueId = venueId;
     this.indexVenue(m);
+    for (const t of [m.home, m.away]) {
+      if (t) {
+        this.indexTeam(t, m);
+        this.indexClass(t.replace(/-[mf]$/, ""), m);
+      }
+    }
   }
 
   setTeam(m: Match, side: 0 | 1, team: string) {
     if (side === 0) m.home = team;
     else m.away = team;
     this.indexTeam(team, m);
+    this.indexClass(team.replace(/-[mf]$/, ""), m);
   }
 
   gate(m: Match): number {
@@ -115,8 +132,17 @@ export class Schedule {
     return isTeamOk(team, m, day, start, end, matches, this.config);
   }
 
+  classOk(classId: string, m: Match, day: number, start: number, end: number): boolean {
+    const matches = this.byClass.get(classId) ?? [];
+    return isTeamOk(classId, m, day, start, end, matches, this.config);
+  }
+
   teamsOk(m: Match, day = m.day, start = m.start, end = m.end): boolean {
-    return [m.home, m.away].every((t) => !t || this.teamOk(t, m, day, start, end));
+    for (const t of [m.home, m.away]) {
+      if (!t) continue;
+      if (!this.teamOk(t, m, day, start, end)) return false;
+    }
+    return true;
   }
 
   venueFree(venueId: string, m: Match, day: number, start: number, end: number): boolean {
@@ -145,22 +171,27 @@ export class Schedule {
     const sport = this.sports.get(m.sportId);
     if (!sport) return null;
     const pool = sport.venues[m.gender] || [];
+    const isFinal = m.round === m.rounds - 1;
+    const maxDay = latestDay ?? (this.config.maxDay ?? this.config.days);
+    const finalDay = this.config.maxDay ?? this.config.days;
+    const minDay = isFinal ? finalDay : Math.max(1, this.gate(m));
     const step = this.config.step ?? 5;
-    const minDay = Math.max(1, this.gate(m));
-    const maxDay = latestDay ?? this.config.maxDay ?? this.config.days;
     const windows: PlacementWindow[] = this.config.dayWindows?.length
       ? this.config.dayWindows
       : Array.from({ length: maxDay }, (_, index) => ({
-          day: index + 1,
-          start: this.config.dayStart,
-          end: this.config.dayEnd,
-        }));
+        day: index + 1,
+        start: this.config.dayStart,
+        end: this.config.dayEnd,
+      }));
+
+    const minSportStart = this.config.sportMinStartTime?.[m.sportId] ?? 0;
 
     for (const window of windows) {
       const { day } = window;
       if (day < minDay || day > maxDay) continue;
+      const windowStart = Math.max(window.start, minSportStart);
       for (
-        let start = window.start;
+        let start = windowStart;
         start + sport.minutes <= window.end;
         start += step
       ) {

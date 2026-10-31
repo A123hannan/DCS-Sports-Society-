@@ -29,36 +29,23 @@ export default function HomePage() {
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
   const day1Matches = allMatches.filter((m) => m.day === 1).slice(0, 8);
-  const liveMatch = allMatches.find((match) => match.status === "live");
-  const nextScheduledMatch = allMatches.find(
-    (match) => match.status === "scheduled" && match.venueId
-  );
-  const activeFeaturedMatch = liveMatch || nextScheduledMatch;
 
-  // Find all scheduled matches sorted by day and nearest start time
-  const scheduledMatchesSorted = [...allMatches]
-    .filter((m) => m.status === "scheduled")
-    .sort((a, b) => {
-      if (a.day !== b.day) return a.day - b.day;
-      return (a.startMinutes || 0) - (b.startMinutes || 0);
-    });
+  // All scheduled fixtures
+  const scheduledMatches = allMatches.filter((m) => m.status === "scheduled");
 
-  // Upcoming matches that come after the current live match, or nearest with respect to time across all sports
-  const upcomingNextMatches = liveMatch
-    ? scheduledMatchesSorted
-        .filter(
-          (m) =>
-            m.id !== liveMatch.id &&
-            (m.day > liveMatch.day ||
-              (m.day === liveMatch.day && (m.startMinutes || 0) >= (liveMatch.startMinutes || 0)))
-        )
-        .slice(0, 3)
-    : scheduledMatchesSorted.filter((m) => m.id !== nextScheduledMatch?.id).slice(0, 3);
-
-  const displayUpcomingMatches =
-    upcomingNextMatches.length > 0
-      ? upcomingNextMatches
-      : scheduledMatchesSorted.filter((m) => m.id !== activeFeaturedMatch?.id).slice(0, 3);
+  // Nearest up-next match w.r.t time (minimum day, then minimum start time).
+  // If multiple matches share the exact same earliest time, pick one randomly.
+  let nearestUpNextMatch: (typeof allMatches)[number] | null = null;
+  if (scheduledMatches.length > 0) {
+    const minDay = Math.min(...scheduledMatches.map((m) => m.day));
+    const dayMatches = scheduledMatches.filter((m) => m.day === minDay);
+    const minStart = Math.min(...dayMatches.map((m) => m.startMinutes || 0));
+    const earliestMatches = dayMatches.filter(
+      (m) => (m.startMinutes || 0) === minStart
+    );
+    nearestUpNextMatch =
+      earliestMatches[Math.floor(Math.random() * earliestMatches.length)];
+  }
 
   const latestChampionYear = Math.max(
     ...champions.map((champion) => champion.year),
@@ -88,7 +75,7 @@ export default function HomePage() {
     <div className="space-y-16 pb-16">
       {/* Hero Section */}
       <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
           {/* Left Hero copy */}
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
@@ -103,7 +90,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               Cricket, football, basketball, badminton, tug of war and table
-              tennis for all 31 classes. Men&apos;s and women&apos;s tournaments
+              tennis for all departmental classes. Men&apos;s and women&apos;s tournaments
               run separately, with a clash-free schedule.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -122,168 +109,88 @@ export default function HomePage() {
                 Find my team
               </Link>
             </div>
-          </div>          {/* Current / Live fixtures display */}
+          </div>
+          {/* Nearest Up Next Fixture Display */}
           {tournament.status === "live" && (
             <div className="lg:col-span-5">
               <Card className="p-6 shadow-[0_16px_40px_rgba(15,42,36,0.08)] border-2 border-primary/20">
                 <div className="flex items-center justify-between border-b border-surface-alt pb-3">
-                  {liveMatch ? (
-                    <span className="flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-black text-emerald-700 animate-pulse">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-                      LIVE MATCH NOW
-                    </span>
-                  ) : (
-                    <span className="rounded-md border border-[#E6C687] bg-[#FFF6E3] px-2.5 py-0.5 text-xs font-bold text-[#6B4600]">
-                      {activeFeaturedMatch ? "Up next" : "Fixtures"}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-black text-amber-800">
+                    <span>⏳</span> UP NEXT MATCH
+                  </span>
                   <span className="text-xs text-muted">
-                    {activeFeaturedMatch
-                      ? `Day ${activeFeaturedMatch.day} · ${liveMatch ? "Live Court Action" : "Official schedule"}`
+                    {nearestUpNextMatch
+                      ? `Day ${nearestUpNextMatch.day} · Official Schedule`
                       : "No upcoming fixtures"}
                   </span>
                 </div>
 
-                {activeFeaturedMatch ? (
+                {nearestUpNextMatch ? (
                   <>
-                    <div className="mt-4 flex items-center gap-2">
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
                       <SportBadge
-                        sportId={activeFeaturedMatch.sportId}
-                        name={activeFeaturedMatch.sportName}
+                        sportId={nearestUpNextMatch.sportId}
+                        name={nearestUpNextMatch.sportName}
                         size="sm"
                       />
-                      <GenderTag gender={activeFeaturedMatch.gender} size="sm" />
+                      <GenderTag gender={nearestUpNextMatch.gender} size="sm" />
+                      {nearestUpNextMatch.roundName && (
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-slate-100 px-2 py-0.5 rounded-md">
+                          {nearestUpNextMatch.roundName}
+                        </span>
+                      )}
                     </div>
 
-                    <div className="mt-3 font-display text-2xl font-bold text-ink">
-                      {activeFeaturedMatch.homeTeamName}{" "}
-                      <span className="text-muted font-normal text-lg">vs</span>{" "}
-                      {activeFeaturedMatch.awayTeamName}
+                    <div className="mt-3.5 font-display text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+                      {nearestUpNextMatch.homeTeamName}{" "}
+                      <span className="text-muted font-normal text-lg sm:text-xl">vs</span>{" "}
+                      {nearestUpNextMatch.awayTeamName}
                     </div>
 
-                    {liveMatch && (
-                      <div className="mt-3 p-3.5 rounded-xl bg-slate-950 text-white shadow-inner border border-slate-800">
-                        <div className="flex items-baseline justify-between">
-                          <div>
-                            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold block">
-                              {liveMatch.homeTeamName}
-                            </span>
-                            <span className="text-2xl font-mono font-black text-amber-400">
-                              {liveMatch.liveState?.homeScore ?? 0}
-                              {liveMatch.sportId.includes("cricket") && (
-                                <span className="text-sm font-semibold text-slate-400">
-                                  /{liveMatch.liveState?.wickets ?? 0}
-                                </span>
-                              )}
-                            </span>
-                            {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.firstInningsScore?.team === "home" && (
-                              <span className="text-[10px] text-slate-400 font-mono block">
-                                1st Inn: {liveMatch.liveState.firstInningsScore.runs}/{liveMatch.liveState.firstInningsScore.wickets}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-xs font-bold text-slate-500 font-mono">VS</span>
-                          <div className="text-right">
-                            <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold block">
-                              {liveMatch.awayTeamName}
-                            </span>
-                            <span className="text-2xl font-mono font-black text-amber-400">
-                              {liveMatch.liveState?.awayScore ?? 0}
-                              {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.innings === 2 && liveMatch.liveState?.battingTeam === "away" && (
-                                <span className="text-sm font-semibold text-slate-400">
-                                  /{liveMatch.liveState?.wickets ?? 0}
-                                </span>
-                              )}
-                            </span>
-                            {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.firstInningsScore?.team === "away" && (
-                              <span className="text-[10px] text-slate-400 font-mono block">
-                                1st Inn: {liveMatch.liveState.firstInningsScore.runs}/{liveMatch.liveState.firstInningsScore.wickets}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Cricket Target Banner if in Innings 2 */}
-                        {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.innings === 2 && liveMatch.liveState?.firstInningsScore && (
-                          <div className="mt-2.5 p-2 rounded-lg bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-amber-500/20 border border-amber-400/40 flex items-center justify-between text-xs font-mono">
-                            <div className="flex items-center gap-1 font-black text-amber-300">
-                              <span>🎯 TARGET:</span>
-                              <span className="text-sm text-white font-black">{liveMatch.liveState.firstInningsScore.runs + 1}</span>
-                            </div>
-                            <div className="text-emerald-300 font-bold text-[11px]">
-                              Need <strong className="text-white">{Math.max(0, liveMatch.liveState.firstInningsScore.runs + 1 - (liveMatch.liveState.battingTeam === "home" ? (liveMatch.liveState.homeScore ?? 0) : (liveMatch.liveState.awayScore ?? 0)))}</strong> from <strong className="text-white">{Math.max(0, ((liveMatch.liveState.maxOvers || 6) * 6) - (liveMatch.liveState.balls ?? 0))}</strong> b
-                            </div>
-                          </div>
-                        )}
-
-                        {liveMatch.sportId.includes("cricket") && liveMatch.liveState?.currentOver && (
-                          <div className="mt-2 text-center text-xs font-mono text-emerald-400 border-t border-slate-800/80 pt-1.5 flex items-center justify-between">
-                            <span>Overs: <strong>{liveMatch.liveState.currentOver}</strong> / {liveMatch.liveState.maxOvers || 6}.0</span>
-                            <span>Balls: <strong>{liveMatch.liveState.balls ?? 0}</strong></span>
-                            <span>Batting: <strong>{liveMatch.liveState.battingTeam === "away" ? liveMatch.awayTeamName : liveMatch.homeTeamName}</strong></span>
-                          </div>
-                        )}
-
-                        {liveMatch.liveState?.recentEvents && liveMatch.liveState.recentEvents.length > 0 && (
-                          <div className="mt-2 p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-emerald-300 flex items-center gap-1.5 truncate">
-                            <span className="animate-pulse">⚡</span>
-                            <span className="truncate">{liveMatch.liveState.recentEvents[0]}</span>
-                          </div>
-                        )}
+                    <div className="mt-4 rounded-xl border border-line bg-surface-alt/70 p-3.5 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted flex items-center gap-1.5">
+                          <span>📍</span> Venue:
+                        </span>
+                        <strong className="text-ink">
+                          {nearestUpNextMatch.venueName || nearestUpNextMatch.venueId}
+                        </strong>
                       </div>
-                    )}
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted flex items-center gap-1.5">
+                          <span>⏰</span> Scheduled Time:
+                        </span>
+                        <strong className="text-primary font-mono text-sm">
+                          {nearestUpNextMatch.startTimeFormatted || hhmm(nearestUpNextMatch.startMinutes)}
+                        </strong>
+                      </div>
+                      {nearestUpNextMatch.assignment?.umpireName && (
+                        <div className="flex items-center justify-between border-t border-line/60 pt-2">
+                          <span className="text-muted flex items-center gap-1.5">
+                            <span>⚖️</span> Official:
+                          </span>
+                          <strong className="text-slate-700">
+                            {nearestUpNextMatch.assignment.umpireName}
+                          </strong>
+                        </div>
+                      )}
+                    </div>
 
-                    <p className="mt-2 text-xs text-muted flex items-center justify-between">
-                      <span>📍 {activeFeaturedMatch.venueName || activeFeaturedMatch.venueId}</span>
-                      <span>⏰ {activeFeaturedMatch.startTimeFormatted || hhmm(activeFeaturedMatch.startMinutes)}</span>
-                    </p>
-
-                    {activeFeaturedMatch.assignment?.umpireName && (
-                      <p className="mt-1 text-xs text-slate-500">
-                        ⚖️ Lead Official: <strong className="text-slate-700">{activeFeaturedMatch.assignment.umpireName}</strong>
-                      </p>
-                    )}
-
-                    <NoteCallout variant={liveMatch ? "success" : "rest"} className="mt-4">
-                      {liveMatch
-                        ? "Official live scorecard streaming in real-time from the court."
-                        : "Fixtures and times are generated from the configured tournament."}
+                    <NoteCallout variant="rest" className="mt-4">
+                      Official scheduled fixture. Live scorecard and real-time commentary will stream once the match commences.
                     </NoteCallout>
 
-                    {/* Up Next Matches Across Sports */}
-                    {displayUpcomingMatches.length > 0 && (
-                      <div className="mt-5 pt-4 border-t border-line/80">
-                        <div className="flex items-center justify-between mb-2.5">
-                          <span className="text-xs font-black uppercase tracking-wider text-ink flex items-center gap-1.5">
-                            <span>⏭️</span> Up Next Across Sports
-                          </span>
-                          <Link href="/schedule" className="text-[11px] font-bold text-primary hover:underline">
-                            Full Draw ({scheduledMatchesSorted.length}) →
-                          </Link>
-                        </div>
-                        <div className="space-y-2">
-                          {displayUpcomingMatches.map((nextM) => (
-                            <div
-                              key={nextM.id}
-                              className="flex items-center justify-between p-2.5 rounded-xl bg-surface-alt/70 hover:bg-surface-alt border border-line/60 transition-all text-xs"
-                            >
-                              <div className="flex items-center gap-2 min-w-0 pr-2">
-                                <SportBadge sportId={nextM.sportId} name={nextM.sportName} size="sm" />
-                                <div className="truncate">
-                                  <span className="font-bold text-ink">{nextM.homeTeamName}</span>
-                                  <span className="text-muted mx-1">vs</span>
-                                  <span className="font-bold text-ink">{nextM.awayTeamName}</span>
-                                </div>
-                              </div>
-                              <div className="text-right shrink-0 text-[11px] font-mono">
-                                <span className="font-bold text-ink block">⏰ {nextM.startTimeFormatted || hhmm(nextM.startMinutes)}</span>
-                                <span className="text-[10px] text-muted">📍 {nextM.venueName || nextM.venueId}</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    <div className="mt-5 pt-3 border-t border-line/80 flex items-center justify-between">
+                      <span className="text-xs text-muted">
+                        Total {scheduledMatches.length} fixtures in draw
+                      </span>
+                      <Link
+                        href="/schedule"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                      >
+                        Full Schedule →
+                      </Link>
+                    </div>
                   </>
                 ) : (
                   <p className="mt-4 text-sm text-muted">

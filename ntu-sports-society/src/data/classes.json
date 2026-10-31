@@ -215,5 +215,12 @@
     "semester": 7,
     "section": "",
     "name": "AI 7"
+  },
+  {
+    "id": "bsda-1a",
+    "program": "BSDA",
+    "semester": 1,
+    "section": "A",
+    "name": "BSDA 1A"
   }
 ]

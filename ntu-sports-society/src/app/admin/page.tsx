@@ -82,6 +82,21 @@ interface TournamentListItem {
   days: number;
 }
 
+interface TournamentSport {
+  sportId: string;
+  name: string;
+  maleEnabled: boolean;
+  femaleEnabled: boolean;
+  matchDurationMinutes: number;
+  bufferMinutes: number;
+  maxOvers?: number;
+  halvesMinutes?: number;
+  venues: {
+    male: Array<{ id: string; name: string }>;
+    female: Array<{ id: string; name: string }>;
+  };
+}
+
 interface TournamentRule {
   id: string;
   category: "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
@@ -224,11 +239,40 @@ export default function AdminDashboard() {
   const [classReps, setClassReps] = useState<ClassRepItem[]>([]);
   const [isGeneratingSchedule, setIsGeneratingSchedule] = useState(false);
 
+  // Sport Gender Divisions State
+  const [tournamentSports, setTournamentSports] = useState<TournamentSport[]>([]);
+  const [savingSports, setSavingSports] = useState(false);
+
+  // ── Edit Fixture Modal State ──
+  interface FixtureEdit {
+    matchId: string;
+    day: number;
+    startTime: string;
+    endTime: string;
+    venueId: string;
+    home: string;
+    away: string;
+    status: "scheduled" | "live" | "finished" | "postponed";
+    winner: string;
+    homeScore: string;
+    awayScore: string;
+    scoreNote: string;
+  }
+  const [editingFixture, setEditingFixture] = useState<FixtureEdit | null>(null);
+  const [savingFixture, setSavingFixture] = useState(false);
+
   // New Class Modal
   const [showAddClassModal, setShowAddClassModal] = useState(false);
   const [newClassProgram, setNewClassProgram] = useState("BSCS");
+  const [customProgramName, setCustomProgramName] = useState("");
   const [newClassSemester, setNewClassSemester] = useState(1);
   const [newClassSection, setNewClassSection] = useState("A");
+
+  const distinctPrograms = useMemo(() => {
+    const defaultPrograms = ["BSCS", "BSSE", "BSAI", "BSCET", "BSDA"];
+    const poolPrograms = classPool.map((c) => c.program?.toUpperCase().trim()).filter(Boolean);
+    return Array.from(new Set([...defaultPrograms, ...poolPrograms]));
+  }, [classPool]);
 
   // New Rep Modal
   const [showAddRepModal, setShowAddRepModal] = useState(false);
@@ -261,7 +305,7 @@ export default function AdminDashboard() {
     })),
     timing: "10:00 AM – 4:20 PM daily",
     venue: "NTU Main Sports Complex & Grounds",
-    description: "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes.",
+    description: "Cricket, football, basketball, badminton, tug of war and table tennis for all departmental classes.",
     announcementNotice: "Official schedule and fixtures will be published live once inaugurated by the Admin.",
   });
   const [savingTournament, setSavingTournament] = useState(false);
@@ -537,6 +581,13 @@ export default function AdminDashboard() {
         if (contentData.data.gallery) setGallery(contentData.data.gallery);
       }
       setTournaments(tournamentsData.tournaments || []);
+      // Load tournament sports config from the active tournament
+      const activeTournament = (tournamentsData.tournaments || []).find(
+        (t: TournamentListItem & { sports?: TournamentSport[] }) => t.status === "live" || t.status === "registration"
+      ) as (TournamentListItem & { sports?: TournamentSport[] }) | undefined;
+      if (activeTournament?.sports && activeTournament.sports.length > 0) {
+        setTournamentSports(activeTournament.sports);
+      }
       setClassPool(poolData.classes || []);
       setClassReps(repsData.reps || []);
       setSquads(squadsData.squads || []);
@@ -1026,6 +1077,112 @@ export default function AdminDashboard() {
     }
   };
 
+  // ── Sport Gender Divisions ──
+  const handleSaveSports = async () => {
+    if (tournamentSports.length === 0) {
+      alert("No sports configuration loaded. Generate a schedule first or reload the page.");
+      return;
+    }
+    setSavingSports(true);
+    try {
+      const activeTournament = tournaments.find(
+        (t) => t.status === "live" || t.status === "registration"
+      );
+      if (!activeTournament) {
+        alert("No active tournament found. Make a tournament current first.");
+        return;
+      }
+      const res = await fetch("/api/admin/tournament", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: activeTournament.id, sports: tournamentSports }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSuccessToast("Sport gender divisions saved! Regenerate the schedule to apply changes.");
+        setTimeout(() => setSuccessToast(null), 4000);
+      } else {
+        alert(data.error || "Failed to save sport settings.");
+      }
+    } catch {
+      alert("Error saving sport settings.");
+    } finally {
+      setSavingSports(false);
+    }
+  };
+
+  // ── Edit Match Fixture ──
+  const openEditFixture = (m: EnrichedMatch) => {
+    const startParts = m.startTimeFormatted?.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    let startTime = "09:00";
+    if (startParts) {
+      let h = Number(startParts[1]);
+      const min = startParts[2];
+      const period = startParts[3].toUpperCase();
+      if (period === "PM" && h !== 12) h += 12;
+      if (period === "AM" && h === 12) h = 0;
+      startTime = `${String(h).padStart(2, "0")}:${min}`;
+    }
+    // Estimate end time (30 min after start as default)
+    const [hh, mm] = startTime.split(":").map(Number);
+    const endTotal = hh * 60 + mm + 40;
+    const endTime = `${String(Math.floor(endTotal / 60)).padStart(2, "0")}:${String(endTotal % 60).padStart(2, "0")}`;
+    setEditingFixture({
+      matchId: m.id,
+      day: m.day,
+      startTime,
+      endTime,
+      venueId: m.venueName || "",
+      home: m.homeTeamName || "",
+      away: m.awayTeamName || "",
+      status: m.status === "live" || m.status === "finished" || m.status === "scheduled" ? m.status : "scheduled",
+      winner: m.winner || "",
+      homeScore: String(m.score?.home ?? ""),
+      awayScore: String(m.score?.away ?? ""),
+      scoreNote: m.score?.note || "",
+    });
+  };
+
+  const handleSaveFixture = async () => {
+    if (!editingFixture) return;
+    setSavingFixture(true);
+    try {
+      const res = await fetch("/api/admin/matches", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          matchId: editingFixture.matchId,
+          day: editingFixture.day,
+          startTime: editingFixture.startTime,
+          endTime: editingFixture.endTime,
+          status: editingFixture.status,
+          winner: editingFixture.winner || null,
+          score:
+            editingFixture.homeScore !== "" || editingFixture.awayScore !== ""
+              ? {
+                  home: Number(editingFixture.homeScore) || 0,
+                  away: Number(editingFixture.awayScore) || 0,
+                  note: editingFixture.scoreNote || undefined,
+                }
+              : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSuccessToast("Fixture updated successfully!");
+        setTimeout(() => setSuccessToast(null), 3000);
+        setEditingFixture(null);
+        await loadData();
+      } else {
+        alert(data.error || "Failed to update fixture.");
+      }
+    } catch {
+      alert("Error updating fixture.");
+    } finally {
+      setSavingFixture(false);
+    }
+  };
+
   // ── Tournament Schedule & Pool Actions ──
   const handleGenerateSchedule = async () => {
     if (!confirm(`Generate a ${tournament.days}-day schedule from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`)) return;
@@ -1055,13 +1212,30 @@ export default function AdminDashboard() {
 
   const handleAddClassPoolEntry = async () => {
     try {
+      const selectedProg = newClassProgram === "OTHER" ? customProgramName : newClassProgram;
+      const cleanProg = selectedProg.trim().toUpperCase();
+      if (!cleanProg) {
+        alert("Please select or enter a degree program (e.g. BSCS, BSSE, BSIT).");
+        return;
+      }
+      const cleanSection = newClassSection.trim().toUpperCase();
+      if (!cleanSection) {
+        alert("Please enter a section letter (e.g. A, B).");
+        return;
+      }
+      const semNum = Number(newClassSemester);
+      if (!semNum || semNum < 1 || semNum > 12) {
+        alert("Please enter a valid semester number between 1 and 12.");
+        return;
+      }
+
       const res = await fetch("/api/admin/classes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          program: newClassProgram,
-          semester: Number(newClassSemester),
-          section: newClassSection,
+          program: cleanProg,
+          semester: semNum,
+          section: cleanSection,
         }),
       });
       const d = await res.json();
@@ -1069,6 +1243,7 @@ export default function AdminDashboard() {
         setSuccessToast(`Class ${d.class.name} added to pool!`);
         setTimeout(() => setSuccessToast(null), 3000);
         setShowAddClassModal(false);
+        setCustomProgramName("");
         await loadData();
       } else {
         alert(d.error || "Failed to add class");
@@ -1270,37 +1445,37 @@ export default function AdminDashboard() {
     <div className="admin-dashboard min-h-screen w-full min-w-0 overflow-x-clip bg-slate-950 text-slate-100 pb-20">
       {/* Top Banner / Hero Header */}
       <div className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <Image
               src="/Images/DCS Sports society Logo.jpg"
               alt="DCS Sports Society"
-              width={44}
-              height={44}
-              className="rounded-xl object-cover ring-2 ring-amber-400/40"
+              width={40}
+              height={40}
+              className="rounded-xl object-cover ring-2 ring-amber-400/40 shrink-0 sm:w-11 sm:h-11"
             />
             <div className="min-w-0">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <h1 className="text-lg font-black tracking-tight text-white sm:text-xl">DCS Sports Gala</h1>
-                <span className="rounded-full border border-amber-500/30 bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-black text-amber-300 sm:text-xs">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 className="text-base sm:text-xl font-black tracking-tight text-white truncate">DCS Sports Gala</h1>
+                <span className="rounded-full border border-amber-500/30 bg-amber-500/20 px-2 py-0.5 text-[9px] sm:text-[10px] font-black text-amber-300">
                   ADMIN COMMAND CENTER
                 </span>
               </div>
-              <p className="text-xs text-slate-400">NTU Faisalabad · Complete Tournament & Society Control</p>
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">NTU Faisalabad · Tournament & Society Control</p>
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2 w-full sm:w-auto">
             <Link
               href="/scorer"
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all flex items-center gap-1.5"
+              className="flex-1 sm:flex-none justify-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30 transition-all flex items-center gap-1.5 text-center"
             >
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               Umpire Panel View
             </Link>
             <Link
               href="/"
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all"
+              className="flex-1 sm:flex-none justify-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition-all text-center"
             >
               Public Portal
             </Link>
@@ -1478,18 +1653,18 @@ export default function AdminDashboard() {
         )}
 
         {/* ── TOURNAMENT CONTROL CENTER CARD (Admin Live / Coming Soon Switcher) ── */}
-        <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-2 border-slate-700/80 rounded-3xl p-5 sm:p-6 mb-8 shadow-xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">🏆</span>
-                <div>
-                  <div className="flex items-center gap-2">
+        <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border-2 border-slate-700/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xl">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <span className="text-2xl mt-0.5">🏆</span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       Tournament Control Center
                     </span>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${tournament.status === "live"
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider ${tournament.status === "live"
                         ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
                         : tournament.status === "upcoming"
                           ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
@@ -1497,18 +1672,18 @@ export default function AdminDashboard() {
                         }`}
                     >
                       {tournament.status === "live"
-                        ? "🟢 LIVE (Schedule Visible to Students)"
+                        ? "🟢 LIVE (Visible to Students)"
                         : tournament.status === "upcoming"
-                          ? "🟡 UPCOMING (Students See 'Coming Soon')"
+                          ? "🟡 UPCOMING ('Coming Soon')"
                           : "⚪ COMPLETED"}
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-white mt-1">
+                  <h2 className="text-lg sm:text-2xl font-black text-white leading-tight">
                     {tournament.name}
                   </h2>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 pl-9">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-400 pl-0 sm:pl-9">
                 <span>📅 <strong className="text-slate-200">{tournament.startDate} to {tournament.endDate}</strong></span>
                 <span>⏰ <strong className="text-slate-200">{formatTournamentTime(tournament.dayStartTime)} – {formatTournamentTime(tournament.dayEndTime)} daily</strong></span>
                 <span>📍 <strong className="text-slate-200">{tournament.venue}</strong></span>
@@ -1516,12 +1691,12 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pl-9 md:pl-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto">
               {tournament.status === "live" ? (
                 <button
                   disabled={savingTournament}
                   onClick={() => handleSaveTournament("upcoming")}
-                  className="px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl text-xs transition-all shadow-sm active:scale-95 flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-4 py-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold rounded-xl text-xs transition-all shadow-sm active:scale-95 flex items-center gap-2 text-center"
                 >
                   <span>⏳</span>
                   <span>Set to Coming Soon</span>
@@ -1531,7 +1706,7 @@ export default function AdminDashboard() {
                   disabled={savingTournament || matches.length === 0}
                   title={matches.length === 0 ? "Generate a current schedule before publishing the tournament." : undefined}
                   onClick={() => handleSaveTournament("live")}
-                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2"
+                  className="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2 text-center"
                 >
                   <span>🚀</span>
                   <span>Make Tournament Live Now</span>
@@ -1540,7 +1715,7 @@ export default function AdminDashboard() {
 
               <button
                 onClick={() => setActiveTab("tournament")}
-                className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs transition-all shadow-sm"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-xl text-xs transition-all shadow-sm text-center"
               >
                 ⚙️ Tournament Settings
               </button>
@@ -1549,155 +1724,78 @@ export default function AdminDashboard() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-            <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg">
+            <p className="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-semibold truncate">
               {tournament.status === "live" ? "Total Fixtures" : "Draft Fixtures"}
             </p>
-            <p className="text-3xl font-extrabold text-white mt-1">{stats.total}</p>
-            <p className="text-xs text-slate-500 mt-1">
-              {tournament.status === "live" ? "Across configured sports" : "Private until the tournament is live"}
+            <p className="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 sm:mt-1">{stats.total}</p>
+            <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">
+              {tournament.status === "live" ? "Across sports" : "Private draft"}
             </p>
           </div>
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-            <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold">Umpires Assigned</p>
-            <p className="text-3xl font-extrabold text-amber-300 mt-1">{stats.assigned}</p>
-            <p className="text-xs text-slate-500 mt-1">{stats.total - stats.assigned} unassigned</p>
+          <div className="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg">
+            <p className="text-[10px] sm:text-xs uppercase tracking-wider text-amber-400 font-semibold truncate">Umpires Assigned</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5 sm:mt-1">{stats.assigned}</p>
+            <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">{stats.total - stats.assigned} unassigned</p>
           </div>
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-            <p className="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Live Broadcasts</p>
-            <p className="text-3xl font-extrabold text-emerald-300 mt-1 flex items-center gap-2">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg">
+            <p className="text-[10px] sm:text-xs uppercase tracking-wider text-emerald-400 font-semibold truncate">Live Broadcasts</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-0.5 sm:mt-1 flex items-center gap-1.5 sm:gap-2">
               {stats.live}
-              {stats.live > 0 && <span className="w-3 h-3 rounded-full bg-emerald-500 animate-ping" />}
+              {stats.live > 0 && <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />}
             </p>
-            <p className="text-xs text-slate-500 mt-1">Simultaneous active games</p>
+            <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">Active games</p>
           </div>
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 shadow-lg">
-            <p className="text-xs uppercase tracking-wider text-sky-400 font-semibold">Completed</p>
-            <p className="text-3xl font-extrabold text-sky-300 mt-1">{stats.finished}</p>
-            <p className="text-xs text-slate-500 mt-1">With winner/loser saved</p>
+          <div className="bg-slate-900/80 border border-slate-800 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg">
+            <p className="text-[10px] sm:text-xs uppercase tracking-wider text-sky-400 font-semibold truncate">Completed</p>
+            <p className="text-2xl sm:text-3xl font-extrabold text-sky-300 mt-0.5 sm:mt-1">{stats.finished}</p>
+            <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">With results</p>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mb-6 flex min-w-0 flex-wrap gap-2 border-b border-slate-800 pb-3">
-          <button
-            onClick={() => setActiveTab("tournament")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "tournament"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            🏆 Tournament Status
-          </button>
-          <button
-            onClick={() => setActiveTab("classes")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "classes"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            🏛️ Class Pool ({classPool.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("reps")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "reps"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            👤 Class Reps ({classReps.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("matches")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "matches"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            {tournament.status === "live" ? "Matches & Assignments" : "Draft Schedule & Assignments"} ({matches.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("umpires")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "umpires"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            Umpires & Scorers ({umpires.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("heads")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "heads"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            Sports Heads
-          </button>
-          <button
-            onClick={() => setActiveTab("rules")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "rules"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            Rules & Directives ({rules.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("announcements")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "announcements"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            Announcements ({announcements.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("committee")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "committee"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            About & Committee ({committee.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("contact")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "contact"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            Contact Details
-          </button>
-          <button
-            onClick={() => setActiveTab("squads")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "squads"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            Squads & Rosters ({squads.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("champions")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "champions"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            🏆 Champions & Roll of Honour ({champions.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("gallery")}
-            className={`min-h-11 min-w-0 flex-[1_1_145px] rounded-xl px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wider transition-all sm:flex-none sm:px-4 sm:text-xs ${activeTab === "gallery"
-              ? "bg-amber-400 text-slate-950 shadow-md"
-              : "bg-slate-900 text-slate-400 hover:text-white"
-              }`}
-          >
-            📸 Gala Moments & Photos ({gallery.length})
-          </button>
+        <div className="mb-6 relative">
+          {/* Scroll fade indicator */}
+          <div className="absolute right-0 top-0 bottom-2.5 w-8 bg-gradient-to-l from-slate-950 to-transparent pointer-events-none z-10 rounded-r-xl" />
+          <div className="flex min-w-0 overflow-x-auto gap-1.5 border-b border-slate-800 pb-2.5 -mx-4 px-4 sm:-mx-6 sm:px-6 scroll-smooth" style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
+            {(
+              [
+                { id: "tournament", label: "🏆 Tournament", badge: null },
+                { id: "classes", label: "🏛️ Class Pool", badge: classPool.length },
+                { id: "reps", label: "👤 Class Reps", badge: classReps.length },
+                { id: "matches", label: tournament.status === "live" ? "⚔️ Matches" : "📋 Draft", badge: matches.length },
+                { id: "umpires", label: "⚖️ Umpires", badge: umpires.length },
+                { id: "heads", label: "👑 Sport Heads", badge: null },
+                { id: "rules", label: "📜 Rules", badge: rules.length },
+                { id: "announcements", label: "📢 Notices", badge: announcements.length },
+                { id: "committee", label: "🤝 Committee", badge: committee.length },
+                { id: "contact", label: "📞 Contact", badge: null },
+                { id: "squads", label: "👥 Squads", badge: squads.length },
+                { id: "champions", label: "🥇 Champions", badge: champions.length },
+                { id: "gallery", label: "📸 Gallery", badge: gallery.length },
+              ] as { id: TabType; label: string; badge: number | null }[]
+            ).map(({ id, label, badge }) => (
+              <button
+                key={id}
+                onClick={() => setActiveTab(id)}
+                className={`min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                  activeTab === id
+                    ? "bg-amber-400 text-slate-950 shadow-md"
+                    : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800"
+                }`}
+              >
+                {label}
+                {badge !== null && badge >= 0 && (
+                  <span className={`inline-flex items-center justify-center rounded-full min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold leading-none ${
+                    activeTab === id ? "bg-slate-950/20 text-slate-950" : "bg-slate-700 text-slate-300"
+                  }`}>
+                    {badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* ── TAB 0: TOURNAMENT LIFE CYCLE & CONFIGURATION ── */}
@@ -1847,13 +1945,13 @@ export default function AdminDashboard() {
               </div>
 
               {/* Dynamic Schedule Engine Card */}
-              <div className="bg-gradient-to-r from-amber-500/15 via-slate-950 to-amber-500/15 border-2 border-amber-400/50 rounded-2xl p-5 mb-6 shadow-xl">
+              <div className="bg-gradient-to-r from-amber-500/15 via-slate-950 to-amber-500/15 border-2 border-amber-400/50 rounded-2xl p-4 sm:p-5 mb-6 shadow-xl">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
                       ⚡ Dynamic Tournament Engine
                     </span>
-                    <h4 className="text-base font-black text-white mt-1.5 flex items-center gap-2">
+                    <h4 className="text-base sm:text-lg font-black text-white mt-1.5 flex items-center gap-2">
                       Generate Clash-Free Single-Elimination Schedule
                     </h4>
                     <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
@@ -1863,12 +1961,90 @@ export default function AdminDashboard() {
                   <button
                     disabled={isGeneratingSchedule}
                     onClick={handleGenerateSchedule}
-                    className="px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50 whitespace-nowrap flex items-center gap-2"
+                    className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 text-center shrink-0"
                   >
                     <span>⚡</span>
                     <span>{isGeneratingSchedule ? "Generating Schedule..." : "Generate Dynamic Schedule Now"}</span>
                   </button>
                 </div>
+              </div>
+
+              {/* Sport Categories & Gender Divisions Card */}
+              <div className="rounded-2xl border border-slate-700 bg-slate-950/60 p-5 mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                      <span>⚥</span> Sport Categories &amp; Gender Divisions
+                    </h4>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Toggle which sports men and women compete in. Disabled sports won&apos;t generate fixtures for that gender. Save then regenerate the schedule.
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleSaveSports}
+                    disabled={savingSports || tournamentSports.length === 0}
+                    className="shrink-0 px-4 py-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold rounded-xl text-xs transition-all active:scale-95"
+                  >
+                    {savingSports ? "Saving..." : "💾 Save Divisions"}
+                  </button>
+                </div>
+                {tournamentSports.length === 0 ? (
+                  <p className="text-xs text-slate-500 italic">
+                    Generate a schedule at least once to load sport configuration, then reload this page.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {tournamentSports.map((sport, idx) => {
+                      const sportEmojis: Record<string, string> = {
+                        cricket: "🏏", football: "⚽", basketball: "🏀",
+                        badminton: "🏸", tugofwar: "🤼", tabletennis: "🏓", volleyball: "🏐",
+                      };
+                      const emoji = sportEmojis[sport.sportId] ?? "🎽";
+                      return (
+                        <div key={sport.sportId} className="rounded-xl border border-slate-700 bg-slate-900/80 p-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <span className="text-lg">{emoji}</span>
+                            <span className="font-bold text-sm text-white">{sport.name}</span>
+                          </div>
+                          <div className="flex gap-3">
+                            {/* Male Toggle */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = [...tournamentSports];
+                                updated[idx] = { ...sport, maleEnabled: !sport.maleEnabled };
+                                setTournamentSports(updated);
+                              }}
+                              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold border transition-all ${
+                                sport.maleEnabled
+                                  ? "bg-blue-500/20 border-blue-400 text-blue-300"
+                                  : "bg-slate-800 border-slate-700 text-slate-500"
+                              }`}
+                            >
+                              <span>♂</span> Men {sport.maleEnabled ? "✓" : "✗"}
+                            </button>
+                            {/* Female Toggle */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = [...tournamentSports];
+                                updated[idx] = { ...sport, femaleEnabled: !sport.femaleEnabled };
+                                setTournamentSports(updated);
+                              }}
+                              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold border transition-all ${
+                                sport.femaleEnabled
+                                  ? "bg-pink-500/20 border-pink-400 text-pink-300"
+                                  : "bg-slate-800 border-slate-700 text-slate-500"
+                              }`}
+                            >
+                              <span>♀</span> Women {sport.femaleEnabled ? "✓" : "✗"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Status Radio / Buttons */}
@@ -2143,27 +2319,27 @@ export default function AdminDashboard() {
               </div>
 
               {/* Class Pool Cards Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
                 {classPool.map((c) => (
                   <div
                     key={c.id}
-                    className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between"
+                    className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-slate-600 transition-all flex flex-col justify-between group"
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center justify-between mb-2">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-800 text-amber-300">
                           {c.program}
                         </span>
                         <button
                           onClick={() => handleDeleteClassPoolEntry(c.id, c.name)}
-                          className="text-slate-500 hover:text-red-400 text-xs font-bold"
+                          className="text-slate-600 hover:text-red-400 text-sm font-bold opacity-0 group-hover:opacity-100 transition-opacity"
                           title="Remove from pool"
                         >
                           ✕
                         </button>
                       </div>
-                      <h4 className="font-extrabold text-sm text-white">{c.name}</h4>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <h4 className="font-extrabold text-sm text-white leading-tight">{c.name}</h4>
+                      <p className="text-[11px] text-slate-400 mt-1">
                         Sem {c.semester} · Sec {c.section}
                       </p>
                     </div>
@@ -2193,15 +2369,37 @@ export default function AdminDashboard() {
                       </label>
                       <select
                         value={newClassProgram}
-                        onChange={(e) => setNewClassProgram(e.target.value)}
+                        onChange={(e) => {
+                          setNewClassProgram(e.target.value);
+                          if (e.target.value !== "OTHER") {
+                            setCustomProgramName("");
+                          }
+                        }}
                         className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                       >
-                        <option value="BSCS">BSCS (Computer Science)</option>
-                        <option value="BSSE">BSSE (Software Engineering)</option>
-                        <option value="BSAI">BSAI (Artificial Intelligence)</option>
-                        <option value="BSCET">BSCET (Computational Engineering)</option>
-                        <option value="BSDA">BSDA (Data Analytics)</option>
+                        {distinctPrograms.map((prog) => (
+                          <option key={prog} value={prog}>
+                            {prog}
+                          </option>
+                        ))}
+                        <option value="OTHER">➕ Add Custom Degree Program...</option>
                       </select>
+
+                      {newClassProgram === "OTHER" && (
+                        <div className="mt-2.5">
+                          <label className="block text-[11px] font-semibold text-amber-400 mb-1">
+                            Enter Degree Program Code (e.g. BSIT, BBA, BST, MCS):
+                          </label>
+                          <input
+                            type="text"
+                            value={customProgramName}
+                            onChange={(e) => setCustomProgramName(e.target.value.toUpperCase())}
+                            placeholder="e.g. BSIT"
+                            className="w-full px-3 py-2 bg-slate-950 border border-amber-500 rounded-xl text-sm text-white focus:outline-none focus:border-amber-300"
+                            autoFocus
+                          />
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -2468,40 +2666,42 @@ export default function AdminDashboard() {
                 </p>
               </div>
             )}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-wrap gap-4 items-center justify-between">
-              <div className="flex flex-wrap items-center gap-3">
+            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <input
                   type="text"
                   placeholder="Search teams, venue, match ID..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-64"
+                  className="px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-full sm:w-64"
                 />
 
-                <select
-                  value={selectedSport}
-                  onChange={(e) => setSelectedSport(e.target.value)}
-                  className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                >
-                  <option value="all">All Sports</option>
-                  {sportsList.map((sp) => (
-                    <option key={sp} value={sp}>{sp}</option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <select
+                    value={selectedSport}
+                    onChange={(e) => setSelectedSport(e.target.value)}
+                    className="flex-1 sm:flex-none px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="all">All Sports</option>
+                    {sportsList.map((sp) => (
+                      <option key={sp} value={sp}>{sp}</option>
+                    ))}
+                  </select>
 
-                <select
-                  value={selectedDay}
-                  onChange={(e) => setSelectedDay(e.target.value)}
-                  className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
-                >
-                  <option value="all">All Days</option>
-                  {Array.from({ length: tournament.days }, (_, index) => (
-                    <option key={index + 1} value={String(index + 1)}>Day {index + 1}</option>
-                  ))}
-                </select>
+                  <select
+                    value={selectedDay}
+                    onChange={(e) => setSelectedDay(e.target.value)}
+                    className="flex-1 sm:flex-none px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  >
+                    <option value="all">All Days</option>
+                    {Array.from({ length: tournament.days }, (_, index) => (
+                      <option key={index + 1} value={String(index + 1)}>Day {index + 1}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-slate-400 self-start sm:self-center">
                 Showing <strong className="text-white">{filteredMatches.length}</strong> fixtures
               </div>
             </div>
@@ -2631,7 +2831,15 @@ export default function AdminDashboard() {
                               >
                                 {isAssigned ? "Edit" : "Assign"}
                               </button>
-                              {/* Flaw Solved: Instant Unassign Button */}
+                              {/* Edit Fixture Button */}
+                              <button
+                                onClick={() => openEditFixture(m)}
+                                title="Edit fixture (day, time, status, winner, score)"
+                                className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-950/80 hover:bg-violet-900 text-violet-300 border border-violet-800/60 transition-all active:scale-95"
+                              >
+                                ✏️ Edit
+                              </button>
+                              {/* Instant Unassign Button */}
                               {isAssigned && (
                                 <button
                                   onClick={() => handleUnassign(m.id)}
@@ -2648,6 +2856,154 @@ export default function AdminDashboard() {
                     })}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ── Edit Fixture Modal ── */}
+        {editingFixture && (
+          <div className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-slate-900 border border-violet-700/60 rounded-2xl p-6 w-full max-w-lg shadow-2xl">
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <h3 className="text-lg font-bold text-white">✏️ Edit Match Fixture</h3>
+                  <p className="text-xs text-slate-400 font-mono mt-0.5">{editingFixture.matchId}</p>
+                </div>
+                <button
+                  onClick={() => setEditingFixture(null)}
+                  className="text-slate-400 hover:text-white text-xl leading-none"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                {/* Day */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">Day</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={tournament.days}
+                      value={editingFixture.day}
+                      onChange={(e) => setEditingFixture({ ...editingFixture, day: Number(e.target.value) })}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">Start Time</label>
+                    <input
+                      type="time"
+                      value={editingFixture.startTime}
+                      onChange={(e) => setEditingFixture({ ...editingFixture, startTime: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">End Time</label>
+                    <input
+                      type="time"
+                      value={editingFixture.endTime}
+                      onChange={(e) => setEditingFixture({ ...editingFixture, endTime: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                    />
+                  </div>
+                </div>
+
+                {/* Status */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Match Status</label>
+                  <select
+                    value={editingFixture.status}
+                    onChange={(e) =>
+                      setEditingFixture({
+                        ...editingFixture,
+                        status: e.target.value as "scheduled" | "live" | "finished" | "postponed",
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                  >
+                    <option value="scheduled">Scheduled</option>
+                    <option value="live">Live (In Progress)</option>
+                    <option value="finished">Finished</option>
+                    <option value="postponed">Postponed</option>
+                  </select>
+                </div>
+
+                {/* Winner Declaration */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    🏆 Declare Winner (team name or ID — used for bracket advancement)
+                  </label>
+                  <input
+                    type="text"
+                    value={editingFixture.winner}
+                    onChange={(e) => setEditingFixture({ ...editingFixture, winner: e.target.value })}
+                    placeholder="e.g. BSCS 3A (Men) or leave blank to clear"
+                    className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400 placeholder-slate-600"
+                  />
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    Declaring a winner here marks the match as finished and advances that team to the next round automatically.
+                  </p>
+                </div>
+
+                {/* Score */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      {editingFixture.home || "Home"} Score
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editingFixture.homeScore}
+                      onChange={(e) => setEditingFixture({ ...editingFixture, homeScore: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">
+                      {editingFixture.away || "Away"} Score
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editingFixture.awayScore}
+                      onChange={(e) => setEditingFixture({ ...editingFixture, awayScore: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">Score Note</label>
+                    <input
+                      type="text"
+                      value={editingFixture.scoreNote}
+                      onChange={(e) => setEditingFixture({ ...editingFixture, scoreNote: e.target.value })}
+                      className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-violet-400"
+                      placeholder="e.g. 6 overs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  onClick={() => setEditingFixture(null)}
+                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveFixture}
+                  disabled={savingFixture}
+                  className="px-5 py-2 bg-violet-500 hover:bg-violet-400 disabled:opacity-50 text-white font-bold rounded-xl text-xs transition-all active:scale-95"
+                >
+                  {savingFixture ? "Saving..." : "💾 Save Fixture Changes"}
+                </button>
               </div>
             </div>
           </div>

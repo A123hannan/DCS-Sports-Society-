@@ -17,7 +17,7 @@ export function getDefaultSportsConfig(): TournamentSport[] {
     sportId: s.id,
     name: s.name,
     maleEnabled: true,
-    femaleEnabled: true,
+    femaleEnabled: s.id !== "football" && s.id !== "basketball",
     matchDurationMinutes: s.minutes || 30,
     bufferMinutes: s.buffer || 5,
     maxOvers: s.id === "cricket" ? 6 : undefined,
@@ -256,7 +256,7 @@ export function syncTournamentFromConfig(
     description: config.description,
     announcementText: config.announcementNotice,
     sports: existing?.sports ?? getDefaultSportsConfig(),
-    classes: existing?.classes.length ? existing.classes : classIds,
+    classes: classIds,
     createdAt: existing?.createdAt ?? new Date().toISOString(),
   };
   const synced = existing

@@ -2,8 +2,8 @@ export type Gender = "male" | "female";
 
 export interface SchoolClass {
   id: string;
-  program: "BSCS" | "SE" | "AI" | "CET";
-  semester: 1 | 3 | 5 | 7;
+  program: "BSCS" | "SE" | "AI" | "CET" | "BSDA" | string;
+  semester: number;
   section: string;
   name: string;
 }
@@ -122,6 +122,7 @@ export interface Settings {
   seed?: number;
   maxDay?: number;
   blackouts: Blackout[];
+  sportMinStartTime?: Record<string, number>;
 }
 
 export interface PlacementLogEntry {

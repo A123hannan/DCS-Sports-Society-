@@ -4,8 +4,8 @@ export const GenderSchema = z.enum(["male", "female"]);
 
 export const SchoolClassSchema = z.object({
   id: z.string(),
-  program: z.enum(["BSCS", "SE", "AI", "CET"]),
-  semester: z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(7)]),
+  program: z.string().min(1),
+  semester: z.number().int().positive(),
   section: z.string(),
   name: z.string(),
 });

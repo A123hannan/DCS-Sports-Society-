@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllEnrichedMatches, loadStore, setMatchAssignment } from "@/lib/match-store";
+import { getAllEnrichedMatches, loadStore, setMatchAssignment, editMatchFixture } from "@/lib/match-store";
 import { fetchMatchesStoreFromSupabase } from "@/lib/supabase-store";
 import { getStoredMatchesAsync, getStoredMatchesRaw } from "@/lib/schedule-store";
+import { z } from "zod";
 
 // Hydrate the in-memory match store from Supabase then return enriched matches.
 // This is critical for the scorer panel: if the server restarted after an
@@ -66,3 +67,72 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+
+const MatchEditSchema = z.object({
+  matchId: z.string().trim().min(1),
+  day: z.number().int().positive().optional(),
+  start: z.number().int().min(0).max(1440).optional(),
+  end: z.number().int().min(0).max(1440).optional(),
+  startTime: z.string().optional(),
+  endTime: z.string().optional(),
+  venueId: z.string().optional(),
+  home: z.string().nullable().optional(),
+  away: z.string().nullable().optional(),
+  status: z.enum(["scheduled", "live", "finished", "postponed"]).optional(),
+  winner: z.string().nullable().optional(),
+  score: z
+    .object({
+      home: z.number().int().min(0),
+      away: z.number().int().min(0),
+      note: z.string().optional(),
+    })
+    .optional(),
+});
+
+export async function PUT(req: NextRequest) {
+  try {
+    const body: unknown = await req.json();
+    const parsed = MatchEditSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues.map((i) => i.message).join(" ") },
+        { status: 400 }
+      );
+    }
+    const data = parsed.data;
+    let startMinutes = data.start;
+    let endMinutes = data.end;
+    if (data.startTime && /^\d{1,2}:\d{2}$/.test(data.startTime)) {
+      const [h, m] = data.startTime.split(":").map(Number);
+      startMinutes = h * 60 + m;
+    }
+    if (data.endTime && /^\d{1,2}:\d{2}$/.test(data.endTime)) {
+      const [h, m] = data.endTime.split(":").map(Number);
+      endMinutes = h * 60 + m;
+    }
+
+    const updated = editMatchFixture(data.matchId, {
+      day: data.day,
+      start: startMinutes,
+      end: endMinutes,
+      venueId: data.venueId,
+      home: data.home,
+      away: data.away,
+      status: data.status,
+      winner: data.winner,
+      score: data.score,
+    });
+
+    if (!updated) {
+      return NextResponse.json({ error: "Match not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ ok: true, match: updated });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update match" },
+      { status: 500 }
+    );
+  }
+}
+
