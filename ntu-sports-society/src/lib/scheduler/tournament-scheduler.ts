@@ -10,6 +10,28 @@ export interface ScheduleGenerationResult {
   violations?: ReturnType<typeof placeTournamentMatches>["violations"];
 }
 
+function getDailyBalanceScore(matches: Match[], days: number): number {
+  const preliminaryDays = days - 1;
+  const counts = Array.from({ length: preliminaryDays }, (_, index) =>
+    matches.filter((match) => match.day === index + 1).length
+  );
+  const average = counts.reduce((total, count) => total + count, 0) / preliminaryDays;
+  const range = Math.max(...counts) - Math.min(...counts);
+  const variance = counts.reduce((total, count) => total + (count - average) ** 2, 0);
+
+  const divisions = new Set(matches.map((match) => `${match.sportId}:${match.gender}`));
+  let missingSportDays = 0;
+  for (const division of divisions) {
+    for (let day = 1; day <= preliminaryDays; day++) {
+      if (!matches.some((match) => match.day === day && `${match.sportId}:${match.gender}` === division)) {
+        missingSportDays++;
+      }
+    }
+  }
+
+  return range * 1_000_000 + variance * 1_000 + missingSportDays;
+}
+
 export function generateTournamentSchedule(
   tournament: Tournament,
   seed?: number
@@ -19,12 +41,16 @@ export function generateTournamentSchedule(
     return { success: false, matches: [], error: errors.join(" ") };
   }
 
-  const maxAttempts = seed !== undefined ? 1 : 12;
+  const maxAttempts = 16;
   let lastError = "";
   let lastViolations: ReturnType<typeof placeTournamentMatches>["violations"] = [];
+  let bestMatches: Match[] | null = null;
+  let bestBalanceScore = Infinity;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const currentSeed = seed !== undefined ? seed : Math.floor(Math.random() * 2147483647);
+    const currentSeed = seed !== undefined
+      ? (seed + attempt * 104729) % 2147483647
+      : Math.floor(Math.random() * 2147483647);
     const matches = buildTournamentDraw(tournament, sports, currentSeed);
     if (matches.length === 0) {
       return {
@@ -41,12 +67,21 @@ export function generateTournamentSchedule(
         lastViolations = placement.violations;
         continue;
       }
-      return { success: true, matches: placement.matches, violations: [] };
+      const balanceScore = getDailyBalanceScore(placement.matches, tournament.days);
+      if (balanceScore < bestBalanceScore) {
+        bestMatches = placement.matches;
+        bestBalanceScore = balanceScore;
+      }
+      if (balanceScore === 0) break;
     } catch (error: unknown) {
       lastError = error instanceof Error
         ? `Could not fit the matches into the configured days, time windows, and venues: ${error.message}`
         : "Could not fit the matches into the configured days, time windows, and venues.";
     }
+  }
+
+  if (bestMatches) {
+    return { success: true, matches: bestMatches, violations: [] };
   }
 
   return {

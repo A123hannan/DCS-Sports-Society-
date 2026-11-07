@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getActiveTournament, getTournamentById } from "@/lib/tournament-store";
 import { getDefaultSportsConfig } from "@/lib/tournament-store";
-import { getClassPool } from "@/lib/class-pool-store";
+import { getClassPoolAsync } from "@/lib/class-pool-store";
 import { loadPortalContent } from "@/lib/content-store";
 import { generateTournamentSchedule } from "@/lib/scheduler/tournament-scheduler";
 import { getScheduleFingerprint, saveStoredMatchesAsync } from "@/lib/schedule-store";
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
       );
     }
     // Always use the live class pool so newly added classes are included
-    const classIds = getClassPool().map((entry) => entry.id);
+    const classIds = (await getClassPoolAsync()).map((entry) => entry.id);
     const timeToMinutes = (time: string) => {
       const [hours, minutes] = time.split(":").map(Number);
       return hours * 60 + minutes;
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       days: config.days,
       startDate: config.startDate,
       dayTimings,
-      sports: storedTournament?.sports.length ? storedTournament.sports : getDefaultSportsConfig(),
+      sports: storedTournament?.sports?.length ? storedTournament.sports : getDefaultSportsConfig(),
       classes: classIds,
       announcementText: storedTournament?.announcementText ?? config.announcementNotice,
       createdAt: storedTournament?.createdAt ?? config.updatedAt,
@@ -64,9 +64,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Clear previous schedule and live match operational data permanently so schedule is generated fresh from scratch
-    await invalidateStoredScheduleAsync(true);
-
     const result = generateTournamentSchedule(tournament);
 
     if (!result.success) {
@@ -76,6 +73,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Keep the existing schedule intact when generation fails.
+    await invalidateStoredScheduleAsync(true);
     await saveStoredMatchesAsync(result.matches, getScheduleFingerprint(config));
 
     return NextResponse.json({

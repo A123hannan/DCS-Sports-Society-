@@ -28,6 +28,7 @@ export interface Sport {
   venues: Record<Gender, Venue[]>;
   startDay: [number, number, number, number, number];
   enabled?: Record<Gender, boolean>;
+  dayWindows?: Array<{ day: number; start: number; end: number }>;
 }
 
 export type Feed = { team: string } | { match: string };
@@ -113,6 +114,7 @@ export interface Settings {
   dayEnd: number;
   days: number;
   dayWindows?: Array<{ day: number; start: number; end: number }>;
+  sportDayWindows?: Record<string, Array<{ day: number; start: number; end: number }>>;
   reserveDays?: number;
   restSameSport?: number;
   restCrossSport?: number;
@@ -191,6 +193,8 @@ export interface TournamentSport {
   maxOvers?: number;       // cricket
   halvesMinutes?: number;  // football
   venues: { male: Venue[]; female: Venue[] };
+  dayTimings?: DayTiming[];
+  classIds?: { male?: string[]; female?: string[] };
 }
 
 export type TournamentStatus = "draft" | "registration" | "live" | "completed";

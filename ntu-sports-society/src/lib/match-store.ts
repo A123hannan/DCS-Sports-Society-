@@ -56,8 +56,9 @@ interface ScoreRevision {
 
 interface ScoreAuditEntry {
   matchId: string;
-  action: "score_update" | "undo" | "downstream_reset" | "schedule_reset" | "tournament_reset";
+  action: "score_update" | "undo" | "downstream_reset" | "schedule_reset" | "tournament_reset" | "schedule_edit";
   timestamp: string;
+  details?: string;
   before?: LiveMatchState;
   after?: LiveMatchState;
 }
@@ -211,6 +212,14 @@ export function getAllEnrichedMatches(
   const teamMap = new Map(teams.map((t) => [t.id, t.name]));
   const sportMap = new Map(sports.map((s) => [s.id, s]));
   const venueMap = new Map(venues.map((v) => [v.id, v.name]));
+  const matchById = new Map(matches.map((match) => [match.id, match]));
+  const getFeederPlaceholder = (feeder: Match["feeders"][number] | undefined) => {
+    if (!feeder || !("match" in feeder)) return "TBD";
+    const source = matchById.get(feeder.match);
+    return source
+      ? `Winner of ${source.roundName} Match ${source.index + 1}`
+      : "Winner of previous match";
+  };
 
   // Create a map of match winners to advance bracket feeders
   const matchWinners = new Map<string, string>();
@@ -267,15 +276,20 @@ export function getAllEnrichedMatches(
       rounds: m.rounds,
       index: m.index,
       homeTeamId,
-      homeTeamName: homeTeamId ? teamMap.get(homeTeamId) || homeTeamId : "TBD",
+      homeTeamName: homeTeamId
+        ? teamMap.get(homeTeamId) || homeTeamId
+        : getFeederPlaceholder(m.feeders[0]),
       awayTeamId,
-      awayTeamName: awayTeamId ? teamMap.get(awayTeamId) || awayTeamId : "TBD",
+      awayTeamName: awayTeamId
+        ? teamMap.get(awayTeamId) || awayTeamId
+        : getFeederPlaceholder(m.feeders[1]),
       venueId: m.venueId,
       venueName: venueMap.get(m.venueId) || m.venueId,
       day: m.day,
       startMinutes,
       endMinutes,
       startTimeFormatted: formatGameTime(startMinutes),
+      endTimeFormatted: formatGameTime(endMinutes),
       status: currentStatus,
       winner: winnerId,
       loser: loserId,
@@ -295,7 +309,9 @@ export function getAllEnrichedMatches(
       provisional: m.provisional,
       assignment: assignment || null,
     };
-  });
+  }).sort(
+    (a, b) => a.day - b.day || a.startMinutes - b.startMinutes || a.id.localeCompare(b.id)
+  );
 }
 
 export function getDependentMatchIds(matches: Match[], sourceMatchId: string): string[] {
@@ -492,6 +508,18 @@ export function finishMatch(
   });
 }
 
+export function recordScheduleEdit(matchId: string, details: string): void {
+  const store = loadStore();
+  store.scoreAudit.push({
+    matchId,
+    action: "schedule_edit",
+    timestamp: new Date().toISOString(),
+    details,
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  saveStore(store);
+}
+
 export function editMatchFixture(
   matchId: string,
   updates: {
@@ -550,4 +578,3 @@ export function editMatchFixture(
 
   return getAllEnrichedMatches(true).find((m) => m.id === matchId) || null;
 }
-

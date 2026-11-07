@@ -4,7 +4,7 @@
     "name": "NTU DCS Annual Sports Gala 2026",
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
-    "status": "live",
+    "status": "registration",
     "days": 6,
     "startDate": "2026-10-20",
     "dayStartTime": "10:00",
@@ -65,6 +65,108 @@
               "name": "Cricket Ground B"
             }
           ]
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 2,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 3,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 4,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 5,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 6,
+            "startMinutes": 600,
+            "endMinutes": 980
+          }
+        ],
+        "classIds": {
+          "male": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ],
+          "female": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ]
         }
       },
       {
@@ -88,6 +190,108 @@
               "name": "Football Pitch 2"
             }
           ]
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 2,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 3,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 4,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 5,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 6,
+            "startMinutes": 600,
+            "endMinutes": 980
+          }
+        ],
+        "classIds": {
+          "male": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ],
+          "female": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ]
         }
       },
       {
@@ -109,6 +313,108 @@
               "id": "basketball-2",
               "name": "Basketball Court 2"
             }
+          ]
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 2,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 3,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 4,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 5,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 6,
+            "startMinutes": 600,
+            "endMinutes": 980
+          }
+        ],
+        "classIds": {
+          "male": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ],
+          "female": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
           ]
         }
       },
@@ -140,6 +446,108 @@
               "name": "Badminton Court 2"
             }
           ]
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 2,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 3,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 4,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 5,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 6,
+            "startMinutes": 600,
+            "endMinutes": 980
+          }
+        ],
+        "classIds": {
+          "male": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ],
+          "female": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ]
         }
       },
       {
@@ -161,6 +569,108 @@
               "id": "tugofwar-1",
               "name": "Tug of War Arena"
             }
+          ]
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 2,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 3,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 4,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 5,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 6,
+            "startMinutes": 600,
+            "endMinutes": 980
+          }
+        ],
+        "classIds": {
+          "male": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ],
+          "female": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
           ]
         }
       },
@@ -191,6 +701,108 @@
               "id": "tt-2",
               "name": "Table 2"
             }
+          ]
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 2,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 3,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 4,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 5,
+            "startMinutes": 600,
+            "endMinutes": 980
+          },
+          {
+            "day": 6,
+            "startMinutes": 600,
+            "endMinutes": 980
+          }
+        ],
+        "classIds": {
+          "male": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
+          ],
+          "female": [
+            "bscs-1a",
+            "bscs-1b",
+            "bscs-1c",
+            "bscs-1d",
+            "bscs-1e",
+            "se-1a",
+            "se-1b",
+            "ai-1a",
+            "ai-1b",
+            "cet-1a",
+            "bscs-3a",
+            "bscs-3b",
+            "bscs-3c",
+            "se-3a",
+            "se-3b",
+            "se-3c",
+            "ai-3a",
+            "ai-3b",
+            "ai-3c",
+            "cet-3a",
+            "cet-3b",
+            "bscs-5a",
+            "bscs-5b",
+            "se-5a",
+            "se-5b",
+            "ai-5",
+            "bscs-7a",
+            "bscs-7b",
+            "se-7a",
+            "se-7b",
+            "ai-7",
+            "bsda-1a"
           ]
         }
       }
@@ -231,8 +843,8 @@
       "bsda-1b"
     ],
     "announcementText": "Tournament details and fixtures will be announced by the society.",
-    "createdAt": "2026-10-31T11:14:24.367Z",
-    "updatedAt": "2026-10-31T11:15:07.153Z",
+    "createdAt": "2026-11-07T12:03:12.272Z",
+    "updatedAt": "2026-11-07T13:02:55.284Z",
     "endDate": "2026-10-25"
   }
 ]

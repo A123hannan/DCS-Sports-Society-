@@ -9,7 +9,7 @@ import { GenderTag } from "@/components/ui/GenderTag";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
-import { hhmm } from "@/lib/scheduler";
+import { formatTime12Hour } from "@/lib/scheduler";
 
 export function generateStaticParams() {
   const sports = getSports();
@@ -173,7 +173,9 @@ export default async function SportDetailPage({
               {
                 header: "Time",
                 cell: (row) => (
-                  <span className="font-bold text-ink">{hhmm(row.start)}</span>
+                  <span className="font-bold text-ink">
+                    {formatTime12Hour(row.start)} – {formatTime12Hour(row.end)}
+                  </span>
                 ),
               },
               {

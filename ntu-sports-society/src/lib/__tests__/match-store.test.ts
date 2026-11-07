@@ -103,6 +103,38 @@ describe("match result dependency rollback", () => {
     expect(fixture.score).toBeUndefined();
   });
 
+  it("keeps every preplanned round and labels unresolved teams by their feeder match", () => {
+    const first = {
+      ...makeMatch("round-32-1", [{ team: "class-a-m" }, { team: "class-b-m" }]),
+      round: 0,
+      roundName: "Round of 32",
+      index: 4,
+    };
+    const second = {
+      ...makeMatch("round-32-2", [{ team: "class-c-m" }, { team: "class-d-m" }]),
+      round: 0,
+      roundName: "Round of 32",
+      index: 5,
+    };
+    const semifinal = {
+      ...makeMatch("semi-final", [{ match: first.id }, { match: second.id }]),
+      round: 1,
+      roundName: "Semi-final",
+      index: 0,
+    };
+
+    const fixtures = getAllEnrichedMatches(true, [first, second, semifinal]);
+    const plannedSemifinal = fixtures.find((fixture) => fixture.id === semifinal.id);
+
+    expect(fixtures).toHaveLength(3);
+    expect(plannedSemifinal).toMatchObject({
+      homeTeamId: null,
+      homeTeamName: "Winner of Round of 32 Match 5",
+      awayTeamId: null,
+      awayTeamName: "Winner of Round of 32 Match 6",
+    });
+  });
+
   it("clears stale scoring progress on a fresh launch without removing assignments", () => {
     fileState.content = JSON.stringify({
       assignments: { fixture: { matchId: "fixture", umpireId: "u1" } },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useDeferredValue, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,11 +15,18 @@ interface EnrichedMatch {
   sportColor: string;
   gender: string;
   roundName: string;
+  round?: number;
+  homeTeamId?: string | { match?: string; team?: string } | null;
+  awayTeamId?: string | { match?: string; team?: string } | null;
   homeTeamName: string;
   awayTeamName: string;
+  venueId?: string;
   venueName: string;
   day: number;
+  startMinutes?: number;
+  endMinutes?: number;
   startTimeFormatted: string;
+  endTimeFormatted?: string;
   status: "scheduled" | "live" | "finished";
   winner: string | null;
   score?: { home: number; away: number; note?: string };
@@ -80,6 +87,7 @@ interface TournamentListItem {
   status: "draft" | "registration" | "live" | "completed";
   startDate: string;
   days: number;
+  sports?: TournamentSport[];
 }
 
 interface TournamentSport {
@@ -95,6 +103,8 @@ interface TournamentSport {
     male: Array<{ id: string; name: string }>;
     female: Array<{ id: string; name: string }>;
   };
+  dayTimings?: Array<{ day: number; startMinutes: number; endMinutes: number }>;
+  classIds?: { male?: string[]; female?: string[] };
 }
 
 interface TournamentRule {
@@ -204,6 +214,32 @@ function formatTournamentTime(time: string): string {
 
 export default function AdminDashboard() {
   const router = useRouter();
+  const [pendingRequestCount, setPendingRequestCount] = useState(0);
+  const [operationNotice, setOperationNotice] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    message: string;
+    resolve: (confirmed: boolean) => void;
+  } | null>(null);
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+  const isSearching = search !== deferredSearch;
+  const isOperationPending = pendingRequestCount > 0;
+  const fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    setPendingRequestCount((count) => count + 1);
+    try {
+      return await globalThis.fetch(input, init);
+    } finally {
+      setPendingRequestCount((count) => Math.max(0, count - 1));
+    }
+  };
+  const requestConfirmation = (message: string): Promise<boolean> =>
+    new Promise((resolve) => setConfirmation({ message, resolve }));
+  const resolveConfirmation = (confirmed: boolean) => {
+    confirmation?.resolve(confirmed);
+    setConfirmation(null);
+  };
+  const showAdminNotice = (message: string) => setOperationNotice(message);
+
   const [matches, setMatches] = useState<EnrichedMatch[]>([]);
   const [umpires, setUmpires] = useState<Umpire[]>([]);
   const [rules, setRules] = useState<TournamentRule[]>([]);
@@ -239,19 +275,22 @@ export default function AdminDashboard() {
   const [classReps, setClassReps] = useState<ClassRepItem[]>([]);
   const [isGeneratingSchedule, setIsGeneratingSchedule] = useState(false);
 
-  // Sport Gender Divisions State
+  // Sport Gender Divisions & Daily Hours State
   const [tournamentSports, setTournamentSports] = useState<TournamentSport[]>([]);
   const [savingSports, setSavingSports] = useState(false);
+  const [expandedSportTiming, setExpandedSportTiming] = useState<string | null>(null);
+  const [collapsedClassPools, setCollapsedClassPools] = useState<Set<string>>(new Set());
 
   // ── Edit Fixture Modal State ──
   interface FixtureEdit {
     matchId: string;
     day: number;
+    gender: string;
     startTime: string;
     endTime: string;
     venueId: string;
-    home: string;
-    away: string;
+    homeTeamId: string;
+    awayTeamId: string;
     status: "scheduled" | "live" | "finished" | "postponed";
     winner: string;
     homeScore: string;
@@ -283,9 +322,9 @@ export default function AdminDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [adminLoadError, setAdminLoadError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
   const [selectedSport, setSelectedSport] = useState("all");
   const [selectedDay, setSelectedDay] = useState("all");
+  const [selectedGender, setSelectedGender] = useState<"all" | "male" | "female">("all");
 
   const [tournament, setTournament] = useState<TournamentConfig>({
     id: "tourn-2026",
@@ -368,11 +407,11 @@ export default function AdminDashboard() {
         setTimeout(() => setSuccessToast(null), 3500);
         return true;
       } else {
-        alert(data.error || "Failed to update tournament");
+        showAdminNotice(data.error || "Failed to update tournament");
         return false;
       }
     } catch {
-      alert("Error updating tournament");
+      showAdminNotice("Error updating tournament");
       return false;
     } finally {
       setSavingTournament(false);
@@ -393,7 +432,7 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Failed to create tournament.");
+        showAdminNotice(data.error || "Failed to create tournament.");
         return;
       }
       setNewTournamentName("");
@@ -408,7 +447,7 @@ export default function AdminDashboard() {
         setTournaments(tournamentsData.tournaments || []);
       }
     } catch {
-      alert("Could not create the tournament. Please try again.");
+      showAdminNotice("Could not create the tournament. Please try again.");
     }
   };
 
@@ -421,7 +460,7 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Could not make the tournament current.");
+        showAdminNotice(data.error || "Could not make the tournament current.");
         return;
       }
       setTournament(data.config);
@@ -433,12 +472,12 @@ export default function AdminDashboard() {
         setTournaments(tournamentsData.tournaments || []);
       }
     } catch {
-      alert("Could not switch the current tournament. Please try again.");
+      showAdminNotice("Could not switch the current tournament. Please try again.");
     }
   };
 
   const handleDeleteTournament = async (item: TournamentListItem) => {
-    const confirmed = window.confirm(
+    const confirmed = await requestConfirmation(
       `Permanently delete "${item.name}"? This removes its schedule, scores, assignments, and class representative accounts not shared with another tournament. Shared class and squad records and general portal content are preserved. This cannot be undone.`
     );
     if (!confirmed) return;
@@ -451,7 +490,7 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (!res.ok) {
-        alert(data.error || "Could not delete the tournament.");
+        showAdminNotice(data.error || "Could not delete the tournament.");
         return;
       }
       if (data.config) setTournament(data.config);
@@ -470,7 +509,7 @@ export default function AdminDashboard() {
         setClassReps(repsData.reps || []);
       }
     } catch {
-      alert("Could not delete the tournament. Please try again.");
+      showAdminNotice("Could not delete the tournament. Please try again.");
     }
   };
 
@@ -581,13 +620,20 @@ export default function AdminDashboard() {
         if (contentData.data.gallery) setGallery(contentData.data.gallery);
       }
       setTournaments(tournamentsData.tournaments || []);
-      // Load tournament sports config from the active tournament
-      const activeTournament = (tournamentsData.tournaments || []).find(
-        (t: TournamentListItem & { sports?: TournamentSport[] }) => t.status === "live" || t.status === "registration"
-      ) as (TournamentListItem & { sports?: TournamentSport[] }) | undefined;
-      if (activeTournament?.sports && activeTournament.sports.length > 0) {
-        setTournamentSports(activeTournament.sports);
-      }
+      const tournamentList = (tournamentsData.tournaments || []) as TournamentListItem[];
+      const currentTournament =
+        tournamentList.find((item) => item.id === contentData.data?.tournament?.id) ??
+        tournamentList.find((item) => item.status === "live" || item.status === "registration") ??
+        tournamentList[0];
+      const availableClassIds = (poolData.classes || []).map((entry: ClassPoolEntry) => entry.id);
+      const availableClassIdSet = new Set(availableClassIds);
+      setTournamentSports((currentTournament?.sports ?? []).map((sport) => ({
+        ...sport,
+        classIds: {
+          male: (sport.classIds?.male ?? availableClassIds).filter((id: string) => availableClassIdSet.has(id)),
+          female: (sport.classIds?.female ?? availableClassIds).filter((id: string) => availableClassIdSet.has(id)),
+        },
+      })));
       setClassPool(poolData.classes || []);
       setClassReps(repsData.reps || []);
       setSquads(squadsData.squads || []);
@@ -614,12 +660,48 @@ export default function AdminDashboard() {
   const filteredMatches = useMemo(() => {
     return matches.filter((m) => {
       const matchText = `${m.homeTeamName} vs ${m.awayTeamName} ${m.sportName} ${m.venueName} ${m.id}`.toLowerCase();
-      const matchesSearch = !search || matchText.includes(search.toLowerCase());
+      const matchesSearch = !deferredSearch || matchText.includes(deferredSearch.toLowerCase());
       const matchesSport = selectedSport === "all" || m.sportName === selectedSport;
       const matchesDay = selectedDay === "all" || String(m.day) === selectedDay;
-      return matchesSearch && matchesSport && matchesDay;
-    });
-  }, [matches, search, selectedSport, selectedDay]);
+      const matchesGender = selectedGender === "all" || m.gender === selectedGender;
+      return matchesSearch && matchesSport && matchesDay && matchesGender;
+    }).sort(
+      (a, b) => a.day - b.day || (a.startMinutes ?? 0) - (b.startMinutes ?? 0) || a.id.localeCompare(b.id)
+    );
+  }, [matches, deferredSearch, selectedSport, selectedDay, selectedGender]);
+
+  const editableTeamOptions = useMemo(() => {
+    if (!editingFixture) return [];
+    const target = matches.find((match) => match.id === editingFixture.matchId);
+    if (
+      !target ||
+      target.round !== 0 ||
+      target.status !== "scheduled" ||
+      target.winner
+    ) {
+      return [];
+    }
+
+    const suffix = target.gender === "male" ? "-m" : "-f";
+    const availableTeamIds = new Set(
+      matches
+        .filter(
+          (match) =>
+            match.id !== target.id &&
+            match.sportId === target.sportId &&
+            match.gender === target.gender &&
+            match.round === 0 &&
+            match.status === "scheduled" &&
+            !match.winner
+        )
+        .flatMap((match) => [match.homeTeamId, match.awayTeamId])
+        .filter((team): team is string => typeof team === "string")
+    );
+    if (typeof target.homeTeamId === "string") availableTeamIds.add(target.homeTeamId);
+    if (typeof target.awayTeamId === "string") availableTeamIds.add(target.awayTeamId);
+
+    return classPool.filter((entry) => availableTeamIds.has(`${entry.id}${suffix}`));
+  }, [editingFixture, matches, classPool]);
 
   const stats = useMemo(() => {
     const tournamentIsLive = tournament.status === "live";
@@ -692,17 +774,17 @@ export default function AdminDashboard() {
         setEditingMatch(null);
         await loadData();
       } else {
-        alert("Failed to save assignment.");
+        showAdminNotice("Failed to save assignment.");
       }
     } catch {
-      alert("Error saving assignment.");
+      showAdminNotice("Error saving assignment.");
     } finally {
       setSavingAssignment(false);
     }
   };
 
   const handleUnassign = async (matchId: string) => {
-    if (!confirm("Are you sure you want to unassign the umpire from this fixture?")) return;
+    if (!await requestConfirmation("Are you sure you want to unassign the umpire from this fixture?")) return;
 
     try {
       const res = await fetch(`/api/admin/assign?matchId=${matchId}`, {
@@ -715,17 +797,17 @@ export default function AdminDashboard() {
         if (editingMatch?.id === matchId) setEditingMatch(null);
         await loadData();
       } else {
-        alert("Failed to unassign umpire.");
+        showAdminNotice("Failed to unassign umpire.");
       }
     } catch {
-      alert("Error unassigning umpire.");
+      showAdminNotice("Error unassigning umpire.");
     }
   };
 
   // ── Umpire Management Actions ──
   const handleAddUmpire = async () => {
     if (!newUmpireName.trim()) {
-      alert("Please enter umpire name.");
+      showAdminNotice("Please enter umpire name.");
       return;
     }
 
@@ -750,17 +832,17 @@ export default function AdminDashboard() {
         setNewUmpirePhone("");
         await loadData();
       } else {
-        alert("Failed to create umpire.");
+        showAdminNotice("Failed to create umpire.");
       }
     } catch {
-      alert("Error creating umpire.");
+      showAdminNotice("Error creating umpire.");
     } finally {
       setAddingUmpire(false);
     }
   };
 
   const handleDeleteUmpire = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to remove umpire "${name}"?`)) return;
+    if (!await requestConfirmation(`Are you sure you want to remove umpire "${name}"?`)) return;
 
     try {
       const res = await fetch(`/api/admin/umpires?id=${id}`, { method: "DELETE" });
@@ -770,7 +852,7 @@ export default function AdminDashboard() {
         await loadData();
       }
     } catch {
-      alert("Failed to delete umpire.");
+      showAdminNotice("Failed to delete umpire.");
     }
   };
 
@@ -810,7 +892,7 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteRule = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this rule?")) return;
+    if (!await requestConfirmation("Are you sure you want to delete this rule?")) return;
     const res = await fetch("/api/admin/content", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -854,7 +936,7 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteAnnouncement = async (id: string) => {
-    if (!confirm("Delete this announcement?")) return;
+    if (!await requestConfirmation("Delete this announcement?")) return;
     const res = await fetch("/api/admin/content", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -874,7 +956,7 @@ export default function AdminDashboard() {
   const handleSaveMember = async () => {
     if (!editingMember?.name || !editingMember?.role) return;
     if (!editingMember.email?.trim() || !editingMember.phone?.trim()) {
-      alert("Add a contact email and phone number for this committee member.");
+      showAdminNotice("Add a contact email and phone number for this committee member.");
       return;
     }
     const isNew = !editingMember.id;
@@ -902,14 +984,14 @@ export default function AdminDashboard() {
       setCommitteePhoto(null);
       await loadData();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Error saving committee member.");
+      showAdminNotice(error instanceof Error ? error.message : "Error saving committee member.");
     } finally {
       setSavingContentPhoto(false);
     }
   };
 
   const handleDeleteMember = async (id: string) => {
-    if (!confirm("Remove this committee member?")) return;
+    if (!await requestConfirmation("Remove this committee member?")) return;
     const res = await fetch("/api/admin/content", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -945,7 +1027,7 @@ export default function AdminDashboard() {
   // ── Champions CRUD Handlers ──
   const handleSaveChampion = async () => {
     if (!editingChampion?.sportId || !editingChampion?.championClassId) {
-      alert("Please select a sport and champion team.");
+      showAdminNotice("Please select a sport and champion team.");
       return;
     }
     const isNew = !editingChampion.id;
@@ -977,17 +1059,17 @@ export default function AdminDashboard() {
         await loadData();
       } else {
         const result = await res.json();
-        alert(result.error || "Failed to save champion record.");
+        showAdminNotice(result.error || "Failed to save champion record.");
       }
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Error saving champion record.");
+      showAdminNotice(error instanceof Error ? error.message : "Error saving champion record.");
     } finally {
       setSavingContentPhoto(false);
     }
   };
 
   const handleDeleteChampion = async (id: string) => {
-    if (!confirm("Are you sure you want to remove this champion record?")) return;
+    if (!await requestConfirmation("Are you sure you want to remove this champion record?")) return;
     try {
       const res = await fetch("/api/admin/content", {
         method: "POST",
@@ -1004,18 +1086,18 @@ export default function AdminDashboard() {
         await loadData();
       }
     } catch {
-      alert("Error deleting champion record.");
+      showAdminNotice("Error deleting champion record.");
     }
   };
 
   // ── Gallery CRUD Handlers ──
   const handleSaveGalleryItem = async () => {
     if (!editingGalleryItem?.label) {
-      alert("Please provide a moment label.");
+      showAdminNotice("Please provide a moment label.");
       return;
     }
     if (!galleryPhoto && !editingGalleryItem.photoUrl) {
-      alert("Please choose a photo for this gallery moment.");
+      showAdminNotice("Please choose a photo for this gallery moment.");
       return;
     }
     setSavingContentPhoto(true);
@@ -1046,17 +1128,17 @@ export default function AdminDashboard() {
         await loadData();
       } else {
         const result = await res.json();
-        alert(result.error || "Failed to save gallery moment.");
+        showAdminNotice(result.error || "Failed to save gallery moment.");
       }
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Error saving gallery item.");
+      showAdminNotice(error instanceof Error ? error.message : "Error saving gallery item.");
     } finally {
       setSavingContentPhoto(false);
     }
   };
 
   const handleDeleteGalleryItem = async (id: string) => {
-    if (!confirm("Remove this tournament moment?")) return;
+    if (!await requestConfirmation("Remove this tournament moment?")) return;
     try {
       const res = await fetch("/api/admin/content", {
         method: "POST",
@@ -1073,39 +1155,48 @@ export default function AdminDashboard() {
         await loadData();
       }
     } catch {
-      alert("Error removing gallery item.");
+      showAdminNotice("Error removing gallery item.");
     }
   };
 
   // ── Sport Gender Divisions ──
-  const handleSaveSports = async () => {
+  const handleSaveSports = async (): Promise<boolean> => {
     if (tournamentSports.length === 0) {
-      alert("No sports configuration loaded. Generate a schedule first or reload the page.");
-      return;
+      showAdminNotice("No sport configuration is available for the current tournament.");
+      return false;
+    }
+    const invalidDivision = tournamentSports.find((sport) =>
+      (sport.maleEnabled && (sport.classIds?.male?.length ?? classPool.length) < 2) ||
+      (sport.femaleEnabled && (sport.classIds?.female?.length ?? classPool.length) < 2)
+    );
+    if (invalidDivision) {
+      showAdminNotice(`${invalidDivision.name} needs at least two classes in each enabled gender pool.`);
+      return false;
     }
     setSavingSports(true);
     try {
-      const activeTournament = tournaments.find(
-        (t) => t.status === "live" || t.status === "registration"
-      );
-      if (!activeTournament) {
-        alert("No active tournament found. Make a tournament current first.");
-        return;
+      const currentTournament = tournaments.find((item) => item.id === tournament.id);
+      if (!currentTournament) {
+        showAdminNotice("The current tournament was not found. Make a tournament current first.");
+        return false;
       }
       const res = await fetch("/api/admin/tournament", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: activeTournament.id, sports: tournamentSports }),
+        body: JSON.stringify({ id: currentTournament.id, sports: tournamentSports }),
       });
       const data = await res.json();
       if (res.ok) {
         setSuccessToast("Sport gender divisions saved! Regenerate the schedule to apply changes.");
         setTimeout(() => setSuccessToast(null), 4000);
+        return true;
       } else {
-        alert(data.error || "Failed to save sport settings.");
+        showAdminNotice(data.error || "Failed to save sport settings.");
+        return false;
       }
     } catch {
-      alert("Error saving sport settings.");
+      showAdminNotice("Error saving sport settings.");
+      return false;
     } finally {
       setSavingSports(false);
     }
@@ -1123,18 +1214,26 @@ export default function AdminDashboard() {
       if (period === "AM" && h === 12) h = 0;
       startTime = `${String(h).padStart(2, "0")}:${min}`;
     }
-    // Estimate end time (30 min after start as default)
+    if (typeof m.startMinutes === "number") {
+      startTime = `${String(Math.floor(m.startMinutes / 60)).padStart(2, "0")}:${String(m.startMinutes % 60).padStart(2, "0")}`;
+    }
     const [hh, mm] = startTime.split(":").map(Number);
-    const endTotal = hh * 60 + mm + 40;
+    const configuredDuration = tournamentSports.find((sport) => sport.sportId === m.sportId)?.matchDurationMinutes;
+    const existingDuration = typeof m.startMinutes === "number" && typeof m.endMinutes === "number"
+      ? m.endMinutes - m.startMinutes
+      : undefined;
+    const duration = configuredDuration ?? existingDuration ?? 30;
+    const endTotal = hh * 60 + mm + duration;
     const endTime = `${String(Math.floor(endTotal / 60)).padStart(2, "0")}:${String(endTotal % 60).padStart(2, "0")}`;
     setEditingFixture({
       matchId: m.id,
       day: m.day,
+      gender: m.gender,
       startTime,
       endTime,
-      venueId: m.venueName || "",
-      home: m.homeTeamName || "",
-      away: m.awayTeamName || "",
+      venueId: m.venueId || "",
+      homeTeamId: typeof m.homeTeamId === "string" ? m.homeTeamId : "",
+      awayTeamId: typeof m.awayTeamId === "string" ? m.awayTeamId : "",
       status: m.status === "live" || m.status === "finished" || m.status === "scheduled" ? m.status : "scheduled",
       winner: m.winner || "",
       homeScore: String(m.score?.home ?? ""),
@@ -1155,6 +1254,9 @@ export default function AdminDashboard() {
           day: editingFixture.day,
           startTime: editingFixture.startTime,
           endTime: editingFixture.endTime,
+          venueId: editingFixture.venueId,
+          home: editingFixture.homeTeamId || undefined,
+          away: editingFixture.awayTeamId || undefined,
           status: editingFixture.status,
           winner: editingFixture.winner || null,
           score:
@@ -1174,10 +1276,10 @@ export default function AdminDashboard() {
         setEditingFixture(null);
         await loadData();
       } else {
-        alert(data.error || "Failed to update fixture.");
+        showAdminNotice(data.error || "Failed to update fixture.");
       }
     } catch {
-      alert("Error updating fixture.");
+      showAdminNotice("Error updating fixture.");
     } finally {
       setSavingFixture(false);
     }
@@ -1185,10 +1287,11 @@ export default function AdminDashboard() {
 
   // ── Tournament Schedule & Pool Actions ──
   const handleGenerateSchedule = async () => {
-    if (!confirm(`Generate a ${tournament.days}-day schedule from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`)) return;
-    if (!(await handleSaveTournament())) return;
+    if (!await requestConfirmation(`Generate a ${tournament.days}-day schedule from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`)) return;
     setIsGeneratingSchedule(true);
     try {
+      if (!(await handleSaveTournament())) return;
+      if (!(await handleSaveSports())) return;
       const res = await fetch("/api/admin/schedule/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1196,7 +1299,7 @@ export default function AdminDashboard() {
       });
       const d = await res.json();
       if (!res.ok) {
-        alert(d.error || "Failed to generate schedule");
+        showAdminNotice(d.error || "Failed to generate schedule");
         return;
       }
       setSuccessToast(`Private draft schedule generated with ${d.count} fixtures. It will be public only after you publish the tournament live.`);
@@ -1204,7 +1307,7 @@ export default function AdminDashboard() {
       await loadData();
       setActiveTab("matches");
     } catch (err: unknown) {
-      alert("Error generating schedule: " + (err instanceof Error ? err.message : String(err)));
+      showAdminNotice("Error generating schedule: " + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsGeneratingSchedule(false);
     }
@@ -1215,17 +1318,17 @@ export default function AdminDashboard() {
       const selectedProg = newClassProgram === "OTHER" ? customProgramName : newClassProgram;
       const cleanProg = selectedProg.trim().toUpperCase();
       if (!cleanProg) {
-        alert("Please select or enter a degree program (e.g. BSCS, BSSE, BSIT).");
+        showAdminNotice("Please select or enter a degree program (e.g. BSCS, BSSE, BSIT).");
         return;
       }
       const cleanSection = newClassSection.trim().toUpperCase();
       if (!cleanSection) {
-        alert("Please enter a section letter (e.g. A, B).");
+        showAdminNotice("Please enter a section letter (e.g. A, B).");
         return;
       }
       const semNum = Number(newClassSemester);
       if (!semNum || semNum < 1 || semNum > 12) {
-        alert("Please enter a valid semester number between 1 and 12.");
+        showAdminNotice("Please enter a valid semester number between 1 and 12.");
         return;
       }
 
@@ -1246,15 +1349,15 @@ export default function AdminDashboard() {
         setCustomProgramName("");
         await loadData();
       } else {
-        alert(d.error || "Failed to add class");
+        showAdminNotice(d.error || "Failed to add class");
       }
     } catch (e: unknown) {
-      alert((e instanceof Error ? e.message : String(e)) || "Failed to add class");
+      showAdminNotice((e instanceof Error ? e.message : String(e)) || "Failed to add class");
     }
   };
 
   const handleDeleteClassPoolEntry = async (id: string, name: string) => {
-    if (!confirm(`Delete class ${name} from pool?`)) return;
+    if (!await requestConfirmation(`Delete class ${name} from pool?`)) return;
     try {
       const res = await fetch("/api/admin/classes", {
         method: "DELETE",
@@ -1267,13 +1370,13 @@ export default function AdminDashboard() {
         await loadData();
       }
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : String(e));
+      showAdminNotice(e instanceof Error ? e.message : String(e));
     }
   };
 
   const handleAddClassRep = async () => {
     if (!newRepName.trim() || !newRepClassId) {
-      alert("Representative name and class are required.");
+      showAdminNotice("Representative name and class are required.");
       return;
     }
     try {
@@ -1298,15 +1401,15 @@ export default function AdminDashboard() {
         setNewRepName("");
         await loadData();
       } else {
-        alert(d.error || "Failed to add representative");
+        showAdminNotice(d.error || "Failed to add representative");
       }
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : String(e));
+      showAdminNotice(e instanceof Error ? e.message : String(e));
     }
   };
 
   const handleDeleteClassRep = async (id: string, name: string) => {
-    if (!confirm(`Revoke representative account for ${name}?`)) return;
+    if (!await requestConfirmation(`Revoke representative account for ${name}?`)) return;
     try {
       const res = await fetch("/api/admin/reps", {
         method: "DELETE",
@@ -1319,7 +1422,7 @@ export default function AdminDashboard() {
         await loadData();
       }
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : String(e));
+      showAdminNotice(e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -1329,7 +1432,7 @@ export default function AdminDashboard() {
       setSuccessToast(successMessage);
       setTimeout(() => setSuccessToast(null), 3000);
     } catch {
-      alert("Could not copy to the clipboard. Check browser clipboard permissions and try again.");
+      showAdminNotice("Could not copy to the clipboard. Check browser clipboard permissions and try again.");
     }
   };
 
@@ -1368,7 +1471,7 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteSquad = async (teamId: string, sportId: string) => {
-    if (!confirm(`Are you sure you want to delete squad ${teamId} in ${sportId}?`)) return;
+    if (!await requestConfirmation(`Are you sure you want to delete squad ${teamId} in ${sportId}?`)) return;
 
     const res = await fetch(`/api/admin/squads?teamId=${teamId}&sportId=${sportId}`, {
       method: "DELETE",
@@ -1410,7 +1513,7 @@ export default function AdminDashboard() {
   };
 
   const handleRemovePlayer = async (teamId: string, sportId: string, rollNo: string, playerName: string) => {
-    if (!confirm(`Remove player ${playerName} (${rollNo}) from roster?`)) return;
+    if (!await requestConfirmation(`Remove player ${playerName} (${rollNo}) from roster?`)) return;
 
     const res = await fetch("/api/admin/squads", {
       method: "POST",
@@ -1443,6 +1546,11 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-dashboard min-h-screen w-full min-w-0 overflow-x-clip bg-slate-950 text-slate-100 pb-20">
+      <fieldset
+        disabled={isOperationPending || isSearching || Boolean(confirmation)}
+        aria-busy={isOperationPending || isSearching}
+        className="admin-controls"
+      >
       {/* Top Banner / Hero Header */}
       <div className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
         <div className="mx-auto flex min-w-0 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
@@ -1499,6 +1607,12 @@ export default function AdminDashboard() {
             <button onClick={() => setSuccessToast(null)} className="text-emerald-400 hover:text-white">✕</button>
           </div>
         )}
+        {isSearching && (
+          <div role="status" className="mb-4 flex items-center gap-2 text-xs text-slate-300">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
+            Updating fixture search…
+          </div>
+        )}
 
         {/* Generated Credentials Popup Alert */}
         {generatedCredentials && (
@@ -1533,7 +1647,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(generatedCredentials.email);
-                      alert("Email copied!");
+                      showAdminNotice("Email copied!");
                     }}
                     className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
                   >
@@ -1551,7 +1665,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(generatedCredentials.password);
-                      alert("Password copied!");
+                      showAdminNotice("Password copied!");
                     }}
                     className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
                   >
@@ -1566,7 +1680,7 @@ export default function AdminDashboard() {
                 onClick={() => {
                   const txt = `NTU DCS Sports Gala - Umpire Credentials:\nName: ${generatedCredentials.name}\nEmail: ${generatedCredentials.email}\nPassword: ${generatedCredentials.password}\nLogin URL: http://localhost:3000/auth/login`;
                   navigator.clipboard.writeText(txt);
-                  alert("Full credentials text copied to clipboard!");
+                  showAdminNotice("Full credentials text copied to clipboard!");
                 }}
                 className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95"
               >
@@ -1609,7 +1723,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(generatedRepCredentials.email);
-                      alert("Rep Email copied!");
+                      showAdminNotice("Rep Email copied!");
                     }}
                     className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
                   >
@@ -1627,7 +1741,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(generatedRepCredentials.password);
-                      alert("Rep Password copied!");
+                      showAdminNotice("Rep Password copied!");
                     }}
                     className="text-xs bg-slate-800 px-2 py-1 rounded hover:bg-slate-700 text-slate-200"
                   >
@@ -1642,7 +1756,7 @@ export default function AdminDashboard() {
                 onClick={() => {
                   const txt = `NTU DCS Sports Gala - Class Rep Credentials:\nName: ${generatedRepCredentials.name}\nClass: ${generatedRepCredentials.classId.toUpperCase()}\nEmail: ${generatedRepCredentials.email}\nPassword: ${generatedRepCredentials.password}\nLogin URL: http://localhost:3000/auth/login`;
                   navigator.clipboard.writeText(txt);
-                  alert("Full rep credentials text copied to clipboard!");
+                  showAdminNotice("Full rep credentials text copied to clipboard!");
                 }}
                 className="px-4 py-2 bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold rounded-xl text-xs shadow-md transition-all active:scale-95"
               >
@@ -1955,7 +2069,7 @@ export default function AdminDashboard() {
                       Generate Clash-Free Single-Elimination Schedule
                     </h4>
                     <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                      Builds fixtures from the saved tournament days and each day&apos;s configured time window, then schedules the finals on the configured final day. The draft remains private until you publish the tournament live.
+                      Builds fixtures from the saved tournament days and each day&apos;s configured time window. A fixture appears only when both teams are known; later bracket rounds appear as results decide their teams. Finals stay on the configured final day.
                     </p>
                   </div>
                   <button
@@ -1969,15 +2083,15 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Sport Categories & Gender Divisions Card */}
+              {/* Sport Categories, Gender Divisions & Daily Operating Hours Card */}
               <div className="rounded-2xl border border-slate-700 bg-slate-950/60 p-5 mb-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                   <div>
                     <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                      <span>⚥</span> Sport Categories &amp; Gender Divisions
+                      <span>⚥</span> Sport Categories, Gender Divisions &amp; Daily Hours
                     </h4>
                     <p className="text-xs text-slate-400 mt-1">
-                      Toggle which sports men and women compete in. Disabled sports won&apos;t generate fixtures for that gender. Save then regenerate the schedule.
+                      Toggle gender divisions and configure individual starting and closing times for each sport across each day of the tournament.
                     </p>
                   </div>
                   <button
@@ -1985,12 +2099,12 @@ export default function AdminDashboard() {
                     disabled={savingSports || tournamentSports.length === 0}
                     className="shrink-0 px-4 py-2 bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-bold rounded-xl text-xs transition-all active:scale-95"
                   >
-                    {savingSports ? "Saving..." : "💾 Save Divisions"}
+                    {savingSports ? "Saving..." : "💾 Save Sports Configuration"}
                   </button>
                 </div>
                 {tournamentSports.length === 0 ? (
                   <p className="text-xs text-slate-500 italic">
-                    Generate a schedule at least once to load sport configuration, then reload this page.
+                    Sport settings are being loaded for the current tournament. Reload this page if they do not appear.
                   </p>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2000,13 +2114,31 @@ export default function AdminDashboard() {
                         badminton: "🏸", tugofwar: "🤼", tabletennis: "🏓", volleyball: "🏐",
                       };
                       const emoji = sportEmojis[sport.sportId] ?? "🎽";
+                      const isExpanded = expandedSportTiming === sport.sportId;
+
                       return (
-                        <div key={sport.sportId} className="rounded-xl border border-slate-700 bg-slate-900/80 p-4">
-                          <div className="flex items-center gap-2 mb-3">
-                            <span className="text-lg">{emoji}</span>
-                            <span className="font-bold text-sm text-white">{sport.name}</span>
+                        <div key={sport.sportId} className="rounded-xl border border-slate-700 bg-slate-900/80 p-4 transition-all">
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-lg">{emoji}</span>
+                              <div className="min-w-0">
+                                <span className="font-bold text-sm text-white block truncate">{sport.name}</span>
+                                <span className="text-[10px] text-slate-400 block">
+                                  {sport.matchDurationMinutes}m match · {sport.bufferMinutes}m buffer
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedSportTiming(isExpanded ? null : sport.sportId)}
+                              className="text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950 text-amber-300 hover:bg-slate-800 transition flex items-center gap-1 shrink-0"
+                            >
+                              <span>⏰</span>
+                              <span>{isExpanded ? "Hide Hours ▲" : "Daily Hours ▼"}</span>
+                            </button>
                           </div>
-                          <div className="flex gap-3">
+
+                          <div className="flex gap-2">
                             {/* Male Toggle */}
                             <button
                               type="button"
@@ -2015,7 +2147,7 @@ export default function AdminDashboard() {
                                 updated[idx] = { ...sport, maleEnabled: !sport.maleEnabled };
                                 setTournamentSports(updated);
                               }}
-                              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold border transition-all ${
+                              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                                 sport.maleEnabled
                                   ? "bg-blue-500/20 border-blue-400 text-blue-300"
                                   : "bg-slate-800 border-slate-700 text-slate-500"
@@ -2031,7 +2163,7 @@ export default function AdminDashboard() {
                                 updated[idx] = { ...sport, femaleEnabled: !sport.femaleEnabled };
                                 setTournamentSports(updated);
                               }}
-                              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold border transition-all ${
+                              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                                 sport.femaleEnabled
                                   ? "bg-pink-500/20 border-pink-400 text-pink-300"
                                   : "bg-slate-800 border-slate-700 text-slate-500"
@@ -2040,6 +2172,241 @@ export default function AdminDashboard() {
                               <span>♀</span> Women {sport.femaleEnabled ? "✓" : "✗"}
                             </button>
                           </div>
+
+                          <div className="mt-3 space-y-3">
+                            {(["male", "female"] as const).map((gender) => {
+                              const selectedClassIds =
+                                sport.classIds?.[gender] ?? classPool.map((entry) => entry.id);
+                              const classPoolKey = `${sport.sportId}:${gender}`;
+                              const isClassPoolCollapsed = collapsedClassPools.has(classPoolKey);
+                              return (
+                                <div
+                                  key={gender}
+                                  className="rounded-lg border border-slate-800 bg-slate-950/60 p-2.5"
+                                >
+                                  <div className="mb-2 flex items-center justify-between gap-2">
+                                    <button
+                                      type="button"
+                                      aria-expanded={!isClassPoolCollapsed}
+                                      onClick={() => {
+                                        setCollapsedClassPools((current) => {
+                                          const next = new Set(current);
+                                          if (next.has(classPoolKey)) next.delete(classPoolKey);
+                                          else next.add(classPoolKey);
+                                          return next;
+                                        });
+                                      }}
+                                      className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                                    >
+                                      <span className="text-[11px] font-semibold text-slate-300">
+                                        {gender === "male" ? "Men's" : "Women's"} class pool
+                                        <span className="ml-1 font-normal text-slate-500">
+                                          ({selectedClassIds.length} selected)
+                                        </span>
+                                      </span>
+                                      <span className="shrink-0 text-[10px] font-semibold text-sky-300">
+                                        {isClassPoolCollapsed ? "Show +" : "Hide −"}
+                                      </span>
+                                    </button>
+                                    {!isClassPoolCollapsed && (
+                                      <div className="flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          disabled={classPool.length === 0}
+                                          onClick={() => {
+                                            const updated = [...tournamentSports];
+                                            updated[idx] = {
+                                              ...sport,
+                                              classIds: {
+                                                male:
+                                                  sport.classIds?.male ?? classPool.map((entry) => entry.id),
+                                                female:
+                                                  sport.classIds?.female ?? classPool.map((entry) => entry.id),
+                                                [gender]: classPool.map((entry) => entry.id),
+                                              },
+                                            };
+                                            setTournamentSports(updated);
+                                          }}
+                                          className="text-[10px] font-semibold text-sky-300 hover:text-sky-200 disabled:opacity-40"
+                                        >
+                                          Select all
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={selectedClassIds.length === 0}
+                                          onClick={() => {
+                                            const updated = [...tournamentSports];
+                                            updated[idx] = {
+                                              ...sport,
+                                              classIds: {
+                                                male:
+                                                  sport.classIds?.male ?? classPool.map((entry) => entry.id),
+                                                female:
+                                                  sport.classIds?.female ?? classPool.map((entry) => entry.id),
+                                                [gender]: [],
+                                              },
+                                            };
+                                            setTournamentSports(updated);
+                                          }}
+                                          className="text-[10px] font-semibold text-slate-400 hover:text-white disabled:opacity-40"
+                                        >
+                                          Clear
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                  {!isClassPoolCollapsed && (
+                                    <>
+                                      {classPool.length === 0 ? (
+                                        <p className="text-[10px] text-slate-500">
+                                          Add classes to the main class pool first.
+                                        </p>
+                                      ) : (
+                                        <div className="grid max-h-40 grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3">
+                                          {classPool.map((entry) => {
+                                            const selected = selectedClassIds.includes(entry.id);
+                                            return (
+                                              <label
+                                                key={entry.id}
+                                                className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-left text-[10px] font-medium transition ${
+                                                  selected
+                                                    ? "border-sky-500/60 bg-sky-500/15 text-sky-100 hover:bg-sky-500/25"
+                                                    : "border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+                                                }`}
+                                              >
+                                                <input
+                                                  type="checkbox"
+                                                  checked={selected}
+                                                  onChange={() => {
+                                                    const nextSelection = selected
+                                                      ? selectedClassIds.filter((id) => id !== entry.id)
+                                                      : [...selectedClassIds, entry.id];
+                                                    const updated = [...tournamentSports];
+                                                    updated[idx] = {
+                                                      ...sport,
+                                                      classIds: {
+                                                        male:
+                                                          sport.classIds?.male ?? classPool.map((item) => item.id),
+                                                        female:
+                                                          sport.classIds?.female ?? classPool.map((item) => item.id),
+                                                        [gender]: nextSelection,
+                                                      },
+                                                    };
+                                                    setTournamentSports(updated);
+                                                  }}
+                                                  className="h-4 w-4 shrink-0 cursor-pointer accent-sky-400"
+                                                />
+                                                <span className="truncate">{entry.name}</span>
+                                              </label>
+                                            );
+                                          })}
+                                        </div>
+                                      )}
+                                    </>
+                                  )}
+                                </div>
+                              );
+                            })}
+                            <p className="text-[10px] text-slate-500">
+                              Click a class to add or remove it from this division. Selections are separate for each sport and gender.
+                            </p>
+                          </div>
+
+                          {/* Expanded Daily Hours for this sport */}
+                          {isExpanded && (
+                            <div className="mt-3 pt-3 border-t border-slate-800 space-y-2">
+                              <div className="flex items-center justify-between text-[11px] text-slate-300 font-semibold mb-1">
+                                <span>Daily Start &amp; Close</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updated = [...tournamentSports];
+                                    const defaultDayTimings = tournament.dayTimings.map((t) => {
+                                      const [sh, sm] = (t.startTime || "10:00").split(":").map(Number);
+                                      const [eh, em] = (t.endTime || "16:20").split(":").map(Number);
+                                      return {
+                                        day: t.day,
+                                        startMinutes: (sh || 0) * 60 + (sm || 0),
+                                        endMinutes: (eh || 0) * 60 + (em || 0),
+                                      };
+                                    });
+                                    updated[idx] = { ...sport, dayTimings: defaultDayTimings };
+                                    setTournamentSports(updated);
+                                  }}
+                                  className="text-amber-400 hover:underline text-[10px]"
+                                  title="Reset daily hours to match the tournament daily schedule"
+                                >
+                                  Reset to tournament
+                                </button>
+                              </div>
+
+                              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                                {Array.from({ length: tournament.days }, (_, dIdx) => {
+                                  const dayNum = dIdx + 1;
+                                  const currentTiming = sport.dayTimings?.find((dt) => dt.day === dayNum);
+                                  const tournDay = tournament.dayTimings[dIdx];
+                                  const [tSh, tSm] = (tournDay?.startTime || tournament.dayStartTime || "10:00").split(":").map(Number);
+                                  const [tEh, tEm] = (tournDay?.endTime || tournament.dayEndTime || "16:20").split(":").map(Number);
+
+                                  const startMinutes = currentTiming?.startMinutes ?? ((tSh || 0) * 60 + (tSm || 0));
+                                  const endMinutes = currentTiming?.endMinutes ?? ((tEh || 0) * 60 + (tEm || 0));
+
+                                  const startTimeStr = `${String(Math.floor(startMinutes / 60)).padStart(2, "0")}:${String(startMinutes % 60).padStart(2, "0")}`;
+                                  const endTimeStr = `${String(Math.floor(endMinutes / 60)).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+
+                                  return (
+                                    <div key={dayNum} className="flex items-center justify-between gap-1.5 bg-slate-950/80 px-2 py-1 rounded-lg border border-slate-800 text-xs">
+                                      <span className="font-semibold text-slate-300 w-11 text-[11px] shrink-0">Day {dayNum}</span>
+                                      <div className="flex items-center gap-1 flex-1">
+                                        <input
+                                          type="time"
+                                          value={startTimeStr}
+                                          onChange={(e) => {
+                                            const [h, m] = e.target.value.split(":").map(Number);
+                                            const newStart = (h || 0) * 60 + (m || 0);
+                                            const updated = [...tournamentSports];
+                                            const existingTimings = sport.dayTimings ? [...sport.dayTimings] : [];
+                                            const matchIdx = existingTimings.findIndex((dt) => dt.day === dayNum);
+                                            if (matchIdx >= 0) {
+                                              existingTimings[matchIdx] = { ...existingTimings[matchIdx], startMinutes: newStart };
+                                            } else {
+                                              existingTimings.push({ day: dayNum, startMinutes: newStart, endMinutes });
+                                            }
+                                            updated[idx] = { ...sport, dayTimings: existingTimings };
+                                            setTournamentSports(updated);
+                                          }}
+                                          className="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white focus:outline-none focus:border-amber-400 w-full"
+                                        />
+                                        <span className="text-slate-500 text-[10px]">to</span>
+                                        <input
+                                          type="time"
+                                          value={endTimeStr}
+                                          onChange={(e) => {
+                                            const [h, m] = e.target.value.split(":").map(Number);
+                                            const newEnd = (h || 0) * 60 + (m || 0);
+                                            const updated = [...tournamentSports];
+                                            const existingTimings = sport.dayTimings ? [...sport.dayTimings] : [];
+                                            const matchIdx = existingTimings.findIndex((dt) => dt.day === dayNum);
+                                            if (matchIdx >= 0) {
+                                              existingTimings[matchIdx] = { ...existingTimings[matchIdx], endMinutes: newEnd };
+                                            } else {
+                                              existingTimings.push({ day: dayNum, startMinutes, endMinutes: newEnd });
+                                            }
+                                            updated[idx] = { ...sport, dayTimings: existingTimings };
+                                            setTournamentSports(updated);
+                                          }}
+                                          className="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white focus:outline-none focus:border-amber-400 w-full"
+                                        />
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              <p className="text-[10px] text-slate-400 italic">
+                                Matches for {sport.name} on each day will only be placed within these hours.
+                              </p>
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -2666,6 +3033,37 @@ export default function AdminDashboard() {
                 </p>
               </div>
             )}
+            <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Schedule division">
+              {([
+                { id: "all", label: "All divisions" },
+                { id: "male", label: "Men's schedule" },
+                { id: "female", label: "Women's schedule" },
+              ] as const).map((division) => {
+                const count = matches.filter(
+                  (match) => division.id === "all" || match.gender === division.id
+                ).length;
+                const selected = selectedGender === division.id;
+                return (
+                  <button
+                    key={division.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setSelectedGender(division.id)}
+                    className={`rounded-xl border px-4 py-2 text-xs font-bold transition ${
+                      selected
+                        ? "border-amber-400 bg-amber-400 text-slate-950"
+                        : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-white"
+                    }`}
+                  >
+                    {division.label}
+                    <span className={`ml-2 ${selected ? "text-slate-800" : "text-slate-500"}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <input
@@ -2675,7 +3073,6 @@ export default function AdminDashboard() {
                   onChange={(e) => setSearch(e.target.value)}
                   className="px-3.5 py-2 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 w-full sm:w-64"
                 />
-
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <select
                     value={selectedSport}
@@ -2707,6 +3104,9 @@ export default function AdminDashboard() {
             </div>
 
             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+              <div className="border-b border-slate-800 bg-slate-950/60 px-4 py-2 text-xs text-slate-400">
+                Every round is pre-scheduled. TBD opponents update automatically when their feeder matches finish.
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
@@ -2741,7 +3141,7 @@ export default function AdminDashboard() {
                         </td>
                       </tr>
                     )}
-                    {filteredMatches.slice(0, 50).map((m) => {
+                    {filteredMatches.map((m) => {
                       const isAssigned = !!m.assignment?.umpireName;
                       return (
                         <tr key={m.id} className="hover:bg-slate-800/40 transition-colors">
@@ -2773,7 +3173,9 @@ export default function AdminDashboard() {
 
                           <td className="py-3.5 px-4">
                             <div className="text-slate-200 font-medium">Day {m.day}</div>
-                            <div className="text-xs text-slate-400">{m.startTimeFormatted}</div>
+                            <div className="text-xs text-slate-400">
+                              {m.startTimeFormatted} – {m.endTimeFormatted}
+                            </div>
                           </td>
 
                           <td className="py-3.5 px-4 text-slate-300">{m.venueName}</td>
@@ -2912,6 +3314,60 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Venue</label>
+                  <select
+                    value={editingFixture.venueId}
+                    onChange={(event) =>
+                      setEditingFixture({ ...editingFixture, venueId: event.target.value })
+                    }
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-violet-400 focus:outline-none"
+                  >
+                    {tournamentSports
+                      .find((sport) => sport.sportId === matches.find((match) => match.id === editingFixture.matchId)?.sportId)
+                      ?.venues[editingFixture.gender === "female" ? "female" : "male"]
+                      .map((venue) => (
+                        <option key={venue.id} value={venue.id}>
+                          {venue.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                {editableTeamOptions.length > 0 && (
+                  <fieldset className="rounded-xl border border-slate-700 p-3">
+                    <legend className="px-2 text-xs font-semibold text-slate-300">
+                      First-round teams
+                    </legend>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {(["homeTeamId", "awayTeamId"] as const).map((field) => (
+                        <label key={field} className="block text-xs font-semibold text-slate-300">
+                          {field === "homeTeamId" ? "Home team" : "Away team"}
+                          <select
+                            value={editingFixture[field]}
+                            onChange={(event) =>
+                              setEditingFixture({ ...editingFixture, [field]: event.target.value })
+                            }
+                            className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-violet-400 focus:outline-none"
+                          >
+                            {editableTeamOptions.map((entry) => (
+                              <option
+                                key={entry.id}
+                                value={`${entry.id}${editingFixture.gender === "male" ? "-m" : "-f"}`}
+                              >
+                                {entry.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+                      Select a class already scheduled in this sport and division. Its existing opponent will exchange places with the replaced team. Only one team can be changed per save.
+                    </p>
+                  </fieldset>
+                )}
+
                 {/* Status */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">Match Status</label>
@@ -2953,7 +3409,7 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      {editingFixture.home || "Home"} Score
+                      {editingFixture.homeTeamId || "Home"} Score
                     </label>
                     <input
                       type="number"
@@ -2966,7 +3422,7 @@ export default function AdminDashboard() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      {editingFixture.away || "Away"} Score
+                      {editingFixture.awayTeamId || "Away"} Score
                     </label>
                     <input
                       type="number"
@@ -4479,6 +4935,67 @@ export default function AdminDashboard() {
                 className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg"
               >
                 Add Player to Roster
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      </fieldset>
+      {operationNotice && (
+        <div
+          role="alert"
+          className="fixed bottom-5 right-5 z-[70] flex max-w-lg items-start gap-4 rounded-2xl border border-amber-500/40 bg-slate-900 p-4 text-sm text-slate-100 shadow-2xl"
+        >
+          <p className="flex-1">{operationNotice}</p>
+          <button
+            type="button"
+            onClick={() => setOperationNotice(null)}
+            aria-label="Dismiss notification"
+            className="shrink-0 text-slate-400 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+      {isOperationPending && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-5 z-[60] flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs text-slate-200 shadow-xl"
+        >
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
+          Processing…
+        </div>
+      )}
+      {confirmation && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="admin-confirmation-title"
+            aria-describedby="admin-confirmation-message"
+            className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+          >
+            <h2 id="admin-confirmation-title" className="text-lg font-bold text-white">
+              Confirm action
+            </h2>
+            <p id="admin-confirmation-message" className="mt-3 text-sm leading-6 text-slate-300">
+              {confirmation.message}
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => resolveConfirmation(false)}
+                className="rounded-xl bg-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-600"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => resolveConfirmation(true)}
+                className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-amber-400"
+              >
+                Confirm
               </button>
             </div>
           </div>

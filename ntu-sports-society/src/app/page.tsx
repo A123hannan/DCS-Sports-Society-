@@ -13,7 +13,7 @@ import { Medal } from "@/components/ui/Medal";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
-import { hhmm } from "@/lib/scheduler";
+import { formatTime12Hour } from "@/lib/scheduler";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,7 @@ export default function HomePage() {
   const champions = getChampions();
   const announcements = getAnnouncements();
   const gallery = getGallery();
+  const galleryHighlights = gallery.slice(0, 4);
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
@@ -161,7 +162,7 @@ export default function HomePage() {
                           <span>⏰</span> Scheduled Time:
                         </span>
                         <strong className="text-primary font-mono text-sm">
-                          {nearestUpNextMatch.startTimeFormatted || hhmm(nearestUpNextMatch.startMinutes)}
+                          {nearestUpNextMatch.startTimeFormatted || formatTime12Hour(nearestUpNextMatch.startMinutes)}
                         </strong>
                       </div>
                       {nearestUpNextMatch.assignment?.umpireName && (
@@ -314,7 +315,7 @@ export default function HomePage() {
                   header: "Time",
                   cell: (row) => (
                     <span className="font-bold text-ink">
-                      {row.startTimeFormatted || hhmm(row.startMinutes ?? row.start)}
+                      {row.startTimeFormatted || formatTime12Hour(row.startMinutes ?? row.start)}
                     </span>
                   ),
                 },
@@ -491,10 +492,15 @@ export default function HomePage() {
                 <h3 className="font-display text-xl font-bold text-ink">
                   From the last tournament
                 </h3>
-                <span className="text-xs font-bold text-primary">Photos</span>
+                <Link
+                  href="/gallery"
+                  className="rounded-md text-xs font-bold text-primary hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  Photos
+                </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {gallery.map((g) => (
+                {galleryHighlights.map((g) => (
                   <article
                     key={g.id}
                     className="relative min-w-0 overflow-hidden rounded-xl border border-line bg-transparent"
@@ -537,6 +543,11 @@ export default function HomePage() {
                     )}
                   </article>
                 ))}
+                {galleryHighlights.length === 0 && (
+                  <p className="col-span-full rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+                    Tournament photos will appear here soon.
+                  </p>
+                )}
               </div>
             </Card>
           </div>

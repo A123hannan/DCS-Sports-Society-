@@ -95,6 +95,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 .site-main > * {
   width: 100%;
   min-width: 0;
@@ -106,6 +116,14 @@ body {
 .admin-dashboard main > * {
   min-width: 0;
   max-width: 100%;
+}
+
+.admin-dashboard > .admin-controls {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .admin-dashboard .overflow-x-auto {

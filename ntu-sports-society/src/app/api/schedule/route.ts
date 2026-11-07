@@ -10,26 +10,28 @@ export async function GET() {
     let matches: Match[] = [];
     if (tournament.status === "live") {
       const enrichedList = getAllEnrichedMatches(true);
-      matches = enrichedList.map((m) => ({
-        id: m.id,
-        sportId: m.sportId,
-        gender: m.gender,
-        round: m.round,
-        rounds: m.rounds,
-        roundName: m.roundName,
-        index: m.index,
-        feeders: m.feeders,
-        home: m.homeTeamId || m.homeTeamName,
-        away: m.awayTeamId || m.awayTeamName,
-        venueId: m.venueId,
-        day: m.day,
-        start: m.startMinutes,
-        end: m.endMinutes,
-        status: m.status as Match["status"],
-        score: m.score,
-        winner: m.winner,
-        provisional: m.provisional,
-      }));
+      matches = enrichedList
+        .map((m) => ({
+          id: m.id,
+          sportId: m.sportId,
+          gender: m.gender,
+          round: m.round,
+          rounds: m.rounds,
+          roundName: m.roundName,
+          index: m.index,
+          feeders: m.feeders,
+          home: typeof m.homeTeamId === "string" ? m.homeTeamId : null,
+          away: typeof m.awayTeamId === "string" ? m.awayTeamId : null,
+          venueId: m.venueId,
+          day: m.day,
+          start: m.startMinutes,
+          end: m.endMinutes,
+          status: m.status as Match["status"],
+          score: m.score,
+          winner: m.winner,
+          provisional: m.provisional,
+        }))
+        .sort((a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id));
     }
     // Include the live class pool so the schedule page filter dropdown is always in sync
     const classPool = getClassPool().map((c) => ({ id: c.id, name: c.name }));

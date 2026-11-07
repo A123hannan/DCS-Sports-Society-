@@ -5,8 +5,8 @@
   "scoreAudit": [
     {
       "matchId": "*",
-      "action": "tournament_reset",
-      "timestamp": "2026-10-31T11:15:07.155Z"
+      "action": "schedule_reset",
+      "timestamp": "2026-11-07T13:02:55.268Z"
     }
   ]
 }

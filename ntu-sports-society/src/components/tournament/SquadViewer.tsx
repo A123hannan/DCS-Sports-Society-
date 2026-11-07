@@ -8,7 +8,7 @@ import { GenderTag } from "@/components/ui/GenderTag";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
-import { hhmm } from "@/lib/scheduler";
+import { formatTime12Hour } from "@/lib/scheduler";
 import type { Gender, Match } from "@/lib/types";
 
 export interface SquadViewerProps {
@@ -243,7 +243,7 @@ export function SquadViewer({
                   <div className="flex items-center gap-2">
                     <SportBadge sportId={nextMatch.sportId} size="sm" />
                     <span className="text-xs font-bold text-muted">
-                      Day {nextMatch.day} · {hhmm(nextMatch.start)}
+                      Day {nextMatch.day} · {formatTime12Hour(nextMatch.start)}
                     </span>
                   </div>
                   <div className="font-display text-lg font-bold text-ink">

@@ -5,6 +5,14 @@ export const abs = (day: number, min: number): number => (day - 1) * 1440 + min;
 export const hhmm = (min: number): string =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
+export function formatTime12Hour(min: number): string {
+  const normalized = ((min % 1440) + 1440) % 1440;
+  const hour24 = Math.floor(normalized / 60);
+  const hour12 = hour24 % 12 || 12;
+  const minute = String(normalized % 60).padStart(2, "0");
+  return `${hour12}:${minute} ${hour24 < 12 ? "AM" : "PM"}`;
+}
+
 export function isTeamOk(
   team: string,
   m: Match,

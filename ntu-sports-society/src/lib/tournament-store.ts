@@ -5,7 +5,7 @@ import defaultSportsJson from "@/data/sports.json";
 
 const TOURNAMENTS_PATH = path.join(process.cwd(), "src", "data", "tournaments-store.json");
 
-export function getDefaultSportsConfig(): TournamentSport[] {
+export function getDefaultSportsConfig(defaultTimings?: DayTiming[]): TournamentSport[] {
   const sports = defaultSportsJson as Array<{
     id: string;
     name: string;
@@ -25,6 +25,7 @@ export function getDefaultSportsConfig(): TournamentSport[] {
     venues: s.venues
       ? { male: [...s.venues.male], female: [...s.venues.female] }
       : { male: [], female: [] },
+    dayTimings: defaultTimings ? defaultTimings.map((t) => ({ ...t })) : undefined,
   }));
 }
 
@@ -125,6 +126,12 @@ export function createTournament(data: Partial<Tournament>): Tournament {
     throw new Error(`Tournament ${id} already exists.`);
   }
   const days = data.days || 5;
+  const dayTimings = data.dayTimings && data.dayTimings.length > 0 ? data.dayTimings : getDefaultDayTimings(days);
+  const rawSports = data.sports && data.sports.length > 0 ? data.sports : getDefaultSportsConfig(dayTimings);
+  const sports = rawSports.map((s) => ({
+    ...s,
+    dayTimings: s.dayTimings && s.dayTimings.length > 0 ? s.dayTimings : dayTimings.map((t) => ({ ...t })),
+  }));
 
   const newTourn: Tournament = {
     id,
@@ -138,8 +145,8 @@ export function createTournament(data: Partial<Tournament>): Tournament {
     dayEndTime: data.dayEndTime,
     venue: data.venue,
     description: data.description,
-    dayTimings: data.dayTimings && data.dayTimings.length > 0 ? data.dayTimings : getDefaultDayTimings(days),
-    sports: data.sports && data.sports.length > 0 ? data.sports : getDefaultSportsConfig(),
+    dayTimings,
+    sports,
     classes: data.classes || [],
     announcementText: data.announcementText || "",
     createdAt: new Date().toISOString(),
@@ -152,20 +159,29 @@ export function createTournament(data: Partial<Tournament>): Tournament {
   return newTourn;
 }
 
-export function updateTournament(id: string, data: Partial<Tournament>): Tournament | null {
-  const list = getAllTournaments();
-  const idx = list.findIndex((t) => t.id === id);
-  if (idx === -1) return null;
+  export function updateTournament(id: string, data: Partial<Tournament>): Tournament | null {
+    const list = getAllTournaments();
+    const idx = list.findIndex((t) => t.id === id);
+    if (idx === -1) return null;
 
-  list[idx] = {
-    ...list[idx],
-    ...data,
-    updatedAt: new Date().toISOString(),
-  };
+    const baseTimings = data.dayTimings ?? list[idx].dayTimings ?? getDefaultDayTimings(data.days ?? list[idx].days);
+    const normalizedSports = data.sports
+      ? data.sports.map((s) => ({
+          ...s,
+          dayTimings: s.dayTimings && s.dayTimings.length > 0 ? s.dayTimings : baseTimings.map((t) => ({ ...t })),
+        }))
+      : list[idx].sports;
 
-  saveAllTournaments(list);
-  return list[idx];
-}
+    list[idx] = {
+      ...list[idx],
+      ...data,
+      ...(data.sports ? { sports: normalizedSports } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+
+    saveAllTournaments(list);
+    return list[idx];
+  }
 
 export function deleteTournament(id: string): boolean {
   const list = getAllTournaments();

@@ -106,23 +106,14 @@ Every class enters a **men's team** and a **women's team**: 31 x 2 = **62 teams*
 | Tug of War | **10 min** | 5 | One arena, shared | Single elimination |
 | Table Tennis | **10 min** | 5 | Tables 1 and 2, shared | Single elimination |
 
-Each sport and gender is a separate **single-elimination bracket of 31 teams** (one first-round bye): 15 + 8 + 4 + 2 + 1 = **30 matches**; 6 sports x 2 genders x 30 = **360 matches**, 180 of them first-round.
+Each enabled sport and gender division is a separate single-elimination bracket. Admins choose each division's class pool from the main class pool; the 31-class/360-match totals apply when all classes enter every enabled division.
 
-### 2.3 The 5 days
+### 2.3 Event days and schedule balance
 
-Daily window **10:00 AM to 4:20 PM**. Cricket runs **Day 1 to Day 4 with its finals on Day 5**, as required. The other sports are staggered around it. Tug of war and table tennis finals are on Day 4 so Finals Day is not overloaded.
+The admin configures the event start date and duration; the end date is derived from them. Each day has its own opening and closing time, and every sport can have a separate operating window on each day. The schedule uses those windows and reports an error instead of placing a match outside them.
 
-| Sport (men + women) | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Total |
-|---|---|---|---|---|---|---|
-| Cricket | 16 (R32) | 14 (R32) | 16 (R16) | 12 (QF, SF) | 2 (Final) | 60 |
-| Football | 18 | 18 | 18 | 4 | 2 | 60 |
-| Basketball | 0 | 23 | 23 | 12 | 2 | 60 |
-| Badminton | 23 | 22 | 9 | 4 | 2 | 60 |
-| Tug of War | 0 | 20 | 24 | 16 | 0 | 60 |
-| Table Tennis | 21 | 18 | 19 | 2 | 0 | 60 |
-| **All sports** | **78** | **115** | **109** | **50** | **8** | **360** |
-
-These counts are the generated plan for seed `2026` (`reference/data/schedule.generated.json`). Day 4 ends at 2:45 PM; Day 5 ends at 10:40 AM, which leaves room for the closing ceremony.
+The generator balances match counts across the preliminary days as closely as the venue, bracket, and rest constraints allow. Cricket is scheduled from Day 1. **Every final is on the last event day, and no non-final match is scheduled on that day.** Published match times use 12-hour AM/PM notation and are ordered chronologically.
+Each sport has its own men's and women's class selections. Admins can update match day, time, venue, or exchange a first-round team with its opponent from another unplayed match in the same sport and division.
 
 ---
 
@@ -136,25 +127,27 @@ These counts are the generated plan for seed `2026` (`reference/data/schedule.ge
 | H2 | **Rest:** between two matches of the same team, `restSameSport` (winner rest between rounds) and `restCrossSport` (different sports) | 60 and **60** |
 | H3 | **Venue exclusivity** with a changeover buffer | 5 min |
 | H4 | **Day window** | 10:00 to 16:20 |
-| H5 | **Sport window (optional)** | none, see section 14 |
-| H6 | **Blackouts (optional):** prayer, lunch, Friday break, ceremony | none |
+| H5 | **Sport window** | configured separately per sport and day |
+| H6 | **Match duration** | must equal the configured duration for that sport |
+| H7 | **Blackouts (optional):** prayer, lunch, Friday break, ceremony | none |
 | F1 | **Winner rest:** a later-round match starts at least `restSameSport` after both feeder matches end | 60 |
+| F2 | **Finals day:** all finals are on the last event day; no other matches that day | |
 
 A **team** is one class and one gender (`bscs-3b-m`). Men's and women's teams of the same class are different teams.
 
 ### 3.2 Plan, then resolve (the dynamic schedule)
 
-We first tried pre-booking exact times for every match. Simulation showed this is brittle: when the teams of a later match are unknown, any slot can later clash with another sport, and fixes cascade (median shift over a day). The design that works:
+The scheduler creates the complete bracket and assigns every match a day, time, and venue before the tournament. Later-round team identities resolve through feeder results, while their reserved slots remain fixed:
 
 1. **Round 1 is concrete.** Both teams are known, so the generator places it with every rule checked. Times are published and stay fixed.
-2. **Later rounds are provisional.** Each has a *planned* day and slot (`provisional: true`, teams shown as "Winner of R32 M05"). The UI says "Time set after previous round".
-3. **Resolve on result.** When a match finishes, the winner advances. As soon as a later match has **both** teams, the engine places it in the earliest slot that satisfies H1 to H6 and F1, on or after that round's earliest day. It notifies both teams.
-4. The admin can **Validate**, **Resolve next round** (manual trigger), **Move** a match (re-validated before saving), and enable a **reserve Day 6**.
-5. Every placement is written to the audit log. Admin sees the "Dynamic scheduling log".
+2. **The full bracket is scheduled up front.** Every round has a fixed day, time, and venue. Unresolved teams are shown as "Winner of [round] Match [number]" placeholders.
+3. **Resolve on result.** When a match finishes, its winner advances into its already scheduled feeder slot; the placeholder is replaced without moving the fixture.
+4. Admins can view men's and women's schedules separately, edit a match day, time, or venue, and exchange a first-round team with another unplayed fixture in the same sport and gender division. Every schedule change is validated before saving.
+5. Every placement is written to the audit log.
 
 ### 3.3 Rest policy: simulated result (decision needed)
 
-A strong class that wins everything plays about 25 matches. With 60 minutes of rest between *any* two of its matches, that run cannot finish inside five days. We replayed **300 random tournaments** per policy with `reference/scheduler/run.ts`:
+A strong class that wins everything plays in multiple sports and must retain at least 60 minutes of rest between matches. The table below is historical reference simulation data; the current scheduler keeps the configured 60-minute rest and reports when the configured event span cannot fit the schedule rather than weakening the rest rule.
 
 | Rest between matches in different sports | Finish by Day 5 | Avg matches pushed past Day 5 | Later rounds on planned day | Median shift vs plan |
 |---|---|---|---|---|
@@ -164,7 +157,7 @@ A strong class that wins everything plays about 25 matches. With 60 minutes of r
 | 15 min | 100% | 0 | 95% | 25 min |
 | 0 (no overlap only) | 100% | 0 | 98% | 10 min |
 
-Every policy produced **0 rule violations** after replay. With the 60-minute rule the plan stays valid but needs a **reserve Day 6** in about 9 of 10 tournaments, and exact later-round times move. **Recommendation:** keep 60 minutes between rounds of the same sport and use 30 to 45 minutes between different sports, or keep 60 and plan the reserve day. `restCrossSport` is a setting in the admin dashboard; the default in this bundle is 60 (your rule).
+Every policy produced **0 rule violations** after replay. `restSameSport` and `restCrossSport` remain configurable tournament settings with a 60-minute default.
 
 ### 3.4 Capacity and feasibility
 
@@ -174,7 +167,7 @@ Every policy produced **0 rule violations** after replay. With the 60-minute rul
 
 ### 3.5 Reference implementation (start here)
 
-`reference/scheduler/engine.ts` already provides, with comments:
+`reference/scheduler/engine.ts` provides the original bracket, slot, and validation foundation. The operational scheduler additionally supports per-day/per-sport windows, balanced day placement, a finals-only last day, and validated admin edits:
 
 | Function | Purpose |
 |---|---|
@@ -193,7 +186,7 @@ export function checkFeasibility(cfg, sports, entries): FeasibilityReport;
 export function generatePlan(cfg, sports, entries, opts?: { seed?: number }): Match[];
 export function validateSchedule(matches: Match[], cfg): Violation[];          // [] means valid
 export function resolveMatch(schedule, matchId): Placement | null;             // dynamic placement
-export type Violation = { rule: "H1"|"H2"|"H3"|"H4"|"H5"|"H6"|"F1"; matchIds: string[]; message: string };
+export type Violation = { rule: "H1"|"H2"|"H3"|"H4"|"H5"|"H6"|"H7"|"F1"|"F2"; matchIds: string[]; message: string };
 ```
 
 | ID | Test | Expected |

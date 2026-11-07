@@ -10,6 +10,7 @@ import {
   setTournamentStatus,
   getDefaultDayTimings,
   hasTournamentStoreFile,
+  getDefaultSportsConfig,
   syncTournamentFromConfig,
 } from "@/lib/tournament-store";
 import {
@@ -18,7 +19,7 @@ import {
   resetTournamentConfig,
   updateTournamentConfig,
 } from "@/lib/content-store";
-import { getClassPool } from "@/lib/class-pool-store";
+import { getClassPool, getClassPoolAsync } from "@/lib/class-pool-store";
 import { deleteClassRepsForClasses, getClassReps } from "@/lib/class-reps-store";
 import { invalidateStoredSchedule, invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
@@ -62,6 +63,16 @@ const tournamentUpdateSchema = z.object({
       male: z.array(z.object({ id: z.string(), name: z.string() })),
       female: z.array(z.object({ id: z.string(), name: z.string() })),
     }),
+    dayTimings: z.array(z.object({
+      day: z.number().int().positive(),
+      startMinutes: z.number().int().min(0).max(1439),
+      endMinutes: z.number().int().min(1).max(1440),
+      label: z.string().optional(),
+    })).optional(),
+    classIds: z.object({
+      male: z.array(z.string()).optional(),
+      female: z.array(z.string()).optional(),
+    }).optional(),
   })).optional(),
   announcementText: z.string().optional(),
 }).strict();
@@ -116,10 +127,16 @@ function ensureCurrentTournament() {
   const config = loadPortalContent().tournament;
   const tournaments = getAllTournaments();
   if (tournaments.length === 0 && hasTournamentStoreFile()) return null;
-  return tournaments.find((tournament) => tournament.id === config.id) ?? syncTournamentFromConfig(
-    config,
-    getClassPool().map((entry) => entry.id)
-  );
+  const current = tournaments.find((tournament) => tournament.id === config.id);
+  if (!current) {
+    return syncTournamentFromConfig(config, getClassPool().map((entry) => entry.id));
+  }
+  if (!current.sports?.length) {
+    return updateTournament(current.id, {
+      sports: getDefaultSportsConfig(current.dayTimings),
+    }) ?? current;
+  }
+  return current;
 }
 
 export async function GET(req: NextRequest) {
@@ -264,6 +281,20 @@ export async function PUT(req: NextRequest) {
     if (!updateResult.success) {
       return NextResponse.json(
         { error: updateResult.error.issues.map((issue) => issue.message).join(" ") },
+        { status: 400 }
+      );
+    }
+    const availableClassIds = new Set((await getClassPoolAsync()).map((entry) => entry.id));
+    const invalidClassIds = updateResult.data.sports?.flatMap((sport) =>
+      ["male", "female"].flatMap((gender) =>
+        (sport.classIds?.[gender as "male" | "female"] ?? [])
+          .filter((classId) => !availableClassIds.has(classId))
+          .map((classId) => `${sport.name} ${gender}: ${classId}`)
+      )
+    ) ?? [];
+    if (invalidClassIds.length > 0) {
+      return NextResponse.json(
+        { error: `Selected classes must exist in the main class pool: ${invalidClassIds.join(", ")}` },
         { status: 400 }
       );
     }

@@ -164,18 +164,82 @@ export class Schedule {
     return e ? e + minRest : 0;
   }
 
+  matchesOnDay(classId: string, day: number): number {
+    const matches = this.byClass.get(classId);
+    if (!matches) return 0;
+    let count = 0;
+    for (const m of matches) {
+      if (m.venueId && m.day === day) count++;
+    }
+    return count;
+  }
+
+  private matchesOnCalendarDay(day: number): number {
+    return this.matches.reduce(
+      (count, match) => count + Number(Boolean(match.venueId) && match.day === day),
+      0
+    );
+  }
+
+  private matchesOnDayForSport(sportId: string, gender: Match["gender"], day: number): number {
+    let count = 0;
+    for (const m of this.matches) {
+      if (m.venueId && m.sportId === sportId && m.gender === gender && m.day === day) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   /**
-   * Earliest valid slot not before `notBefore` (absolute minutes).
+   * Returns the maximum absolute-minute value of all placed matches in the given round,
+   * across all sports. Returns 0 if no matches in that round are placed yet.
    */
-  findSlot(m: Match, notBefore: number, latestDay?: number): SlotResult | null {
+  maxAbsEndOfRound(round: number): number {
+    let maxEnd = 0;
+    for (const m of this.matches) {
+      if (m.venueId && m.round === round) {
+        maxEnd = Math.max(maxEnd, abs(m.day, m.end));
+      }
+    }
+    return maxEnd;
+  }
+
+  /**
+   * Returns the latest day on which any match from the given round is scheduled.
+   */
+  maxDayOfRound(round: number): number {
+    let maxDay = 0;
+    for (const m of this.matches) {
+      if (m.venueId && m.round === round) {
+        maxDay = Math.max(maxDay, m.day);
+      }
+    }
+    return maxDay;
+  }
+
+  /**
+   * Earliest valid slot not before `notBefore` (absolute minutes),
+   * within days [minDay, maxDay], respecting per-sport operating windows
+   * and balancing class/sport daily participation.
+   */
+  findSlot(
+    m: Match,
+    notBefore: number,
+    latestDay?: number,
+    minDay?: number
+  ): SlotResult | null {
     const sport = this.sports.get(m.sportId);
     if (!sport) return null;
     const pool = sport.venues[m.gender] || [];
     const isFinal = m.round === m.rounds - 1;
     const maxDay = latestDay ?? (this.config.maxDay ?? this.config.days);
     const finalDay = this.config.maxDay ?? this.config.days;
-    const minDay = isFinal ? finalDay : Math.max(1, this.gate(m));
+    // Use caller-supplied minDay (from round boundary), falling back to gate logic
+    const gateDay = isFinal ? finalDay : Math.max(1, this.gate(m));
+    const effectiveMinDay = Math.max(gateDay, minDay ?? 1);
     const step = this.config.step ?? 5;
+
     const windows: PlacementWindow[] = this.config.dayWindows?.length
       ? this.config.dayWindows
       : Array.from({ length: maxDay }, (_, index) => ({
@@ -185,14 +249,32 @@ export class Schedule {
       }));
 
     const minSportStart = this.config.sportMinStartTime?.[m.sportId] ?? 0;
+    const sportWindows = sport.dayWindows ?? this.config.sportDayWindows?.[m.sportId];
+
+    const cHome = m.home ? m.home.replace(/-[mf]$/, "") : null;
+    const cAway = m.away ? m.away.replace(/-[mf]$/, "") : null;
+
+    let bestSlot: SlotResult | null = null;
+    let bestScore = Infinity;
 
     for (const window of windows) {
       const { day } = window;
-      if (day < minDay || day > maxDay) continue;
-      const windowStart = Math.max(window.start, minSportStart);
+      if (day < effectiveMinDay || day > maxDay) continue;
+
+      const sportWindow = sportWindows?.find((w) => w.day === day);
+      const windowStart = Math.max(
+        window.start,
+        sportWindow?.start ?? window.start,
+        minSportStart
+      );
+      const windowEnd = Math.min(
+        window.end,
+        sportWindow?.end ?? window.end
+      );
+
       for (
         let start = windowStart;
-        start + sport.minutes <= window.end;
+        start + sport.minutes <= windowEnd;
         start += step
       ) {
         const end = start + sport.minutes;
@@ -203,33 +285,82 @@ export class Schedule {
           continue;
         }
         if (!this.teamsOk(m, day, start, end)) continue;
+
+        let selectedVenue: string | null = null;
         for (const venue of pool) {
           if (this.venueFree(venue.id, m, day, start, end)) {
-            return { day, start, venueId: venue.id };
+            selectedVenue = venue.id;
+            break;
+          }
+        }
+
+        if (selectedVenue) {
+          const dayLoad = this.matchesOnCalendarDay(day);
+          const sportLoad = this.matchesOnDayForSport(m.sportId, m.gender, day);
+          const homeCount = cHome ? this.matchesOnDay(cHome, day) : 0;
+          const awayCount = cAway ? this.matchesOnDay(cAway, day) : 0;
+          const knownClassesCount = Number(Boolean(cHome)) + Number(Boolean(cAway));
+          const classPenalty = knownClassesCount === 0
+            ? 0
+            : homeCount + awayCount;
+          const score =
+            dayLoad * 10000 +
+            sportLoad * 1000 +
+            classPenalty * 100 +
+            day * 10 +
+            start / 100;
+
+          if (score < bestScore) {
+            bestScore = score;
+            bestSlot = { day, start, venueId: selectedVenue };
           }
         }
       }
     }
-    return null;
+
+    return bestSlot;
   }
 
-  /** Places every match round by round in its configured day window. */
+  /**
+   * Places matches round by round. Feeder rest is enforced per match, while
+   * round deadlines keep early matches from consuming the days needed by later
+   * rounds.
+   */
   placeAll(sportOrder: string[], latestDayByMatch: Map<string, number> = new Map()): void {
-    const order = [...this.matches].sort(
-      (a, b) =>
-        a.round - b.round ||
-        sportOrder.indexOf(a.sportId) - sportOrder.indexOf(b.sportId) ||
-        (a.gender === b.gender ? 0 : a.gender === "male" ? -1 : 1) ||
-        a.index - b.index
-    );
+    const roundGroups = new Map<number, Match[]>();
+    for (const match of this.matches) {
+      const group = roundGroups.get(match.round) ?? [];
+      group.push(match);
+      roundGroups.set(match.round, group);
+    }
 
-    for (const m of order) {
-      const latestDay = latestDayByMatch.get(m.id);
-      const s = this.findSlot(m, this.feederEnd(m), latestDay);
-      if (!s) {
-        throw new Error(`cannot place match ${m.id}`);
+    for (const round of [...roundGroups.keys()].sort((a, b) => a - b)) {
+      const matches = [...roundGroups.get(round)!].sort(
+        (a, b) =>
+          sportOrder.indexOf(a.sportId) - sportOrder.indexOf(b.sportId) ||
+          (a.gender === b.gender ? 0 : a.gender === "male" ? -1 : 1) ||
+          a.index - b.index
+      );
+
+      for (const match of matches) {
+        const latestDay = latestDayByMatch.get(match.id);
+        const slot = this.findSlot(match, this.feederEnd(match), latestDay);
+        if (!slot) {
+          const feederDetails = match.feeders
+            .filter((feed): feed is Extract<Feed, { match: string }> => "match" in feed)
+            .map((feed) => {
+              const feeder = this.byId.get(feed.match);
+              return feeder
+                ? `${feeder.id} on Day ${feeder.day} ending ${feeder.end}`
+                : feed.match;
+            })
+            .join(", ");
+          throw new Error(
+            `cannot place match ${match.id} (round ${round}, allowed through Day ${latestDay ?? this.config.maxDay ?? this.config.days}; feeders: ${feederDetails || "none"})`
+          );
+        }
+        this.setSlot(match, slot.day, slot.start, slot.venueId);
       }
-      this.setSlot(m, s.day, s.start, s.venueId);
     }
   }
 }

@@ -7,7 +7,7 @@ import { SportBadge } from "@/components/ui/SportBadge";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
-import { hhmm } from "@/lib/scheduler";
+import { formatTime12Hour } from "@/lib/scheduler";
 import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
 import type { Gender, Match } from "@/lib/types";
 
@@ -250,7 +250,7 @@ function ResultsContent() {
                         }`}
                       >
                         <div className="flex items-center justify-between text-[11px] text-muted mb-2">
-                          <span className="font-mono">Day {m.day} · {hhmm(m.start)}</span>
+                          <span className="font-mono">Day {m.day} · {formatTime12Hour(m.start)}</span>
                           {m.status === "live" ? (
                             <span className="font-bold text-emerald-600 flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />

@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   updateTournamentConfig: vi.fn(),
   resetTournamentConfig: vi.fn(),
   getClassPool: vi.fn(),
+  getClassPoolAsync: vi.fn(async () => mocks.getClassPool()),
   deleteClassRepsForClasses: vi.fn(),
   getClassReps: vi.fn(),
   invalidateStoredSchedule: vi.fn(),
@@ -51,7 +52,10 @@ vi.mock("@/lib/content-store", () => ({
   resetTournamentConfig: mocks.resetTournamentConfig,
   updateTournamentConfig: mocks.updateTournamentConfig,
 }));
-vi.mock("@/lib/class-pool-store", () => ({ getClassPool: mocks.getClassPool }));
+vi.mock("@/lib/class-pool-store", () => ({
+  getClassPool: mocks.getClassPool,
+  getClassPoolAsync: mocks.getClassPoolAsync,
+}));
 vi.mock("@/lib/class-reps-store", () => ({
   deleteClassRepsForClasses: mocks.deleteClassRepsForClasses,
   getClassReps: mocks.getClassReps,
@@ -173,6 +177,12 @@ describe("/api/admin/tournament CRUD", () => {
       };
       return mocks.portalContent.tournament;
     });
+    mocks.updateTournament.mockImplementation((id: string, updates: Partial<Tournament>) => {
+      const item = mocks.tournaments.find((tournament) => tournament.id === id);
+      if (!item) return null;
+      Object.assign(item, updates);
+      return item;
+    });
     mocks.loadPortalContent.mockImplementation(() => mocks.portalContent);
     mocks.syncTournamentFromConfig.mockImplementation((config: TournamentConfig) => {
       const item = mocks.tournaments.find((tournament) => tournament.id === config.id);
@@ -212,6 +222,48 @@ describe("/api/admin/tournament CRUD", () => {
     expect(response.status).toBe(409);
     expect(data.error).toMatch(/generate and validate/i);
     expect(mocks.updateTournamentConfig).not.toHaveBeenCalled();
+  });
+
+  it("rejects sport class selections that are not in the main class pool", async () => {
+    const response = await PUT(jsonRequest("PUT", {
+      id: "current",
+      sports: [{
+        sportId: "cricket",
+        name: "Cricket",
+        maleEnabled: true,
+        femaleEnabled: false,
+        matchDurationMinutes: 40,
+        bufferMinutes: 5,
+        venues: { male: [{ id: "ground-a", name: "Ground A" }], female: [] },
+        classIds: { male: ["shared", "outside-pool"] },
+      }],
+    }));
+    const data = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(data.error).toMatch(/main class pool/i);
+    expect(mocks.updateTournament).not.toHaveBeenCalled();
+  });
+
+  it("saves per-sport gender class pools selected from the main class pool", async () => {
+    const classIds = { male: ["shared", "current-only"], female: ["shared"] };
+    const response = await PUT(jsonRequest("PUT", {
+      id: "current",
+      sports: [{
+        sportId: "cricket",
+        name: "Cricket",
+        maleEnabled: true,
+        femaleEnabled: false,
+        matchDurationMinutes: 40,
+        bufferMinutes: 5,
+        venues: { male: [{ id: "ground-a", name: "Ground A" }], female: [] },
+        classIds,
+      }],
+    }));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.tournament.sports[0].classIds).toEqual(classIds);
   });
 
   it("deletes only class reps whose participating class is not shared", async () => {

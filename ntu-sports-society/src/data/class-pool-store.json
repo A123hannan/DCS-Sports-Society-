@@ -254,13 +254,5 @@
     "section": "A",
     "name": "BSDA 1A",
     "addedAt": "2026-10-31T11:09:56.314Z"
-  },
-  {
-    "id": "bsda-1b",
-    "program": "BSDA",
-    "semester": 1,
-    "section": "B",
-    "name": "BSDA 1B",
-    "addedAt": "2026-10-31T11:13:07.749Z"
   }
 ]

@@ -1,5 +1,4 @@
 import type { Settings, Sport, Tournament } from "../types";
-import sportsData from "../../data/sports.json";
 
 export interface TournamentScheduleConfig {
   settings: Settings;
@@ -44,6 +43,7 @@ export function buildTournamentScheduleConfig(
   if (new Set(tournament.sports.map((sport) => sport.sportId)).size !== tournament.sports.length) {
     errors.push("Each sport can only be configured once.");
   }
+  const tournamentClassIds = new Set(classes);
 
   const sports: Sport[] = tournament.sports.map((sport) => {
     if (!Number.isInteger(sport.matchDurationMinutes) || sport.matchDurationMinutes < 1) {
@@ -57,16 +57,56 @@ export function buildTournamentScheduleConfig(
       if (enabled && sport.venues[gender].length === 0) {
         errors.push(`${sport.name} is enabled for ${gender} teams but has no venue configured.`);
       }
+      const selectedClassIds = sport.classIds?.[gender];
+      if (enabled && selectedClassIds && selectedClassIds.length < 2) {
+        errors.push(`${sport.name} needs at least two selected ${gender} classes.`);
+      }
+      if (selectedClassIds && new Set(selectedClassIds).size !== selectedClassIds.length) {
+        errors.push(`${sport.name} ${gender} class selection contains duplicates.`);
+      }
+      if (selectedClassIds?.some((classId) => !tournamentClassIds.has(classId))) {
+        errors.push(`${sport.name} ${gender} classes must be selected from this tournament's class pool.`);
+      }
     }
-    const defaultSport = (sportsData as Sport[]).find((s) => s.id === sport.sportId);
+    // Per-sport daily time windows (starting and closing times)
+    const sportTimings = sport.dayTimings && sport.dayTimings.length > 0
+      ? sport.dayTimings
+      : timings;
+
+    const sportDayWindows = timings.map((tournTiming) => {
+      const match = sportTimings.find((st) => st.day === tournTiming.day);
+      if (match) {
+        if (
+          !Number.isInteger(match.startMinutes) ||
+          !Number.isInteger(match.endMinutes) ||
+          match.startMinutes < 0 ||
+          match.endMinutes > 1440 ||
+          match.startMinutes >= match.endMinutes
+        ) {
+          errors.push(`${sport.name} must have valid starting and closing times on Day ${match.day}.`);
+        }
+        return {
+          day: match.day,
+          start: match.startMinutes,
+          end: match.endMinutes,
+        };
+      }
+      return {
+        day: tournTiming.day,
+        start: tournTiming.startMinutes,
+        end: tournTiming.endMinutes,
+      };
+    });
+
     return {
       id: sport.sportId,
       name: sport.name,
       minutes: sport.matchDurationMinutes,
       buffer: sport.bufferMinutes,
       venues: sport.venues,
-      startDay: defaultSport?.startDay ?? [1, 1, 1, 1, 1],
+      startDay: [1, 1, 1, 1, 1],
       enabled: { male: sport.maleEnabled, female: sport.femaleEnabled },
+      dayWindows: sportDayWindows,
     };
   });
 
@@ -77,11 +117,20 @@ export function buildTournamentScheduleConfig(
   }));
   const startValues = dayWindows.map((window) => window.start);
   const endValues = dayWindows.map((window) => window.end);
+
+  const sportWindowsMap: Record<string, Array<{ day: number; start: number; end: number }>> = {};
+  for (const s of sports) {
+    if (s.dayWindows) {
+      sportWindowsMap[s.id] = s.dayWindows;
+    }
+  }
+
   const settings: Settings = {
     dayStart: startValues.length > 0 ? Math.min(...startValues) : 0,
     dayEnd: Math.max(...endValues, 0),
     days: Number.isInteger(days) && days > 0 ? days : 0,
     dayWindows,
+    sportDayWindows: sportWindowsMap,
     minRest: tournament.restSameSport ?? 60,
     restSameSport: tournament.restSameSport ?? 60,
     crossRest: tournament.restCrossSport ?? 60,

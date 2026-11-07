@@ -2,7 +2,7 @@ import type { Match, Settings, Sport } from "../types";
 import { abs } from "./constraints";
 
 export interface Violation {
-  rule: "H1" | "H2" | "H3" | "H4" | "H5" | "F1";
+  rule: "H1" | "H2" | "H3" | "H4" | "H5" | "H6" | "H7" | "F1" | "F2";
   ids: string[];
   message: string;
 }
@@ -20,8 +20,28 @@ export function validateSchedule(
   const crossRest = config.crossRest ?? config.restCrossSport ?? 60;
   const dayWindows = new Map((config.dayWindows ?? []).map((window) => [window.day, window]));
 
-  // H4: Per-day window check
+  // H4-H7: Time windows, duration, and blackouts
   for (const m of matches) {
+    const sport = sportsMap.get(m.sportId);
+    if (sport && m.end - m.start !== sport.minutes) {
+      violations.push({
+        rule: "H6",
+        ids: [m.id],
+        message: `${m.id} must last ${sport.minutes} minutes.`,
+      });
+    }
+
+    const isFinal = m.round === m.rounds - 1;
+    if ((isFinal && m.day !== config.days) || (!isFinal && m.day === config.days)) {
+      violations.push({
+        rule: "F2",
+        ids: [m.id],
+        message: isFinal
+          ? `${m.id} final must be scheduled on the last tournament day (${config.days}).`
+          : `${m.id} is not a final and cannot be scheduled on the last tournament day (${config.days}).`,
+      });
+    }
+
     if (!m.venueId) continue;
     const window = dayWindows.get(m.day);
     const start = window?.start ?? config.dayStart;
@@ -33,10 +53,23 @@ export function validateSchedule(
         message: `${m.id} outside the day window (${start}-${end}) on day ${m.day}: ${m.start}-${m.end}`,
       });
     }
+
+    const sportWindows = config.sportDayWindows?.[m.sportId];
+    const sportWindow = sportWindows?.find((w) => w.day === m.day);
+    if (sportWindow) {
+      if (m.start < sportWindow.start || m.end > sportWindow.end) {
+        violations.push({
+          rule: "H5",
+          ids: [m.id],
+          message: `${m.id} (${m.sportId}) outside sport operating window (${sportWindow.start}-${sportWindow.end}) on day ${m.day}: ${m.start}-${m.end}`,
+        });
+      }
+    }
+
     const minSportStart = config.sportMinStartTime?.[m.sportId];
     if (minSportStart !== undefined && m.start < minSportStart) {
       violations.push({
-        rule: "H4",
+        rule: "H5",
         ids: [m.id],
         message: `${m.id} (${m.sportId}) starts at ${m.start} min before required start time ${minSportStart} min (1:00 PM)`,
       });
@@ -50,7 +83,7 @@ export function validateSchedule(
         blackoutStart < m.end
       ) {
         violations.push({
-          rule: "H5",
+          rule: "H7",
           ids: [m.id],
           message: `${m.id} overlaps blackout "${blackout.label}" on day ${m.day}`,
         });

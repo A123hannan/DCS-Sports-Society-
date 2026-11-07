@@ -14,37 +14,46 @@ export function placeTournamentMatches(
   settings: Settings
 ): TournamentPlacement {
   const finalDay = tournament.days;
-  const rounds = Math.ceil(Math.log2(tournament.classes.length));
-  const roundOffset = 5 - rounds;
-  const sports = configuredSports.map((sport) => {
-    if (sport.startDay && sport.startDay.length === 5 && rounds === 5) {
-      const adjusted = [...sport.startDay] as Sport["startDay"];
-      if (finalDay > 5) adjusted[4] = finalDay;
-      return { ...sport, startDay: adjusted };
-    }
-    const startDay: Sport["startDay"] = [1, 1, 1, 1, 1];
-    for (let round = 0; round < rounds; round += 1) {
-      const tupleIndex = roundOffset + round;
-      if (tupleIndex >= 0 && tupleIndex < startDay.length) {
-        startDay[tupleIndex] = round === rounds - 1
-          ? finalDay
-          : rounds <= 2
-            ? 1
-            : 1 + Math.round((round / (rounds - 2)) * (finalDay - 2));
-      }
-    }
-    return { ...sport, startDay };
-  });
-
-  const latestDayByMatch = new Map(
-    matches.map((match) => [
-      match.id,
-      match.round === match.rounds - 1 ? finalDay : finalDay - 1,
-    ])
+  const lastPreliminaryRound = Math.max(
+    0,
+    ...matches.map((match) => match.rounds - 2)
   );
-  const schedule = new Schedule(sports, matches, settings);
-  schedule.placeAll(sports.map((sport) => sport.id), latestDayByMatch);
+  const lastPreliminaryDay = finalDay - 1;
+  const firstRoundDeadline = Math.max(1, finalDay - (finalDay >= 5 ? 3 : 2));
+  const secondRoundDeadline = Math.max(1, finalDay - (finalDay < 5 ? 1 : 2));
 
-  const violations = validateSchedule(schedule.matches, sports, settings);
-  return { matches: schedule.matches, violations };
+  // Spread later bracket rounds across the remaining preliminary days so an
+  // earlier round cannot consume the time needed by its feeders' next round.
+  const latestDayByMatch = new Map(
+    matches.map((match) => {
+      const isFinal = match.round === match.rounds - 1;
+      let targetMaxDay = finalDay;
+      if (!isFinal) {
+        if (finalDay < 6) {
+          targetMaxDay = match.round === 0
+            ? firstRoundDeadline
+            : match.round === 1
+              ? secondRoundDeadline
+              : lastPreliminaryDay;
+        } else {
+          targetMaxDay = Math.min(
+            lastPreliminaryDay,
+            Math.max(1, finalDay - (lastPreliminaryRound - match.round))
+          );
+        }
+      }
+      return [match.id, targetMaxDay];
+    })
+  );
+
+  // Pass sports through without overriding startDay — the new placeAll handles
+  // round sequencing directly by tracking the max day of each completed round.
+  const schedule = new Schedule(configuredSports, matches, settings);
+  schedule.placeAll(configuredSports.map((sport) => sport.id), latestDayByMatch);
+
+  const violations = validateSchedule(schedule.matches, configuredSports, settings);
+  const sortedMatches = [...schedule.matches].sort(
+    (a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id)
+  );
+  return { matches: sortedMatches, violations };
 }

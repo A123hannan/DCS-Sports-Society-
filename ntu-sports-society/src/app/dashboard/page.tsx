@@ -9,7 +9,7 @@ import { SportBadge } from "@/components/ui/SportBadge";
 
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
-import { hhmm } from "@/lib/scheduler";
+import { formatTime12Hour } from "@/lib/scheduler";
 import { useAuth } from "@/lib/auth/auth-context";
 import type { Gender, Match } from "@/lib/types";
 
@@ -148,8 +148,8 @@ export default function TeamDashboardPage() {
                 : "TBD"}
             </div>
             <p className="mt-1 text-sm text-[#27413A]">
-              Venue: {nextMatch.venueId || "To be confirmed"} · {hhmm(nextMatch.start)} –{" "}
-              {hhmm(nextMatch.end)}
+              Venue: {nextMatch.venueId || "To be confirmed"} · {formatTime12Hour(nextMatch.start)} –{" "}
+              {formatTime12Hour(nextMatch.end)}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link
@@ -213,7 +213,7 @@ export default function TeamDashboardPage() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <span className="font-display font-extrabold text-ink text-sm">
-                                {hhmm(m.start)}
+                                {formatTime12Hour(m.start)}
                               </span>
                               <SportBadge sportId={m.sportId} size="sm" />
                             </div>
@@ -273,7 +273,7 @@ export default function TeamDashboardPage() {
                           : "TBD";
                       return (
                         <span className="font-medium text-xs text-ink">
-                          Day {match.day} · {hhmm(match.start)} vs {opp}
+                          Day {match.day} · {formatTime12Hour(match.start)} vs {opp}
                         </span>
                       );
                     },

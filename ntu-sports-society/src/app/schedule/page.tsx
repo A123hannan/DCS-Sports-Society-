@@ -9,7 +9,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
-import { hhmm } from "@/lib/scheduler";
+import { formatTime12Hour } from "@/lib/scheduler";
 import type { Gender, Match } from "@/lib/types";
 
 interface PublicTournamentSchedule {
@@ -31,6 +31,7 @@ function ScheduleContent() {
   const sports = getSports();
   const initialClasses = getClasses();
   const [classesList, setClassesList] = useState<Array<{ id: string; name: string }>>([]);
+  const [allMatches, setAllMatches] = useState<Match[]>([]);
 
   const displayClasses = useMemo(() => {
     return classesList.length > 0 ? classesList : initialClasses;
@@ -39,6 +40,20 @@ function ScheduleContent() {
   const classMap = useMemo(() => {
     return new Map(displayClasses.map((c) => [c.id, c.name]));
   }, [displayClasses]);
+  const matchById = useMemo(
+    () => new Map(allMatches.map((match) => [match.id, match])),
+    [allMatches]
+  );
+  const getSlotLabel = (match: Match, side: 0 | 1) => {
+    const teamId = side === 0 ? match.home : match.away;
+    if (teamId) return classMap.get(teamId.replace(/-[mf]$/, "")) || teamId;
+    const feeder = match.feeders[side];
+    if (!feeder || !("match" in feeder)) return "TBD";
+    const source = matchById.get(feeder.match);
+    return source
+      ? `Winner of ${source.roundName} Match ${source.index + 1}`
+      : "Winner of previous match";
+  };
 
   // Filters from query params with defaults
   const currentDay = Number(searchParams.get("day") ?? "1");
@@ -46,7 +61,6 @@ function ScheduleContent() {
   const currentSport = searchParams.get("sport") ?? "all";
   const currentClass = searchParams.get("class") ?? "all";
 
-  const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [tournament, setTournament] = useState<PublicTournamentSchedule["tournament"] | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -146,11 +160,13 @@ function ScheduleContent() {
         }
       }
       return true;
-    });
+    }).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
   }, [allMatches, day, gender, sport, selectedClass]);
 
   const finalsMatches = useMemo(() => {
-    return allMatches.filter((m) => m.day === daysCount && m.round === m.rounds - 1);
+    return allMatches
+      .filter((m) => m.day === daysCount && m.round === m.rounds - 1)
+      .sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
   }, [allMatches, daysCount]);
 
   if (loading) {
@@ -311,7 +327,9 @@ function ScheduleContent() {
                 {
                   header: "Time",
                   cell: (row) => (
-                    <span className="font-bold text-ink">{hhmm(row.start)}</span>
+                    <span className="font-bold text-ink">
+                      {formatTime12Hour(row.start)} – {formatTime12Hour(row.end)}
+                    </span>
                   ),
                 },
                 {
@@ -321,12 +339,8 @@ function ScheduleContent() {
                 {
                   header: "Match",
                   cell: (row) => {
-                    const h = row.home
-                      ? classMap.get(row.home.replace(/-[mf]$/, "")) || row.home
-                      : "Winner of feeder";
-                    const a = row.away
-                      ? classMap.get(row.away.replace(/-[mf]$/, "")) || row.away
-                      : "Winner of feeder";
+                    const h = getSlotLabel(row, 0);
+                    const a = getSlotLabel(row, 1);
                     return (
                       <span className="font-semibold text-ink">
                         {h} <span className="font-normal text-muted">vs</span> {a}
@@ -423,7 +437,9 @@ function ScheduleContent() {
               {
                 header: "Time",
                 cell: (row) => (
-                  <span className="font-bold text-ink">{hhmm(row.start)}</span>
+                  <span className="font-bold text-ink">
+                    {formatTime12Hour(row.start)} – {formatTime12Hour(row.end)}
+                  </span>
                 ),
               },
               {
@@ -438,7 +454,7 @@ function ScheduleContent() {
                 header: "Final Fixture",
                 cell: (row) => (
                   <span className="font-semibold text-ink">
-                    {row.home || "Winner of feeder"} <span className="text-muted font-normal">vs</span> {row.away || "Winner of feeder"}
+                    {getSlotLabel(row, 0)} <span className="text-muted font-normal">vs</span> {getSlotLabel(row, 1)}
                   </span>
                 ),
               },

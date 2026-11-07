@@ -1,7 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllEnrichedMatches, loadStore, setMatchAssignment, editMatchFixture } from "@/lib/match-store";
+import {
+  getAllEnrichedMatches,
+  loadStore,
+  recordScheduleEdit,
+  setMatchAssignment,
+  editMatchFixture,
+} from "@/lib/match-store";
 import { fetchMatchesStoreFromSupabase } from "@/lib/supabase-store";
-import { getStoredMatchesAsync, getStoredMatchesRaw } from "@/lib/schedule-store";
+import {
+  getScheduleFingerprint,
+  getStoredMatchesAsync,
+  getStoredMatchesRaw,
+  isScheduleGenerated,
+  saveStoredMatchesAsync,
+} from "@/lib/schedule-store";
+import { getTournamentById } from "@/lib/tournament-store";
+import { loadPortalContent } from "@/lib/content-store";
+import { buildTournamentScheduleConfig, swapBracketTeam, validateSchedule } from "@/lib/scheduler";
 import { z } from "zod";
 
 // Hydrate the in-memory match store from Supabase then return enriched matches.
@@ -73,8 +88,8 @@ const MatchEditSchema = z.object({
   day: z.number().int().positive().optional(),
   start: z.number().int().min(0).max(1440).optional(),
   end: z.number().int().min(0).max(1440).optional(),
-  startTime: z.string().optional(),
-  endTime: z.string().optional(),
+  startTime: z.string().regex(/^(?:[01]?\d|2[0-3]):[0-5]\d$/).optional(),
+  endTime: z.string().regex(/^(?:[01]?\d|2[0-3]):[0-5]\d$/).optional(),
   venueId: z.string().optional(),
   home: z.string().nullable().optional(),
   away: z.string().nullable().optional(),
@@ -111,13 +126,129 @@ export async function PUT(req: NextRequest) {
       endMinutes = h * 60 + m;
     }
 
+    const portalTournament = loadPortalContent().tournament;
+    const fingerprint = getScheduleFingerprint(portalTournament);
+    const currentTournament = getTournamentById(portalTournament.id);
+    const currentMatches = getStoredMatchesRaw();
+    const hasScheduleEdits =
+      data.day !== undefined ||
+      startMinutes !== undefined ||
+      endMinutes !== undefined ||
+      data.venueId !== undefined ||
+      data.home !== undefined ||
+      data.away !== undefined;
+
+    if (hasScheduleEdits) {
+      if (!currentTournament || !isScheduleGenerated(fingerprint)) {
+        return NextResponse.json(
+          { error: "Generate the current tournament schedule before editing fixtures." },
+          { status: 409 }
+        );
+      }
+
+      const { settings, sports, errors } = buildTournamentScheduleConfig(currentTournament);
+      if (errors.length > 0) {
+        return NextResponse.json({ error: errors.join(" ") }, { status: 409 });
+      }
+
+      let candidateMatches = currentMatches.map((match) => ({
+        ...match,
+        feeders: [...match.feeders] as typeof match.feeders,
+      }));
+      const auditDetails: string[] = [];
+      const currentMatch = candidateMatches.find((match) => match.id === data.matchId);
+      if (!currentMatch) {
+        return NextResponse.json({ error: "Match not found in the generated schedule." }, { status: 404 });
+      }
+
+      const homeChanged = data.home !== undefined && data.home !== currentMatch.home;
+      const awayChanged = data.away !== undefined && data.away !== currentMatch.away;
+      if (homeChanged && awayChanged) {
+        return NextResponse.json(
+          { error: "Change one team at a time so its opponent can be exchanged safely." },
+          { status: 400 }
+        );
+      }
+      if (homeChanged || awayChanged) {
+        const side = homeChanged ? "home" : "away";
+        const previousTeamId = currentMatch[side];
+        const replacementTeamId = (homeChanged ? data.home : data.away) ?? "";
+        const swap = swapBracketTeam(
+          candidateMatches,
+          data.matchId,
+          side,
+          replacementTeamId
+        );
+        if (!swap.success) {
+          return NextResponse.json({ error: swap.error }, { status: 400 });
+        }
+        candidateMatches = swap.matches;
+        auditDetails.push(
+          `Exchanged ${previousTeamId} with ${replacementTeamId} in ${swap.affectedMatchId}.`
+        );
+      }
+
+      const match = candidateMatches.find((entry) => entry.id === data.matchId)!;
+      const sport = sports.find((entry) => entry.id === match.sportId);
+      if (!sport) {
+        return NextResponse.json({ error: "The match sport is not configured." }, { status: 409 });
+      }
+      const nextStart = startMinutes ?? match.start;
+      const nextEnd = endMinutes ?? (startMinutes === undefined ? match.end : nextStart + sport.minutes);
+      if (nextEnd - nextStart !== sport.minutes) {
+        return NextResponse.json(
+          { error: `${sport.name} fixtures must last exactly ${sport.minutes} minutes.` },
+          { status: 400 }
+        );
+      }
+
+      const nextVenueId = data.venueId ?? match.venueId;
+      if (!sport.venues[match.gender].some((venue) => venue.id === nextVenueId)) {
+        return NextResponse.json(
+          { error: "Choose a venue configured for this sport and division." },
+          { status: 400 }
+        );
+      }
+
+      const matchIndex = candidateMatches.findIndex((entry) => entry.id === data.matchId);
+      if (data.day !== undefined && data.day !== match.day) {
+        auditDetails.push(`Moved from Day ${match.day} to Day ${data.day}.`);
+      }
+      if (nextStart !== match.start) {
+        auditDetails.push(`Changed start time from ${match.start} to ${nextStart} minutes.`);
+      }
+      if (nextVenueId !== match.venueId) {
+        auditDetails.push(`Changed venue from ${match.venueId} to ${nextVenueId}.`);
+      }
+      candidateMatches[matchIndex] = {
+        ...candidateMatches[matchIndex],
+        day: data.day ?? match.day,
+        start: nextStart,
+        end: nextEnd,
+        venueId: nextVenueId,
+      };
+
+      const violations = validateSchedule(candidateMatches, sports, settings);
+      if (violations.length > 0) {
+        return NextResponse.json(
+          {
+            error: `The edit would make the schedule invalid: ${violations
+              .slice(0, 5)
+              .map((violation) => violation.message)
+              .join(" ")}`,
+            violations,
+          },
+          { status: 409 }
+        );
+      }
+
+      await saveStoredMatchesAsync(candidateMatches, fingerprint);
+      if (auditDetails.length > 0) {
+        recordScheduleEdit(data.matchId, auditDetails.join(" "));
+      }
+    }
+
     const updated = editMatchFixture(data.matchId, {
-      day: data.day,
-      start: startMinutes,
-      end: endMinutes,
-      venueId: data.venueId,
-      home: data.home,
-      away: data.away,
       status: data.status,
       winner: data.winner,
       score: data.score,
@@ -135,4 +266,3 @@ export async function PUT(req: NextRequest) {
     );
   }
 }
-

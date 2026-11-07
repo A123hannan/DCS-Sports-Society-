@@ -19,9 +19,11 @@ export function buildTournamentDraw(
     if (configuredSport.femaleEnabled) genders.push("female");
 
     for (const gender of genders) {
-      const teamIds = tournament.classes.map(
+      const selectedClassIds = configuredSport.classIds?.[gender] ?? tournament.classes;
+      const teamIds = selectedClassIds.map(
         (classId) => `${classId}-${gender === "male" ? "m" : "f"}`
       );
+      if (teamIds.length < 2) continue;
       matches.push(...buildBracket(sport, gender, teamIds, random));
     }
   }
