@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useState, useMemo } from "react";
+import { useCallback, useDeferredValue, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -354,7 +354,9 @@ export default function AdminDashboard() {
   // Class Pool & Class Reps State
   const [classPool, setClassPool] = useState<ClassPoolEntry[]>([]);
   const [classReps, setClassReps] = useState<ClassRepItem[]>([]);
-  const [isGeneratingSchedule, setIsGeneratingSchedule] = useState(false);
+  const [isGeneratingSchedule, setIsGeneratingSchedule] = useState<
+    "schedule1" | "schedule2" | null
+  >(null);
 
   // Sport Gender Divisions & Daily Hours State
   const [tournamentSports, setTournamentSports] = useState<TournamentSport[]>(
@@ -832,7 +834,7 @@ export default function AdminDashboard() {
   }, [router]);
 
   // Load all admin data
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [
         matchesRes,
@@ -939,11 +941,11 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const sportsList = useMemo(() => {
     const set = new Set(matches.map((m) => m.sportName));
@@ -1730,21 +1732,22 @@ export default function AdminDashboard() {
   };
 
   // ── Tournament Schedule & Pool Actions ──
-  const handleGenerateSchedule = async () => {
+  const handleGenerateSchedule = async (strategy: "schedule1" | "schedule2") => {
+    const strategyLabel = strategy === "schedule1" ? "Schedule 1" : "Schedule 2";
     if (
       !(await requestConfirmation(
-        `Generate a ${tournament.days}-day schedule from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`
+        `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`
       ))
     )
       return;
-    setIsGeneratingSchedule(true);
+    setIsGeneratingSchedule(strategy);
     try {
       if (!(await handleSaveTournament())) return;
       if (!(await handleSaveSports())) return;
       const res = await fetch("/api/admin/schedule/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ strategy }),
       });
       const d = await res.json();
       if (!res.ok) {
@@ -1752,7 +1755,7 @@ export default function AdminDashboard() {
         return;
       }
       setSuccessToast(
-        `Private draft schedule generated with ${d.count} fixtures. It will be public only after you publish the tournament live.`
+        `${strategyLabel} generated ${d.count} fixtures as a private draft. It will be public only after you publish the tournament live.`
       );
       setTimeout(() => setSuccessToast(null), 4000);
       await loadData();
@@ -1763,7 +1766,7 @@ export default function AdminDashboard() {
           (err instanceof Error ? err.message : String(err))
       );
     } finally {
-      setIsGeneratingSchedule(false);
+      setIsGeneratingSchedule(null);
     }
   };
 
@@ -2736,29 +2739,42 @@ export default function AdminDashboard() {
                         ⚡ Dynamic Tournament Engine
                       </span>
                       <h4 className="text-base sm:text-lg font-black text-white mt-1.5 flex items-center gap-2">
-                        Generate Clash-Free Single-Elimination Schedule
+                        Choose a Schedule Generation Method
                       </h4>
                       <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                        Builds fixtures from the saved tournament days and each
-                        day&apos;s configured time window. A fixture appears
-                        only when both teams are known; later bracket rounds
-                        appear as results decide their teams. Finals stay on the
-                        configured final day.
+                        Both methods use saved sport hours, venues, class
+                        selections, and tournament settings. Schedule 2 uses
+                        flexible placement, at least 60 minutes of team rest,
+                        and a 20-minute venue changeover between matches.
                       </p>
                     </div>
-                    <button
-                      disabled={isGeneratingSchedule}
-                      onClick={handleGenerateSchedule}
-                      className="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50 flex items-center gap-2 text-center shrink-0"
-                    >
-                      <span>⚡</span>
-                      <span>
-                        {isGeneratingSchedule
-                          ? "Generating Schedule..."
-                          : "Generate Dynamic Schedule Now"}
-                      </span>
-                    </button>
+                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-64">
+                      <button
+                        disabled={Boolean(isGeneratingSchedule)}
+                        onClick={() => handleGenerateSchedule("schedule1")}
+                        className="w-full justify-center rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-5 py-3 text-center text-xs font-black text-slate-950 shadow-lg transition-all hover:from-amber-300 hover:to-amber-400 active:scale-95 disabled:opacity-50"
+                      >
+                        {isGeneratingSchedule === "schedule1"
+                          ? "Generating Schedule 1..."
+                          : "Schedule 1 — Current Method"}
+                      </button>
+                      <button
+                        disabled={Boolean(isGeneratingSchedule)}
+                        onClick={() => handleGenerateSchedule("schedule2")}
+                        className="w-full justify-center rounded-xl border border-cyan-300/50 bg-cyan-400/10 px-5 py-3 text-center text-xs font-black text-cyan-100 transition-all hover:bg-cyan-400/20 active:scale-95 disabled:opacity-50"
+                      >
+                        {isGeneratingSchedule === "schedule2"
+                          ? "Generating Schedule 2..."
+                          : "Schedule 2 — Flexible Method"}
+                      </button>
+                    </div>
                   </div>
+                  <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
+                    Schedule 1 keeps the current round pacing and match
+                    balancing. Schedule 2 prioritizes matches with tighter
+                    operating windows and uses the available days more
+                    flexibly; all finals remain on the configured final day.
+                  </p>
                 </div>
 
                 {/* Sport Categories, Gender Divisions & Daily Operating Hours Card */}

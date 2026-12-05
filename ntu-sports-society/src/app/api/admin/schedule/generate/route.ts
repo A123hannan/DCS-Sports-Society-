@@ -3,7 +3,10 @@ import { getActiveTournament, getTournamentById } from "@/lib/tournament-store";
 import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import { getClassPoolAsync } from "@/lib/class-pool-store";
 import { loadPortalContent } from "@/lib/content-store";
-import { generateTournamentSchedule } from "@/lib/scheduler/tournament-scheduler";
+import {
+  generateFlexibleTournamentSchedule,
+  generateTournamentSchedule,
+} from "@/lib/scheduler/tournament-scheduler";
 import { getScheduleFingerprint, saveStoredMatchesAsync } from "@/lib/schedule-store";
 import {
   hasAnyStartedMatch,
@@ -19,6 +22,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Administrator access required." }, { status: 401 });
     }
     const body = await req.json().catch(() => ({}));
+    const strategy = body.strategy ?? "schedule1";
+    if (strategy !== "schedule1" && strategy !== "schedule2") {
+      return NextResponse.json(
+        { error: "Choose Schedule 1 or Schedule 2 before generating the schedule." },
+        { status: 400 }
+      );
+    }
     const tournamentId = body.tournamentId;
 
     const storedTournament = tournamentId
@@ -79,7 +89,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = generateTournamentSchedule(tournament);
+    const result = strategy === "schedule2"
+      ? generateFlexibleTournamentSchedule(tournament)
+      : generateTournamentSchedule(tournament);
 
     if (!result.success) {
       return NextResponse.json(
@@ -95,6 +107,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       count: result.matches.length,
+      strategy,
       matches: result.matches,
       tournament,
     });

@@ -8,7 +8,10 @@ import { swapBracketTeam } from "../manual-edits";
 import { Schedule } from "../plan";
 import { simulateLive } from "../simulate";
 import { buildTournamentScheduleConfig } from "../tournament-config";
-import { generateTournamentSchedule } from "../tournament-scheduler";
+import {
+  generateFlexibleTournamentSchedule,
+  generateTournamentSchedule,
+} from "../tournament-scheduler";
 import { getLatestDayByMatch } from "../tournament-placement";
 import { validateSchedule } from "../validate";
 
@@ -91,6 +94,71 @@ describe("admin-configured tournament schedule", () => {
     const keys1 = run1.matches.map((m) => `${m.id}:${m.home}v${m.away}:${m.day}`).join(",");
     const keys2 = run2.matches.map((m) => `${m.id}:${m.home}v${m.away}:${m.day}`).join(",");
     expect(keys1).not.toEqual(keys2);
+  });
+
+  it("generates Schedule 2 with 60-minute team rest and 20-minute venue changeovers", () => {
+    const tournament = makeTournament(4);
+    tournament.restSameSport = 30;
+    tournament.restCrossSport = 30;
+    tournament.classes = ["class-a", "class-b", "class-c", "class-d"];
+    for (const sport of tournament.sports) {
+      const enabled = sport.sportId === "football" || sport.sportId === "basketball";
+      sport.maleEnabled = enabled;
+      sport.femaleEnabled = false;
+      if (enabled) {
+        sport.classIds = { male: tournament.classes };
+        sport.venues.male = [{ id: "shared-field", name: "Shared field" }];
+      }
+    }
+
+    const result = generateFlexibleTournamentSchedule(tournament, 20261205);
+
+    expect(result.success, result.error).toBe(true);
+    const { settings, sports } = buildTournamentScheduleConfig(tournament);
+    const flexibleSports = sports.map((sport) => ({
+      ...sport,
+      buffer: Math.max(sport.buffer, 20),
+    }));
+    const flexibleSettings = {
+      ...settings,
+      minRest: 60,
+      restSameSport: 60,
+      crossRest: 60,
+      restCrossSport: 60,
+    };
+    expect(validateSchedule(result.matches, flexibleSports, flexibleSettings)).toEqual([]);
+
+    const byTeam = new Map<string, typeof result.matches>();
+    for (const match of result.matches) {
+      for (const team of [match.home, match.away]) {
+        if (!team) continue;
+        const teamMatches = byTeam.get(team) ?? [];
+        teamMatches.push(match);
+        byTeam.set(team, teamMatches);
+      }
+    }
+    for (const teamMatches of byTeam.values()) {
+      const ordered = [...teamMatches].sort(
+        (a, b) => (a.day - b.day) * 1440 + a.start - b.start
+      );
+      for (let index = 1; index < ordered.length; index++) {
+        const previous = ordered[index - 1];
+        const current = ordered[index];
+        const gap =
+          (current.day - previous.day) * 1440 + current.start - previous.end;
+        expect(gap).toBeGreaterThanOrEqual(60);
+      }
+    }
+
+    const venueMatches = [...result.matches].sort(
+      (a, b) => (a.day - b.day) * 1440 + a.start - b.start
+    );
+    for (let index = 1; index < venueMatches.length; index++) {
+      const previous = venueMatches[index - 1];
+      const current = venueMatches[index];
+      if (previous.venueId !== current.venueId || previous.day !== current.day) continue;
+      expect(current.start - previous.end).toBeGreaterThanOrEqual(20);
+    }
   });
 
   it("rejects an enabled division without a configured venue", () => {

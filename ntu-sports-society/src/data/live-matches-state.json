@@ -1,49 +1,22 @@
 {
   "assignments": {},
-  "liveStates": {
-    "basketball-m-r1-m03": {
-      "status": "finished",
-      "homeScore": 0,
-      "awayScore": 0,
-      "scoreNote": "",
-      "updatedAt": "2026-12-05T17:41:47.333Z",
-      "winner": "AI 7"
-    }
-  },
-  "scoreHistory": {
-    "basketball-m-r1-m03": [
-      {
-        "previousState": {
-          "status": "scheduled",
-          "homeScore": 0,
-          "awayScore": 0,
-          "scoreNote": "",
-          "updatedAt": "2026-12-05T17:41:47.333Z"
-        },
-        "timestamp": "2026-12-05T17:41:47.333Z"
-      }
-    ]
-  },
+  "liveStates": {},
+  "scoreHistory": {},
   "scoreAudit": [
     {
-      "matchId": "basketball-m-r1-m03",
-      "action": "score_update",
-      "timestamp": "2026-12-05T17:41:47.333Z",
-      "before": {
-        "status": "scheduled",
-        "homeScore": 0,
-        "awayScore": 0,
-        "scoreNote": "",
-        "updatedAt": "2026-12-05T17:41:47.333Z"
-      },
-      "after": {
-        "status": "finished",
-        "homeScore": 0,
-        "awayScore": 0,
-        "scoreNote": "",
-        "updatedAt": "2026-12-05T17:41:47.333Z",
-        "winner": "AI 7"
-      }
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-05T18:18:59.819Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-05T18:24:26.321Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-05T18:40:10.009Z"
     }
   ]
 }

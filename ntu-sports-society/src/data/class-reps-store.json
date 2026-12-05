@@ -1,18 +1,1 @@
-[
-  {
-    "id": "rep-1796483650031-616",
-    "name": "Husnain Nadeem",
-    "email": "rep.bscs7a620@sports.ntu.edu.pk",
-    "password": "Rep@D58346",
-    "classId": "bscs-7a",
-    "sportIds": [
-      "cricket",
-      "football",
-      "basketball",
-      "badminton",
-      "tugofwar",
-      "tabletennis"
-    ],
-    "createdAt": "2026-12-05T15:14:10.032Z"
-  }
-]
+[]

@@ -7,60 +7,60 @@
     "status": "registration",
     "days": 10,
     "startDate": "2026-12-21",
-    "dayStartTime": "00:00",
-    "dayEndTime": "16:00",
+    "dayStartTime": "12:00",
+    "dayEndTime": "16:20",
     "venue": "NTU Main Sports Complex & Grounds",
-    "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all classes. Men's and women's tournaments run separately, with a clash-free schedule.",
+    "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
     "dayTimings": [
       {
         "day": 1,
-        "startMinutes": 0,
-        "endMinutes": 960
+        "startMinutes": 720,
+        "endMinutes": 980
       },
       {
         "day": 2,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 3,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 4,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 5,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 6,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 7,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 8,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 9,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       },
       {
         "day": 10,
         "startMinutes": 660,
-        "endMinutes": 960
+        "endMinutes": 980
       }
     ],
     "sports": [
@@ -89,53 +89,53 @@
         "dayTimings": [
           {
             "day": 1,
-            "startMinutes": 0,
-            "endMinutes": 960
+            "startMinutes": 720,
+            "endMinutes": 980
           },
           {
             "day": 2,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 3,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 4,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 5,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 6,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 7,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 8,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 9,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 10,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           }
         ],
         "classIds": {
@@ -224,53 +224,53 @@
         "dayTimings": [
           {
             "day": 1,
-            "startMinutes": 0,
-            "endMinutes": 960
+            "startMinutes": 720,
+            "endMinutes": 980
           },
           {
             "day": 2,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 3,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 4,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 5,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 6,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 7,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 8,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 9,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 10,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           }
         ],
         "classIds": {
@@ -358,53 +358,53 @@
         "dayTimings": [
           {
             "day": 1,
-            "startMinutes": 0,
-            "endMinutes": 960
+            "startMinutes": 720,
+            "endMinutes": 980
           },
           {
             "day": 2,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 3,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 4,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 5,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 6,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 7,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 8,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 9,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 10,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           }
         ],
         "classIds": {
@@ -472,7 +472,7 @@
         "sportId": "badminton",
         "name": "Badminton",
         "maleEnabled": true,
-        "femaleEnabled": false,
+        "femaleEnabled": true,
         "matchDurationMinutes": 20,
         "bufferMinutes": 5,
         "venues": {
@@ -520,7 +520,7 @@
           },
           {
             "day": 5,
-            "startMinutes": 660,
+            "startMinutes": 780,
             "endMinutes": 960
           },
           {
@@ -740,53 +740,53 @@
         "dayTimings": [
           {
             "day": 1,
-            "startMinutes": 0,
-            "endMinutes": 960
+            "startMinutes": 720,
+            "endMinutes": 980
           },
           {
             "day": 2,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 3,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 4,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 5,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 6,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 7,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 8,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 9,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           },
           {
             "day": 10,
             "startMinutes": 660,
-            "endMinutes": 960
+            "endMinutes": 980
           }
         ],
         "classIds": {
@@ -887,7 +887,7 @@
           },
           {
             "day": 2,
-            "startMinutes": 780,
+            "startMinutes": 720,
             "endMinutes": 960
           },
           {
@@ -1129,8 +1129,8 @@
       "ai-7"
     ],
     "announcementText": "Tournament details and fixtures will be announced by the society.",
-    "createdAt": "2026-12-05T14:19:16.530Z",
-    "updatedAt": "2026-12-05T16:42:38.566Z",
+    "createdAt": "2026-12-05T18:18:59.847Z",
+    "updatedAt": "2026-12-05T18:40:10.024Z",
     "endDate": "2027-01-01"
   }
 ]

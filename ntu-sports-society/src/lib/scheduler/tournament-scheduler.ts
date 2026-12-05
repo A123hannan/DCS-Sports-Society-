@@ -1,6 +1,8 @@
-import type { Match, Tournament } from "../types";
+import type { Match, Sport, Tournament } from "../types";
 import { buildTournamentScheduleConfig } from "./tournament-config";
 import { buildTournamentDraw } from "./tournament-draw";
+import { Schedule } from "./plan";
+import { validateSchedule } from "./validate";
 import {
   getFirstRoundDailyTargets,
   getLatestDayByMatch,
@@ -125,5 +127,137 @@ export function generateTournamentSchedule(
     matches: [],
     error: lastError || "Failed to generate schedule",
     violations: lastViolations,
+  };
+}
+
+function getFlexibleMatchPriority(match: Match, sports: Sport[]): number {
+  const sport = sports.find((item) => item.id === match.sportId);
+  if (!sport) return Number.POSITIVE_INFINITY;
+  const windows =
+    sport.genderDayWindows?.[match.gender] ??
+    sport.dayWindows ??
+    [];
+  const narrowestWindow = windows.length > 0
+    ? Math.min(...windows.map((window) => window.end - window.start))
+    : Number.POSITIVE_INFINITY;
+  const venueCount = sport.venues[match.gender].length;
+
+  return narrowestWindow * 100 + venueCount * 1000 - sport.minutes;
+}
+
+function getFlexibleDailyBalanceScore(matches: Match[], days: number): number {
+  const counts = Array.from({ length: days - 1 }, (_, index) =>
+    matches.filter((match) => match.day === index + 1).length
+  );
+  const average = counts.reduce((total, count) => total + count, 0) / counts.length;
+  return counts.reduce((total, count) => total + (count - average) ** 2, 0);
+}
+
+export function generateFlexibleTournamentSchedule(
+  tournament: Tournament,
+  seed?: number
+): ScheduleGenerationResult {
+  const { settings, sports: configuredSports, errors } =
+    buildTournamentScheduleConfig(tournament);
+  if (errors.length > 0) {
+    return { success: false, matches: [], error: errors.join(" ") };
+  }
+
+  const sports = configuredSports.map((sport) => ({
+    ...sport,
+    buffer: Math.max(sport.buffer, 20),
+  }));
+  const flexibleSettings = {
+    ...settings,
+    minRest: Math.max(settings.minRest ?? settings.restSameSport ?? 60, 60),
+    restSameSport: Math.max(settings.restSameSport ?? settings.minRest ?? 60, 60),
+    crossRest: Math.max(settings.crossRest ?? settings.restCrossSport ?? 60, 60),
+    restCrossSport: Math.max(settings.restCrossSport ?? settings.crossRest ?? 60, 60),
+  };
+  const maxAttempts = 16;
+  let lastError = "";
+  let bestMatches: Match[] | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const currentSeed = seed !== undefined
+      ? (seed + attempt * 104729) % 2147483647
+      : Math.floor(Math.random() * 2147483647);
+    const matches = buildTournamentDraw(tournament, sports, currentSeed);
+    if (matches.length === 0) {
+      return {
+        success: false,
+        matches: [],
+        error: "Enable at least one sport and one gender division with participating teams.",
+      };
+    }
+
+    try {
+      const schedule = new Schedule(sports, matches, flexibleSettings);
+      const rounds = new Map<number, Match[]>();
+      for (const match of matches) {
+        const group = rounds.get(match.round) ?? [];
+        group.push(match);
+        rounds.set(match.round, group);
+      }
+
+      for (const round of [...rounds.keys()].sort((a, b) => a - b)) {
+        const roundMatches = [...rounds.get(round)!].sort(
+          (a, b) =>
+            getFlexibleMatchPriority(a, sports) -
+              getFlexibleMatchPriority(b, sports) ||
+            a.sportId.localeCompare(b.sportId) ||
+            a.gender.localeCompare(b.gender) ||
+            a.index - b.index
+        );
+
+        for (const match of roundMatches) {
+          const isFinal = match.round === match.rounds - 1;
+          const latestDay = isFinal ? tournament.days : tournament.days - 1;
+          const slot = schedule.findSlot(
+            match,
+            schedule.feederEnd(match),
+            latestDay
+          );
+          if (!slot) {
+            throw new Error(
+              `Flexible placement could not fit ${match.sportId} ${match.roundName} ` +
+                `match ${match.id} through Day ${latestDay}. Check the configured ` +
+                `hours, venues, class selections, and rest requirements.`
+            );
+          }
+          schedule.setSlot(match, slot.day, slot.start, slot.venueId);
+        }
+      }
+
+      const violations = validateSchedule(schedule.matches, sports, flexibleSettings);
+      if (violations.length > 0) {
+        lastError = `Flexible placement produced ${violations.length} schedule rule violation(s).`;
+        continue;
+      }
+
+      const sortedMatches = [...schedule.matches].sort(
+        (a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id)
+      );
+      const score = getFlexibleDailyBalanceScore(sortedMatches, tournament.days);
+      if (score < bestScore) {
+        bestMatches = sortedMatches;
+        bestScore = score;
+      }
+      if (score === 0) break;
+    } catch (error: unknown) {
+      lastError = error instanceof Error
+        ? error.message
+        : "Flexible placement could not fit all matches within the configured constraints.";
+    }
+  }
+
+  if (bestMatches) {
+    return { success: true, matches: bestMatches, violations: [] };
+  }
+  return {
+    success: false,
+    matches: [],
+    error: lastError || "Flexible placement could not fit all matches within the configured constraints.",
   };
 }

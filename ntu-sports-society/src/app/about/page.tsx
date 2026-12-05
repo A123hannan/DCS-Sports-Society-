@@ -16,25 +16,6 @@ export default function AboutPage() {
   );
   const contact = getContactDetails();
 
-  const pillars = [
-    {
-      title: "Five days, six sports",
-      desc: "Days 1 to 4 run the knockout preliminary rounds. Day 5 is dedicated exclusively to Finals Day.",
-    },
-    {
-      title: "Men and women, separately",
-      desc: "Every sport features parallel tournaments for men and women, ensuring equal competitive representation.",
-    },
-    {
-      title: "All Pool Classes",
-      desc: "BSCS, SE, AI, CET, and BSDA classes across semesters compete for departmental glory.",
-    },
-    {
-      title: "Fair, clash-free play",
-      desc: "Engine-validated schedule guarantees no player clashes and a minimum 60-minute rest between matches.",
-    },
-  ];
-
   const faqs = [
     {
       q: "How do I find my team's matches?",
