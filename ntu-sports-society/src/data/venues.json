@@ -33,7 +33,11 @@
   },
   {
     "id": "tugofwar-1",
-    "name": "Tug of War Arena"
+    "name": "Tug of War Arena - Male"
+  },
+  {
+    "id": "tugofwar-2",
+    "name": "Tug of War Arena - Female"
   },
   {
     "id": "tt-1",

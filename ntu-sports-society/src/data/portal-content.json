@@ -5,51 +5,96 @@
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
     "status": "upcoming",
-    "startDate": "2026-10-20",
-    "endDate": "2026-10-25",
-    "days": 6,
-    "dayStartTime": "10:00",
-    "dayEndTime": "16:20",
+    "startDate": "2026-12-21",
+    "endDate": "2027-01-01",
+    "days": 10,
+    "dayStartTime": "00:00",
+    "dayEndTime": "16:00",
     "dayTimings": [
       {
         "day": 1,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "00:00",
+        "endTime": "16:00"
       },
       {
         "day": 2,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "11:00",
+        "endTime": "16:00"
       },
       {
         "day": 3,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "11:00",
+        "endTime": "16:00"
       },
       {
         "day": 4,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "11:00",
+        "endTime": "16:00"
       },
       {
         "day": 5,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "11:00",
+        "endTime": "16:00"
       },
       {
         "day": 6,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "11:00",
+        "endTime": "16:00"
+      },
+      {
+        "day": 7,
+        "startTime": "11:00",
+        "endTime": "16:00"
+      },
+      {
+        "day": 8,
+        "startTime": "11:00",
+        "endTime": "16:00"
+      },
+      {
+        "day": 9,
+        "startTime": "11:00",
+        "endTime": "16:00"
+      },
+      {
+        "day": 10,
+        "startTime": "11:00",
+        "endTime": "16:00"
       }
     ],
-    "timing": "10:00 AM – 4:20 PM daily",
+    "timing": "12:00 AM – 4:00 PM daily",
     "venue": "NTU Main Sports Complex & Grounds",
-    "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
+    "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all classes. Men's and women's tournaments run separately, with a clash-free schedule.",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-11-07T13:02:55.272Z"
+    "updatedAt": "2026-12-05T16:42:38.565Z"
   },
-  "rules": [],
-  "announcements": [],
+  "rules": [
+    {
+      "category": "General Rules",
+      "title": "Punctaulity",
+      "content": "Schedule and timetable shoulde be repected. Any team Failed to report on time will be eliminated from tournament.",
+      "id": "rule-1796475227676",
+      "updatedAt": "2026-12-05T12:53:47.676Z"
+    },
+    {
+      "category": "Code of Conduct",
+      "title": "Moral Rules",
+      "content": "Any immoral activity will not be tolerated.",
+      "id": "rule-1796481204072",
+      "updatedAt": "2026-12-05T14:33:24.075Z"
+    }
+  ],
+  "announcements": [
+    {
+      "title": "Tounrament",
+      "summary": "Sports Gala is going to start on 21 December 2026 till the 1st of January 2027.",
+      "category": "General",
+      "priority": "normal",
+      "date": "Dec 5, 2026",
+      "id": "ann-1796481530246",
+      "updatedAt": "2026-12-05T14:38:50.246Z"
+    }
+  ],
   "committee": [
     {
       "name": "Talha Mehmood",
@@ -57,6 +102,33 @@
       "image": "/Images/Team/President.jpg",
       "department": "Department of Computer Science",
       "id": "comm-1792059858947"
+    },
+    {
+      "name": "Mahad Abrar",
+      "role": "Vice President",
+      "image": "/uploads/6def0382-b83c-4081-a76f-286cc1f2592a.jpg",
+      "department": "Department of Computer Science",
+      "email": "mahadjutt201@gmail.com",
+      "phone": "+923719334201",
+      "id": "comm-1796479791982"
+    },
+    {
+      "name": "Hannan Sabir",
+      "role": "General Secretary",
+      "image": "/uploads/b71c983f-3ec2-48ef-a8fa-7e45d9ec3efd.jpg",
+      "department": "Department of Computer Science",
+      "email": "hannan@gmail.com",
+      "phone": "+923057260571",
+      "id": "comm-1796479981265"
+    },
+    {
+      "name": "Ahad Abrar",
+      "role": "CO-President",
+      "image": "/uploads/8248ad85-6bfa-4b55-a465-9e1dd3fd386c.jpg",
+      "department": "Department of Computer Science",
+      "email": "Ahad@gmail.com",
+      "phone": "+923137304469",
+      "id": "comm-1796480072199"
     }
   ],
   "contact": {
@@ -78,6 +150,96 @@
     }
   ],
   "champions": [
+    {
+      "year": 2025,
+      "sportId": "tabletennis",
+      "gender": "female",
+      "championClassId": "BSAI-25TH",
+      "runnerUpClassId": "BSAI-23RD",
+      "scoreSummary": "",
+      "id": "champ-1796476484984",
+      "updatedAt": "2026-12-05T13:14:44.984Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "tugofwar",
+      "gender": "female",
+      "championClassId": "BSSE-23RD-A",
+      "runnerUpClassId": "BSAI-24TH",
+      "scoreSummary": "",
+      "id": "champ-1796476391442",
+      "updatedAt": "2026-12-05T13:13:49.766Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "badminton",
+      "gender": "female",
+      "championClassId": "BSAI-23RD",
+      "runnerUpClassId": "BSCET-24TH",
+      "scoreSummary": "",
+      "id": "champ-1796476329563",
+      "updatedAt": "2026-12-05T13:12:09.563Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "cricket",
+      "gender": "female",
+      "championClassId": "Department OF Applied Science",
+      "runnerUpClassId": "BSCS-24TH-B",
+      "scoreSummary": "",
+      "id": "champ-1796476271673",
+      "updatedAt": "2026-12-05T13:11:11.673Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "tabletennis",
+      "gender": "male",
+      "championClassId": "BSCS-25TH-B",
+      "runnerUpClassId": "BSSE-22ND-A",
+      "scoreSummary": "",
+      "id": "champ-1796476193922",
+      "updatedAt": "2026-12-05T13:09:53.922Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "tugofwar",
+      "gender": "male",
+      "championClassId": "BSSE-23RD-A",
+      "runnerUpClassId": "BSAI-23RD",
+      "scoreSummary": "",
+      "id": "champ-1796476124916",
+      "updatedAt": "2026-12-05T13:08:44.916Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "football",
+      "gender": "male",
+      "championClassId": "BSCET-25th",
+      "runnerUpClassId": "BSCS-25th-B",
+      "scoreSummary": "",
+      "id": "champ-1796476042488",
+      "updatedAt": "2026-12-05T13:07:22.488Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "badminton",
+      "gender": "male",
+      "championClassId": "BSSE-23rd-A",
+      "runnerUpClassId": "BSSE-24th-A",
+      "scoreSummary": "",
+      "id": "champ-1796475458807",
+      "updatedAt": "2026-12-05T12:57:38.807Z"
+    },
+    {
+      "year": 2025,
+      "sportId": "cricket",
+      "gender": "male",
+      "championClassId": "BSSE-23RD-A",
+      "runnerUpClassId": "CS-25TH-B",
+      "scoreSummary": "",
+      "id": "champ-1796475381568",
+      "updatedAt": "2026-12-05T12:56:21.568Z"
+    },
     {
       "year": 2025,
       "sportId": "basketball",

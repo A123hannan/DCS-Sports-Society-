@@ -4,12 +4,14 @@ import { findUmpireByCredentials } from "@/lib/umpires-store";
 import { findClassRepByCredentials } from "@/lib/class-reps-store";
 import { createHeadSessionProof, findHeadByCredentials } from "@/lib/heads-store";
 import { createAdminSessionProof } from "@/lib/admin-session";
+import { createScorerSessionProof } from "@/lib/auth/scorer-authorization";
 
 const SESSION_COOKIE = "ntu_session";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function makeSession(email: string, role: string, name?: string, extra: Record<string, string> = {}, iat = Date.now()) {
   const adminProof = role === "admin" ? createAdminSessionProof(email, iat) : undefined;
+  const scorerProof = role === "scorer" ? createScorerSessionProof(email, iat) : undefined;
   return Buffer.from(
     JSON.stringify({
       email,
@@ -17,6 +19,7 @@ function makeSession(email: string, role: string, name?: string, extra: Record<s
       name: name ?? "",
       ...extra,
       ...(adminProof ? { adminProof } : {}),
+      ...(scorerProof ? { scorerProof } : {}),
       iat,
     })
   ).toString("base64");

@@ -18,6 +18,7 @@ export interface SimulationResult {
   schedule: Schedule;
   resolutions: Resolution[];
   unresolved: number;
+  unresolvedMatchIds: string[];
   late: number;
   lastDay: number;
   lastEnd: number;
@@ -36,6 +37,8 @@ export function simulateLive(planner: Schedule, seed: number): SimulationResult 
         planned: { day: m.day, start: m.start, venueId: m.venueId },
       };
       if (m.round > 0) {
+        c.home = "team" in m.feeders[0] ? m.feeders[0].team : null;
+        c.away = "team" in m.feeders[1] ? m.feeders[1].team : null;
         c.venueId = "";
         c.day = 0;
         c.start = 0;
@@ -48,14 +51,18 @@ export function simulateLive(planner: Schedule, seed: number): SimulationResult 
 
   const queue = new Set(s.matches.filter((m) => m.venueId).map((m) => m.id));
   const resolutions: Resolution[] = [];
+  const unresolvedMatchIds: string[] = [];
   let unresolved = 0;
 
   const place = (d: Match) => {
     const p = d.planned!;
-    const nb = s.feederEnd(d);
-    const f = s.findSlot(d, nb);
+    const notBefore = Math.max(abs(p.day, p.start), s.feederEnd(d));
+    const isFinal = d.round === d.rounds - 1;
+    const latestDay = isFinal ? s.config.days : s.config.days - 1;
+    const f = s.findEarliestSlot(d, notBefore, latestDay, p.day);
     if (!f) {
       unresolved++;
+      unresolvedMatchIds.push(d.id);
       return;
     }
     s.setSlot(d, f.day, f.start, f.venueId);
@@ -68,6 +75,12 @@ export function simulateLive(planner: Schedule, seed: number): SimulationResult 
       deltaMinutes: abs(f.day, f.start) - abs(p.day, p.start),
     });
   };
+
+  for (const match of s.matches) {
+    if (match.round > 0 && match.home && match.away) {
+      place(match);
+    }
+  }
 
   while (queue.size) {
     let m: Match | null = null;
@@ -102,6 +115,7 @@ export function simulateLive(planner: Schedule, seed: number): SimulationResult 
     schedule: s,
     resolutions,
     unresolved,
+    unresolvedMatchIds,
     late: placed.filter((m) => m.day > s.config.days).length,
     lastDay: placed.length ? Math.max(...placed.map((m) => m.day)) : 0,
     lastEnd: placed.length

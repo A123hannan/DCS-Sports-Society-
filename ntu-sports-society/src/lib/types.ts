@@ -29,6 +29,7 @@ export interface Sport {
   startDay: [number, number, number, number, number];
   enabled?: Record<Gender, boolean>;
   dayWindows?: Array<{ day: number; start: number; end: number }>;
+  genderDayWindows?: Partial<Record<Gender, Array<{ day: number; start: number; end: number }>>>;
 }
 
 export type Feed = { team: string } | { match: string };
@@ -194,6 +195,7 @@ export interface TournamentSport {
   halvesMinutes?: number;  // football
   venues: { male: Venue[]; female: Venue[] };
   dayTimings?: DayTiming[];
+  genderDayTimings?: Partial<Record<Gender, DayTiming[]>>;
   classIds?: { male?: string[]; female?: string[] };
 }
 

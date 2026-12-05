@@ -70,7 +70,12 @@ export default function ScorerLiveConsole() {
   const [matches, setMatches] = useState<EnrichedMatch[]>([]);
   const [selectedMatchId, setSelectedMatchId] = useState<string>("");
   const [loading, setLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState<{ email: string; role: string; name: string } | null>(null);
+  const [currentUser, setCurrentUser] = useState<{
+    email: string;
+    role: string;
+    name: string;
+    sportId?: string;
+  } | null>(null);
 
   // Live Score State for active match
   const [homeScore, setHomeScore] = useState(0);
@@ -175,14 +180,15 @@ export default function ScorerLiveConsole() {
   const displayedMatches = useMemo(() => {
     if (!currentUser) return [];
     if (currentUser.role === "admin" && adminViewAll) return matches;
+    if (currentUser.role === "head") {
+      return matches.filter((match) => match.sportId === currentUser.sportId);
+    }
 
     const userEmail = currentUser.email?.toLowerCase().trim();
-    const userName = currentUser.name?.toLowerCase().trim();
 
     return matches.filter((m) => {
       const mEmail = m.assignment?.umpireEmail?.toLowerCase().trim();
-      const mName = m.assignment?.umpireName?.toLowerCase().trim();
-      return (mEmail && mEmail === userEmail) || (mName && mName === userName);
+      return mEmail === userEmail;
     });
   }, [currentUser, adminViewAll, matches]);
 
@@ -203,15 +209,12 @@ export default function ScorerLiveConsole() {
   const isAuthorized = useMemo(() => {
     if (!currentUser || !activeMatch) return false;
     if (currentUser.role === "admin") return true;
+    if (currentUser.role === "head") return activeMatch.sportId === currentUser.sportId;
 
     const matchEmail = activeMatch.assignment?.umpireEmail?.toLowerCase().trim();
-    const matchName = activeMatch.assignment?.umpireName?.toLowerCase().trim();
     const userEmail = currentUser.email?.toLowerCase().trim();
-    const userName = currentUser.name?.toLowerCase().trim();
 
-    const emailMatches = matchEmail && userEmail && matchEmail === userEmail;
-    const nameMatches = matchName && userName && matchName === userName;
-    return !!(emailMatches || nameMatches);
+    return !!(matchEmail && userEmail && matchEmail === userEmail);
   }, [currentUser, activeMatch]);
 
   // Active match true state ref - immune to closure lag & rapid clicks
@@ -1457,7 +1460,7 @@ export default function ScorerLiveConsole() {
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold text-white tracking-tight">DCS Sports Gala</h1>
                 <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  UMPIRE & SCORER PANEL
+                  {currentUser?.role === "head" ? "SPORT HEAD & SCORER PANEL" : "UMPIRE & SCORER PANEL"}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -1473,6 +1476,14 @@ export default function ScorerLiveConsole() {
                 className="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition-all"
               >
                 ⚙️ Admin Overview
+              </Link>
+            )}
+            {currentUser?.role === "head" && (
+              <Link
+                href="/head"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition-all"
+              >
+                Sports Head Portal
               </Link>
             )}
             <Link
@@ -1525,20 +1536,26 @@ export default function ScorerLiveConsole() {
           </div>
         )}
 
-        {/* If Umpire has no assigned matches */}
+        {/* If official has no eligible matches */}
         {displayedMatches.length === 0 ? (
           <div className="p-12 text-center bg-slate-900/90 border border-slate-800 rounded-3xl max-w-xl mx-auto shadow-2xl space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-slate-800 text-3xl flex items-center justify-center mx-auto shadow-inner">
               🛡️
             </div>
-            <h2 className="text-xl font-black text-white">No Match Currently Assigned</h2>
+            <h2 className="text-xl font-black text-white">
+              {currentUser?.role === "head" ? "No Matches for Your Sport Yet" : "No Match Currently Assigned"}
+            </h2>
             <p className="text-sm text-slate-400 leading-relaxed">
-              You are signed in as official <strong className="text-amber-300">{currentUser?.name}</strong> (<span className="text-slate-300">{currentUser?.email}</span>).
-              The DCS Sports Society Admin has not assigned an active match to your umpire ID yet.
+              You are signed in as <strong className="text-amber-300">{currentUser?.name}</strong> (<span className="text-slate-300">{currentUser?.email}</span>).
+              {currentUser?.role === "head"
+                ? " Scheduled matches for your sport will appear here. As the sport head, you can officiate every fixture in your sport."
+                : " The DCS Sports Society Admin has not assigned an active match to your umpire account yet."}
             </p>
-            <p className="text-xs text-slate-500">
-              As soon as the Head Admin assigns you to officiate a fixture in the Admin Panel, your live court scoring console will appear here instantly.
-            </p>
+            {currentUser?.role !== "head" && (
+              <p className="text-xs text-slate-500">
+                As soon as the Head Admin assigns you to officiate a fixture in the Admin Panel, your live court scoring console will appear here instantly.
+              </p>
+            )}
             {currentUser?.role === "admin" && (
               <button
                 onClick={() => setAdminViewAll(true)}
@@ -1613,20 +1630,21 @@ export default function ScorerLiveConsole() {
 
                     {/* Status Toggle & Finish Action */}
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => toggleStatus("scheduled")}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${status === "scheduled"
-                          ? "bg-sky-500 text-slate-950 font-black"
-                          : "bg-slate-800 text-slate-400 hover:text-white"
-                          }`}
-                      >
-                        Scheduled
-                      </button>
+                      {status === "scheduled" ? (
+                        <span className="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black">
+                          Scheduled
+                        </span>
+                      ) : (
+                        <span className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-bold">
+                          {status === "live" ? "Match locked · LIVE" : "Match locked · Finished"}
+                        </span>
+                      )}
                       <button
                         onClick={() => toggleStatus("live")}
+                        disabled={status !== "scheduled"}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${status === "live"
                           ? "bg-emerald-500 text-slate-950 ring-2 ring-emerald-400/50 shadow-lg shadow-emerald-500/20 font-black"
-                          : "bg-slate-800 text-slate-400 hover:text-white"
+                          : "bg-slate-800 text-slate-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                           }`}
                       >
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
@@ -1634,6 +1652,7 @@ export default function ScorerLiveConsole() {
                       </button>
                       <button
                         onClick={() => setShowFinishModal(true)}
+                        disabled={status === "finished"}
                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${status === "finished"
                           ? "bg-amber-400 text-slate-950 font-black ring-2 ring-amber-400/50"
                           : "bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
@@ -2057,7 +2076,8 @@ export default function ScorerLiveConsole() {
                         <button
                           type="button"
                           onClick={undoAllActions}
-                          disabled={syncing}
+                          disabled={syncing || status !== "scheduled"}
+                          title={status !== "scheduled" ? "A match cannot be reset after it starts." : undefined}
                           className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-300 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1.5"
                         >
                           🗑 Reset All (0-0)

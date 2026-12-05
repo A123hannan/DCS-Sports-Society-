@@ -33,8 +33,10 @@ export function resolveMatchSlot(
   const plannedAbs = abs(planned.day, planned.start);
   const feederEndAbs = schedule.feederEnd(match);
   const notBefore = Math.max(plannedAbs, feederEndAbs);
+  const isFinal = match.round === match.rounds - 1;
+  const latestDay = isFinal ? schedule.config.days : schedule.config.days - 1;
 
-  const slot = schedule.findSlot(match, notBefore);
+  const slot = schedule.findEarliestSlot(match, notBefore, latestDay, planned.day);
   if (!slot) {
     return null;
   }

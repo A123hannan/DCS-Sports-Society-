@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getScorerIdentity } from "@/lib/auth/scorer-authorization";
 
 const SESSION_COOKIE = "ntu_session";
 
@@ -10,13 +11,21 @@ export async function GET(req: NextRequest) {
 
   try {
     const payload = JSON.parse(Buffer.from(raw, "base64").toString("utf-8"));
+    const identity = ["admin", "scorer", "head"].includes(payload.role)
+      ? getScorerIdentity(req)
+      : null;
+    if (["admin", "scorer", "head"].includes(payload.role)) {
+      if (!identity || identity.role !== payload.role || identity.email !== payload.email?.toLowerCase().trim()) {
+        return NextResponse.json({ authenticated: false, user: null });
+      }
+    }
     return NextResponse.json({
       authenticated: true,
       user: {
         email: payload.email,
         role: payload.role,
         name: payload.name || payload.email.split("@")[0],
-        ...(payload.role === "head" ? { headId: payload.headId, sportId: payload.sportId } : {}),
+        ...(payload.role === "head" ? { headId: payload.headId, sportId: identity?.sportId } : {}),
       },
     });
   } catch {

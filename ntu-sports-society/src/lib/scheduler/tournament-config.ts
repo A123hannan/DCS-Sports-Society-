@@ -98,6 +98,66 @@ export function buildTournamentScheduleConfig(
       };
     });
 
+    const genderDayWindows: NonNullable<Sport["genderDayWindows"]> = {};
+    for (const gender of ["female", "male"] as const) {
+      const genderTimings = sport.genderDayTimings?.[gender];
+      if (!genderTimings?.length) continue;
+      if (genderTimings.length !== days) {
+        errors.push(`${sport.name} must have one ${gender} time block for each tournament day.`);
+      }
+
+      genderDayWindows[gender] = timings.map((tournamentTiming) => {
+        const genderTiming = genderTimings.find((timing) => timing.day === tournamentTiming.day);
+        if (!genderTiming) {
+          errors.push(`${sport.name} is missing the ${gender} time block for Day ${tournamentTiming.day}.`);
+          return {
+            day: tournamentTiming.day,
+            start: tournamentTiming.startMinutes,
+            end: tournamentTiming.endMinutes,
+          };
+        }
+
+        const sportWindow = sportDayWindows.find((window) => window.day === tournamentTiming.day);
+        if (
+          !Number.isInteger(genderTiming.startMinutes) ||
+          !Number.isInteger(genderTiming.endMinutes) ||
+          genderTiming.startMinutes < 0 ||
+          genderTiming.endMinutes > 1440 ||
+          genderTiming.startMinutes >= genderTiming.endMinutes
+        ) {
+          errors.push(`${sport.name} must have a valid ${gender} time block on Day ${genderTiming.day}.`);
+        } else if (
+          sportWindow &&
+          (genderTiming.startMinutes < sportWindow.start || genderTiming.endMinutes > sportWindow.end)
+        ) {
+          errors.push(`${sport.name} ${gender} hours must stay within the sport hours on Day ${genderTiming.day}.`);
+        }
+        return {
+          day: genderTiming.day,
+          start: genderTiming.startMinutes,
+          end: genderTiming.endMinutes,
+        };
+      });
+    }
+
+    if (
+      sport.sportId === "badminton" ||
+      sport.sportId === "tabletennis"
+    ) {
+      const femaleWindows = genderDayWindows.female;
+      const maleWindows = genderDayWindows.male;
+      if (femaleWindows && maleWindows) {
+        for (const femaleWindow of femaleWindows) {
+          const maleWindow = maleWindows.find((window) => window.day === femaleWindow.day);
+          if (maleWindow && femaleWindow.end > maleWindow.start) {
+            errors.push(
+              `${sport.name} women's matches must finish before men's matches start on Day ${femaleWindow.day}.`
+            );
+          }
+        }
+      }
+    }
+
     return {
       id: sport.sportId,
       name: sport.name,
@@ -107,6 +167,7 @@ export function buildTournamentScheduleConfig(
       startDay: [1, 1, 1, 1, 1],
       enabled: { male: sport.maleEnabled, female: sport.femaleEnabled },
       dayWindows: sportDayWindows,
+      genderDayWindows,
     };
   });
 

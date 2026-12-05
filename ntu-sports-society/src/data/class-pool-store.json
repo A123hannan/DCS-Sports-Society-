@@ -120,14 +120,6 @@
     "addedAt": "2026-10-15T09:25:06.511Z"
   },
   {
-    "id": "se-3c",
-    "program": "SE",
-    "semester": 3,
-    "section": "C",
-    "name": "SE 3C",
-    "addedAt": "2026-10-15T09:25:06.511Z"
-  },
-  {
     "id": "ai-3a",
     "program": "AI",
     "semester": 3,
@@ -141,14 +133,6 @@
     "semester": 3,
     "section": "B",
     "name": "AI 3B",
-    "addedAt": "2026-10-15T09:25:06.511Z"
-  },
-  {
-    "id": "ai-3c",
-    "program": "AI",
-    "semester": 3,
-    "section": "C",
-    "name": "AI 3C",
     "addedAt": "2026-10-15T09:25:06.511Z"
   },
   {
@@ -175,29 +159,13 @@
     "name": "BSCS 5A",
     "addedAt": "2026-10-15T09:25:06.511Z"
   },
-  {
+   {
     "id": "bscs-5b",
     "program": "BSCS",
     "semester": 5,
     "section": "B",
     "name": "BSCS 5B",
-    "addedAt": "2026-10-15T09:25:06.511Z"
-  },
-  {
-    "id": "se-5a",
-    "program": "SE",
-    "semester": 5,
-    "section": "A",
-    "name": "SE 5A",
-    "addedAt": "2026-10-15T09:25:06.511Z"
-  },
-  {
-    "id": "se-5b",
-    "program": "SE",
-    "semester": 5,
-    "section": "B",
-    "name": "SE 5B",
-    "addedAt": "2026-10-15T09:25:06.511Z"
+    "addedAt": "2026-12-05T13:43:07.813Z"
   },
   {
     "id": "ai-5",
@@ -207,20 +175,20 @@
     "name": "AI 5",
     "addedAt": "2026-10-15T09:25:06.511Z"
   },
+   {
+    "id": "CET",
+    "program": "BSCET",
+    "semester": 5,
+    "section": "",
+    "name": "BSCET 5",
+    "addedAt": "2026-10-15T09:25:06.511Z"
+  },
   {
     "id": "bscs-7a",
     "program": "BSCS",
     "semester": 7,
     "section": "A",
     "name": "BSCS 7A",
-    "addedAt": "2026-10-15T09:25:06.511Z"
-  },
-  {
-    "id": "bscs-7b",
-    "program": "BSCS",
-    "semester": 7,
-    "section": "B",
-    "name": "BSCS 7B",
     "addedAt": "2026-10-15T09:25:06.511Z"
   },
   {
@@ -246,13 +214,6 @@
     "section": "",
     "name": "AI 7",
     "addedAt": "2026-10-15T09:25:06.511Z"
-  },
-  {
-    "id": "bsda-1a",
-    "program": "BSDA",
-    "semester": 1,
-    "section": "A",
-    "name": "BSDA 1A",
-    "addedAt": "2026-10-31T11:09:56.314Z"
   }
+ 
 ]

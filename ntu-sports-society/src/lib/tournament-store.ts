@@ -6,6 +6,19 @@ import defaultSportsJson from "@/data/sports.json";
 const TOURNAMENTS_PATH = path.join(process.cwd(), "src", "data", "tournaments-store.json");
 
 export function getDefaultSportsConfig(defaultTimings?: DayTiming[]): TournamentSport[] {
+  const sharedCourtTimings = (defaultTimings ?? getDefaultDayTimings()).map((timing) => ({
+    day: timing.day,
+    startMinutes: 840,
+    endMinutes: 960,
+  }));
+  const femaleCourtTimings = sharedCourtTimings.map((timing) => ({
+    ...timing,
+    endMinutes: 900,
+  }));
+  const maleCourtTimings = sharedCourtTimings.map((timing) => ({
+    ...timing,
+    startMinutes: 900,
+  }));
   const sports = defaultSportsJson as Array<{
     id: string;
     name: string;
@@ -13,20 +26,31 @@ export function getDefaultSportsConfig(defaultTimings?: DayTiming[]): Tournament
     buffer?: number;
     venues?: { male: Venue[]; female: Venue[] };
   }>;
-  return sports.map((s) => ({
-    sportId: s.id,
-    name: s.name,
-    maleEnabled: true,
-    femaleEnabled: s.id !== "football" && s.id !== "basketball",
-    matchDurationMinutes: s.minutes || 30,
-    bufferMinutes: s.buffer || 5,
-    maxOvers: s.id === "cricket" ? 6 : undefined,
-    halvesMinutes: s.id === "football" ? 15 : undefined,
-    venues: s.venues
-      ? { male: [...s.venues.male], female: [...s.venues.female] }
-      : { male: [], female: [] },
-    dayTimings: defaultTimings ? defaultTimings.map((t) => ({ ...t })) : undefined,
-  }));
+  return sports.map((s) => {
+    const usesGenderCourtBlocks = s.id === "badminton" || s.id === "tabletennis";
+    return {
+      sportId: s.id,
+      name: s.name,
+      maleEnabled: true,
+      femaleEnabled: s.id !== "football" && s.id !== "basketball",
+      matchDurationMinutes: s.minutes || 30,
+      bufferMinutes: s.buffer || 5,
+      maxOvers: s.id === "cricket" ? 6 : undefined,
+      halvesMinutes: s.id === "football" ? 15 : undefined,
+      venues: s.venues
+        ? { male: [...s.venues.male], female: [...s.venues.female] }
+        : { male: [], female: [] },
+      dayTimings: usesGenderCourtBlocks
+        ? sharedCourtTimings.map((timing) => ({ ...timing }))
+        : defaultTimings ? defaultTimings.map((timing) => ({ ...timing })) : undefined,
+      genderDayTimings: usesGenderCourtBlocks
+        ? {
+            female: femaleCourtTimings.map((timing) => ({ ...timing })),
+            male: maleCourtTimings.map((timing) => ({ ...timing })),
+          }
+        : undefined,
+    };
+  });
 }
 
 export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
@@ -252,6 +276,30 @@ export function syncTournamentFromConfig(
       : config.status === "completed"
         ? "completed"
         : "registration";
+  const dayTimings = config.dayTimings.map((timing) => ({
+    day: timing.day,
+    startMinutes: toMinutes(timing.startTime),
+    endMinutes: toMinutes(timing.endTime),
+  }));
+  const resizeWindows = <T extends { day: number }>(windows: T[] | undefined): T[] | undefined => {
+    if (!windows?.length) return windows;
+    return Array.from({ length: config.days }, (_, index) => {
+      const day = index + 1;
+      const existingWindow =
+        windows.find((window) => window.day === day) ?? windows[windows.length - 1];
+      return { ...existingWindow, day };
+    });
+  };
+  const sports = existing?.sports?.map((sport) => ({
+    ...sport,
+    dayTimings: resizeWindows(sport.dayTimings),
+    genderDayTimings: sport.genderDayTimings
+      ? {
+          male: resizeWindows(sport.genderDayTimings.male),
+          female: resizeWindows(sport.genderDayTimings.female),
+        }
+      : undefined,
+  })) ?? getDefaultSportsConfig(dayTimings);
   const details: Partial<Tournament> = {
     id: config.id,
     name: config.name,
@@ -263,15 +311,11 @@ export function syncTournamentFromConfig(
     days: config.days,
     dayStartTime: config.dayStartTime,
     dayEndTime: config.dayEndTime,
-    dayTimings: config.dayTimings.map((timing) => ({
-      day: timing.day,
-      startMinutes: toMinutes(timing.startTime),
-      endMinutes: toMinutes(timing.endTime),
-    })),
+    dayTimings,
     venue: config.venue,
     description: config.description,
     announcementText: config.announcementNotice,
-    sports: existing?.sports ?? getDefaultSportsConfig(),
+    sports,
     classes: classIds,
     createdAt: existing?.createdAt ?? new Date().toISOString(),
   };

@@ -2,7 +2,14 @@ import fs from "fs";
 import path from "path";
 import { getTeams, getSports, getVenues } from "@/lib/data";
 import { loadPortalContent } from "@/lib/content-store";
-import { clearStoredMatches, clearStoredMatchesAsync, getStoredMatches, updateStoredMatch } from "@/lib/schedule-store";
+import {
+  clearStoredMatches,
+  clearStoredMatchesAsync,
+  getStoredMatches,
+  getStoredMatchesRaw,
+  getStoredScheduleTournamentId,
+  updateStoredMatch,
+} from "@/lib/schedule-store";
 import type { Match } from "@/lib/types";
 
 export interface MatchAssignment {
@@ -72,7 +79,10 @@ export interface MatchStoreData {
   scoreAudit: ScoreAuditEntry[];
 }
 
-import { syncMatchesStoreToSupabase } from "./supabase-store";
+import {
+  fetchMatchesStoreFromSupabase,
+  syncMatchesStoreToSupabase,
+} from "./supabase-store";
 
 let inMemoryMatchStore: MatchStoreData | null = null;
 let lastStoreMtime = 0;
@@ -101,6 +111,69 @@ export function loadStore(): MatchStoreData {
   if (inMemoryMatchStore) return inMemoryMatchStore;
   inMemoryMatchStore = { assignments: {}, liveStates: {}, scoreHistory: {}, scoreAudit: [] };
   return inMemoryMatchStore;
+}
+
+export async function hydrateMatchStoreFromSupabase(): Promise<void> {
+  const remote = await fetchMatchesStoreFromSupabase();
+  if (!remote) return;
+
+  const store = loadStore();
+  for (const [matchId, assignment] of Object.entries(remote.assignments ?? {})) {
+    const existing = store.assignments[matchId];
+    if (
+      !existing ||
+      (assignment.updatedAt &&
+        (!existing.updatedAt || new Date(assignment.updatedAt) >= new Date(existing.updatedAt)))
+    ) {
+      store.assignments[matchId] = assignment;
+    }
+  }
+  for (const [matchId, liveState] of Object.entries(remote.liveStates ?? {})) {
+    const existing = store.liveStates[matchId];
+    if (!existing || new Date(liveState.updatedAt) >= new Date(existing.updatedAt)) {
+      store.liveStates[matchId] = liveState;
+    }
+  }
+  for (const [matchId, history] of Object.entries(remote.scoreHistory ?? {})) {
+    const existing = store.scoreHistory[matchId] ?? [];
+    const remoteLatest = history[history.length - 1]?.timestamp;
+    const localLatest = existing[existing.length - 1]?.timestamp;
+    if (!localLatest || (remoteLatest && new Date(remoteLatest) >= new Date(localLatest))) {
+      store.scoreHistory[matchId] = history;
+    }
+  }
+  if (remote.scoreAudit?.length) {
+    store.scoreAudit = remote.scoreAudit.slice(-2000);
+  }
+  inMemoryMatchStore = store;
+}
+
+export function isMatchLocked(matchId: string): boolean {
+  const liveStatus = loadStore().liveStates[matchId]?.status;
+  const scheduledStatus = getStoredMatches().find((match) => match.id === matchId)?.status;
+  return (
+    liveStatus === "live" ||
+    liveStatus === "finished" ||
+    scheduledStatus === "live" ||
+    scheduledStatus === "finished"
+  );
+}
+
+export function hasAnyStartedMatch(tournamentId: string): boolean {
+  const storedTournamentId = getStoredScheduleTournamentId();
+  if (storedTournamentId && storedTournamentId !== tournamentId) {
+    return false;
+  }
+  const store = loadStore();
+  return getStoredMatchesRaw().some((match) => {
+    const liveStatus = store.liveStates[match.id]?.status;
+    return (
+      liveStatus === "live" ||
+      liveStatus === "finished" ||
+      match.status === "live" ||
+      match.status === "finished"
+    );
+  });
 }
 
 function saveStore(data: MatchStoreData) {
@@ -345,6 +418,24 @@ export function setMatchAssignment(
   };
   saveStore(store);
   return store.assignments[matchId];
+}
+
+export function setMatchAssignments(
+  matchIds: string[],
+  assignment: Omit<MatchAssignment, "matchId" | "updatedAt">
+): MatchAssignment[] {
+  const store = loadStore();
+  const updatedAt = new Date().toISOString();
+  const assignments = matchIds.map((matchId) => ({
+    ...assignment,
+    matchId,
+    updatedAt,
+  }));
+  for (const assigned of assignments) {
+    store.assignments[assigned.matchId] = assigned;
+  }
+  saveStore(store);
+  return assignments;
 }
 
 export function unassignMatch(matchId: string): boolean {

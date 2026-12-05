@@ -5,11 +5,19 @@ import { getClassPoolAsync } from "@/lib/class-pool-store";
 import { loadPortalContent } from "@/lib/content-store";
 import { generateTournamentSchedule } from "@/lib/scheduler/tournament-scheduler";
 import { getScheduleFingerprint, saveStoredMatchesAsync } from "@/lib/schedule-store";
-import { invalidateStoredScheduleAsync } from "@/lib/match-store";
+import {
+  hasAnyStartedMatch,
+  hydrateMatchStoreFromSupabase,
+  invalidateStoredScheduleAsync,
+} from "@/lib/match-store";
+import { hasValidAdminSession } from "@/lib/admin-session";
 import type { DayTiming, Tournament } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   try {
+    if (!hasValidAdminSession(req)) {
+      return NextResponse.json({ error: "Administrator access required." }, { status: 401 });
+    }
     const body = await req.json().catch(() => ({}));
     const tournamentId = body.tournamentId;
 
@@ -20,6 +28,13 @@ export async function POST(req: NextRequest) {
     if (!storedTournament || storedTournament.id !== config.id) {
       return NextResponse.json(
         { error: "Make the tournament current before generating its schedule." },
+        { status: 409 }
+      );
+    }
+    await hydrateMatchStoreFromSupabase();
+    if (hasAnyStartedMatch(config.id)) {
+      return NextResponse.json(
+        { error: "The schedule cannot be regenerated after a match has started. Create a new tournament to replace it." },
         { status: 409 }
       );
     }
@@ -43,7 +58,7 @@ export async function POST(req: NextRequest) {
       days: config.days,
       startDate: config.startDate,
       dayTimings,
-      sports: storedTournament?.sports?.length ? storedTournament.sports : getDefaultSportsConfig(),
+      sports: storedTournament?.sports?.length ? storedTournament.sports : getDefaultSportsConfig(dayTimings),
       classes: classIds,
       announcementText: storedTournament?.announcementText ?? config.announcementNotice,
       createdAt: storedTournament?.createdAt ?? config.updatedAt,

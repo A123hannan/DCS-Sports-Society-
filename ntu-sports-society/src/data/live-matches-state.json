@@ -1,12 +1,49 @@
 {
   "assignments": {},
-  "liveStates": {},
-  "scoreHistory": {},
+  "liveStates": {
+    "basketball-m-r1-m03": {
+      "status": "finished",
+      "homeScore": 0,
+      "awayScore": 0,
+      "scoreNote": "",
+      "updatedAt": "2026-12-05T17:41:47.333Z",
+      "winner": "AI 7"
+    }
+  },
+  "scoreHistory": {
+    "basketball-m-r1-m03": [
+      {
+        "previousState": {
+          "status": "scheduled",
+          "homeScore": 0,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-12-05T17:41:47.333Z"
+        },
+        "timestamp": "2026-12-05T17:41:47.333Z"
+      }
+    ]
+  },
   "scoreAudit": [
     {
-      "matchId": "*",
-      "action": "schedule_reset",
-      "timestamp": "2026-11-07T13:02:55.268Z"
+      "matchId": "basketball-m-r1-m03",
+      "action": "score_update",
+      "timestamp": "2026-12-05T17:41:47.333Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-12-05T17:41:47.333Z"
+      },
+      "after": {
+        "status": "finished",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-12-05T17:41:47.333Z",
+        "winner": "AI 7"
+      }
     }
   ]
 }

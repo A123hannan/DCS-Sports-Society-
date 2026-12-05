@@ -137,13 +137,17 @@ A **team** is one class and one gender (`bscs-3b-m`). Men's and women's teams of
 
 ### 3.2 Plan, then resolve (the dynamic schedule)
 
-The scheduler creates the complete bracket and assigns every match a day, time, and venue before the tournament. Later-round team identities resolve through feeder results, while their reserved slots remain fixed:
+The scheduler creates the complete bracket and assigns every match a day, time, and venue before the tournament. Later-round team identities resolve through feeder results. A fixture keeps its planned slot when the actual winners can meet there; if their other fixtures or required rest make that impossible, it moves to the earliest valid slot within its round and day limits:
 
 1. **Round 1 is concrete.** Both teams are known, so the generator places it with every rule checked. Times are published and stay fixed.
 2. **The full bracket is scheduled up front.** Every round has a fixed day, time, and venue. Unresolved teams are shown as "Winner of [round] Match [number]" placeholders.
-3. **Resolve on result.** When a match finishes, its winner advances into its already scheduled feeder slot; the placeholder is replaced without moving the fixture.
+3. **Resolve on result.** When a match finishes, its winner advances. The planner preserves the reserved time when valid and otherwise shifts the fixture only as needed, while enforcing sport hours, venue availability, winner rest, and finals-day rules.
 4. Admins can view men's and women's schedules separately, edit a match day, time, or venue, and exchange a first-round team with another unplayed fixture in the same sport and gender division. Every schedule change is validated before saving.
 5. Every placement is written to the audit log.
+
+If a match cannot fit, generation reports its sport, match duration, latest allowed day, and feeder completion times in AM/PM. Increase available hours, event days, or venue capacity rather than allowing a match to violate rest or finals-day rules.
+
+Badminton and table tennis use the shared 2:00–4:00 PM window with women scheduled from 2:00–3:00 PM and men from 3:00–4:00 PM each day. These gender-specific blocks are validated independently and share the same configured courts or tables.
 
 ### 3.3 Rest policy: simulated result (decision needed)
 
@@ -193,12 +197,13 @@ export type Violation = { rule: "H1"|"H2"|"H3"|"H4"|"H5"|"H6"|"H7"|"F1"|"F2"; ma
 |---|---|---|
 | G1 | Team played 10:00 to 10:40; candidate start 11:39 / 11:40 | invalid / valid |
 | G2 | Same team in overlapping matches in two sports | H1 |
-| G3 | Seed 2026 plan | 360 matches, 62 teams, **0 violations** |
+| G3 | Legacy checked-in 2026 plan | 360 matches, 62 teams; reports finals-day violations and must be regenerated before use |
 | G4 | Cricket: men's rounds on Day 1 to 4, final Day 5; women's the same; men and women never share a cricket ground | holds |
 | G5 | Every sport's match length equals the table in 2.2 | holds |
-| G6 | `simulateLive` with 300 seeds | 0 violations, 0 unplaced, and `finishedByDay5Pct` within 5 points of the table in 3.3 |
+| G6 | Replay of the legacy checked-in plan | explicitly reports unresolved fixtures rather than placing preliminaries on finals day |
 | G7 | Changing `restCrossSport` to 30 | all 300 simulations finish by Day 5 |
 | G8 | Property test: random team counts (2 to 40) | plan validates, or `checkFeasibility` reported the problem |
+| G9 | Full in-memory replay across every sport and gender | assigned heads/umpires are authorized; every fixture completes by finals day with no rule violations |
 
 ---
 
@@ -312,7 +317,7 @@ Each board is included as an image in `docs/design/png/` and as a live page in `
 ### Public pages
 
 - **Home:** hero ("Every class plays. Every match is fair.", 5-day line, two buttons) with **Up-next card** (sport, gender tag, teams, venue, time, rest note computed from data); **tournament at a glance** table (sport x Day 1 to 5, counts and round codes); six sport cards (name, match length); **Day 1 matches** table; **Defending champions** (Men / Women chips); announcements beside gallery tiles; about strip; footer.
-- **Schedule:** show only administrator-generated fixtures while a tournament is live; otherwise show "Coming soon" with no day tabs or filters. Day tabs match the configured tournament duration; the admin selects the start date, number of days, and daily start/end times. All finals are on the final configured day, with no other matches that day. Agenda filters include Men / Women, class, and sport. Later rounds may show unresolved feeder teams.
+- **Schedule:** show only administrator-generated fixtures while a tournament is live; otherwise show "Coming soon" with no day tabs or filters. Day tabs match the configured tournament duration; the admin selects the start date, number of days, and daily start/end times, with independent per-day operating hours for each sport. All finals are on the final configured day, with no other matches that day. Agenda filters include Men / Women, class, and sport. Later rounds may show unresolved feeder teams.
 - **Squads:** sport chips, Men / Women, class chips; squad card (captain, vice-captain, manager, roster table); aside with next match and rest note, the team's other sports, browse-by-class.
 - **Results:** sport chips, Men / Women; **Live banner**; **Bracket** (Round of 16, Quarter-finals, Semi-finals, Final; winner bold green, loser muted; swipe on phones); latest results table.
 - **Champions:** defending champions for Men and Women (six sport cards each); past winners tables per gender; **Most titles** leaderboard (computed); records and awards.
@@ -335,12 +340,12 @@ Each board is included as an image in `docs/design/png/` and as a live page in `
 |---|---|
 | Visitor | Read all public pages |
 | `team_rep` | Sign in; see own team dashboard; edit own team's squads; get alerts |
-| `head` | View squads, captain and vice-captain contacts, and umpires for the assigned sport |
-| `scorer` | Enter scores and status for matches |
-| `admin` (committee) | Manage sports heads and officials; generate, validate, move, publish schedule; announcements; settings; squads of any team |
+| `head` | View squads and officials for the assigned sport; officiate and score every match in that sport |
+| `scorer` | Enter scores and status for matches assigned to their umpire account |
+| `admin` (committee) | Manage sports heads and officials; generate, validate, move, publish schedule; bulk-assign one umpire to selected fixtures; announcements; settings; squads of any team |
 | `superadmin` | Manage users and roles |
 
-Sports heads are created by an administrator with a sport, designation, photo, phone number, and contact email. The system generates separate portal credentials; heads sign in at `/head` and can only access squads and officials assigned to their sport. Class representatives submit captain and vice-captain phone numbers with each squad. Auth: Supabase Auth (email magic link), optionally restricted to an email-domain allowlist `ALLOWED_EMAIL_DOMAINS`. Every admin write is logged in `audit_log`. Never expose the service-role key to the browser.
+Sports heads are created by an administrator with a sport, designation, photo, phone number, and contact email. The system generates separate portal credentials; heads sign in to the official console and can officiate only matches in their assigned sport. An administrator may assign additional sport-compatible umpires to one or multiple scheduled fixtures. Fixture details and umpire assignments lock when a match starts; authorized officials may continue scoring, but cannot reset or return the match to scheduled status. Class representatives submit captain and vice-captain phone numbers with each squad. Auth: Supabase Auth (email magic link), optionally restricted to an email-domain allowlist `ALLOWED_EMAIL_DOMAINS`. Every admin write is logged in `audit_log`. Never expose the service-role key to the browser.
 
 ---
 
@@ -474,7 +479,7 @@ Each phase: do the tasks, run the gate, stop, report with screenshots. Prompt: "
 
 1. **Rest rule.** Kept at 60 minutes between any two matches of a team, as you specified. Simulation (section 3.3) shows it needs a reserve Day 6 in about 90% of tournaments. Do you prefer 60 and a reserve day, or 30 to 45 minutes between different sports?
 2. **2:00 PM to 4:40 PM window** from the earlier brief conflicts with the 4:20 PM day end. Assumed day is 10:00 to 16:20; per-sport windows are off by default.
-3. **Venues.** Assumed: separate ground, pitch and court for women in cricket, football and basketball; shared hall, arena and tables elsewhere. Counts are inputs.
+3. **Venues.** Cricket, football, basketball and tug of war have separate male and female facilities; badminton courts and table-tennis tables are shared across genders. The scheduler treats identical venue IDs as shared capacity.
 
 **Other assumptions:** "SE" and "BSSE" are the same program; "AI 5th" and "AI 7th" have one section each and no CET in the 5th and 7th semesters; every class enters every sport in both genders; each sport is a 31-team single-elimination bracket with one bye; draw is random (seeded) and replaced by the real draw; badminton, tug of war and table tennis are one class-vs-class tie per match; day names are Day 1 to 5 until dates are set; prayer and Friday breaks are configured as blackouts (H6); champions, squads, scores and alerts in the design are **sample data**.
 

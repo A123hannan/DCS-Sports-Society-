@@ -133,6 +133,29 @@ export function isScheduleGenerated(expectedFingerprint?: string): boolean {
   }
 }
 
+export function getStoredScheduleTournamentId(): string | null {
+  const generatedFor = inMemorySchedule?.generatedFor;
+  if (!generatedFor) {
+    getStoredMatchesRaw();
+  }
+  const storedFingerprint = inMemorySchedule?.generatedFor;
+  if (!storedFingerprint) return null;
+  try {
+    const parsed: unknown = JSON.parse(storedFingerprint);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      "id" in parsed &&
+      typeof parsed.id === "string"
+    ) {
+      return parsed.id;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export async function getStoredMatchesAsync(): Promise<Match[]> {
   const remote = await fetchScheduleFromSupabase();
   if (remote) {
@@ -158,4 +181,3 @@ export function updateStoredMatch(matchId: string, updates: Partial<Match>): Mat
   saveStoredMatches(matches, inMemorySchedule?.generatedFor);
   return updated;
 }
-

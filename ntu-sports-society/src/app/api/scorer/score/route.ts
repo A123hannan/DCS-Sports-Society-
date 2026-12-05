@@ -5,8 +5,10 @@ import {
   updateMatchLiveScore,
   type LiveMatchState,
 } from "@/lib/match-store";
+import { getStoredMatchesAsync } from "@/lib/schedule-store";
 import { loadPortalContent } from "@/lib/content-store";
 import { canScoreMatch, getScorerIdentity } from "@/lib/auth/scorer-authorization";
+import { hydrateMatchStoreFromSupabase } from "@/lib/match-store";
 
 const ScoreUpdateSchema = z.object({
   matchId: z.string().trim().min(1),
@@ -96,6 +98,7 @@ export async function POST(req: NextRequest) {
     if (!identity) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
+    await hydrateMatchStoreFromSupabase();
     if (loadPortalContent().tournament.status !== "live") {
       return NextResponse.json({ error: "Scoring is available only while the tournament is live." }, { status: 409 });
     }
@@ -103,12 +106,17 @@ export async function POST(req: NextRequest) {
     if (typeof matchId !== "string" || !matchId.trim()) {
       return NextResponse.json({ error: "Missing matchId" }, { status: 400 });
     }
-    if (!canScoreMatch(identity, matchId)) {
+    const storedSchedule = await getStoredMatchesAsync();
+    const matches = getAllEnrichedMatches(true, storedSchedule?.length ? storedSchedule : undefined);
+    if (!canScoreMatch(identity, matchId, matches)) {
       return NextResponse.json({ error: "You are not assigned to score this match." }, { status: 403 });
     }
-    const match = getAllEnrichedMatches(true).find((item) => item.id === matchId);
+    const match = matches.find((item) => item.id === matchId);
     if (!match) {
       return NextResponse.json({ error: "Match not found in the active schedule." }, { status: 404 });
+    }
+    if (match.status === "finished") {
+      return NextResponse.json({ error: "This match is finished. Use score correction to undo the latest action." }, { status: 409 });
     }
     if (
       winner !== undefined &&
@@ -120,6 +128,9 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedStatus = status === "completed" ? "finished" : (status || "live");
+    if (match.status === "live" && normalizedStatus === "scheduled") {
+      return NextResponse.json({ error: "A live match cannot be returned to scheduled status." }, { status: 409 });
+    }
     const update: Partial<LiveMatchState> = { status: normalizedStatus };
     if (homeScore !== undefined) update.homeScore = homeScore;
     if (awayScore !== undefined) update.awayScore = awayScore;

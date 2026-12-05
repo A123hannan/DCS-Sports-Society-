@@ -1,7 +1,13 @@
 import type { Match, Tournament } from "../types";
 import { buildTournamentScheduleConfig } from "./tournament-config";
 import { buildTournamentDraw } from "./tournament-draw";
-import { placeTournamentMatches } from "./tournament-placement";
+import {
+  getFirstRoundDailyTargets,
+  getLatestDayByMatch,
+  placeTournamentMatches,
+} from "./tournament-placement";
+
+const FIRST_ROUND_SHORTFALL_WEIGHT = 1_000_000_000;
 
 export interface ScheduleGenerationResult {
   success: boolean;
@@ -10,7 +16,12 @@ export interface ScheduleGenerationResult {
   violations?: ReturnType<typeof placeTournamentMatches>["violations"];
 }
 
-function getDailyBalanceScore(matches: Match[], days: number): number {
+function getDailyBalanceScore(
+  matches: Match[],
+  days: number,
+  latestDayByMatch: Map<string, number>,
+  firstRoundTargets: Map<string, number>
+): number {
   const preliminaryDays = days - 1;
   const counts = Array.from({ length: preliminaryDays }, (_, index) =>
     matches.filter((match) => match.day === index + 1).length
@@ -29,7 +40,25 @@ function getDailyBalanceScore(matches: Match[], days: number): number {
     }
   }
 
-  return range * 1_000_000 + variance * 1_000 + missingSportDays;
+  let firstRoundShortfall = 0;
+  for (const [sportId, target] of firstRoundTargets) {
+    const firstRoundMatches = matches.filter(
+      (match) => match.sportId === sportId && match.round === 0 && match.round < match.rounds - 1
+    );
+    const latestDay = Math.max(
+      1,
+      ...firstRoundMatches.map((match) => latestDayByMatch.get(match.id) ?? 1)
+    );
+    for (let day = 1; day <= latestDay; day++) {
+      const count = firstRoundMatches.filter((match) => match.day === day).length;
+      firstRoundShortfall += Math.max(0, target - count);
+    }
+  }
+
+  return firstRoundShortfall * FIRST_ROUND_SHORTFALL_WEIGHT +
+    range * 1_000_000 +
+    variance * 1_000 +
+    missingSportDays;
 }
 
 export function generateTournamentSchedule(
@@ -61,13 +90,20 @@ export function generateTournamentSchedule(
     }
 
     try {
+      const latestDayByMatch = getLatestDayByMatch(tournament, matches);
+      const firstRoundTargets = getFirstRoundDailyTargets(matches, latestDayByMatch);
       const placement = placeTournamentMatches(tournament, matches, sports, settings);
       if (placement.violations.length > 0) {
         lastError = `Generated schedule violates ${placement.violations.length} tournament rule(s).`;
         lastViolations = placement.violations;
         continue;
       }
-      const balanceScore = getDailyBalanceScore(placement.matches, tournament.days);
+      const balanceScore = getDailyBalanceScore(
+        placement.matches,
+        tournament.days,
+        latestDayByMatch,
+        firstRoundTargets
+      );
       if (balanceScore < bestBalanceScore) {
         bestMatches = placement.matches;
         bestBalanceScore = balanceScore;

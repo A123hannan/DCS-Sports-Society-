@@ -266,6 +266,34 @@ describe("/api/admin/tournament CRUD", () => {
     expect(data.tournament.sports[0].classIds).toEqual(classIds);
   });
 
+  it("saves separate daily badminton time blocks for women and men", async () => {
+    const genderDayTimings = {
+      female: [{ day: 1, startMinutes: 840, endMinutes: 900 }],
+      male: [{ day: 1, startMinutes: 900, endMinutes: 960 }],
+    };
+    const response = await PUT(jsonRequest("PUT", {
+      id: "current",
+      sports: [{
+        sportId: "badminton",
+        name: "Badminton",
+        maleEnabled: true,
+        femaleEnabled: true,
+        matchDurationMinutes: 20,
+        bufferMinutes: 5,
+        venues: {
+          male: [{ id: "court-1", name: "Court 1" }, { id: "court-2", name: "Court 2" }],
+          female: [{ id: "court-1", name: "Court 1" }, { id: "court-2", name: "Court 2" }],
+        },
+        dayTimings: [{ day: 1, startMinutes: 840, endMinutes: 960 }],
+        genderDayTimings,
+      }],
+    }));
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.tournament.sports[0].genderDayTimings).toEqual(genderDayTimings);
+  });
+
   it("deletes only class reps whose participating class is not shared", async () => {
     const response = await DELETE(jsonRequest("DELETE", { id: "archived-draft" }));
     const data = await response.json();

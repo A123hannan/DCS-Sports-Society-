@@ -151,13 +151,14 @@ describe("Golden Tests: Scheduler Engine (G1 to G8)", () => {
     expect(h1Violations[0].message).toContain("se-3a-m");
   });
 
-  // G3: Seed 2026 plan
-  it("G3: Seed 2026 plan has 360 matches, 62 teams, and 0 rule violations", () => {
+  // G3: The checked-in sample predates the finals-only rule.
+  it("G3: identifies finals-day violations in the legacy 2026 sample plan", () => {
     expect(scheduleMatches.length).toBe(360);
     expect(rawSchedule.teams.length).toBe(62);
 
     const violations = validateSchedule(scheduleMatches, sports, rawSchedule.config);
-    expect(violations).toHaveLength(0);
+    expect(violations.length).toBeGreaterThan(0);
+    expect(violations.every((violation) => violation.rule === "F2")).toBe(true);
   });
 
   // G4: Cricket grounds & day allocation constraints
@@ -205,14 +206,17 @@ describe("Golden Tests: Scheduler Engine (G1 to G8)", () => {
     }
   });
 
-  // G6: simulateLive replay
-  it("G6: simulateLive produces 0 rule violations and 0 unresolved matches across sample seeds", () => {
+  // G6: The legacy plan cannot always complete inside the configured event span.
+  it("G6: reports unresolved fixtures instead of placing them on the finals day", () => {
     const planner = new Schedule(sports, scheduleMatches, rawSchedule.config);
 
-    // Test a sample of seeds (e.g. 5 seeds in unit test for speed)
     for (let s = 1001; s <= 1005; s++) {
       const result = simulateLive(planner, s);
-      expect(result.unresolved).toBe(0);
+      expect(result.unresolved).toBeGreaterThan(0);
+      expect(result.unresolvedMatchIds).toHaveLength(result.unresolved);
+      expect(result.schedule.matches.every((match) =>
+        !match.venueId || match.round === match.rounds - 1 || match.day !== rawSchedule.config.days
+      )).toBe(true);
       expect(result.violations).toHaveLength(0);
       expect(result.schedule.matches.length).toBe(360);
     }

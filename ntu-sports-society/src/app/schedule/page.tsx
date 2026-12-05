@@ -10,6 +10,7 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { formatTime12Hour } from "@/lib/scheduler";
+import { formatTournamentEventDate, getTournamentEventDates } from "@/lib/tournament-dates";
 import type { Gender, Match } from "@/lib/types";
 
 interface PublicTournamentSchedule {
@@ -18,6 +19,7 @@ interface PublicTournamentSchedule {
     name: string;
     status: "upcoming" | "live" | "completed";
     days: number;
+    startDate: string;
   };
   classes?: Array<{ id: string; name: string }>;
   matches: Match[];
@@ -105,6 +107,9 @@ function ScheduleContent() {
   }, []);
 
   const daysCount = tournament?.days ?? 0;
+  const eventDates = tournament
+    ? getTournamentEventDates(tournament.startDate, daysCount)
+    : [];
 
   useEffect(() => {
     if (!tournament || (day >= 1 && day <= tournament.days)) return;
@@ -232,7 +237,9 @@ function ScheduleContent() {
                 active={day === d}
                 onClick={() => updateFilters(d, gender, sport, selectedClass)}
               >
-                {d === daysCount ? `Day ${d} · Finals` : `Day ${d}`}
+                {`Day ${d} · ${formatTournamentEventDate(eventDates[d - 1] ?? "")}${
+                  d === daysCount ? " · Finals" : ""
+                }`}
               </Chip>
             ))}
           </ChipRow>

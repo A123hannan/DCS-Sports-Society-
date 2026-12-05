@@ -2,14 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { getClasses, getSports, getSquad } from "@/lib/data";
+import { getClasses, getSports } from "@/lib/data";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { formatTime12Hour } from "@/lib/scheduler";
-import type { Gender, Match } from "@/lib/types";
+import type { Gender, Match, Squad } from "@/lib/types";
 
 export interface SquadViewerProps {
   initialTeamId?: string;
@@ -25,6 +25,10 @@ export function SquadViewer({
   const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [isTournamentLive, setIsTournamentLive] = useState(false);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [squad, setSquad] = useState<Squad | null>(null);
+  const [squadError, setSquadError] = useState<string | null>(null);
+  const [squadLoading, setSquadLoading] = useState(true);
+  const [currentClassName, setCurrentClassName] = useState<string | null>(null);
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
   useEffect(() => {
     fetch("/api/schedule", { cache: "no-store" })
@@ -48,8 +52,39 @@ export function SquadViewer({
   const [classId, setClassId] = useState(parsedClassId);
 
   const currentTeamId = `${classId}-${gender === "male" ? "m" : "f"}`;
-  const classNameStr = classMap.get(classId) || classId.toUpperCase();
-  const squad = getSquad(currentTeamId, sportId);
+  const classNameStr = currentClassName || classMap.get(classId) || classId.toUpperCase();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const loadSquad = async () => {
+      setSquadLoading(true);
+      setSquadError(null);
+      setSquad(null);
+      setCurrentClassName(null);
+      try {
+        const params = new URLSearchParams({ teamId: currentTeamId, sportId });
+        const response = await fetch(`/api/squads?${params.toString()}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load this squad.");
+        }
+        setSquad(data.squad ?? null);
+        setCurrentClassName(data.className ?? null);
+      } catch (error: unknown) {
+        if (!controller.signal.aborted) {
+          setSquadError(error instanceof Error ? error.message : "Could not load this squad.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setSquadLoading(false);
+      }
+    };
+
+    void loadSquad();
+    return () => controller.abort();
+  }, [currentTeamId, sportId]);
 
   // Next match for this team
   const nextMatch = allMatches.find(
@@ -222,7 +257,11 @@ export function SquadViewer({
                 ]}
                 data={squad?.players || []}
                 keyExtractor={(row, idx) => `${row.rollNo}-${idx}`}
-                emptyMessage="No roster registered for this squad yet."
+                emptyMessage={
+                  squadLoading
+                    ? "Loading squad roster..."
+                    : squadError || "No roster registered for this squad yet."
+                }
               />
             </div>
           </Card>

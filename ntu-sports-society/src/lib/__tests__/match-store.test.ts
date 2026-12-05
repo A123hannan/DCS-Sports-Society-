@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Match } from "@/lib/types";
 
-const { fileState, fsMock, getStoredMatches, loadPortalContent } = vi.hoisted(() => {
+const {
+  fileState,
+  fsMock,
+  getStoredMatches,
+  getStoredScheduleTournamentId,
+  loadPortalContent,
+} = vi.hoisted(() => {
   let _content = "";
   let _mtimeMs = 1;
   const state = {
@@ -30,18 +36,30 @@ const { fileState, fsMock, getStoredMatches, loadPortalContent } = vi.hoisted(()
       statSync: () => ({ mtimeMs: state.mtimeMs }),
     },
     getStoredMatches: vi.fn(() => [] as Match[]),
+    getStoredScheduleTournamentId: vi.fn(() => "test-tournament"),
     loadPortalContent: vi.fn(() => ({ tournament: { status: "upcoming" } })),
   };
 });
 
 vi.mock("fs", () => ({ default: fsMock }));
-vi.mock("@/lib/schedule-store", () => ({ getStoredMatches }));
+vi.mock("@/lib/supabase-store", () => ({
+  fetchMatchesStoreFromSupabase: vi.fn().mockResolvedValue(null),
+  syncMatchesStoreToSupabase: vi.fn().mockResolvedValue(true),
+}));
+vi.mock("@/lib/schedule-store", () => ({
+  getStoredMatches,
+  getStoredMatchesRaw: getStoredMatches,
+  getStoredScheduleTournamentId,
+}));
 vi.mock("@/lib/content-store", () => ({ loadPortalContent }));
 
 import {
   getAllEnrichedMatches,
   getDependentMatchIds,
+  hasAnyStartedMatch,
+  isMatchLocked,
   resetMatchProgressForLaunch,
+  setMatchAssignments,
   undoLastMatchUpdate,
 } from "@/lib/match-store";
 
@@ -150,6 +168,51 @@ describe("match result dependency rollback", () => {
     expect(saved.liveStates).toEqual({});
     expect(saved.scoreHistory).toEqual({});
     expect(saved.scoreAudit.at(-1).action).toBe("tournament_reset");
+  });
+
+  it("locks a match after live scoring starts", () => {
+    getStoredMatches.mockReturnValue([
+      makeMatch("fixture", [{ team: "home" }, { team: "away" }]),
+    ]);
+    fileState.content = JSON.stringify({
+      assignments: {},
+      liveStates: {
+        fixture: {
+          status: "live",
+          homeScore: 0,
+          awayScore: 0,
+          scoreNote: "",
+          updatedAt: "2026-10-20T10:00:00.000Z",
+        },
+      },
+      scoreHistory: {},
+      scoreAudit: [],
+    });
+
+    expect(isMatchLocked("fixture")).toBe(true);
+    expect(hasAnyStartedMatch("test-tournament")).toBe(true);
+  });
+
+  it("assigns one umpire to several matches in a single store update", () => {
+    fileState.content = JSON.stringify({
+      assignments: {},
+      liveStates: {},
+      scoreHistory: {},
+      scoreAudit: [],
+    });
+    const assignments = setMatchAssignments(["fixture-a", "fixture-b"], {
+      umpireId: "umpire-1",
+      umpireName: "Test Umpire",
+      umpireEmail: "umpire@example.com",
+      task: "Match Umpire & Live Scorer",
+      rules: "Standard rules",
+    });
+    const saved = JSON.parse(fileState.content);
+
+    expect(assignments).toHaveLength(2);
+    expect(saved.assignments["fixture-a"].umpireEmail).toBe("umpire@example.com");
+    expect(saved.assignments["fixture-b"].umpireId).toBe("umpire-1");
+    expect(saved.assignments["fixture-a"].updatedAt).toBe(saved.assignments["fixture-b"].updatedAt);
   });
 
   it("finds every downstream bracket fixture fed by a corrected result", () => {

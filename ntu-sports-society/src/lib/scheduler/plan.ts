@@ -1,5 +1,7 @@
 import type { Feed, Match, Settings, Sport } from "../types";
-import { abs, isBlocked, isTeamOk, isVenueFree } from "./constraints";
+import { abs, formatTime12Hour, isBlocked, isTeamOk, isVenueFree } from "./constraints";
+
+const FIRST_ROUND_TARGET_BONUS = 10_000_000;
 
 export interface SlotResult {
   day: number;
@@ -191,6 +193,21 @@ export class Schedule {
     return count;
   }
 
+  private firstRoundMatchesOnDayForSport(sportId: string, day: number): number {
+    return this.matches.reduce(
+      (count, match) =>
+        count +
+        Number(
+          Boolean(match.venueId) &&
+            match.sportId === sportId &&
+            match.round === 0 &&
+            match.round < match.rounds - 1 &&
+            match.day === day
+        ),
+      0
+    );
+  }
+
   /**
    * Returns the maximum absolute-minute value of all placed matches in the given round,
    * across all sports. Returns 0 if no matches in that round are placed yet.
@@ -227,14 +244,15 @@ export class Schedule {
     m: Match,
     notBefore: number,
     latestDay?: number,
-    minDay?: number
+    minDay?: number,
+    firstRoundDailyTarget?: number
   ): SlotResult | null {
     const sport = this.sports.get(m.sportId);
     if (!sport) return null;
     const pool = sport.venues[m.gender] || [];
     const isFinal = m.round === m.rounds - 1;
     const maxDay = latestDay ?? (this.config.maxDay ?? this.config.days);
-    const finalDay = this.config.maxDay ?? this.config.days;
+    const finalDay = this.config.days;
     // Use caller-supplied minDay (from round boundary), falling back to gate logic
     const gateDay = isFinal ? finalDay : Math.max(1, this.gate(m));
     const effectiveMinDay = Math.max(gateDay, minDay ?? 1);
@@ -249,7 +267,10 @@ export class Schedule {
       }));
 
     const minSportStart = this.config.sportMinStartTime?.[m.sportId] ?? 0;
-    const sportWindows = sport.dayWindows ?? this.config.sportDayWindows?.[m.sportId];
+    const sportWindows =
+      sport.genderDayWindows?.[m.gender] ??
+      sport.dayWindows ??
+      this.config.sportDayWindows?.[m.sportId];
 
     const cHome = m.home ? m.home.replace(/-[mf]$/, "") : null;
     const cAway = m.away ? m.away.replace(/-[mf]$/, "") : null;
@@ -308,7 +329,13 @@ export class Schedule {
             sportLoad * 1000 +
             classPenalty * 100 +
             day * 10 +
-            start / 100;
+            start / 100 -
+            (m.round === 0 &&
+            m.round < m.rounds - 1 &&
+            firstRoundDailyTarget !== undefined &&
+            this.firstRoundMatchesOnDayForSport(m.sportId, day) < firstRoundDailyTarget
+              ? FIRST_ROUND_TARGET_BONUS
+              : 0);
 
           if (score < bestScore) {
             bestScore = score;
@@ -321,12 +348,29 @@ export class Schedule {
     return bestSlot;
   }
 
+  findEarliestSlot(
+    match: Match,
+    notBefore: number,
+    latestDay = this.config.maxDay ?? this.config.days,
+    minDay = 1
+  ): SlotResult | null {
+    for (let day = minDay; day <= latestDay; day++) {
+      const slot = this.findSlot(match, notBefore, day, day);
+      if (slot) return slot;
+    }
+    return null;
+  }
+
   /**
    * Places matches round by round. Feeder rest is enforced per match, while
    * round deadlines keep early matches from consuming the days needed by later
    * rounds.
    */
-  placeAll(sportOrder: string[], latestDayByMatch: Map<string, number> = new Map()): void {
+  placeAll(
+    sportOrder: string[],
+    latestDayByMatch: Map<string, number> = new Map(),
+    firstRoundTargets: Map<string, number> = new Map()
+  ): void {
     const roundGroups = new Map<number, Match[]>();
     for (const match of this.matches) {
       const group = roundGroups.get(match.round) ?? [];
@@ -338,25 +382,49 @@ export class Schedule {
       const matches = [...roundGroups.get(round)!].sort(
         (a, b) =>
           sportOrder.indexOf(a.sportId) - sportOrder.indexOf(b.sportId) ||
-          (a.gender === b.gender ? 0 : a.gender === "male" ? -1 : 1) ||
+          (a.gender === b.gender
+            ? 0
+            : a.sportId === b.sportId &&
+              (a.sportId === "badminton" || a.sportId === "tabletennis")
+              ? a.gender === "female" ? -1 : 1
+              : a.gender === "male" ? -1 : 1) ||
           a.index - b.index
       );
 
       for (const match of matches) {
         const latestDay = latestDayByMatch.get(match.id);
-        const slot = this.findSlot(match, this.feederEnd(match), latestDay);
+        const slot = this.findSlot(
+          match,
+          this.feederEnd(match),
+          latestDay,
+          undefined,
+          firstRoundTargets.get(match.sportId)
+        );
         if (!slot) {
+          const sport = this.sports.get(match.sportId);
+          const minRest = this.config.minRest ?? 60;
           const feederDetails = match.feeders
             .filter((feed): feed is Extract<Feed, { match: string }> => "match" in feed)
             .map((feed) => {
               const feeder = this.byId.get(feed.match);
               return feeder
-                ? `${feeder.id} on Day ${feeder.day} ending ${feeder.end}`
+                ? `${feeder.id} on Day ${feeder.day} ending ${formatTime12Hour(feeder.end)}`
                 : feed.match;
             })
             .join(", ");
+          const readyAt = this.feederEnd(match);
+          const readyDay = readyAt ? Math.floor(readyAt / 1440) + 1 : 0;
+          const readyTime = readyAt ? formatTime12Hour(readyAt % 1440) : "";
+          const genderWindow = sport?.genderDayWindows?.[match.gender]?.[0];
+          const genderWindowDetails = genderWindow
+            ? `configured ${match.gender} block ${formatTime12Hour(genderWindow.start)}-${formatTime12Hour(genderWindow.end)}; `
+            : "";
           throw new Error(
-            `cannot place match ${match.id} (round ${round}, allowed through Day ${latestDay ?? this.config.maxDay ?? this.config.days}; feeders: ${feederDetails || "none"})`
+            `cannot place ${sport?.name ?? "sport"} match ${match.id} (round ${round}, ` +
+            `${sport?.minutes ?? "unknown"}-minute match, allowed through Day ` +
+            `${latestDay ?? this.config.maxDay ?? this.config.days}; ` +
+            `${readyAt ? `winner available after ${minRest} minutes on Day ${readyDay} at ${readyTime}; ` : ""}` +
+            `${genderWindowDetails}check daily hours and venue availability; feeders: ${feederDetails || "none"})`
           );
         }
         this.setSlot(match, slot.day, slot.start, slot.venueId);

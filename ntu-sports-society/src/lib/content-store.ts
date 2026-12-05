@@ -5,6 +5,10 @@ import announcementsJson from "@/data/announcements.json";
 import committeeJson from "@/data/committee.json";
 import galleryJson from "@/data/gallery.json";
 import championsJson from "@/data/champions.json";
+import {
+  getTournamentEventDates,
+  getTournamentEventDatesInRange,
+} from "@/lib/tournament-dates";
 
 export interface StoredChampion {
   id: string;
@@ -114,6 +118,22 @@ export const TournamentConfigUpdateSchema = z
   })
   .passthrough()
   .superRefine((config, context) => {
+    if (config.startDate && config.endDate) {
+      const eventDays = getTournamentEventDatesInRange(config.startDate, config.endDate).length;
+      if (eventDays < 2 || eventDays > 30) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["endDate"],
+          message: "The selected date range must include between 2 and 30 weekdays.",
+        });
+      } else if (config.days !== undefined && config.days !== eventDays) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["days"],
+          message: "Tournament days must match the weekdays in the selected date range.",
+        });
+      }
+    }
     if (config.dayStartTime && config.dayEndTime && config.dayStartTime >= config.dayEndTime) {
       context.addIssue({
         code: z.ZodIssueCode.custom,
@@ -160,12 +180,6 @@ export interface PortalContentData {
 
 const CONTENT_PATH = path.join(process.cwd(), "src", "data", "portal-content.json");
 
-function dateAfterDays(startDate: string, days: number): string {
-  const date = new Date(`${startDate}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days - 1);
-  return date.toISOString().slice(0, 10);
-}
-
 function isValidDate(dateValue: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) return false;
   const date = new Date(`${dateValue}T00:00:00.000Z`);
@@ -174,13 +188,6 @@ function isValidDate(dateValue: string): boolean {
 
 function isValidTime(timeValue: string): boolean {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(timeValue);
-}
-
-function daysBetween(startDate: string, endDate: string): number {
-  if (!isValidDate(startDate) || !isValidDate(endDate)) return Number.NaN;
-  const start = new Date(`${startDate}T00:00:00.000Z`);
-  const end = new Date(`${endDate}T00:00:00.000Z`);
-  return Math.floor((end.getTime() - start.getTime()) / 86_400_000) + 1;
 }
 
 function displayTime(time: string): string {
@@ -276,7 +283,7 @@ function getDefaultData(): PortalContentData {
     edition: "Department of Computer Science Sports Gala",
     status: "upcoming",
     startDate: "2026-10-20",
-    endDate: "2026-10-25",
+    endDate: "2026-10-27",
     days: 6,
     dayStartTime: "10:00",
     dayEndTime: "16:20",
@@ -346,16 +353,20 @@ export function loadPortalContent(): PortalContentData {
         const startDate = isValidDate(parsed.tournament.startDate)
           ? parsed.tournament.startDate
           : defaults.startDate;
+        const storedEndDate = isValidDate(parsed.tournament.endDate)
+          ? parsed.tournament.endDate
+          : defaults.endDate;
         const existingDays = Number(parsed.tournament.days);
-        const inferredDays = daysBetween(
-          startDate,
-          isValidDate(parsed.tournament.endDate) ? parsed.tournament.endDate : defaults.endDate
-        );
-        const days = Number.isInteger(existingDays) && existingDays >= 2 && existingDays <= 30
-          ? existingDays
-          : Number.isInteger(inferredDays) && inferredDays >= 2 && inferredDays <= 30
-            ? inferredDays
+        const rangeDays = getTournamentEventDatesInRange(startDate, storedEndDate).length;
+        const validDateRange = rangeDays >= 2 && rangeDays <= 30;
+        const days = validDateRange
+          ? rangeDays
+          : Number.isInteger(existingDays) && existingDays >= 2 && existingDays <= 30
+            ? existingDays
             : defaults.days;
+        const endDate = validDateRange
+          ? storedEndDate
+          : getTournamentEventDates(startDate, days).at(-1) ?? defaults.endDate;
         let dayStartTime = isValidTime(parsed.tournament.dayStartTime)
           ? parsed.tournament.dayStartTime
           : defaults.dayStartTime;
@@ -366,7 +377,6 @@ export function loadPortalContent(): PortalContentData {
           dayStartTime = defaults.dayStartTime;
           dayEndTime = defaults.dayEndTime;
         }
-        const endDate = dateAfterDays(startDate, days);
         const timing = `${displayTime(dayStartTime)} – ${displayTime(dayEndTime)} daily`;
         if (
           parsed.tournament.days !== days ||
@@ -610,7 +620,10 @@ export function getTournamentConfig(): TournamentConfig {
 export function updateTournamentConfig(updates: Partial<TournamentConfig>): TournamentConfig {
   const store = loadPortalContent();
   const startDate = updates.startDate ?? store.tournament.startDate;
-  const days = updates.days ?? store.tournament.days;
+  const dateRangeChanged = updates.startDate !== undefined || updates.endDate !== undefined;
+  const requestedEndDate = updates.endDate ?? store.tournament.endDate;
+  const rangeDays = getTournamentEventDatesInRange(startDate, requestedEndDate).length;
+  const days = dateRangeChanged ? rangeDays : updates.days ?? store.tournament.days;
   const currentTimings = normalizeDayTimings(
     store.tournament.dayTimings,
     store.tournament.days,
@@ -637,6 +650,9 @@ export function updateTournamentConfig(updates: Partial<TournamentConfig>): Tour
   if (!isValidDate(startDate)) {
     throw new Error("Tournament start date must be a valid date.");
   }
+  if (!isValidDate(requestedEndDate) || (dateRangeChanged && days !== rangeDays)) {
+    throw new Error("Tournament end date must form a valid weekday range with the start date.");
+  }
   if (
     dayTimings.length !== days ||
     dayTimings.some(
@@ -653,7 +669,9 @@ export function updateTournamentConfig(updates: Partial<TournamentConfig>): Tour
     ...store.tournament,
     ...updates,
     startDate,
-    endDate: dateAfterDays(startDate, days),
+    endDate: dateRangeChanged
+      ? requestedEndDate
+      : getTournamentEventDates(startDate, days).at(-1) ?? requestedEndDate,
     days,
     dayStartTime,
     dayEndTime,

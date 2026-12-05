@@ -11,7 +11,9 @@ export const dynamic = "force-dynamic";
 export default function AboutPage() {
   const committee = getCommittee();
   const heads = getPublicHeads();
-  const sportsById = Object.fromEntries(getSports().map((sport) => [sport.id, sport.name]));
+  const sportsById = Object.fromEntries(
+    getSports().map((sport) => [sport.id, sport.name])
+  );
   const contact = getContactDetails();
 
   const pillars = [
@@ -69,7 +71,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Four Pillars */}
+      {/* Four Pillars
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((pillar, idx) => (
@@ -83,7 +85,7 @@ export default function AboutPage() {
             </Card>
           ))}
         </div>
-      </section>
+      </section> */}
 
       <AboutLeadership
         committee={committee}

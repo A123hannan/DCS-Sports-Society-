@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getAllEnrichedMatches,
-  loadStore,
+  hydrateMatchStoreFromSupabase,
+  isMatchLocked,
   recordScheduleEdit,
-  setMatchAssignment,
   editMatchFixture,
 } from "@/lib/match-store";
-import { fetchMatchesStoreFromSupabase } from "@/lib/supabase-store";
 import {
   getScheduleFingerprint,
   getStoredMatchesAsync,
@@ -17,6 +16,8 @@ import {
 import { getTournamentById } from "@/lib/tournament-store";
 import { loadPortalContent } from "@/lib/content-store";
 import { buildTournamentScheduleConfig, swapBracketTeam, validateSchedule } from "@/lib/scheduler";
+import { getScorerIdentity } from "@/lib/auth/scorer-authorization";
+import { hasValidAdminSession } from "@/lib/admin-session";
 import { z } from "zod";
 
 // Hydrate the in-memory match store from Supabase then return enriched matches.
@@ -29,33 +30,7 @@ async function getHydratedMatches(forceIncludeAll: boolean) {
     scheduleMatches = getStoredMatchesRaw();
   }
 
-  // 2. Pull latest match-store data (assignments / live states) from Supabase
-  try {
-    const remote = await fetchMatchesStoreFromSupabase();
-    if (remote && remote.assignments) {
-      const localStore = loadStore();
-      for (const [matchId, assignment] of Object.entries(remote.assignments)) {
-        const existing = localStore.assignments[matchId];
-        // Only merge if remote is newer or existing doesn't exist
-        const remoteIsNewer =
-          !existing ||
-          (assignment.updatedAt &&
-            (!existing.updatedAt || new Date(assignment.updatedAt) >= new Date(existing.updatedAt)));
-
-        if (remoteIsNewer) {
-          setMatchAssignment(matchId, {
-            umpireId: assignment.umpireId || existing?.umpireId || "custom",
-            umpireName: assignment.umpireName || existing?.umpireName,
-            umpireEmail: assignment.umpireEmail || existing?.umpireEmail || "",
-            task: assignment.task || existing?.task,
-            rules: assignment.rules || existing?.rules,
-          });
-        }
-      }
-    }
-  } catch (err) {
-    console.warn("Could not hydrate matches store from Supabase:", err);
-  }
+  await hydrateMatchStoreFromSupabase();
 
   return getAllEnrichedMatches(forceIncludeAll, scheduleMatches.length > 0 ? scheduleMatches : undefined);
 }
@@ -63,17 +38,43 @@ async function getHydratedMatches(forceIncludeAll: boolean) {
 export async function GET(req: NextRequest) {
   try {
     const showAll = req.nextUrl.searchParams.get("all") === "true";
-    const matches = showAll
-      ? await getHydratedMatches(true)
-      : getAllEnrichedMatches(false);
-    const visibleMatches = showAll
-      ? matches
-      : matches.map(({ assignment, ...match }) => ({
-          ...match,
-          assignment: assignment
-            ? { umpireName: assignment.umpireName, task: assignment.task }
-            : null,
-        }));
+    if (showAll) {
+      const identity = getScorerIdentity(req);
+      if (!identity) {
+        return NextResponse.json({ error: "Scorer or administrator access required." }, { status: 401 });
+      }
+      const matches = await getHydratedMatches(true);
+      const visibleMatches = identity.role === "admin"
+        ? matches
+        : matches
+            .filter((match) =>
+              identity.role === "head"
+                ? match.sportId === identity.sportId
+                : match.assignment?.umpireEmail?.toLowerCase().trim() === identity.email
+            )
+            .map(({ assignment, ...match }) => ({
+              ...match,
+              assignment: assignment
+                ? {
+                    ...assignment,
+                    umpireEmail:
+                      identity.role === "scorer" &&
+                      assignment.umpireEmail?.toLowerCase().trim() === identity.email
+                        ? assignment.umpireEmail
+                        : "",
+                  }
+                : null,
+            }));
+      return NextResponse.json({ matches: visibleMatches });
+    }
+
+    const matches = getAllEnrichedMatches(false);
+    const visibleMatches = matches.map(({ assignment, ...match }) => ({
+      ...match,
+      assignment: assignment
+        ? { umpireName: assignment.umpireName, task: assignment.task }
+        : null,
+    }));
     return NextResponse.json({ matches: visibleMatches });
   } catch (err) {
     return NextResponse.json(
@@ -106,6 +107,10 @@ const MatchEditSchema = z.object({
 
 export async function PUT(req: NextRequest) {
   try {
+    if (!hasValidAdminSession(req)) {
+      return NextResponse.json({ error: "Administrator access required." }, { status: 401 });
+    }
+    await hydrateMatchStoreFromSupabase();
     const body: unknown = await req.json();
     const parsed = MatchEditSchema.safeParse(body);
     if (!parsed.success) {
@@ -115,6 +120,18 @@ export async function PUT(req: NextRequest) {
       );
     }
     const data = parsed.data;
+    const storedSchedule = await getStoredMatchesAsync();
+    const currentMatches = storedSchedule?.length ? storedSchedule : getStoredMatchesRaw();
+    const activeMatch = getAllEnrichedMatches(true, currentMatches).find((match) => match.id === data.matchId);
+    if (!activeMatch) {
+      return NextResponse.json({ error: "Match not found in the generated schedule." }, { status: 404 });
+    }
+    if (activeMatch.status === "live" || activeMatch.status === "finished" || isMatchLocked(data.matchId)) {
+      return NextResponse.json(
+        { error: "Fixture details are locked after a match starts. Score updates remain available in the scorer console." },
+        { status: 409 }
+      );
+    }
     let startMinutes = data.start;
     let endMinutes = data.end;
     if (data.startTime && /^\d{1,2}:\d{2}$/.test(data.startTime)) {
@@ -129,7 +146,6 @@ export async function PUT(req: NextRequest) {
     const portalTournament = loadPortalContent().tournament;
     const fingerprint = getScheduleFingerprint(portalTournament);
     const currentTournament = getTournamentById(portalTournament.id);
-    const currentMatches = getStoredMatchesRaw();
     const hasScheduleEdits =
       data.day !== undefined ||
       startMinutes !== undefined ||

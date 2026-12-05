@@ -22,6 +22,7 @@ export function validateSchedule(
 
   // H4-H7: Time windows, duration, and blackouts
   for (const m of matches) {
+    if (!m.venueId) continue;
     const sport = sportsMap.get(m.sportId);
     if (sport && m.end - m.start !== sport.minutes) {
       violations.push({
@@ -42,7 +43,6 @@ export function validateSchedule(
       });
     }
 
-    if (!m.venueId) continue;
     const window = dayWindows.get(m.day);
     const start = window?.start ?? config.dayStart;
     const end = window?.end ?? config.dayEnd;
@@ -54,7 +54,10 @@ export function validateSchedule(
       });
     }
 
-    const sportWindows = config.sportDayWindows?.[m.sportId];
+    const sportWindows =
+      sport?.genderDayWindows?.[m.gender] ??
+      sport?.dayWindows ??
+      config.sportDayWindows?.[m.sportId];
     const sportWindow = sportWindows?.find((w) => w.day === m.day);
     if (sportWindow) {
       if (m.start < sportWindow.start || m.end > sportWindow.end) {

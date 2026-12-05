@@ -131,13 +131,13 @@
       "male": [
         {
           "id": "tugofwar-1",
-          "name": "Tug of War Arena"
+          "name": "Tug of War Arena - Male"
         }
       ],
       "female": [
         {
-          "id": "tugofwar-1",
-          "name": "Tug of War Arena"
+          "id": "tugofwar-2",
+          "name": "Tug of War Arena - Female"
         }
       ]
     }

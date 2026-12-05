@@ -42,6 +42,7 @@ export async function GET() {
           name: tournament.name,
           status: tournament.status,
           days: tournament.status === "live" ? tournament.days : 0,
+          startDate: tournament.startDate,
         },
         classes: classPool,
         matches,

@@ -1,0 +1,122 @@
+{
+  "squads": {
+    "bscs-7a-m_cricket": {
+      "teamId": "bscs-7a-m",
+      "sportId": "cricket",
+      "captain": "Muhammad Hamza",
+      "captainPhone": "+92 3143163919",
+      "viceCaptain": "Abdul Hannan",
+      "viceCaptainPhone": "+92 3451471439",
+      "manager": "Ghulam Mustafa GM",
+      "players": [
+        {
+          "name": "Muhammad Hamza",
+          "rollNo": "23-NTU-CS-1186",
+          "position": "Opener"
+        },
+        {
+          "name": "Arslan Ali",
+          "rollNo": "23-NTU-CS-1019",
+          "position": "Opener"
+        },
+        {
+          "name": "Husnain Nadeem",
+          "rollNo": "23-MTU-CS-1038",
+          "position": "Wicket Keeper"
+        },
+        {
+          "name": "Abdul Hannan Ibrahim",
+          "rollNo": "23-NTU-CS-1002",
+          "position": "Bowler"
+        },
+        {
+          "name": "Abdul Mannan Ibrahim",
+          "rollNo": "23-NTU-CS-1003",
+          "position": "Middle Order Batsman"
+        },
+        {
+          "name": "Hasaan Ali",
+          "rollNo": "23-NTU-CS-1036",
+          "position": "Bowler"
+        },
+        {
+          "name": "Mian Hannan",
+          "rollNo": "23-NTU-CS-1035",
+          "position": "Bowler"
+        },
+        {
+          "name": "Ghulam Mustafa",
+          "rollNo": "23-NTU-CS-1028",
+          "position": "All rounder"
+        },
+        {
+          "name": "Umair Butt",
+          "rollNo": "23-NTU-CS-1076",
+          "position": "Batsman"
+        },
+        {
+          "name": "Abdullah Ahmed",
+          "rollNo": "23-NTU-CS-1006",
+          "position": "Fielder"
+        },
+        {
+          "name": "Ahmed Bin Zia",
+          "rollNo": "23-NTU-CS-1008",
+          "position": "Fielder"
+        },
+        {
+          "name": "Hafiz Zarar",
+          "rollNo": "23-NTU-CS-1030",
+          "position": "Fielder"
+        }
+      ]
+    },
+    "bscs-7a-m_basketball": {
+      "teamId": "bscs-7a-m",
+      "sportId": "basketball",
+      "captain": "Muhammad Hamza",
+      "captainPhone": "+92 3143163919",
+      "viceCaptain": "Abdul Mannan Ibrahim",
+      "viceCaptainPhone": "+923464802452",
+      "manager": "Hassan Ali",
+      "players": [
+        {
+          "name": "Abdul Hannan Ibrahim",
+          "rollNo": "23-NTU-CS-1002",
+          "position": "Forward"
+        },
+        {
+          "name": "Muhammad Hamza",
+          "rollNo": "23-NTU-CS-1186",
+          "position": "Forward"
+        },
+        {
+          "name": "Abdul Mannan Ibrahim",
+          "rollNo": "23-NTU-CS-1003",
+          "position": "Middle"
+        },
+        {
+          "name": "Arslan Ali",
+          "rollNo": "23-NTU-CS-1019",
+          "position": "Defense"
+        },
+        {
+          "name": "Mian Hannan",
+          "rollNo": "23-NTU-CS-1035",
+          "position": "Defense"
+        },
+        {
+          "name": "Abdullah Ahmed",
+          "rollNo": "23-NTU-CS-1006",
+          "position": "Forward"
+        },
+        {
+          "name": "Ahmed AZ",
+          "rollNo": "23-NTU-CS-1008",
+          "position": "Defense"
+        }
+      ]
+    }
+  },
+  "deletedSquadKeys": []
+}

@@ -23,6 +23,10 @@ import { getClassPool, getClassPoolAsync } from "@/lib/class-pool-store";
 import { deleteClassRepsForClasses, getClassReps } from "@/lib/class-reps-store";
 import { invalidateStoredSchedule, invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
+import {
+  getTournamentEventDates,
+  getTournamentEventDatesInRange,
+} from "@/lib/tournament-dates";
 import { z } from "zod";
 import type { Tournament } from "@/lib/types";
 
@@ -69,6 +73,20 @@ const tournamentUpdateSchema = z.object({
       endMinutes: z.number().int().min(1).max(1440),
       label: z.string().optional(),
     })).optional(),
+    genderDayTimings: z.object({
+      male: z.array(z.object({
+        day: z.number().int().positive(),
+        startMinutes: z.number().int().min(0).max(1439),
+        endMinutes: z.number().int().min(1).max(1440),
+        label: z.string().optional(),
+      })).optional(),
+      female: z.array(z.object({
+        day: z.number().int().positive(),
+        startMinutes: z.number().int().min(0).max(1439),
+        endMinutes: z.number().int().min(1).max(1440),
+        label: z.string().optional(),
+      })).optional(),
+    }).optional(),
     classIds: z.object({
       male: z.array(z.string()).optional(),
       female: z.array(z.string()).optional(),
@@ -84,9 +102,7 @@ function toTime(minutes: number): string {
 }
 
 function endDateAfterDays(startDate: string, days: number): string {
-  const date = new Date(`${startDate}T00:00:00.000Z`);
-  date.setUTCDate(date.getUTCDate() + days - 1);
-  return date.toISOString().slice(0, 10);
+  return getTournamentEventDates(startDate, days).at(-1) ?? "";
 }
 
 function applyTournamentToPortal(tournament: Tournament) {
@@ -171,20 +187,32 @@ export async function POST(req: NextRequest) {
     if (!name) {
       return NextResponse.json({ error: "Tournament name is required." }, { status: 400 });
     }
-    const days = details.days === undefined ? 5 : Number(details.days);
-    if (!Number.isInteger(days) || days < 2 || days > 30) {
-      return NextResponse.json({ error: "Tournament duration must be between 2 and 30 days." }, { status: 400 });
-    }
     const startDate = typeof details.startDate === "string"
       ? details.startDate
       : new Date().toISOString().slice(0, 10);
+    const endDate = typeof details.endDate === "string" ? details.endDate : "";
     const parsedStartDate = new Date(`${startDate}T00:00:00.000Z`);
+    const parsedEndDate = new Date(`${endDate}T00:00:00.000Z`);
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
       Number.isNaN(parsedStartDate.getTime()) ||
       parsedStartDate.toISOString().slice(0, 10) !== startDate
     ) {
       return NextResponse.json({ error: "Enter a valid tournament start date." }, { status: 400 });
+    }
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(endDate) ||
+      Number.isNaN(parsedEndDate.getTime()) ||
+      parsedEndDate.toISOString().slice(0, 10) !== endDate
+    ) {
+      return NextResponse.json({ error: "Enter a valid tournament end date." }, { status: 400 });
+    }
+    const days = getTournamentEventDatesInRange(startDate, endDate).length;
+    if (days < 2 || days > 30) {
+      return NextResponse.json(
+        { error: "Choose a date range containing between 2 and 30 weekdays." },
+        { status: 400 }
+      );
     }
 
     const created = createTournament({
@@ -193,7 +221,8 @@ export async function POST(req: NextRequest) {
         ? details.session.trim()
         : "New Session",
       startDate,
-      days,
+        endDate,
+        days,
       classes: getClassPool().map((entry) => entry.id),
       status: "draft",
       dayTimings: getDefaultDayTimings(days),
