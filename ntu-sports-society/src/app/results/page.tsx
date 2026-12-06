@@ -69,6 +69,23 @@ function ResultsContent() {
     return classMap.get(base) || base.toUpperCase();
   };
 
+  const getBracketSlotName = (match: Match, side: 0 | 1) => {
+    const teamId = side === 0 ? match.home : match.away;
+    if (teamId) return getTeamName(teamId);
+    const feeder = match.feeders?.[side];
+    if (!feeder) return "TBD";
+    if ("group" in feeder) {
+      const suffix = feeder.group.split("-").pop()?.toUpperCase() || feeder.group;
+      return suffix === "QUAL" ? `Qualifier #${feeder.rank}` : `Group ${suffix} #${feeder.rank}`;
+    }
+    if ("match" in feeder) {
+      const src = matches.find((m) => m.id === feeder.match);
+      const role = feeder.outcome === "loser" ? "Loser" : "Winner";
+      return src ? `${role} ${src.roundName} #${src.index + 1}` : `${role} TBD`;
+    }
+    return "TBD";
+  };
+
   // Matches for current sport & gender
   const sportMatches = useMemo(() => {
     return matches.filter(
@@ -76,7 +93,71 @@ function ResultsContent() {
     );
   }, [matches, sportId, gender]);
 
-  // Group into bracket rounds (last 4 rounds: R16, QF, SF, Final)
+  // Qualification / League Standings when matches carry groupId
+  const standings = useMemo(() => {
+    const grouped = sportMatches.filter((m) => Boolean(m.groupId));
+    if (grouped.length === 0) return null;
+
+    const qualifierCount = sportMatches.reduce((mx, m) => {
+      for (const f of m.feeders ?? []) {
+        if ("group" in f) mx = Math.max(mx, f.rank);
+      }
+      return mx;
+    }, 0);
+
+    const stats = new Map<
+      string,
+      { teamId: string; played: number; wins: number; losses: number; points: number; diff: number; scored: number }
+    >();
+    const ensure = (teamId: string) => {
+      let row = stats.get(teamId);
+      if (!row) {
+        row = { teamId, played: 0, wins: 0, losses: 0, points: 0, diff: 0, scored: 0 };
+        stats.set(teamId, row);
+      }
+      return row;
+    };
+
+    for (const m of grouped) {
+      if (m.home) ensure(m.home);
+      if (m.away) ensure(m.away);
+      if (m.status !== "finished" || !m.home || !m.away) continue;
+      const h = ensure(m.home);
+      const a = ensure(m.away);
+      h.played += 1;
+      a.played += 1;
+      const hs = m.score?.home ?? 0;
+      const as = m.score?.away ?? 0;
+      h.scored += hs;
+      a.scored += as;
+      h.diff += hs - as;
+      a.diff += as - hs;
+      if (m.winner === m.home) {
+        h.wins += 1;
+        h.points += 2;
+        a.losses += 1;
+      } else if (m.winner === m.away) {
+        a.wins += 1;
+        a.points += 2;
+        h.losses += 1;
+      } else {
+        h.points += 1;
+        a.points += 1;
+      }
+    }
+
+    const rows = [...stats.values()].sort(
+      (a, b) =>
+        b.points - a.points ||
+        b.wins - a.wins ||
+        b.diff - a.diff ||
+        b.scored - a.scored ||
+        a.teamId.localeCompare(b.teamId)
+    );
+    return { rows, qualifierCount };
+  }, [sportMatches]);
+
+  // Group into bracket/stage rounds sorted chronologically by round number
   const bracketColumns = useMemo(() => {
     const roundsMap = new Map<number, Match[]>();
     for (const m of sportMatches) {
@@ -85,13 +166,8 @@ function ResultsContent() {
       roundsMap.set(m.round, list);
     }
 
-    const maxRound = Math.max(...sportMatches.map((m) => m.round), 0);
-    // Take up to 4 rounds leading to final
-    const targetRounds = [maxRound - 3, maxRound - 2, maxRound - 1, maxRound].filter(
-      (r) => r >= 0
-    );
-
-    return targetRounds.map((r) => {
+    const sortedRounds = [...roundsMap.keys()].sort((a, b) => a - b);
+    return sortedRounds.map((r) => {
       const list = roundsMap.get(r) ?? [];
       return {
         roundNumber: r,
@@ -209,6 +285,72 @@ function ResultsContent() {
         </div>
       </div>
 
+      {/* Qualification Standings (shown when division uses league / qualification stage) */}
+      {standings && standings.rows.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold text-ink">
+              Qualification Standings
+            </h2>
+            {standings.qualifierCount > 0 && (
+              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                Top {standings.qualifierCount} Qualify
+              </span>
+            )}
+          </div>
+          <Card className="overflow-hidden p-0">
+            <ResponsiveTable
+              columns={[
+                {
+                  header: "Rank",
+                  cell: (row) => {
+                    const rank = standings.rows.indexOf(row) + 1;
+                    const qualifies = standings.qualifierCount > 0 && rank <= standings.qualifierCount;
+                    return (
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-mono font-bold ${
+                          qualifies ? "text-emerald-700" : "text-muted"
+                        }`}
+                      >
+                        #{rank}
+                        {qualifies && (
+                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                            Q
+                          </span>
+                        )}
+                      </span>
+                    );
+                  },
+                },
+                {
+                  header: "Class / Team",
+                  cell: (row) => (
+                    <span className="font-bold text-ink">{getTeamName(row.teamId)}</span>
+                  ),
+                },
+                { header: "P", accessorKey: "played" },
+                { header: "W", accessorKey: "wins" },
+                { header: "L", accessorKey: "losses" },
+                {
+                  header: "Diff",
+                  cell: (row) => (
+                    <span className="font-mono text-xs">
+                      {row.diff > 0 ? `+${row.diff}` : row.diff}
+                    </span>
+                  ),
+                },
+                {
+                  header: "Pts",
+                  cell: (row) => <span className="font-mono font-bold text-ink">{row.points}</span>,
+                },
+              ]}
+              data={standings.rows}
+              keyExtractor={(row) => row.teamId}
+            />
+          </Card>
+        </section>
+      )}
+
       {/* Brackets View */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
@@ -235,8 +377,8 @@ function ResultsContent() {
 
                 <div className="space-y-3">
                   {col.matches.map((m) => {
-                    const homeName = getTeamName(m.home);
-                    const awayName = getTeamName(m.away);
+                    const homeName = getBracketSlotName(m, 0);
+                    const awayName = getBracketSlotName(m, 1);
                     const isWinnerHome = m.winner && (m.winner === m.home || m.winner === homeName);
                     const isWinnerAway = m.winner && (m.winner === m.away || m.winner === awayName);
 

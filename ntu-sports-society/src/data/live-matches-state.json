@@ -2,21 +2,5 @@
   "assignments": {},
   "liveStates": {},
   "scoreHistory": {},
-  "scoreAudit": [
-    {
-      "matchId": "*",
-      "action": "schedule_reset",
-      "timestamp": "2026-12-05T18:18:59.819Z"
-    },
-    {
-      "matchId": "*",
-      "action": "schedule_reset",
-      "timestamp": "2026-12-05T18:24:26.321Z"
-    },
-    {
-      "matchId": "*",
-      "action": "schedule_reset",
-      "timestamp": "2026-12-05T18:40:10.009Z"
-    }
-  ]
+  "scoreAudit": []
 }

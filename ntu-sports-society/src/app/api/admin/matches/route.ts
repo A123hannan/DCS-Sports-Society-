@@ -10,12 +10,18 @@ import {
   getScheduleFingerprint,
   getStoredMatchesAsync,
   getStoredMatchesRaw,
+  getStoredScheduleStrategy,
   isScheduleGenerated,
   saveStoredMatchesAsync,
 } from "@/lib/schedule-store";
 import { getTournamentById } from "@/lib/tournament-store";
 import { loadPortalContent } from "@/lib/content-store";
-import { buildTournamentScheduleConfig, swapBracketTeam, validateSchedule } from "@/lib/scheduler";
+import {
+  buildTournamentScheduleConfig,
+  swapBracketTeam,
+  validateSchedule,
+  validateSchedule2,
+} from "@/lib/scheduler";
 import { getScorerIdentity } from "@/lib/auth/scorer-authorization";
 import { hasValidAdminSession } from "@/lib/admin-session";
 import { z } from "zod";
@@ -244,7 +250,11 @@ export async function PUT(req: NextRequest) {
         venueId: nextVenueId,
       };
 
-      const violations = validateSchedule(candidateMatches, sports, settings);
+      const scheduleStrategy = getStoredScheduleStrategy();
+      const violations =
+        scheduleStrategy === "schedule2"
+          ? validateSchedule2(candidateMatches, currentTournament)
+          : validateSchedule(candidateMatches, sports, settings);
       if (violations.length > 0) {
         return NextResponse.json(
           {
@@ -258,7 +268,7 @@ export async function PUT(req: NextRequest) {
         );
       }
 
-      await saveStoredMatchesAsync(candidateMatches, fingerprint);
+      await saveStoredMatchesAsync(candidateMatches, fingerprint, scheduleStrategy);
       if (auditDetails.length > 0) {
         recordScheduleEdit(data.matchId, auditDetails.join(" "));
       }

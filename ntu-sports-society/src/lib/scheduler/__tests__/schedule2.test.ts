@@ -1,0 +1,319 @@
+import { describe, expect, it } from "vitest";
+import { getDefaultSportsConfig } from "@/lib/tournament-store";
+import type { Match, Tournament } from "@/lib/types";
+import { generateSchedule2, validateSchedule2 } from "../schedule2";
+
+function makeSchedule2Tournament(
+  days: number,
+  classCount: number,
+  startMinutes = 540,
+  endMinutes = 980
+): Tournament {
+  const classes = Array.from({ length: classCount }, (_, i) => `class-${i + 1}`);
+  const dayTimings = Array.from({ length: days }, (_, idx) => ({
+    day: idx + 1,
+    startMinutes: idx === 0 ? Math.max(startMinutes, 630) : startMinutes,
+    endMinutes,
+  }));
+  const sports = getDefaultSportsConfig(dayTimings).map((s) => ({
+    ...s,
+    dayTimings:
+      s.sportId === "badminton" || s.sportId === "tabletennis"
+        ? dayTimings.map((dt) => ({ day: dt.day, startMinutes: 780, endMinutes: 960 }))
+        : dayTimings.map((dt) => ({ ...dt })),
+    genderDayTimings:
+      s.sportId === "badminton" || s.sportId === "tabletennis"
+        ? {
+            female: dayTimings.map((dt) => ({
+              day: dt.day,
+              startMinutes: 780,
+              endMinutes: 870,
+            })),
+            male: dayTimings.map((dt) => ({
+              day: dt.day,
+              startMinutes: 870,
+              endMinutes: 960,
+            })),
+          }
+        : undefined,
+  }));
+
+  return {
+    id: `s2-test-${days}d-${classCount}c`,
+    name: "Schedule 2 Test Gala",
+    session: "Spring 2027",
+    status: "draft",
+    days,
+    startDate: "2027-03-01",
+    endDate: "2027-03-15",
+    dayTimings,
+    sports,
+    classes,
+    announcementText: "",
+    createdAt: "2027-02-01T00:00:00.000Z",
+    updatedAt: "2027-02-01T00:00:00.000Z",
+  };
+}
+
+function absMin(day: number, min: number): number {
+  return (day - 1) * 1440 + min;
+}
+
+function getMinTeamRest(matches: Match[]): number {
+  const byTeam = new Map<string, Match[]>();
+  for (const m of matches) {
+    for (const t of [m.home, m.away]) {
+      if (!t) continue;
+      const list = byTeam.get(t) ?? [];
+      list.push(m);
+      byTeam.set(t, list);
+    }
+  }
+  let minGap = Infinity;
+  for (const list of byTeam.values()) {
+    const ordered = [...list].sort(
+      (a, b) => absMin(a.day, a.start) - absMin(b.day, b.start)
+    );
+    for (let i = 1; i < ordered.length; i++) {
+      const prev = ordered[i - 1];
+      const curr = ordered[i];
+      const gap = absMin(curr.day, curr.start) - absMin(prev.day, prev.end);
+      if (gap < minGap) minGap = gap;
+    }
+  }
+  return minGap;
+}
+
+function assertStrictRoundByRound(matches: Match[]) {
+  const byDiv = new Map<string, Match[]>();
+  for (const m of matches) {
+    const key = `${m.sportId}:${m.gender}`;
+    const list = byDiv.get(key) ?? [];
+    list.push(m);
+    byDiv.set(key, list);
+  }
+  for (const [divKey, divMatches] of byDiv) {
+    const rounds = [...new Set(divMatches.map((m) => m.round))].sort((a, b) => a - b);
+    for (let i = 1; i < rounds.length; i++) {
+      const prev = divMatches.filter((m) => m.round === rounds[i - 1]);
+      const curr = divMatches.filter((m) => m.round === rounds[i]);
+      const prevMaxEnd = Math.max(...prev.map((m) => absMin(m.day, m.end)));
+      const currMinStart = Math.min(...curr.map((m) => absMin(m.day, m.start)));
+      expect(
+        currMinStart,
+        `${divKey} round ${rounds[i]} started before round ${rounds[i - 1]} finished`
+      ).toBeGreaterThanOrEqual(prevMaxEnd);
+    }
+  }
+}
+
+describe("Schedule 2 round-by-round max-fun engine", () => {
+  it("completes every round before starting the next round (never mixed)", () => {
+    const tournament = makeSchedule2Tournament(6, 12, 540, 980);
+    const result = generateSchedule2(tournament, 202710);
+
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+    assertStrictRoundByRound(result.matches);
+  });
+
+  it("identifies men-only, women-only, and both-gender sports with custom class pools", () => {
+    const tournament = makeSchedule2Tournament(6, 6, 540, 960);
+    for (const s of tournament.sports) {
+      if (s.sportId === "cricket") {
+        s.maleEnabled = true;
+        s.femaleEnabled = false;
+        s.classIds = { male: ["class-1", "class-2", "class-3", "class-4"] };
+      } else if (s.sportId === "badminton") {
+        s.maleEnabled = false;
+        s.femaleEnabled = true;
+        s.classIds = { female: ["class-1", "class-2", "class-3", "class-4", "class-5"] };
+      } else if (s.sportId === "football") {
+        s.maleEnabled = true;
+        s.femaleEnabled = true;
+        s.classIds = {
+          male: tournament.classes,
+          female: ["class-1", "class-2", "class-3", "class-4"],
+        };
+      } else {
+        s.maleEnabled = false;
+        s.femaleEnabled = false;
+      }
+    }
+
+    const result = generateSchedule2(tournament, 202711);
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+    assertStrictRoundByRound(result.matches);
+
+    const divKeys = new Set(result.matches.map((m) => `${m.sportId}:${m.gender}`));
+    expect(divKeys).toEqual(
+      new Set(["cricket:male", "badminton:female", "football:male", "football:female"])
+    );
+  });
+
+  it("uses Qualification + Top 8 format where every class plays 2+ matches even for odd counts (e.g., 15 or 27 classes)", () => {
+    const tournament = makeSchedule2Tournament(8, 15, 540, 980);
+    for (const s of tournament.sports) {
+      s.maleEnabled = s.sportId === "football";
+      s.femaleEnabled = false;
+      if (s.sportId === "football") {
+        s.venues.male = [
+          { id: "fb-1", name: "Pitch 1" },
+          { id: "fb-2", name: "Pitch 2" },
+        ];
+      }
+    }
+
+    const res = generateSchedule2(tournament, 202712);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, tournament)).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+
+    const fbSummary = res.summary?.divisions.find((d) => d.sportId === "football");
+    expect(fbSummary?.format).toMatch(/^qual_[234]_top8$/);
+
+    // Every one of the 15 teams must have at least 2 scheduled qualification matches
+    const qualCounts = new Map<string, number>();
+    for (const m of res.matches.filter((x) => Boolean(x.groupId))) {
+      if (m.home) qualCounts.set(m.home, (qualCounts.get(m.home) ?? 0) + 1);
+      if (m.away) qualCounts.set(m.away, (qualCounts.get(m.away) ?? 0) + 1);
+    }
+    expect(qualCounts.size).toBe(15);
+    const counts = [...qualCounts.values()];
+    const expectedQualPerTeam =
+      fbSummary?.format === "qual_4_top8" ? 4 : fbSummary?.format === "qual_3_top8" ? 3 : 2;
+    for (const c of counts) {
+      expect(c).toBe(expectedQualPerTeam);
+    }
+
+    // Must have 4 Quarter-finals, 2 Semi-finals, and 1 Final referencing Top 8
+    const qfs = res.matches.filter((m) => m.roundName === "Quarter-final");
+    expect(qfs).toHaveLength(4);
+    const maxSeed = Math.max(
+      ...qfs.flatMap((m) =>
+        m.feeders.map((f) => ("group" in f ? f.rank : 0))
+      )
+    );
+    expect(maxSeed).toBe(8);
+  });
+
+  it("maximizes total matches dynamically as days increase", () => {
+    const shortTourney = makeSchedule2Tournament(3, 8, 600, 900);
+    const longTourney = makeSchedule2Tournament(9, 8, 540, 980);
+    for (const t of [shortTourney, longTourney]) {
+      for (const s of t.sports) {
+        s.maleEnabled = s.sportId === "basketball";
+        s.femaleEnabled = false;
+      }
+    }
+
+    const shortRes = generateSchedule2(shortTourney, 202713);
+    const longRes = generateSchedule2(longTourney, 202713);
+
+    expect(shortRes.success, shortRes.error).toBe(true);
+    expect(longRes.success, longRes.error).toBe(true);
+    expect(longRes.matches.length).toBeGreaterThan(shortRes.matches.length);
+    assertStrictRoundByRound(shortRes.matches);
+    assertStrictRoundByRound(longRes.matches);
+  });
+
+  it("enforces zero same-team overlaps across all sports and maintains ~45-min rest gaps", () => {
+    const tournament = makeSchedule2Tournament(6, 8, 540, 960);
+    const result = generateSchedule2(tournament, 202714);
+
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+    assertStrictRoundByRound(result.matches);
+    expect(getMinTeamRest(result.matches)).toBeGreaterThanOrEqual(45);
+  });
+
+  it("handles 27 classes across mixed narrow/wide sport windows cleanly round by round", () => {
+    const tournament = makeSchedule2Tournament(10, 27, 540, 980);
+    for (const s of tournament.sports) {
+      if (s.sportId === "badminton" || s.sportId === "tabletennis") {
+        s.dayTimings = tournament.dayTimings.map((dt) => ({
+          day: dt.day,
+          startMinutes: 840,
+          endMinutes: 960,
+        }));
+        s.genderDayTimings = {
+          female: tournament.dayTimings.map((dt) => ({
+            day: dt.day,
+            startMinutes: 840,
+            endMinutes: 900,
+          })),
+          male: tournament.dayTimings.map((dt) => ({
+            day: dt.day,
+            startMinutes: 900,
+            endMinutes: 960,
+          })),
+        };
+      }
+    }
+
+    const res = generateSchedule2(tournament, 202715);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, tournament)).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+  }, 30000);
+
+  it("adapts rest slightly below 45m (>=30m) when tight sport hours require it", () => {
+    const tournament = makeSchedule2Tournament(3, 4, 600, 720);
+    for (const s of tournament.sports) {
+      const enabled = s.sportId === "football" || s.sportId === "basketball";
+      s.maleEnabled = enabled;
+      s.femaleEnabled = false;
+      if (enabled) {
+        s.matchDurationMinutes = 30;
+        s.bufferMinutes = 5;
+        s.venues.male = [{ id: `${s.sportId}-1`, name: s.sportId }];
+      }
+    }
+
+    const res = generateSchedule2(tournament, 202716);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, tournament, { minRestFloor: 30 })).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+  });
+
+  it("balances preliminary matches across every day, includes semi-finals, and staggers finals", () => {
+    const tournament = makeSchedule2Tournament(6, 16, 540, 980);
+    for (const s of tournament.sports) {
+      s.maleEnabled = s.sportId === "football" || s.sportId === "basketball" || s.sportId === "cricket";
+      s.femaleEnabled = false;
+      if (s.sportId === "football" || s.sportId === "basketball") {
+        s.venues.male = [
+          { id: `${s.sportId}-1`, name: `${s.sportId} 1` },
+          { id: `${s.sportId}-2`, name: `${s.sportId} 2` },
+        ];
+      }
+    }
+
+    const res = generateSchedule2(tournament, 202717);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, tournament)).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+
+    // Every division with >= 4 teams must include Semi-finals
+    for (const sportId of ["football", "basketball", "cricket"]) {
+      const sfs = res.matches.filter(
+        (m) => m.sportId === sportId && m.roundName.includes("Semi-final")
+      );
+      expect(sfs.length).toBeGreaterThanOrEqual(2);
+    }
+
+    // Preliminary days (Day 1..5) should all be active and well balanced (at least 4-5+ matches/day)
+    const dailyTotals = [1, 2, 3, 4, 5].map(
+      (d) => res.matches.filter((m) => m.day === d).length
+    );
+    expect(Math.min(...dailyTotals)).toBeGreaterThanOrEqual(4);
+    // Spread across preliminary days should be balanced (max <= 2.2x min)
+    expect(Math.max(...dailyTotals)).toBeLessThanOrEqual(Math.min(...dailyTotals) * 2.2);
+
+    // Finals on Day 6 should not all start at the exact same minute
+    const finals = res.matches.filter((m) => m.day === 6);
+    expect(finals).toHaveLength(3);
+    expect(new Set(finals.map((f) => f.start)).size).toBeGreaterThan(1);
+  });
+});

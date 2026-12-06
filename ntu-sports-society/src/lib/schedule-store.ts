@@ -6,7 +6,7 @@ import { Match } from "./types";
 
 const SCHEDULE_PATH = path.join(process.cwd(), "src", "data", "schedule-store.json");
 
-let inMemorySchedule: { matches: Match[]; generatedFor?: string } | null = null;
+let inMemorySchedule: { matches: Match[]; generatedFor?: string; strategy?: "schedule1" | "schedule2" } | null = null;
 
 export function getScheduleFingerprint(config: {
   id: string;
@@ -70,9 +70,23 @@ export function getStoredMatchesRaw(): Match[] {
   return [];
 }
 
-export function saveStoredMatches(matches: Match[], generatedFor?: string): void {
-  inMemorySchedule = { matches, generatedFor };
-  const contents = generatedFor ? { matches, generatedFor } : matches;
+export function saveStoredMatches(
+  matches: Match[],
+  generatedFor?: string,
+  strategy?: "schedule1" | "schedule2"
+): void {
+  const resolvedStrategy =
+    strategy ??
+    (matches.some(
+      (m) =>
+        m.id.startsWith("s2-") ||
+        Boolean(m.groupId) ||
+        m.feeders.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
+    )
+      ? "schedule2"
+      : "schedule1");
+  inMemorySchedule = { matches, generatedFor, strategy: resolvedStrategy };
+  const contents = generatedFor ? { matches, generatedFor, strategy: resolvedStrategy } : matches;
   try {
     fs.writeFileSync(SCHEDULE_PATH, JSON.stringify(contents, null, 2), "utf-8");
   } catch (err: unknown) {
@@ -86,9 +100,39 @@ export function saveStoredMatches(matches: Match[], generatedFor?: string): void
   });
 }
 
-export async function saveStoredMatchesAsync(matches: Match[], generatedFor?: string): Promise<void> {
-  saveStoredMatches(matches, generatedFor);
+export async function saveStoredMatchesAsync(
+  matches: Match[],
+  generatedFor?: string,
+  strategy?: "schedule1" | "schedule2"
+): Promise<void> {
+  saveStoredMatches(matches, generatedFor, strategy);
   await syncScheduleToSupabase(matches, generatedFor);
+}
+
+export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {
+  if (inMemorySchedule?.strategy) return inMemorySchedule.strategy;
+  try {
+    if (fs.existsSync(SCHEDULE_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(SCHEDULE_PATH, "utf-8"));
+      if (parsed && (parsed.strategy === "schedule1" || parsed.strategy === "schedule2")) {
+        return parsed.strategy;
+      }
+      const list: Match[] = Array.isArray(parsed) ? parsed : (parsed?.matches ?? []);
+      if (
+        list.some(
+          (m) =>
+            m.id.startsWith("s2-") ||
+            Boolean(m.groupId) ||
+            m.feeders?.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
+        )
+      ) {
+        return "schedule2";
+      }
+    }
+  } catch {
+    // fallback
+  }
+  return "schedule1";
 }
 
 export function clearStoredMatches(): void {

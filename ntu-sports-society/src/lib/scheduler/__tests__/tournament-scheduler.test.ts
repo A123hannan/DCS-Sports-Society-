@@ -9,7 +9,6 @@ import { Schedule } from "../plan";
 import { simulateLive } from "../simulate";
 import { buildTournamentScheduleConfig } from "../tournament-config";
 import {
-  generateFlexibleTournamentSchedule,
   generateTournamentSchedule,
 } from "../tournament-scheduler";
 import { getLatestDayByMatch } from "../tournament-placement";
@@ -94,71 +93,6 @@ describe("admin-configured tournament schedule", () => {
     const keys1 = run1.matches.map((m) => `${m.id}:${m.home}v${m.away}:${m.day}`).join(",");
     const keys2 = run2.matches.map((m) => `${m.id}:${m.home}v${m.away}:${m.day}`).join(",");
     expect(keys1).not.toEqual(keys2);
-  });
-
-  it("generates Schedule 2 with 60-minute team rest and 20-minute venue changeovers", () => {
-    const tournament = makeTournament(4);
-    tournament.restSameSport = 30;
-    tournament.restCrossSport = 30;
-    tournament.classes = ["class-a", "class-b", "class-c", "class-d"];
-    for (const sport of tournament.sports) {
-      const enabled = sport.sportId === "football" || sport.sportId === "basketball";
-      sport.maleEnabled = enabled;
-      sport.femaleEnabled = false;
-      if (enabled) {
-        sport.classIds = { male: tournament.classes };
-        sport.venues.male = [{ id: "shared-field", name: "Shared field" }];
-      }
-    }
-
-    const result = generateFlexibleTournamentSchedule(tournament, 20261205);
-
-    expect(result.success, result.error).toBe(true);
-    const { settings, sports } = buildTournamentScheduleConfig(tournament);
-    const flexibleSports = sports.map((sport) => ({
-      ...sport,
-      buffer: Math.max(sport.buffer, 20),
-    }));
-    const flexibleSettings = {
-      ...settings,
-      minRest: 60,
-      restSameSport: 60,
-      crossRest: 60,
-      restCrossSport: 60,
-    };
-    expect(validateSchedule(result.matches, flexibleSports, flexibleSettings)).toEqual([]);
-
-    const byTeam = new Map<string, typeof result.matches>();
-    for (const match of result.matches) {
-      for (const team of [match.home, match.away]) {
-        if (!team) continue;
-        const teamMatches = byTeam.get(team) ?? [];
-        teamMatches.push(match);
-        byTeam.set(team, teamMatches);
-      }
-    }
-    for (const teamMatches of byTeam.values()) {
-      const ordered = [...teamMatches].sort(
-        (a, b) => (a.day - b.day) * 1440 + a.start - b.start
-      );
-      for (let index = 1; index < ordered.length; index++) {
-        const previous = ordered[index - 1];
-        const current = ordered[index];
-        const gap =
-          (current.day - previous.day) * 1440 + current.start - previous.end;
-        expect(gap).toBeGreaterThanOrEqual(60);
-      }
-    }
-
-    const venueMatches = [...result.matches].sort(
-      (a, b) => (a.day - b.day) * 1440 + a.start - b.start
-    );
-    for (let index = 1; index < venueMatches.length; index++) {
-      const previous = venueMatches[index - 1];
-      const current = venueMatches[index];
-      if (previous.venueId !== current.venueId || previous.day !== current.day) continue;
-      expect(current.start - previous.end).toBeGreaterThanOrEqual(20);
-    }
   });
 
   it("rejects an enabled division without a configured venue", () => {
@@ -539,27 +473,65 @@ describe("admin-configured tournament schedule", () => {
     }
 
     for (const sportId of ["badminton", "tabletennis"]) {
-      const firstRoundCount = result.matches.filter(
-        (match) =>
-          match.sportId === sportId &&
-          match.round === 0 &&
-          match.round < match.rounds - 1
-      ).length;
-      const dailyTarget = Math.max(1, Math.min(5, Math.floor(firstRoundCount / 6)));
-      const dailyCounts = Array.from({ length: 6 }, (_, index) =>
+      for (const gender of ["male", "female"] as const) {
+        const genderSuffix = gender === "male" ? "-m" : "-f";
+        for (const classId of tournament.classes) {
+          const teamId = `${classId}${genderSuffix}`;
+          const openingMatch = result.matches.find(
+            (match) =>
+              match.sportId === sportId &&
+              match.gender === gender &&
+              match.round === 0 &&
+              (match.home === teamId || match.away === teamId)
+          );
+          const byeMatch = result.matches.find(
+            (match) =>
+              match.sportId === sportId &&
+              match.gender === gender &&
+              match.round === 1 &&
+              match.feeders.some(
+                (feeder) => "team" in feeder && feeder.team === teamId
+              )
+          );
+          const firstPlayableMatch = openingMatch ?? byeMatch;
+          expect(
+            firstPlayableMatch && firstPlayableMatch.day <= 3,
+            `${classId} (${gender}) should have its first ${sportId} match by Day 3`
+          ).toBe(true);
+        }
+      }
+
+      for (const gender of ["male", "female"] as const) {
+        const firstRoundCount = result.matches.filter(
+          (match) =>
+            match.sportId === sportId &&
+            match.gender === gender &&
+            match.round === 0 &&
+            match.round < match.rounds - 1
+        ).length;
+        const dailyTarget = Math.max(1, Math.min(5, Math.floor(firstRoundCount / 3)));
+        const dailyCounts = Array.from({ length: 3 }, (_, index) =>
           result.matches.filter(
             (match) =>
               match.sportId === sportId &&
+              match.gender === gender &&
               match.round === 0 &&
               match.round < match.rounds - 1 &&
               match.day === index + 1
           ).length
-      );
-      expect(
+        );
+        expect(
           Math.min(...dailyCounts),
-          `${sportId} first-round matches by day: ${dailyCounts.join(", ")}`
-      ).toBeGreaterThanOrEqual(dailyTarget);
-      expect(Math.max(...dailyCounts) - Math.min(...dailyCounts)).toBeLessThanOrEqual(1);
+          `${sportId} ${gender} first-round matches by day: ${dailyCounts.join(", ")}`
+        ).toBeGreaterThanOrEqual(dailyTarget);
+        expect(Math.max(...dailyCounts) - Math.min(...dailyCounts)).toBeLessThanOrEqual(1);
+      }
+      expect(result.matches.filter(
+        (match) =>
+          match.sportId === sportId &&
+          match.round === 0 &&
+          match.round < match.rounds - 1
+      ).every((match) => match.day <= 3)).toBe(true);
     }
 
     const { settings, sports } = buildTournamentScheduleConfig(tournament);
@@ -587,12 +559,81 @@ describe("admin-configured tournament schedule", () => {
     const finals = result.matches.filter((match) => match.round === match.rounds - 1);
     expect(finals).toHaveLength(12);
     expect(result.matches.filter((match) => match.day === tournament.days)).toEqual(finals);
+    for (const sport of tournament.sports) {
+      for (const gender of ["male", "female"] as const) {
+        const openingMatches = result.matches.filter(
+          (match) =>
+            match.sportId === sport.sportId &&
+            match.gender === gender &&
+            match.round === 0 &&
+            match.round < match.rounds - 1
+        );
+        expect(openingMatches.length).toBeGreaterThan(0);
+        expect(openingMatches.every((match) => match.day <= 3)).toBe(true);
+
+        const teamsPlayed = new Set(
+          openingMatches.flatMap((match) => [match.home, match.away]).filter(Boolean)
+        );
+        for (const classId of tournament.classes) {
+          expect(
+            teamsPlayed.has(`${classId}-${gender === "male" ? "m" : "f"}`),
+            `${classId} (${gender}) should play ${sport.name} by Day 3`
+          ).toBe(true);
+        }
+      }
+    }
     for (const match of result.matches) {
       const sport = tournament.sports.find((item) => item.sportId === match.sportId)!;
       const timing = sport.dayTimings!.find((item) => item.day === match.day)!;
       expect(match.start).toBeGreaterThanOrEqual(timing.startMinutes);
       expect(match.end).toBeLessThanOrEqual(timing.endMinutes);
     }
+  }, 60000);
+
+  it("covers every 31-class team's Round of 32 or first-round bye in the first three days", () => {
+    const tournament = makeTournament(6, 540, 1020);
+    tournament.classes = Array.from({ length: 31 }, (_, index) => `class-${index + 1}`);
+    tournament.sports.forEach((sport) => {
+      sport.maleEnabled = true;
+      sport.femaleEnabled = true;
+      sport.classIds = {
+        male: tournament.classes,
+        female: tournament.classes,
+      };
+    });
+
+    const result = generateTournamentSchedule(tournament, 20261107);
+
+    expect(result.success, result.error).toBe(true);
+    for (const sport of tournament.sports) {
+      for (const gender of ["male", "female"] as const) {
+        for (const classId of tournament.classes) {
+          const teamId = `${classId}-${gender === "male" ? "m" : "f"}`;
+          const openingMatch = result.matches.find(
+            (match) =>
+              match.sportId === sport.sportId &&
+              match.gender === gender &&
+              match.round === 0 &&
+              (match.home === teamId || match.away === teamId)
+          );
+          const byeMatch = result.matches.find(
+            (match) =>
+              match.sportId === sport.sportId &&
+              match.gender === gender &&
+              match.round === 1 &&
+              match.feeders.some((feeder) => "team" in feeder && feeder.team === teamId)
+          );
+          const firstPlayableMatch = openingMatch ?? byeMatch;
+
+          expect(
+            firstPlayableMatch && firstPlayableMatch.day <= 3,
+            `${classId} (${gender}) should play ${sport.name} by Day 3`
+          ).toBe(true);
+        }
+      }
+    }
+
+    expect(validateSchedule(result.matches, buildTournamentScheduleConfig(tournament).sports, buildTournamentScheduleConfig(tournament).settings)).toEqual([]);
   }, 60000);
 
   it("runs every enabled sport and gender through a complete live tournament with independent hours", () => {

@@ -50,11 +50,17 @@ function ScheduleContent() {
     const teamId = side === 0 ? match.home : match.away;
     if (teamId) return classMap.get(teamId.replace(/-[mf]$/, "")) || teamId;
     const feeder = match.feeders[side];
-    if (!feeder || !("match" in feeder)) return "TBD";
+    if (!feeder) return "TBD";
+    if ("group" in feeder) {
+      const suffix = feeder.group.split("-").pop()?.toUpperCase() || feeder.group;
+      return suffix === "QUAL" ? `Qualifier #${feeder.rank}` : `Group ${suffix} #${feeder.rank}`;
+    }
+    if (!("match" in feeder)) return "TBD";
     const source = matchById.get(feeder.match);
+    const roleLabel = feeder.outcome === "loser" ? "Loser" : "Winner";
     return source
-      ? `Winner of ${source.roundName} Match ${source.index + 1}`
-      : "Winner of previous match";
+      ? `${roleLabel} of ${source.roundName} Match ${source.index + 1}`
+      : `${roleLabel} of previous match`;
   };
 
   // Filters from query params with defaults

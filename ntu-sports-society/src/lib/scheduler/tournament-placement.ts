@@ -46,6 +46,17 @@ export function getLatestDayByMatch(
           );
         }
       }
+      if (!isFinal && match.round === 0) {
+        targetMaxDay = Math.min(targetMaxDay, Math.min(3, lastPreliminaryDay));
+      }
+      if (
+        !isFinal &&
+        match.round === 1 &&
+        (match.sportId === "badminton" || match.sportId === "tabletennis") &&
+        match.feeders.some((feeder) => "team" in feeder)
+      ) {
+        targetMaxDay = Math.min(targetMaxDay, Math.min(3, lastPreliminaryDay));
+      }
       return [match.id, targetMaxDay];
     })
   );
@@ -55,18 +66,19 @@ export function getFirstRoundDailyTargets(
   matches: Match[],
   latestDayByMatch: Map<string, number>
 ): Map<string, number> {
-  const firstRoundsBySport = new Map<string, { count: number; latestDay: number }>();
+  const firstRoundsByDivision = new Map<string, { count: number; latestDay: number }>();
   for (const match of matches) {
     if (match.round !== 0 || match.round === match.rounds - 1) continue;
-    const summary = firstRoundsBySport.get(match.sportId) ?? { count: 0, latestDay: 1 };
+    const divisionId = `${match.sportId}:${match.gender}`;
+    const summary = firstRoundsByDivision.get(divisionId) ?? { count: 0, latestDay: 1 };
     summary.count++;
     summary.latestDay = Math.max(summary.latestDay, latestDayByMatch.get(match.id) ?? 1);
-    firstRoundsBySport.set(match.sportId, summary);
+    firstRoundsByDivision.set(divisionId, summary);
   }
 
   return new Map(
-    [...firstRoundsBySport].map(([sportId, summary]) => [
-      sportId,
+    [...firstRoundsByDivision].map(([divisionId, summary]) => [
+      divisionId,
       Math.max(1, Math.min(5, Math.floor(summary.count / summary.latestDay))),
     ])
   );

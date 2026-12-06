@@ -193,14 +193,19 @@ export class Schedule {
     return count;
   }
 
-  private firstRoundMatchesOnDayForSport(sportId: string, day: number): number {
+  private firstRoundMatchesOnDayForSport(
+    sportId: string,
+    gender: Match["gender"],
+    day: number
+  ): number {
     return this.matches.reduce(
       (count, match) =>
         count +
         Number(
           Boolean(match.venueId) &&
             match.sportId === sportId &&
-            match.round === 0 &&
+          match.gender === gender &&
+          match.round === 0 &&
             match.round < match.rounds - 1 &&
             match.day === day
         ),
@@ -329,11 +334,18 @@ export class Schedule {
             sportLoad * 1000 +
             classPenalty * 100 +
             day * 10 +
+            (m.round === 1 &&
+            m.round < m.rounds - 1 &&
+            m.feeders.some((feeder) => "team" in feeder) &&
+            day <= 3
+              ? -10_000_000
+              : 0) +
             start / 100 -
             (m.round === 0 &&
             m.round < m.rounds - 1 &&
             firstRoundDailyTarget !== undefined &&
-            this.firstRoundMatchesOnDayForSport(m.sportId, day) < firstRoundDailyTarget
+            this.firstRoundMatchesOnDayForSport(m.sportId, m.gender, day) <
+              firstRoundDailyTarget
               ? FIRST_ROUND_TARGET_BONUS
               : 0);
 
@@ -381,6 +393,8 @@ export class Schedule {
     for (const round of [...roundGroups.keys()].sort((a, b) => a - b)) {
       const matches = [...roundGroups.get(round)!].sort(
         (a, b) =>
+          Number(b.round === 1 && b.feeders.some((feeder) => "team" in feeder)) -
+            Number(a.round === 1 && a.feeders.some((feeder) => "team" in feeder)) ||
           sportOrder.indexOf(a.sportId) - sportOrder.indexOf(b.sportId) ||
           (a.gender === b.gender
             ? 0
@@ -398,7 +412,7 @@ export class Schedule {
           this.feederEnd(match),
           latestDay,
           undefined,
-          firstRoundTargets.get(match.sportId)
+          firstRoundTargets.get(`${match.sportId}:${match.gender}`)
         );
         if (!slot) {
           const sport = this.sports.get(match.sportId);

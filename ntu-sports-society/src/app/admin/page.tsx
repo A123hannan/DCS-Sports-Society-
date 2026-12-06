@@ -1,15 +1,19 @@
 "use client";
 
-import { useCallback, useDeferredValue, useEffect, useState, useMemo } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useState,
+  useMemo,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { HeadManagement } from "@/components/admin/HeadManagement";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
-import {
-  getTournamentEventDatesInRange,
-} from "@/lib/tournament-dates";
+import { getTournamentEventDatesInRange } from "@/lib/tournament-dates";
 
 async function getApiErrorMessage(
   response: Response,
@@ -240,7 +244,9 @@ function resizeConfiguredTimings<T extends { day: number }>(
   if (!timings?.length) return timings;
   return Array.from({ length: days }, (_, index) => {
     const day = index + 1;
-    const existing = timings.find((timing) => timing.day === day) ?? timings[timings.length - 1];
+    const existing =
+      timings.find((timing) => timing.day === day) ??
+      timings[timings.length - 1];
     return { ...existing, day };
   });
 }
@@ -252,20 +258,60 @@ function formatTournamentTime(time: string): string {
   return `${hour % 12 || 12}:${minute} ${period}`;
 }
 
-function includeGenderBlocksInSportHours(sport: TournamentSport): TournamentSport {
+function parseTimeInputToMinutes(value: string): number | null {
+  if (!/^\d{2}:\d{2}$/.test(value)) return null;
+  const [hours, minutes] = value.split(":").map(Number);
+  if (
+    !Number.isInteger(hours) ||
+    !Number.isInteger(minutes) ||
+    hours < 0 ||
+    hours > 23 ||
+    minutes < 0 ||
+    minutes > 59
+  ) {
+    return null;
+  }
+  return hours * 60 + minutes;
+}
+
+function sanitizeDayTimingsList(
+  timings?: TournamentSport["dayTimings"]
+): TournamentSport["dayTimings"] {
+  if (!timings) return undefined;
+  return timings
+    .filter(
+      (item) =>
+        Number.isInteger(item.day) &&
+        Number.isFinite(item.startMinutes) &&
+        Number.isFinite(item.endMinutes)
+    )
+    .sort((a, b) => a.day - b.day);
+}
+
+function includeGenderBlocksInSportHours(
+  sport: TournamentSport
+): TournamentSport {
   const genderTimings = sport.genderDayTimings;
-  if (!genderTimings) return sport;
+  const cleanBaseDayTimings = sanitizeDayTimingsList(sport.dayTimings);
+  if (!genderTimings) {
+    return { ...sport, dayTimings: cleanBaseDayTimings };
+  }
+
+  const cleanFemale = sanitizeDayTimingsList(genderTimings.female);
+  const cleanMale = sanitizeDayTimingsList(genderTimings.male);
 
   const days = new Set([
-    ...(genderTimings.female ?? []).map((timing) => timing.day),
-    ...(genderTimings.male ?? []).map((timing) => timing.day),
+    ...(cleanFemale ?? []).map((timing) => timing.day),
+    ...(cleanMale ?? []).map((timing) => timing.day),
   ]);
-  const dayTimings = [...(sport.dayTimings ?? [])];
+  const dayTimings = [...(cleanBaseDayTimings ?? [])];
   for (const day of days) {
     const blocks = [
-      genderTimings.female?.find((timing) => timing.day === day),
-      genderTimings.male?.find((timing) => timing.day === day),
-    ].filter((timing): timing is NonNullable<typeof timing> => timing !== undefined);
+      cleanFemale?.find((timing) => timing.day === day),
+      cleanMale?.find((timing) => timing.day === day),
+    ].filter(
+      (timing): timing is NonNullable<typeof timing> => timing !== undefined
+    );
     if (blocks.length === 0) continue;
 
     const dayIndex = dayTimings.findIndex((timing) => timing.day === day);
@@ -274,14 +320,24 @@ function includeGenderBlocksInSportHours(sport: TournamentSport): TournamentSpor
     const ends = blocks.map((timing) => timing.endMinutes);
     const expanded = {
       day,
-      startMinutes: Math.min(current?.startMinutes ?? Math.min(...starts), ...starts),
+      startMinutes: Math.min(
+        current?.startMinutes ?? Math.min(...starts),
+        ...starts
+      ),
       endMinutes: Math.max(current?.endMinutes ?? Math.max(...ends), ...ends),
     };
     if (dayIndex >= 0) dayTimings[dayIndex] = expanded;
     else dayTimings.push(expanded);
   }
 
-  return { ...sport, dayTimings: dayTimings.sort((a, b) => a.day - b.day) };
+  return {
+    ...sport,
+    dayTimings: dayTimings.sort((a, b) => a.day - b.day),
+    genderDayTimings: {
+      ...(cleanMale ? { male: cleanMale } : {}),
+      ...(cleanFemale ? { female: cleanFemale } : {}),
+    },
+  };
 }
 
 export default function AdminDashboard() {
@@ -376,14 +432,21 @@ export default function AdminDashboard() {
     value: number,
     fallback: { startMinutes: number; endMinutes: number }
   ) => {
+    if (!Number.isFinite(value)) return;
     setTournamentSports((current) =>
       current.map((sport) => {
         if (sport.sportId !== sportId) return sport;
-        const timings = [...(sport.dayTimings ?? [])];
+        const timings = [...(sanitizeDayTimingsList(sport.dayTimings) ?? [])];
         const timingIndex = timings.findIndex((timing) => timing.day === day);
         const timing =
           timingIndex >= 0 ? timings[timingIndex] : { day, ...fallback };
         const updatedTiming = { ...timing, [field]: value };
+        if (
+          !Number.isFinite(updatedTiming.startMinutes) ||
+          !Number.isFinite(updatedTiming.endMinutes)
+        ) {
+          return sport;
+        }
         if (timingIndex >= 0) timings[timingIndex] = updatedTiming;
         else timings.push(updatedTiming);
         return {
@@ -401,36 +464,52 @@ export default function AdminDashboard() {
     value: number,
     fallback: { startMinutes: number; endMinutes: number }
   ) => {
+    if (!Number.isFinite(value)) return;
     setTournamentSports((current) =>
       current.map((sport) => {
         if (sport.sportId !== sportId) return sport;
-        const timings = [...(sport.genderDayTimings?.[gender] ?? [])];
+        const timings = [
+          ...(sanitizeDayTimingsList(sport.genderDayTimings?.[gender]) ?? []),
+        ];
         const timingIndex = timings.findIndex((timing) => timing.day === day);
         const timing =
           timingIndex >= 0 ? timings[timingIndex] : { day, ...fallback };
         const updatedTiming = { ...timing, [field]: value };
+        if (
+          !Number.isFinite(updatedTiming.startMinutes) ||
+          !Number.isFinite(updatedTiming.endMinutes)
+        ) {
+          return sport;
+        }
         if (timingIndex >= 0) timings[timingIndex] = updatedTiming;
         else timings.push(updatedTiming);
         const genderDayTimings = {
           ...sport.genderDayTimings,
           [gender]: timings.sort((a, b) => a.day - b.day),
         };
-        const femaleTiming =
-          genderDayTimings.female?.find((item) => item.day === day);
-        const maleTiming =
-          genderDayTimings.male?.find((item) => item.day === day);
-        const sportDayTimings = [...(sport.dayTimings ?? [])];
-        const sportTimingIndex = sportDayTimings.findIndex((item) => item.day === day);
+        const femaleTiming = genderDayTimings.female?.find(
+          (item) => item.day === day
+        );
+        const maleTiming = genderDayTimings.male?.find(
+          (item) => item.day === day
+        );
+        const sportDayTimings = [
+          ...(sanitizeDayTimingsList(sport.dayTimings) ?? []),
+        ];
+        const sportTimingIndex = sportDayTimings.findIndex(
+          (item) => item.day === day
+        );
         const sportTiming =
           sportTimingIndex >= 0 ? sportDayTimings[sportTimingIndex] : null;
         const blockStarts = [
           femaleTiming?.startMinutes,
           maleTiming?.startMinutes,
-        ].filter((start): start is number => start !== undefined);
+        ].filter((start): start is number => Number.isFinite(start));
         const blockEnds = [
           femaleTiming?.endMinutes,
           maleTiming?.endMinutes,
-        ].filter((end): end is number => end !== undefined);
+        ].filter((end): end is number => Number.isFinite(end));
+        if (blockStarts.length === 0 || blockEnds.length === 0) return sport;
         const expandedSportTiming = {
           day,
           startMinutes: Math.min(
@@ -593,8 +672,14 @@ export default function AdminDashboard() {
         dayTimings: resizeConfiguredTimings(sport.dayTimings, timingCount),
         genderDayTimings: sport.genderDayTimings
           ? {
-              male: resizeConfiguredTimings(sport.genderDayTimings.male, timingCount),
-              female: resizeConfiguredTimings(sport.genderDayTimings.female, timingCount),
+              male: resizeConfiguredTimings(
+                sport.genderDayTimings.male,
+                timingCount
+              ),
+              female: resizeConfiguredTimings(
+                sport.genderDayTimings.female,
+                timingCount
+              ),
             }
           : undefined,
       }))
@@ -605,7 +690,9 @@ export default function AdminDashboard() {
     newStatus?: "upcoming" | "live" | "completed"
   ): Promise<boolean> => {
     if (tournament.days < 2 || tournament.days > 30) {
-      showAdminNotice("Choose a date range containing between 2 and 30 weekdays.");
+      showAdminNotice(
+        "Choose a date range containing between 2 and 30 weekdays."
+      );
       return false;
     }
     setSavingTournament(true);
@@ -917,6 +1004,21 @@ export default function AdminDashboard() {
       setTournamentSports(
         (currentTournament?.sports ?? []).map((sport) => ({
           ...sport,
+          dayTimings: sanitizeDayTimingsList(sport.dayTimings),
+          genderDayTimings: sport.genderDayTimings
+            ? {
+                ...(sport.genderDayTimings.male
+                  ? { male: sanitizeDayTimingsList(sport.genderDayTimings.male) }
+                  : {}),
+                ...(sport.genderDayTimings.female
+                  ? {
+                      female: sanitizeDayTimingsList(
+                        sport.genderDayTimings.female
+                      ),
+                    }
+                  : {}),
+              }
+            : undefined,
           classIds: {
             male: (sport.classIds?.male ?? availableClassIds).filter(
               (id: string) => availableClassIdSet.has(id)
@@ -1732,14 +1834,16 @@ export default function AdminDashboard() {
   };
 
   // ── Tournament Schedule & Pool Actions ──
-  const handleGenerateSchedule = async (strategy: "schedule1" | "schedule2") => {
-    const strategyLabel = strategy === "schedule1" ? "Schedule 1" : "Schedule 2";
-    if (
-      !(await requestConfirmation(
-        `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`
-      ))
-    )
-      return;
+  const handleGenerateSchedule = async (
+    strategy: "schedule1" | "schedule2"
+  ) => {
+    const strategyLabel =
+      strategy === "schedule1" ? "Schedule 1" : "Schedule 2";
+    const confirmMessage =
+      strategy === "schedule2"
+        ? `Generate a ${tournament.days}-day Schedule 2 from the saved class pool, sport hours, and gender divisions? Schedule 2 finishes each round completely before starting the next (never mixed), maximizes total matches (e.g. 2–4 matches per team + Top 8/Top 4 playoffs, Round-Robin, or 2-Loss Double Elimination), avoids class clashes with ~45-minute rest gaps, and puts Finals on Day ${tournament.days}.`
+        : `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`;
+    if (!(await requestConfirmation(confirmMessage))) return;
     setIsGeneratingSchedule(strategy);
     try {
       if (!(await handleSaveTournament())) return;
@@ -1754,10 +1858,19 @@ export default function AdminDashboard() {
         showAdminNotice(d.error || "Failed to generate schedule");
         return;
       }
+      const formatSummary =
+        strategy === "schedule2" && d.summary?.divisions?.length
+          ? ` Formats: ${d.summary.divisions
+              .map((div: { sportName: string; gender: string; format: string }) =>
+                `${div.sportName} (${div.gender === "male" ? "M" : "W"}: ${div.format.replace(/_/g, " ")})`
+              )
+              .slice(0, 4)
+              .join(", ")}${d.summary.divisions.length > 4 ? "…" : ""}.`
+          : "";
       setSuccessToast(
-        `${strategyLabel} generated ${d.count} fixtures as a private draft. It will be public only after you publish the tournament live.`
+        `${strategyLabel} generated ${d.count} fixtures as a private draft.${formatSummary} It will be public only after you publish the tournament live.`
       );
-      setTimeout(() => setSuccessToast(null), 4000);
+      setTimeout(() => setSuccessToast(null), 5000);
       await loadData();
       setActiveTab("matches");
     } catch (err: unknown) {
@@ -2614,10 +2727,12 @@ export default function AdminDashboard() {
                         className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"
                       />
                       <span className="mt-1 block text-slate-500">
-                        {getTournamentEventDatesInRange(
-                          newTournamentStartDate,
-                          newTournamentEndDate
-                        ).length}{" "}
+                        {
+                          getTournamentEventDatesInRange(
+                            newTournamentStartDate,
+                            newTournamentEndDate
+                          ).length
+                        }{" "}
                         weekdays; weekends excluded.
                       </span>
                     </label>
@@ -2742,10 +2857,10 @@ export default function AdminDashboard() {
                         Choose a Schedule Generation Method
                       </h4>
                       <p className="text-xs text-slate-300 mt-1 max-w-xl leading-relaxed">
-                        Both methods use saved sport hours, venues, class
-                        selections, and tournament settings. Schedule 2 uses
-                        flexible placement, at least 60 minutes of team rest,
-                        and a 20-minute venue changeover between matches.
+                        Both methods use your saved class pool, sport daily
+                        hours, gender divisions, and venue settings. Schedule 2
+                        is built completely from scratch as a dynamic adaptive
+                        engine with ~45-minute team rest gaps.
                       </p>
                     </div>
                     <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-64">
@@ -2765,15 +2880,18 @@ export default function AdminDashboard() {
                       >
                         {isGeneratingSchedule === "schedule2"
                           ? "Generating Schedule 2..."
-                          : "Schedule 2 — Flexible Method"}
+                          : "Schedule 2 — Adaptive Multi-Format"}
                       </button>
                     </div>
                   </div>
                   <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
-                    Schedule 1 keeps the current round pacing and match
-                    balancing. Schedule 2 prioritizes matches with tighter
-                    operating windows and uses the available days more
-                    flexibly; all finals remain on the configured final day.
+                    Schedule 1 uses fixed single-elimination knockout with
+                    60-minute rest. Schedule 2 builds from scratch round by
+                    round (never mixing Round 1 and Round 2), maximizes total
+                    fun matches to fit your days and sport hours (such as
+                    2–4 guaranteed matches per team with Top 8 or Top 4
+                    playoffs, Round-Robin, or Double Elimination), and prevents
+                    class clashes with ~45-minute rest gaps.
                   </p>
                 </div>
 
@@ -3107,9 +3225,7 @@ export default function AdminDashboard() {
                             {isExpanded && hasGenderTimeBlocks && (
                               <div className="mt-3 space-y-3 border-t border-slate-800 pt-3">
                                 <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-300">
-                                  <span>
-                                    Daily court/table time blocks
-                                  </span>
+                                  <span>Daily court/table time blocks</span>
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -3145,7 +3261,8 @@ export default function AdminDashboard() {
                                   </button>
                                 </div>
                                 <p className="text-[10px] text-slate-500">
-                                  Sport hours expand automatically to contain both gender blocks.
+                                  Sport hours expand automatically to contain
+                                  both gender blocks.
                                 </p>
                                 {(["female", "male"] as const).map((gender) => (
                                   <div
@@ -3201,16 +3318,18 @@ export default function AdminDashboard() {
                                                   type="time"
                                                   value={format(startMinutes)}
                                                   onChange={(event) => {
-                                                    const [hours, minutes] =
-                                                      event.target.value
-                                                        .split(":")
-                                                        .map(Number);
+                                                    const parsedMinutes =
+                                                      parseTimeInputToMinutes(
+                                                        event.target.value
+                                                      );
+                                                    if (parsedMinutes === null)
+                                                      return;
                                                     updateSportGenderTiming(
                                                       sport.sportId,
                                                       gender,
                                                       day,
                                                       "startMinutes",
-                                                      hours * 60 + minutes,
+                                                      parsedMinutes,
                                                       {
                                                         startMinutes,
                                                         endMinutes,
@@ -3226,16 +3345,18 @@ export default function AdminDashboard() {
                                                   type="time"
                                                   value={format(endMinutes)}
                                                   onChange={(event) => {
-                                                    const [hours, minutes] =
-                                                      event.target.value
-                                                        .split(":")
-                                                        .map(Number);
+                                                    const parsedMinutes =
+                                                      parseTimeInputToMinutes(
+                                                        event.target.value
+                                                      );
+                                                    if (parsedMinutes === null)
+                                                      return;
                                                     updateSportGenderTiming(
                                                       sport.sportId,
                                                       gender,
                                                       day,
                                                       "endMinutes",
-                                                      hours * 60 + minutes,
+                                                      parsedMinutes,
                                                       {
                                                         startMinutes,
                                                         endMinutes,
@@ -3349,11 +3470,11 @@ export default function AdminDashboard() {
                                               type="time"
                                               value={startTimeStr}
                                               onChange={(e) => {
-                                                const [h, m] = e.target.value
-                                                  .split(":")
-                                                  .map(Number);
                                                 const newStart =
-                                                  (h || 0) * 60 + (m || 0);
+                                                  parseTimeInputToMinutes(
+                                                    e.target.value
+                                                  );
+                                                if (newStart === null) return;
                                                 updateSportTiming(
                                                   sport.sportId,
                                                   dayNum,
@@ -3371,11 +3492,11 @@ export default function AdminDashboard() {
                                               type="time"
                                               value={endTimeStr}
                                               onChange={(e) => {
-                                                const [h, m] = e.target.value
-                                                  .split(":")
-                                                  .map(Number);
                                                 const newEnd =
-                                                  (h || 0) * 60 + (m || 0);
+                                                  parseTimeInputToMinutes(
+                                                    e.target.value
+                                                  );
+                                                if (newEnd === null) return;
                                                 updateSportTiming(
                                                   sport.sportId,
                                                   dayNum,
@@ -3528,7 +3649,10 @@ export default function AdminDashboard() {
                       type="date"
                       value={tournament.startDate}
                       onChange={(e) =>
-                        updateTournamentDateRange(e.target.value, tournament.endDate)
+                        updateTournamentDateRange(
+                          e.target.value,
+                          tournament.endDate
+                        )
                       }
                       className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                     />
@@ -3560,7 +3684,10 @@ export default function AdminDashboard() {
                       min={tournament.startDate}
                       value={tournament.endDate}
                       onChange={(e) =>
-                        updateTournamentDateRange(tournament.startDate, e.target.value)
+                        updateTournamentDateRange(
+                          tournament.startDate,
+                          e.target.value
+                        )
                       }
                       className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
                     />

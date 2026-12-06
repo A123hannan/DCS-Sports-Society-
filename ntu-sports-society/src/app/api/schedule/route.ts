@@ -20,6 +20,7 @@ export async function GET() {
           roundName: m.roundName,
           index: m.index,
           feeders: m.feeders,
+          groupId: "groupId" in m ? (m as Match).groupId : undefined,
           home: typeof m.homeTeamId === "string" ? m.homeTeamId : null,
           away: typeof m.awayTeamId === "string" ? m.awayTeamId : null,
           venueId: m.venueId,

@@ -10,3 +10,4 @@ export * from "./tournament-config";
 export * from "./tournament-draw";
 export * from "./tournament-placement";
 export * from "./manual-edits";
+export * from "./schedule2";

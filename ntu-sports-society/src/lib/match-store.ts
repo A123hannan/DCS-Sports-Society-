@@ -287,20 +287,102 @@ export function getAllEnrichedMatches(
   const venueMap = new Map(venues.map((v) => [v.id, v.name]));
   const matchById = new Map(matches.map((match) => [match.id, match]));
   const getFeederPlaceholder = (feeder: Match["feeders"][number] | undefined) => {
-    if (!feeder || !("match" in feeder)) return "TBD";
+    if (!feeder) return "TBD";
+    if ("group" in feeder) {
+      const suffix = feeder.group.split("-").pop()?.toUpperCase() || feeder.group;
+      return suffix === "QUAL" ? `Qualifier #${feeder.rank}` : `Group ${suffix} #${feeder.rank}`;
+    }
+    if (!("match" in feeder)) return "TBD";
     const source = matchById.get(feeder.match);
+    const roleLabel = feeder.outcome === "loser" ? "Loser" : "Winner";
     return source
-      ? `Winner of ${source.roundName} Match ${source.index + 1}`
-      : "Winner of previous match";
+      ? `${roleLabel} of ${source.roundName} Match ${source.index + 1}`
+      : `${roleLabel} of previous match`;
   };
 
-  // Create a map of match winners to advance bracket feeders
+  // Create maps of match winners/losers and completed group standings to advance bracket feeders
   const matchWinners = new Map<string, string>();
+  const matchLosers = new Map<string, string>();
+  const groupMatches = new Map<string, Match[]>();
   for (const m of matches) {
+    if (m.groupId) {
+      const list = groupMatches.get(m.groupId) ?? [];
+      list.push(m);
+      groupMatches.set(m.groupId, list);
+    }
     const live = tournamentIsLive ? store.liveStates[m.id] : undefined;
     const win = tournamentIsLive ? live?.winner || m.winner : null;
     if (win) {
       matchWinners.set(m.id, win);
+      const explicitLoser = tournamentIsLive ? live?.loser : null;
+      const inferredLoser =
+        explicitLoser ||
+        (m.home && m.away ? (win === m.home ? m.away : win === m.away ? m.home : null) : null);
+      if (inferredLoser) {
+        matchLosers.set(m.id, inferredLoser);
+      }
+    }
+  }
+
+  const groupStandings = new Map<string, string[]>();
+  if (tournamentIsLive) {
+    for (const [groupId, gMatches] of groupMatches) {
+      const allFinished = gMatches.every((gm) => {
+        const live = store.liveStates[gm.id];
+        return (live?.status || gm.status) === "finished";
+      });
+      if (!allFinished) continue;
+
+      const stats = new Map<
+        string,
+        { teamId: string; points: number; wins: number; diff: number; scored: number }
+      >();
+      const ensureTeam = (teamId: string) => {
+        let entry = stats.get(teamId);
+        if (!entry) {
+          entry = { teamId, points: 0, wins: 0, diff: 0, scored: 0 };
+          stats.set(teamId, entry);
+        }
+        return entry;
+      };
+
+      for (const gm of gMatches) {
+        if (!gm.home || !gm.away) continue;
+        const homeStats = ensureTeam(gm.home);
+        const awayStats = ensureTeam(gm.away);
+        const live = store.liveStates[gm.id];
+        const homeScore = live?.homeScore ?? gm.score?.home ?? 0;
+        const awayScore = live?.awayScore ?? gm.score?.away ?? 0;
+        const win = live?.winner || gm.winner;
+
+        homeStats.scored += homeScore;
+        homeStats.diff += homeScore - awayScore;
+        awayStats.scored += awayScore;
+        awayStats.diff += awayScore - homeScore;
+
+        if (win === gm.home) {
+          homeStats.wins += 1;
+          homeStats.points += 2;
+        } else if (win === gm.away) {
+          awayStats.wins += 1;
+          awayStats.points += 2;
+        } else {
+          homeStats.points += 1;
+          awayStats.points += 1;
+        }
+      }
+
+      const ranked = [...stats.values()]
+        .sort(
+          (a, b) =>
+            b.points - a.points ||
+            b.wins - a.wins ||
+            b.diff - a.diff ||
+            b.scored - a.scored ||
+            a.teamId.localeCompare(b.teamId)
+        )
+        .map((entry) => entry.teamId);
+      groupStandings.set(groupId, ranked);
     }
   }
 
@@ -316,7 +398,11 @@ export function getAllEnrichedMatches(
     if (m.feeders && m.feeders[0]) {
       const f0 = m.feeders[0];
       if ("match" in f0) {
-        homeTeamId = matchWinners.get(f0.match) || null;
+        homeTeamId = f0.outcome === "loser"
+          ? matchLosers.get(f0.match) || null
+          : matchWinners.get(f0.match) || null;
+      } else if ("group" in f0) {
+        homeTeamId = groupStandings.get(f0.group)?.[f0.rank - 1] || null;
       } else if ("team" in f0) {
         homeTeamId = f0.team;
       }
@@ -325,7 +411,11 @@ export function getAllEnrichedMatches(
     if (m.feeders && m.feeders[1]) {
       const f1 = m.feeders[1];
       if ("match" in f1) {
-        awayTeamId = matchWinners.get(f1.match) || null;
+        awayTeamId = f1.outcome === "loser"
+          ? matchLosers.get(f1.match) || null
+          : matchWinners.get(f1.match) || null;
+      } else if ("group" in f1) {
+        awayTeamId = groupStandings.get(f1.group)?.[f1.rank - 1] || null;
       } else if ("team" in f1) {
         awayTeamId = f1.team;
       }
@@ -379,6 +469,7 @@ export function getAllEnrichedMatches(
       home: homeTeamId,
       away: awayTeamId,
       feeders: m.feeders,
+      groupId: m.groupId,
       provisional: m.provisional,
       assignment: assignment || null,
     };
@@ -390,13 +481,19 @@ export function getAllEnrichedMatches(
 export function getDependentMatchIds(matches: Match[], sourceMatchId: string): string[] {
   const dependentIds = new Set<string>();
   const pending = [sourceMatchId];
+  const matchById = new Map(matches.map((match) => [match.id, match]));
   while (pending.length > 0) {
     const parentId = pending.pop();
     if (!parentId) continue;
+    const parentGroupId = matchById.get(parentId)?.groupId;
     for (const match of matches) {
       if (
         !dependentIds.has(match.id) &&
-        match.feeders.some((feeder) => "match" in feeder && feeder.match === parentId)
+        match.feeders.some(
+          (feeder) =>
+            ("match" in feeder && feeder.match === parentId) ||
+            (parentGroupId && "group" in feeder && feeder.group === parentGroupId)
+        )
       ) {
         dependentIds.add(match.id);
         pending.push(match.id);

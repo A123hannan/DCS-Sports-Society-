@@ -4,9 +4,9 @@ import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import { getClassPoolAsync } from "@/lib/class-pool-store";
 import { loadPortalContent } from "@/lib/content-store";
 import {
-  generateFlexibleTournamentSchedule,
+  generateSchedule2,
   generateTournamentSchedule,
-} from "@/lib/scheduler/tournament-scheduler";
+} from "@/lib/scheduler";
 import { getScheduleFingerprint, saveStoredMatchesAsync } from "@/lib/schedule-store";
 import {
   hasAnyStartedMatch,
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     }
 
     const result = strategy === "schedule2"
-      ? generateFlexibleTournamentSchedule(tournament)
+      ? generateSchedule2(tournament)
       : generateTournamentSchedule(tournament);
 
     if (!result.success) {
@@ -102,12 +102,13 @@ export async function POST(req: NextRequest) {
 
     // Keep the existing schedule intact when generation fails.
     await invalidateStoredScheduleAsync(true);
-    await saveStoredMatchesAsync(result.matches, getScheduleFingerprint(config));
+    await saveStoredMatchesAsync(result.matches, getScheduleFingerprint(config), strategy);
 
     return NextResponse.json({
       success: true,
       count: result.matches.length,
       strategy,
+      summary: "summary" in result ? result.summary : undefined,
       matches: result.matches,
       tournament,
     });

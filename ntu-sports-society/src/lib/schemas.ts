@@ -42,7 +42,8 @@ export const SportSchema = z.object({
 
 export const FeedSchema = z.union([
   z.object({ team: z.string() }),
-  z.object({ match: z.string() }),
+  z.object({ match: z.string(), outcome: z.enum(["winner", "loser"]).optional() }),
+  z.object({ group: z.string(), rank: z.number().int().positive() }),
 ]);
 
 export const MatchSchema = z.object({
@@ -54,6 +55,7 @@ export const MatchSchema = z.object({
   roundName: z.string(),
   index: z.number(),
   feeders: z.tuple([FeedSchema, FeedSchema]),
+  groupId: z.string().optional(),
   home: z.string().nullable(),
   away: z.string().nullable(),
   venueId: z.string(),

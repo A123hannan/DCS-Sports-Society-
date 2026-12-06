@@ -288,4 +288,70 @@ describe("match result dependency rollback", () => {
       "undo",
     ]);
   });
+
+  it("advances losers into Losers Bracket matches and resolves completed group standings", () => {
+    loadPortalContent.mockReturnValue({ tournament: { status: "live" } });
+    const matches: Match[] = [
+      {
+        ...makeMatch("wb-1", [{ team: "team-a-m" }, { team: "team-b-m" }]),
+        home: "team-a-m",
+        away: "team-b-m",
+      },
+      {
+        ...makeMatch("wb-2", [{ team: "team-c-m" }, { team: "team-d-m" }]),
+        home: "team-c-m",
+        away: "team-d-m",
+      },
+      makeMatch("lb-1", [
+        { match: "wb-1", outcome: "loser" },
+        { match: "wb-2", outcome: "loser" },
+      ]),
+      {
+        ...makeMatch("grp-1", [{ team: "team-a-m" }, { team: "team-b-m" }]),
+        groupId: "football-m-ga",
+        home: "team-a-m",
+        away: "team-b-m",
+      },
+      {
+        ...makeMatch("grp-2", [{ team: "team-b-m" }, { team: "team-c-m" }]),
+        groupId: "football-m-ga",
+        home: "team-b-m",
+        away: "team-c-m",
+      },
+      {
+        ...makeMatch("grp-3", [{ team: "team-a-m" }, { team: "team-c-m" }]),
+        groupId: "football-m-ga",
+        home: "team-a-m",
+        away: "team-c-m",
+      },
+      makeMatch("grp-final", [
+        { group: "football-m-ga", rank: 1 },
+        { group: "football-m-ga", rank: 2 },
+      ]),
+    ];
+
+    getStoredMatches.mockReturnValue(matches);
+    fileState.content = JSON.stringify({
+      assignments: {},
+      liveStates: {
+        "wb-1": { status: "finished", homeScore: 3, awayScore: 1, scoreNote: "", winner: "team-a-m", updatedAt: "2027-01-01T10:00:00.000Z" },
+        "wb-2": { status: "finished", homeScore: 0, awayScore: 2, scoreNote: "", winner: "team-d-m", updatedAt: "2027-01-01T10:00:00.000Z" },
+        "grp-1": { status: "finished", homeScore: 2, awayScore: 0, scoreNote: "", winner: "team-a-m", updatedAt: "2027-01-01T10:00:00.000Z" },
+        "grp-2": { status: "finished", homeScore: 3, awayScore: 1, scoreNote: "", winner: "team-b-m", updatedAt: "2027-01-01T10:00:00.000Z" },
+        "grp-3": { status: "finished", homeScore: 4, awayScore: 0, scoreNote: "", winner: "team-a-m", updatedAt: "2027-01-01T10:00:00.000Z" },
+      },
+      scoreHistory: {},
+      scoreAudit: [],
+    });
+
+    const enriched = getAllEnrichedMatches(true, matches);
+    const lb1 = enriched.find((m) => m.id === "lb-1");
+    expect(lb1?.homeTeamId).toBe("team-b-m");
+    expect(lb1?.awayTeamId).toBe("team-c-m");
+
+    const grpFinal = enriched.find((m) => m.id === "grp-final");
+    expect(grpFinal?.homeTeamId).toBe("team-a-m");
+    expect(grpFinal?.awayTeamId).toBe("team-b-m");
+    expect(getDependentMatchIds(matches, "grp-1")).toEqual(["grp-final"]);
+  });
 });

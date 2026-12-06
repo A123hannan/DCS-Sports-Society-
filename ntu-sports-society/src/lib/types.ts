@@ -32,7 +32,10 @@ export interface Sport {
   genderDayWindows?: Partial<Record<Gender, Array<{ day: number; start: number; end: number }>>>;
 }
 
-export type Feed = { team: string } | { match: string };
+export type Feed =
+  | { team: string }
+  | { match: string; outcome?: "winner" | "loser" }
+  | { group: string; rank: number };
 
 export interface Match {
   id: string;
@@ -43,6 +46,7 @@ export interface Match {
   roundName: string;
   index: number;
   feeders: [Feed, Feed];
+  groupId?: string;
   home: string | null;
   away: string | null;
   venueId: string;
