@@ -486,9 +486,7 @@ function getEliminationRoundName(round: number, rounds: number, prefix = ""): st
   if (fromEnd === 0) base = "Final";
   else if (fromEnd === 1) base = "Semi-final";
   else if (fromEnd === 2) base = "Quarter-final";
-  else if (round === 0) base = "Round 1";
-  else if (fromEnd === 3) base = "Pre-Quarter";
-  else base = `Knockout Stage ${round}`;
+  else base = `Round ${round + 1}`;
   return prefix ? `${prefix} ${base}` : base;
 }
 
@@ -1333,14 +1331,7 @@ function buildQualificationPlayoffDraw(
   const matches: Match[] = [];
 
   qualRounds.forEach((pairs, rIdx) => {
-    const roundName =
-      rIdx === 0
-        ? "Round 1"
-        : qualRounds.length === 2
-          ? "Qualifiers"
-          : rIdx === qualRounds.length - 1
-            ? "Final Qualifier"
-            : `Qualifier Stage ${rIdx}`;
+    const roundName = `Round ${rIdx + 1}`;
     pairs.forEach(([home, away], mIdx) => {
       matches.push(
         createMatchShell({

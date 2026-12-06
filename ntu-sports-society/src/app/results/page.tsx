@@ -288,10 +288,15 @@ function ResultsContent() {
       {/* Qualification Standings (shown when division uses league / qualification stage) */}
       {standings && standings.rows.length > 0 && (
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-ink">
-              Qualification Standings
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-ink">
+                Winners, Points &amp; Top Teams
+              </h2>
+              <p className="text-xs text-muted mt-0.5">
+                Ranked by Points (2 pts/win, 1 pt/tie) → Wins → Net Margin (Diff) → Total Scored.
+              </p>
+            </div>
             {standings.qualifierCount > 0 && (
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
                 Top {standings.qualifierCount} Qualify
@@ -331,6 +336,14 @@ function ResultsContent() {
                 { header: "P", accessorKey: "played" },
                 { header: "W", accessorKey: "wins" },
                 { header: "L", accessorKey: "losses" },
+                {
+                  header: "Win %",
+                  cell: (row) => (
+                    <span className="font-mono text-xs text-muted">
+                      {row.played > 0 ? `${Math.round((row.wins / row.played) * 100)}%` : "0%"}
+                    </span>
+                  ),
+                },
                 {
                   header: "Diff",
                   cell: (row) => (

@@ -91,7 +91,7 @@ Schedule 2 maximizes matches per team by choosing the richest format from each d
 - **Live Advancement (`src/lib/match-store.ts`)**:
   - As qualification matches finish (`status === "finished"`), `getAllEnrichedMatches` ranks teams in `groupId` by **Points** (2 per win, 1 per tie) → **Wins** → **Score Differential** → **Total Scored** → deterministic ID tie-break, and automatically populates the Top-K playoff slots.
 - **Public Views**:
-  - `/results` (`src/app/results/page.tsx`) renders a live **Qualification Standings** table (with `Q` badges for qualifying spots), a **Stage Flow** progression strip (`Round 1 → Qualifier Stage 1 → ... → Final Qualifier → Quarter-final → Semi-final → Final`), and the full round-by-round bracket.
+  - `/results` (`src/app/results/page.tsx`) renders a live **Qualification Standings** table (with `Q` badges for qualifying spots ranked by Points → Wins → Net Margin → Scored), a **Stage Flow** progression strip (`Round 1 → Round 2 → ... → Quarter-final → Semi-final → Final`), and the full round-by-round bracket.
   - `/schedule` (`src/app/schedule/page.tsx`) displays `Qualifier #N`, `Winner of ...`, and `Loser of ...` placeholders until resolved.
 
 ---

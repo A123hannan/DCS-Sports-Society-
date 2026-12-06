@@ -316,16 +316,16 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(finals).toHaveLength(3);
     expect(new Set(finals.map((f) => f.start)).size).toBeGreaterThan(1);
 
-    // Every round within a division has a distinct, transparent stage name (no Round 2/3/4 or duplicate Qualifiers)
+    // Every round within a division has a distinct, transparent stage name (Round 1, Round 2, ..., Quarter-final, Semi-final, Final)
     for (const sportId of ["football", "basketball", "cricket"]) {
       const divMatches = res.matches.filter((m) => m.sportId === sportId);
       const byRound = new Map<number, string>();
       for (const m of divMatches) {
         byRound.set(m.round, m.roundName);
-        expect(m.roundName).not.toMatch(/^Round [2-9]/);
       }
       const roundNames = [...byRound.values()];
       expect(new Set(roundNames).size).toBe(roundNames.length);
+      expect(roundNames[0]).toBe("Round 1");
     }
   });
 });
