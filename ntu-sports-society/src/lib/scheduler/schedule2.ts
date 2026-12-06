@@ -487,7 +487,8 @@ function getEliminationRoundName(round: number, rounds: number, prefix = ""): st
   else if (fromEnd === 1) base = "Semi-final";
   else if (fromEnd === 2) base = "Quarter-final";
   else if (round === 0) base = "Round 1";
-  else base = "Qualifiers";
+  else if (fromEnd === 3) base = "Pre-Quarter";
+  else base = `Knockout Stage ${round}`;
   return prefix ? `${prefix} ${base}` : base;
 }
 
@@ -818,6 +819,85 @@ function getOrderedFormatLadder(n: number): Schedule2Format[] {
   return list;
 }
 
+function estimateMinPrelimDaysForFormat(
+  div: DivisionConfig,
+  format: Schedule2Format,
+  prelimDays: number
+): number {
+  const n = div.teamIds.length;
+  const spec = getFormatSpec(n, format);
+  const prelimRounds = Math.max(0, spec.totalRounds - 1);
+  if (prelimRounds === 0) return 0;
+
+  // Estimate match counts per preliminary round
+  const roundSizes: number[] = [];
+  if (
+    format === "qual_4_top8" ||
+    format === "qual_3_top8" ||
+    format === "qual_2_top8" ||
+    format === "qual_2_top4" ||
+    format === "qual_2_top2" ||
+    format === "round_robin_top4" ||
+    format === "round_robin_top2" ||
+    format === "double_round_robin_top4"
+  ) {
+    const mPerTeam =
+      format === "double_round_robin_top4"
+        ? (n - 1) * 2
+        : format === "round_robin_top4" || format === "round_robin_top2"
+          ? n - 1
+          : format === "qual_4_top8"
+            ? 4
+            : format === "qual_3_top8"
+              ? 3
+              : 2;
+    const dummyRounds = buildQualificationRounds(
+      Array.from({ length: n }, (_, i) => String(i)),
+      mPerTeam
+    );
+    for (const r of dummyRounds) roundSizes.push(r.length);
+    if (format.endsWith("top8")) roundSizes.push(4, 2);
+    else if (format.endsWith("top4")) roundSizes.push(2);
+  } else {
+    // Fallback uniform split
+    const avg = Math.ceil(spec.prelimMatches / prelimRounds);
+    for (let i = 0; i < prelimRounds; i++) roundSizes.push(avg);
+  }
+
+  // Simulate greedy day consumption respecting both daily slot capacity AND maxRoundsPerDay
+  let dayIdx = 1;
+  let usedSlotsOnDay = 0;
+  let usedRoundsOnDay = 0;
+
+  for (const sz of roundSizes) {
+    let rem = sz;
+    while (rem > 0) {
+      if (dayIdx > prelimDays) return prelimDays + 1;
+      const cap = div.dayCapacity.get(dayIdx) ?? 0;
+      const maxR = Math.max(1, div.maxRoundsPerDay.get(dayIdx) ?? 1);
+      const avail = cap - usedSlotsOnDay;
+      if (avail <= 0 || usedRoundsOnDay >= maxR) {
+        dayIdx++;
+        usedSlotsOnDay = 0;
+        usedRoundsOnDay = 0;
+        continue;
+      }
+      const take = Math.min(rem, avail);
+      rem -= take;
+      usedSlotsOnDay += take;
+      if (rem === 0) {
+        // Round finished; next round needs rest + sequential round slot
+        usedRoundsOnDay++;
+      } else {
+        dayIdx++;
+        usedSlotsOnDay = 0;
+        usedRoundsOnDay = 0;
+      }
+    }
+  }
+  return dayIdx;
+}
+
 function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule2Format> {
   const formats = new Map<string, Schedule2Format>();
   const prelimDays = Math.max(1, parsed.days - 1);
@@ -830,10 +910,10 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
     for (const candidate of ladder) {
       const spec = getFormatSpec(n, candidate);
       const neededPrelimRounds = Math.max(0, spec.totalRounds - 1);
-      // Require comfortable venue capacity and sequential round capacity across preliminary days
-      const fitsVenue = div.prelimCapacity >= Math.ceil(spec.prelimMatches * 1.08);
+      const fitsVenue = div.prelimCapacity >= Math.ceil(spec.prelimMatches * 1.05);
       const fitsSeq = div.totalSeqRoundCapacity >= neededPrelimRounds;
-      if (fitsVenue && fitsSeq) {
+      const fitsDays = estimateMinPrelimDaysForFormat(div, candidate, prelimDays) <= prelimDays;
+      if (fitsVenue && fitsSeq && fitsDays) {
         picked = candidate;
         break;
       }
@@ -1253,6 +1333,14 @@ function buildQualificationPlayoffDraw(
   const matches: Match[] = [];
 
   qualRounds.forEach((pairs, rIdx) => {
+    const roundName =
+      rIdx === 0
+        ? "Round 1"
+        : qualRounds.length === 2
+          ? "Qualifiers"
+          : rIdx === qualRounds.length - 1
+            ? "Final Qualifier"
+            : `Qualifier Stage ${rIdx}`;
     pairs.forEach(([home, away], mIdx) => {
       matches.push(
         createMatchShell({
@@ -1261,7 +1349,7 @@ function buildQualificationPlayoffDraw(
           gender: div.gender,
           round: rIdx,
           rounds: totalRounds,
-          roundName: rIdx === 0 ? "Round 1" : "Qualifiers",
+          roundName,
           index: mIdx,
           feeders: [{ team: home }, { team: away }],
           groupId,
@@ -2266,9 +2354,12 @@ export function generateSchedule2(
       };
     }
 
-    // Step down highest-match surplus divisions first before reducing any division below qual_2_top8
+    // Step down failing division first if it has tight capacity or >1 round surplus; otherwise trim highest-match division
     let steppedDown = false;
     const candidates = [...parsed.divisions].sort((a, b) => {
+      const aTightFail = a.key === lastFailedDivKey && a.prelimCapacity <= 50 ? 0 : 1;
+      const bTightFail = b.key === lastFailedDivKey && b.prelimCapacity <= 50 ? 0 : 1;
+      if (aTightFail !== bTightFail) return aTightFail - bTightFail;
       const aCount = getFormatSpec(a.teamIds.length, formats.get(a.key)!).totalMatches;
       const bCount = getFormatSpec(b.teamIds.length, formats.get(b.key)!).totalMatches;
       if (bCount !== aCount) return bCount - aCount;

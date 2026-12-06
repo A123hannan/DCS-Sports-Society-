@@ -362,6 +362,24 @@ function ResultsContent() {
           </span>
         </div>
 
+        {bracketColumns.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-surface-muted/40 px-3 py-2 text-xs">
+            <span className="font-semibold text-muted uppercase tracking-wide mr-1">
+              Stage Flow:
+            </span>
+            {bracketColumns.map((col, idx) => (
+              <span key={col.roundNumber} className="inline-flex items-center gap-2">
+                <span className="rounded-md bg-primary-soft px-2 py-0.5 font-semibold text-primary">
+                  {col.roundName} ({col.matches.length})
+                </span>
+                {idx < bracketColumns.length - 1 && (
+                  <span className="text-muted">→</span>
+                )}
+              </span>
+            ))}
+          </div>
+        )}
+
         <div className="w-full min-w-0 max-w-full overflow-x-auto pb-4">
           <div className="inline-flex gap-6 min-w-full">
             {bracketColumns.map((col) => (
