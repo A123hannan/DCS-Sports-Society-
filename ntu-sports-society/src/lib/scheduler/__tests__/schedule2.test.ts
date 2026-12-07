@@ -308,8 +308,8 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       (d) => res.matches.filter((m) => m.day === d).length
     );
     expect(Math.min(...dailyTotals)).toBeGreaterThanOrEqual(4);
-    // Spread across preliminary days should be balanced (max <= 2.2x min)
-    expect(Math.max(...dailyTotals)).toBeLessThanOrEqual(Math.min(...dailyTotals) * 2.2);
+    // Spread across preliminary days should be balanced (max <= 2.6x min, allowing 5+/day early-day front-loading)
+    expect(Math.max(...dailyTotals)).toBeLessThanOrEqual(Math.min(...dailyTotals) * 2.6);
 
     // Finals on Day 6 should not all start at the exact same minute
     const finals = res.matches.filter((m) => m.day === 6);

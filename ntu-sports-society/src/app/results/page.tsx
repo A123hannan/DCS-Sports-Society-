@@ -154,7 +154,9 @@ function ResultsContent() {
         b.scored - a.scored ||
         a.teamId.localeCompare(b.teamId)
     );
-    return { rows, qualifierCount };
+    const allQualFinished =
+      grouped.length > 0 && grouped.every((m) => m.status === "finished");
+    return { rows, qualifierCount, allQualFinished };
   }, [sportMatches]);
 
   // Group into bracket/stage rounds sorted chronologically by round number
@@ -181,10 +183,10 @@ function ResultsContent() {
   const latestResults = useMemo(() => {
     const finished = matches.filter((m) => m.status === "finished");
     return finished.map((m) => ({
-        ...m,
-        scoreHome: m.score?.home ?? 0,
-        scoreAway: m.score?.away ?? 0,
-      }));
+      ...m,
+      scoreHome: m.score?.home ?? 0,
+      scoreAway: m.score?.away ?? 0,
+    }));
   }, [matches]);
 
   if (!isLoaded) {
@@ -310,12 +312,14 @@ function ResultsContent() {
                   header: "Rank",
                   cell: (row) => {
                     const rank = standings.rows.indexOf(row) + 1;
-                    const qualifies = standings.qualifierCount > 0 && rank <= standings.qualifierCount;
+                    const qualifies =
+                      standings.allQualFinished &&
+                      standings.qualifierCount > 0 &&
+                      rank <= standings.qualifierCount;
                     return (
                       <span
-                        className={`inline-flex items-center gap-1.5 font-mono font-bold ${
-                          qualifies ? "text-emerald-700" : "text-muted"
-                        }`}
+                        className={`inline-flex items-center gap-1.5 font-mono font-bold ${qualifies ? "text-emerald-700" : "text-muted"
+                          }`}
                       >
                         #{rank}
                         {qualifies && (
@@ -416,11 +420,10 @@ function ResultsContent() {
                     return (
                       <Card
                         key={m.id}
-                        className={`p-3 transition-all ${
-                          m.status === "live"
+                        className={`p-3 transition-all ${m.status === "live"
                             ? "border-emerald-500 bg-emerald-500/5 ring-1 ring-emerald-500/30"
                             : "hover:border-primary/40"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center justify-between text-[11px] text-muted mb-2">
                           <span className="font-mono">Day {m.day} · {formatTime12Hour(m.start)}</span>
@@ -438,9 +441,8 @@ function ResultsContent() {
 
                         <div className="space-y-1.5 text-xs">
                           <div
-                            className={`flex items-center justify-between p-1.5 rounded-lg ${
-                              isWinnerHome ? "bg-emerald-100 font-extrabold text-emerald-900" : "text-ink"
-                            }`}
+                            className={`flex items-center justify-between p-1.5 rounded-lg ${isWinnerHome ? "bg-emerald-100 font-extrabold text-emerald-900" : "text-ink"
+                              }`}
                           >
                             <span className="truncate">{homeName}</span>
                             <div className="flex items-center gap-1">
@@ -452,9 +454,8 @@ function ResultsContent() {
                           </div>
 
                           <div
-                            className={`flex items-center justify-between p-1.5 rounded-lg ${
-                              isWinnerAway ? "bg-emerald-100 font-extrabold text-emerald-900" : "text-ink"
-                            }`}
+                            className={`flex items-center justify-between p-1.5 rounded-lg ${isWinnerAway ? "bg-emerald-100 font-extrabold text-emerald-900" : "text-ink"
+                              }`}
                           >
                             <span className="truncate">{awayName}</span>
                             <div className="flex items-center gap-1">

@@ -806,15 +806,13 @@ function getOrderedFormatLadder(n: number): Schedule2Format[] {
       "single_elimination",
     ];
   }
-  // N >= 9: Maximize guaranteed qualification matches + Top 8 / Top 4 / Top 2 playoffs
-  const list: Schedule2Format[] = [];
-  if (n >= 10) list.push("qual_4_top8");
-  if (n >= 9) list.push("qual_3_top8");
-  list.push("qual_2_top8");
-  list.push("qual_2_top4");
-  list.push("qual_2_top2");
-  list.push("single_elimination");
-  return list;
+  // N >= 9: 2 guaranteed qualification matches per team -> Top 8 Quarter-finals -> Semi-finals -> Final
+  return [
+    "qual_2_top8",
+    "qual_2_top4",
+    "qual_2_top2",
+    "single_elimination",
+  ];
 }
 
 function estimateMinPrelimDaysForFormat(
