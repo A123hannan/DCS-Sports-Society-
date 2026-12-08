@@ -8,7 +8,6 @@ import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { formatTime12Hour } from "@/lib/scheduler";
-import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
 import type { Gender, Match } from "@/lib/types";
 
 function ResultsContent() {
@@ -243,9 +242,6 @@ function ResultsContent() {
           Follow elimination brackets from the preliminary rounds through to the championship finals.
         </p>
       </div>
-
-      {/* Simultaneous Live Broadcast Center */}
-      <LiveMatchesBroadcast />
 
       {/* Sport & Gender Filters */}
       <div className="flex min-w-0 flex-col gap-4 rounded-2xl border border-line bg-surface p-4 sm:p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">

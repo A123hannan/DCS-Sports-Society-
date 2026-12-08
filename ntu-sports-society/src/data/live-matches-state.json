@@ -4,14 +4,35 @@
   "scoreHistory": {},
   "scoreAudit": [
     {
-      "matchId": "*",
-      "action": "schedule_reset",
-      "timestamp": "2026-12-08T18:04:25.441Z"
+      "matchId": "s2-cricket-m-q-r1-m01",
+      "action": "schedule_edit",
+      "timestamp": "2026-12-08T18:30:14.917Z",
+      "details": "Exchanged bscs-3b-m with bscs-5a-m in s2-cricket-m-q-r1-m13."
+    },
+    {
+      "matchId": "s2-cricket-m-q-r1-m01",
+      "action": "score_update",
+      "timestamp": "2026-12-08T18:30:14.950Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-12-08T18:30:14.949Z"
+      },
+      "after": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-12-08T18:30:14.950Z",
+        "winner": null
+      }
     },
     {
       "matchId": "*",
-      "action": "schedule_reset",
-      "timestamp": "2026-12-08T18:21:18.981Z"
+      "action": "tournament_reset",
+      "timestamp": "2026-12-08T18:35:08.141Z"
     }
   ]
 }

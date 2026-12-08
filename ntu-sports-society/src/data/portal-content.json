@@ -4,7 +4,7 @@
     "name": "NTU DCS Annual Sports Gala 2026",
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
-    "status": "upcoming",
+    "status": "live",
     "startDate": "2026-12-21",
     "endDate": "2027-01-01",
     "days": 10,
@@ -62,11 +62,11 @@
         "endTime": "16:20"
       }
     ],
-    "timing": "10 individually configured tournament days",
+    "timing": "12:00 PM – 4:20 PM daily",
     "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-12-08T18:21:33.677Z"
+    "updatedAt": "2026-12-08T18:35:08.091Z"
   },
   "rules": [
     {
