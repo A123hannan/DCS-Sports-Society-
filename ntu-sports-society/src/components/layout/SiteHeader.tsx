@@ -52,21 +52,31 @@ export function SiteHeader() {
       })
       .catch(() => { });
 
-    fetch("/api/schedule", { cache: "no-store" })
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "Could not load tournament status.");
-        }
-        setTournamentLive(data.tournament?.status === "live");
-      })
-      .catch((error: unknown) => {
-        setTournamentLive(false);
-        console.error(
-          "Could not determine whether tournament navigation is available:",
-          error
-        );
-      });
+    const fetchTournamentStatus = () => {
+      fetch("/api/schedule", { cache: "no-store" })
+        .then(async (response) => {
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "Could not load tournament status.");
+          }
+          setTournamentLive(data.tournament?.status === "live");
+        })
+        .catch((error: unknown) => {
+          setTournamentLive(false);
+          console.error(
+            "Could not determine whether tournament navigation is available:",
+            error
+          );
+        });
+    };
+
+    fetchTournamentStatus();
+    window.addEventListener("tournament-status-changed", fetchTournamentStatus);
+    window.addEventListener("focus", fetchTournamentStatus);
+    return () => {
+      window.removeEventListener("tournament-status-changed", fetchTournamentStatus);
+      window.removeEventListener("focus", fetchTournamentStatus);
+    };
   }, [pathname]);
 
   const handleLogout = async () => {

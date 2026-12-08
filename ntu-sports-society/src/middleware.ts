@@ -123,7 +123,7 @@ export function middleware(req: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    if (!["scorer", "admin"].includes(session.role)) {
+    if (!["scorer", "head", "admin"].includes(session.role)) {
       if (pathname.startsWith("/api/")) {
         return NextResponse.json({ error: "Forbidden: Scorer privileges required" }, { status: 403 });
       }

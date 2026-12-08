@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getActiveTournament, getTournamentById } from "@/lib/tournament-store";
-import { getDefaultSportsConfig } from "@/lib/tournament-store";
+import { getActiveTournament, getAllTournamentsAsync, getDefaultSportsConfig, getTournamentById } from "@/lib/tournament-store";
 import { getClassPoolAsync } from "@/lib/class-pool-store";
-import { loadPortalContent } from "@/lib/content-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
 import {
   generateSchedule2,
   generateTournamentSchedule,
@@ -31,10 +30,14 @@ export async function POST(req: NextRequest) {
     }
     const tournamentId = body.tournamentId;
 
+    const [, portalContent] = await Promise.all([
+      getAllTournamentsAsync(),
+      loadPortalContentAsync(),
+    ]);
     const storedTournament = tournamentId
       ? getTournamentById(tournamentId)
       : getActiveTournament();
-    const config = loadPortalContent().tournament;
+    const config = portalContent.tournament;
     if (!storedTournament || storedTournament.id !== config.id) {
       return NextResponse.json(
         { error: "Make the tournament current before generating its schedule." },

@@ -4,7 +4,7 @@
     "name": "NTU DCS Annual Sports Gala 2026",
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
-    "status": "live",
+    "status": "upcoming",
     "startDate": "2026-12-21",
     "endDate": "2027-01-01",
     "days": 10,
@@ -62,11 +62,11 @@
         "endTime": "16:20"
       }
     ],
-    "timing": "12:00 PM – 4:20 PM daily",
+    "timing": "10 individually configured tournament days",
     "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-12-06T16:28:27.558Z"
+    "updatedAt": "2026-12-08T18:21:33.677Z"
   },
   "rules": [
     {
@@ -85,6 +85,15 @@
     }
   ],
   "announcements": [
+    {
+      "title": "Squads update ",
+      "summary": "Every team has to register its squad before tournament via their Class representative (CR).",
+      "category": "General",
+      "priority": "normal",
+      "date": "Dec 8, 2026",
+      "id": "ann-1796753855522",
+      "updatedAt": "2026-12-08T18:17:35.522Z"
+    },
     {
       "title": "Tounrament",
       "summary": "Sports Gala is going to start on 21 December 2026 till the 1st of January 2027.",
@@ -113,15 +122,6 @@
       "id": "comm-1796479791982"
     },
     {
-      "name": "Hannan Sabir",
-      "role": "General Secretary",
-      "image": "/uploads/b71c983f-3ec2-48ef-a8fa-7e45d9ec3efd.jpg",
-      "department": "Department of Computer Science",
-      "email": "hannan@gmail.com",
-      "phone": "+923057260571",
-      "id": "comm-1796479981265"
-    },
-    {
       "name": "Ahad Abrar",
       "role": "CO-President",
       "image": "/uploads/8248ad85-6bfa-4b55-a465-9e1dd3fd386c.jpg",
@@ -129,6 +129,24 @@
       "email": "Ahad@gmail.com",
       "phone": "+923137304469",
       "id": "comm-1796480072199"
+    },
+    {
+      "name": "Shahzaman Dhillon",
+      "role": "Co-President",
+      "image": "/uploads/adc345c9-2507-4d52-960b-542940a55e23.jpg",
+      "department": "Department of Computer Science",
+      "email": "dhillonshahzaman@gmail.com",
+      "phone": "03150875186",
+      "id": "comm-1796749721662"
+    },
+    {
+      "name": "Hannan Sabir",
+      "role": "General Secretary",
+      "image": "/uploads/7ef2a711-3d5c-4c9e-8c11-7fcdb4fb0c5e.jpg",
+      "department": "Department of Computer Science",
+      "email": "hannan@gmail.com",
+      "phone": "+923057260571",
+      "id": "comm-1796749862657"
     }
   ],
   "contact": {

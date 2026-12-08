@@ -68,6 +68,7 @@ interface EnrichedMatch {
 export default function ScorerLiveConsole() {
   const router = useRouter();
   const [matches, setMatches] = useState<EnrichedMatch[]>([]);
+  const [tournamentStatus, setTournamentStatus] = useState<string>("upcoming");
   const [selectedMatchId, setSelectedMatchId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<{
@@ -144,6 +145,9 @@ export default function ScorerLiveConsole() {
         const data = await res.json();
         const list: EnrichedMatch[] = data.matches || [];
         setMatches(list);
+        if (typeof data.tournamentStatus === "string") {
+          setTournamentStatus(data.tournamentStatus);
+        }
       }
     } catch (err) {
       console.error("Failed to load scorer matches:", err);
@@ -1540,18 +1544,42 @@ export default function ScorerLiveConsole() {
         {displayedMatches.length === 0 ? (
           <div className="p-12 text-center bg-slate-900/90 border border-slate-800 rounded-3xl max-w-xl mx-auto shadow-2xl space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-slate-800 text-3xl flex items-center justify-center mx-auto shadow-inner">
-              🛡️
+              {tournamentStatus !== "live" && currentUser?.role !== "admin" ? "⏳" : "🛡️"}
             </div>
             <h2 className="text-xl font-black text-white">
-              {currentUser?.role === "head" ? "No Matches for Your Sport Yet" : "No Match Currently Assigned"}
+              {tournamentStatus !== "live" && currentUser?.role !== "admin"
+                ? "Tournament Matches Coming Soon"
+                : currentUser?.role === "head"
+                  ? "No Matches for Your Sport Yet"
+                  : "No Match Currently Assigned"}
             </h2>
             <p className="text-sm text-slate-400 leading-relaxed">
               You are signed in as <strong className="text-amber-300">{currentUser?.name}</strong> (<span className="text-slate-300">{currentUser?.email}</span>).
-              {currentUser?.role === "head"
-                ? " Scheduled matches for your sport will appear here. As the sport head, you can officiate every fixture in your sport."
-                : " The DCS Sports Society Admin has not assigned an active match to your umpire account yet."}
+              {tournamentStatus !== "live" && currentUser?.role !== "admin"
+                ? currentUser?.role === "head"
+                  ? " The tournament has not been published live yet. As soon as the tournament goes live, all scheduled fixtures for your sport will appear here in your scorer panel."
+                  : " The tournament has not been published live yet. As soon as the tournament goes live, your assigned fixtures will appear here."
+                : currentUser?.role === "head"
+                  ? " Scheduled matches for your sport will appear here. As the sport head, you can officiate every fixture in your sport."
+                  : " The DCS Sports Society Admin has not assigned an active match to your umpire account yet."}
             </p>
-            {currentUser?.role !== "head" && (
+            {currentUser?.role === "head" && (
+              <div className="pt-2 flex flex-wrap justify-center gap-3">
+                <Link
+                  href="/head"
+                  className="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 font-bold text-xs transition-all"
+                >
+                  Open Sports Head Portal
+                </Link>
+                <Link
+                  href="/"
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 font-bold text-xs transition-all"
+                >
+                  Back to Home
+                </Link>
+              </div>
+            )}
+            {currentUser?.role !== "head" && tournamentStatus === "live" && (
               <p className="text-xs text-slate-500">
                 As soon as the Head Admin assigns you to officiate a fixture in the Admin Panel, your live court scoring console will appear here instantly.
               </p>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CommitteeMemberSchema as StoredCommitteeMemberSchema } from "@/lib/schemas";
 import {
@@ -16,7 +17,7 @@ import {
   updateContactDetails,
   addGalleryItem,
   deleteGalleryItem,
-  updateTournamentConfig,
+  updateTournamentConfigAsync,
   TournamentConfigUpdateSchema,
   addChampion,
   updateChampion,
@@ -104,10 +105,15 @@ export async function POST(req: NextRequest) {
         if (scheduleChanged) {
           invalidateStoredSchedule();
         }
-        const updated = updateTournamentConfig(updates);
+        const updated = await updateTournamentConfigAsync(updates);
         syncTournamentFromConfig(updated, getClassPool().map((entry) => entry.id));
         if (current.status !== "live" && updated.status === "live") {
           resetMatchProgressForLaunch();
+        }
+        try {
+          revalidatePath("/", "layout");
+        } catch {
+          // Ignore outside Next.js request lifecycle
         }
         return NextResponse.json({
           ok: true,

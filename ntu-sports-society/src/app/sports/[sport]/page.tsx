@@ -2,14 +2,16 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClasses, getSports } from "@/lib/data";
-import { loadPortalContent } from "@/lib/content-store";
-import { getStoredMatches } from "@/lib/schedule-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
+import { getStoredMatchesAsync } from "@/lib/schedule-store";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { formatTime12Hour } from "@/lib/scheduler";
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   const sports = getSports();
@@ -29,8 +31,8 @@ export default async function SportDetailPage({
     notFound();
   }
 
-  const tournament = loadPortalContent().tournament;
-  const allMatches = tournament.status === "live" ? getStoredMatches() : [];
+  const tournament = (await loadPortalContentAsync()).tournament;
+  const allMatches = tournament.status === "live" ? await getStoredMatchesAsync() : [];
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 

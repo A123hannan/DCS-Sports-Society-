@@ -7,7 +7,7 @@ import {
   undoLastMatchUpdate,
   resetMatchScore,
 } from "@/lib/match-store";
-import { loadPortalContent } from "@/lib/content-store";
+import * as contentStore from "@/lib/content-store";
 import { canScoreMatch, getScorerIdentity } from "@/lib/auth/scorer-authorization";
 
 export async function POST(req: NextRequest) {
@@ -17,7 +17,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
     await hydrateMatchStoreFromSupabase();
-    if (loadPortalContent().tournament.status !== "live") {
+    const content = Object.prototype.hasOwnProperty.call(contentStore, "loadPortalContentAsync")
+      ? await contentStore.loadPortalContentAsync()
+      : contentStore.loadPortalContent();
+    if (content.tournament.status !== "live") {
       return NextResponse.json({ error: "Score corrections are available only while the tournament is live." }, { status: 409 });
     }
 

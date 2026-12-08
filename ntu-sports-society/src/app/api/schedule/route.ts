@@ -1,15 +1,21 @@
 import { NextResponse } from "next/server";
-import { loadPortalContent } from "@/lib/content-store";
-import { getAllEnrichedMatches } from "@/lib/match-store";
-import { getClassPool } from "@/lib/class-pool-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
+import { getAllEnrichedMatches, hydrateMatchStoreFromSupabase } from "@/lib/match-store";
+import { getStoredMatchesAsync } from "@/lib/schedule-store";
+import { getClassPoolAsync } from "@/lib/class-pool-store";
 import type { Match } from "@/lib/types";
 
 export async function GET() {
   try {
-    const tournament = loadPortalContent().tournament;
+    const tournament = (await loadPortalContentAsync()).tournament;
     let matches: Match[] = [];
     if (tournament.status === "live") {
-      const enrichedList = getAllEnrichedMatches(true);
+      await hydrateMatchStoreFromSupabase();
+      const storedSchedule = await getStoredMatchesAsync();
+      const enrichedList = getAllEnrichedMatches(
+        true,
+        storedSchedule?.length ? storedSchedule : undefined
+      );
       matches = enrichedList
         .map((m) => ({
           id: m.id,
@@ -35,7 +41,7 @@ export async function GET() {
         .sort((a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id));
     }
     // Include the live class pool so the schedule page filter dropdown is always in sync
-    const classPool = getClassPool().map((c) => ({ id: c.id, name: c.name }));
+    const classPool = (await getClassPoolAsync()).map((c) => ({ id: c.id, name: c.name }));
     return NextResponse.json(
       {
         tournament: {

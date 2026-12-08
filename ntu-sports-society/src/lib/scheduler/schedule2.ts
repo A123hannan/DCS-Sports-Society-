@@ -599,15 +599,16 @@ function buildQualificationRounds(
     return rounds;
   }
 
-  if (n % 2 === 1 && matchesPerTeam === 3) {
-    // Odd N with 3 matches/team: 3 circle-method rounds on (N+1) slots + catch-up round for the 3 bye teams
+  if (n % 2 === 1) {
+    // Odd N: run `matchesPerTeam` full circle-method rounds on (N+1) slots so every round has (N-1)/2 pairs
+    // (every class except 1 rotating bye plays in every round), plus a minimal catch-up round for the bye teams.
     const slots: Array<string | null> = [...teams, null];
     const total = slots.length; // even
     const rounds: Array<Array<[string, string]>> = [];
     const byeTeams: string[] = [];
     const played = new Map<string, Set<string>>(teams.map((t) => [t, new Set()]));
 
-    for (let r = 0; r < 3; r++) {
+    for (let r = 0; r < matchesPerTeam; r++) {
       const pairs: Array<[string, string]> = [];
       for (let i = 0; i < total / 2; i++) {
         const a = slots[i];
@@ -627,16 +628,20 @@ function buildQualificationRounds(
       slots[0] = fixed;
     }
 
-    // Catch-up matches so all 3 bye teams reach >= 3 matches with zero duplicate opponents
     const catchUp: Array<[string, string]> = [];
     const usedInCatchUp = new Set<string>();
     const needCatchUp = [...byeTeams];
-    if (needCatchUp.length >= 2) {
-      const a = needCatchUp[0];
-      const bIdx = needCatchUp.findIndex((cand, idx) => idx > 0 && !played.get(a)!.has(cand));
-      if (bIdx > 0) {
+    while (needCatchUp.length >= 2) {
+      const a = needCatchUp.shift()!;
+      if (usedInCatchUp.has(a)) continue;
+      let bIdx = needCatchUp.findIndex(
+        (cand) => !usedInCatchUp.has(cand) && !played.get(a)!.has(cand)
+      );
+      if (bIdx === -1) {
+        bIdx = needCatchUp.findIndex((cand) => !usedInCatchUp.has(cand) && cand !== a);
+      }
+      if (bIdx >= 0) {
         const b = needCatchUp.splice(bIdx, 1)[0];
-        needCatchUp.shift();
         catchUp.push([a, b]);
         played.get(a)!.add(b);
         played.get(b)!.add(a);
@@ -646,9 +651,9 @@ function buildQualificationRounds(
     }
     for (const u of needCatchUp) {
       if (usedInCatchUp.has(u)) continue;
-      const partner = teams.find(
-        (v) => v !== u && !usedInCatchUp.has(v) && !played.get(u)!.has(v)
-      );
+      const partner =
+        teams.find((v) => v !== u && !usedInCatchUp.has(v) && !played.get(u)!.has(v)) ??
+        teams.find((v) => v !== u && !usedInCatchUp.has(v));
       if (partner) {
         catchUp.push([u, partner]);
         played.get(u)!.add(partner);
@@ -660,46 +665,7 @@ function buildQualificationRounds(
     if (catchUp.length > 0) rounds.push(catchUp);
     return rounds;
   }
-
-  // Odd N with even matchesPerTeam (2 or 4): decompose into cycle(s) maximizing Round 0 coverage ((N-1)/2 matches)
-  const rounds: Array<Array<[string, string]>> = [];
-  const cycleCount = Math.floor(matchesPerTeam / 2);
-  for (let c = 0; c < cycleCount; c++) {
-    const step = c + 1;
-    // Order vertices along cycle(s) so adjacent pairs are distinct opponents
-    const orderedCycle: number[] = [];
-    const visited = new Set<number>();
-    let start = 0;
-    while (visited.size < n) {
-      while (visited.has(start)) start = (start + 1) % n;
-      let curr = start;
-      while (!visited.has(curr)) {
-        visited.add(curr);
-        orderedCycle.push(curr);
-        curr = (curr + step) % n;
-      }
-    }
-
-    // Build disjoint Round A ((N-1)/2 pairs), Round B, and Round C covering all edges
-    const rA: Array<[string, string]> = [];
-    const rB: Array<[string, string]> = [];
-    const rC: Array<[string, string]> = [];
-    for (let i = 0; i + 1 < n; i += 2) {
-      rA.push([teams[orderedCycle[i]], teams[orderedCycle[i + 1]]]);
-    }
-    const bridgeEdges: Array<[string, string]> = [];
-    for (let i = 1; i + 1 < n - 1; i += 2) {
-      bridgeEdges.push([teams[orderedCycle[i]], teams[orderedCycle[i + 1]]]);
-    }
-    const half = Math.ceil(bridgeEdges.length / 2);
-    rB.push([teams[orderedCycle[n - 2]], teams[orderedCycle[n - 1]]], ...bridgeEdges.slice(0, half));
-    rC.push([teams[orderedCycle[n - 1]], teams[orderedCycle[0]]], ...bridgeEdges.slice(half));
-
-    if (rA.length > 0) rounds.push(rA);
-    if (rB.length > 0) rounds.push(rB);
-    if (rC.length > 0) rounds.push(rC);
-  }
-  return rounds;
+  return [];
 }
 
 function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
@@ -760,15 +726,10 @@ function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
     format === "qual_4_top8" ? 4 : format === "qual_3_top8" ? 3 : 2;
   const topK = format.endsWith("top8") ? 8 : format.endsWith("top4") ? 4 : 2;
   const qualMatches =
-    n % 2 === 1 && mMatches === 3
-      ? ((n - 1) / 2) * 3 + 2
+    n % 2 === 1
+      ? ((n - 1) / 2) * mMatches + Math.ceil(mMatches / 2)
       : Math.round((n * mMatches) / 2);
-  const qualRounds =
-    n % 2 === 0
-      ? mMatches
-      : mMatches === 3
-        ? 4
-        : Math.floor(mMatches / 2) * 3;
+  const qualRounds = n % 2 === 0 ? mMatches : mMatches + 1;
   const playoffMatches = topK === 8 ? 7 : topK === 4 ? 3 : 1;
   const playoffRounds = topK === 8 ? 3 : topK === 4 ? 2 : 1;
 
@@ -806,13 +767,15 @@ function getOrderedFormatLadder(n: number): Schedule2Format[] {
       "single_elimination",
     ];
   }
-  // N >= 9: 2 guaranteed qualification matches per team -> Top 8 Quarter-finals -> Semi-finals -> Final
-  return [
-    "qual_2_top8",
-    "qual_2_top4",
-    "qual_2_top2",
-    "single_elimination",
-  ];
+  // N >= 9: Order from most rounds to fewest so rounds scale dynamically with tournament days
+  const list: Schedule2Format[] = [];
+  if (n >= 10) list.push("qual_4_top8");
+  if (n >= 9) list.push("qual_3_top8");
+  list.push("qual_2_top8");
+  list.push("qual_2_top4");
+  list.push("qual_2_top2");
+  list.push("single_elimination");
+  return list;
 }
 
 function estimateMinPrelimDaysForFormat(
@@ -1486,17 +1449,19 @@ function runPlacementAttempt(
   }
 
   const prelimDays = Math.max(1, parsed.days - 1);
+  const preferredOpeningDay = Math.min(2, prelimDays);
   const earlyDeadlineDay = Math.min(3, prelimDays);
+  const frontLoadDays = Math.min(4, Math.max(1, prelimDays - 1));
   const totalPrelimAllSports = [...sportPrelimCounts.values()].reduce((s, c) => s + c, 0);
 
-  // Compute balanced, smoothly tapering daily targets (front-loaded in early 3-4 days)
+  // Compute balanced, front-loaded daily targets (strong Days 1-4, balanced 5-6+ across remaining prelim days)
   const globalDayTargets = new Map<number, number>();
   {
     const weights = Array.from({ length: prelimDays }, (_, idx) => {
       const dayNum = idx + 1;
       if (prelimDays <= 2) return 1;
-      if (dayNum === prelimDays) return 0.72; // Semi-finals / final prelim taper
-      if (dayNum <= Math.min(4, prelimDays - 1)) return 1.12; // Early 3-4 days carry strong load
+      if (dayNum === prelimDays) return 0.85; // Semi-finals / final prelim taper
+      if (dayNum <= frontLoadDays) return 1.15; // Front-load first 3-4 days while staying balanced
       return 1.0;
     });
     const wSum = weights.reduce((s, w) => s + w, 0);
@@ -1511,7 +1476,7 @@ function runPlacementAttempt(
     }
   }
 
-  // Compute per-division daily targets weighted by each day's actual capacity, ensuring Round 0 fits in Days 1..3
+  // Compute per-division daily targets: aim for 5-6 matches/day when volume allows, front-loading Days 1-4 cleanly
   const divDayTargets = new Map<string, Map<number, number>>();
   for (const div of parsed.divisions) {
     const divMatchesList = allMatches.filter(
@@ -1526,8 +1491,8 @@ function runPlacementAttempt(
       const cap = div.dayCapacity.get(dayNum) ?? 0;
       if (cap <= 0) return 0;
       const taper =
-        prelimDays <= 2 ? 1 : dayNum === prelimDays ? 0.75 : dayNum <= Math.min(4, prelimDays - 1) ? 1.2 : 1.0;
-      return Math.min(cap, Math.max(1, Math.ceil((divPrelimCount / prelimDays) * 1.5))) * taper;
+        prelimDays <= 2 ? 1 : dayNum === prelimDays ? 0.85 : dayNum <= frontLoadDays ? 1.18 : 1.0;
+      return Math.min(cap, Math.max(1, Math.ceil((divPrelimCount / prelimDays) * 1.35))) * taper;
     });
     const rwSum = rawWeights.reduce((s, w) => s + w, 0) || 1;
     let remaining = divPrelimCount;
@@ -1554,19 +1519,20 @@ function runPlacementAttempt(
       }
     }
 
-    // Ensure Days 1..earlyDeadlineDay cover all opening matches AND reach >= 5 matches/day when volume & hours allow
+    // Ensure Days 1..preferredOpeningDay (or Day 3 in tight cases) cover opening matches AND aim for 5-6 matches/day when volume allows
     let earlySum = 0;
     let earlyMaxCap = 0;
     for (let d = 1; d <= earlyDeadlineDay; d++) {
       earlySum += dTargets.get(d) ?? 0;
       earlyMaxCap += div.dayCapacity.get(d) ?? 0;
     }
-    const minEarlyPerDay = divPrelimCount >= 15 && prelimDays >= 3 ? 5 : 0;
+    const minEarlyPerDay = divPrelimCount >= 5 * prelimDays ? 5 : divPrelimCount >= 15 && prelimDays >= 3 ? 5 : 0;
+    const maxEarlyTarget = minEarlyPerDay > 0 ? Math.min(6, Math.ceil(divPrelimCount / prelimDays) + 1) * earlyDeadlineDay : earlyMaxCap;
     let desiredEarly = Math.min(
       earlyMaxCap,
-      Math.max(openingCount, round0Count, minEarlyPerDay * earlyDeadlineDay)
+      Math.max(openingCount, round0Count, Math.min(maxEarlyTarget, minEarlyPerDay * earlyDeadlineDay))
     );
-    desiredEarly = Math.min(desiredEarly, Math.max(0, divPrelimCount - (prelimDays - earlyDeadlineDay)));
+    desiredEarly = Math.min(desiredEarly, Math.max(0, divPrelimCount - (prelimDays - earlyDeadlineDay) * Math.min(2, Math.floor(divPrelimCount / prelimDays))));
     let deficit = desiredEarly - earlySum;
     while (deficit > 0) {
       let moved = false;
@@ -1580,7 +1546,7 @@ function runPlacementAttempt(
         if (cur >= cap) continue;
         for (let src = prelimDays; src > earlyDeadlineDay; src--) {
           const srcVal = dTargets.get(src) ?? 0;
-          if (srcVal > 1) {
+          if (srcVal > Math.max(1, Math.floor(divPrelimCount / prelimDays / 2))) {
             dTargets.set(src, srcVal - 1);
             dTargets.set(d, cur + 1);
             deficit--;
@@ -1836,7 +1802,10 @@ function runPlacementAttempt(
 
           if (isOpening && !isFinal) {
             if (day > earlyDeadlineDay) {
-              dayBaseCost += (day - earlyDeadlineDay) * 400_000;
+              dayBaseCost += 120_000 + (day - earlyDeadlineDay) * 400_000;
+            } else if (day > preferredOpeningDay) {
+              // Strongly prefer first 2 days for opening matches, using Day 3 only in tight cases
+              dayBaseCost += 95_000;
             } else {
               for (const t of knownTeams) {
                 const cId = t.replace(/-[mf]$/, "");
@@ -1846,17 +1815,17 @@ function runPlacementAttempt(
           }
 
           if (!isFinal) {
-            // Fill earliest days cleanly up to each division's balanced daily quota before spilling
-            dayBaseCost += day * 4_500;
+            // Gently prefer earlier days (especially Days 1-4), while respecting per-division daily targets (5-6 matches/day)
+            dayBaseCost += day <= frontLoadDays ? day * 2_200 : day * 3_500;
 
-            // Per-division (sport + gender) daily quota is primary so each sport stays balanced for both men & women
+            // Per-division (sport + gender) daily quota keeps every day active (~5-6 matches/day) without starving later days
             if (divOnDay >= divDayTarget) {
-              dayBaseCost += (divOnDay - divDayTarget + 1) * 18_000;
+              dayBaseCost += (divOnDay - divDayTarget + 1) * 28_000;
             }
 
             // Secondary global daily balance across all sports
             if (totalOnDay >= globalDayTarget) {
-              dayBaseCost += (totalOnDay - globalDayTarget + 1) * 3_500;
+              dayBaseCost += (totalOnDay - globalDayTarget + 1) * 5_500;
             }
 
             // Soft Semi-final anchor toward penultimate day when quota allows
@@ -2017,9 +1986,11 @@ function runPlacementAttempt(
     }
   }
 
+  let day2OpeningCount = 0;
   let earlyOpeningCount = 0;
   for (const id of openingMatchIds) {
     const m = byId.get(id);
+    if (m && m.day <= preferredOpeningDay) day2OpeningCount++;
     if (m && m.day <= earlyDeadlineDay) earlyOpeningCount++;
   }
 
@@ -2042,8 +2013,10 @@ function runPlacementAttempt(
   }
 
   const openingMisses = openingMatchIds.size - earlyOpeningCount;
+  const day2OpeningMisses = openingMatchIds.size - day2OpeningCount;
   const score =
     openingMisses * 500_000 +
+    day2OpeningMisses * 100_000 +
     (minAchievedRest !== null && minAchievedRest < DEFAULT_TARGET_REST
       ? (DEFAULT_TARGET_REST - minAchievedRest) * 50_000
       : 0) +

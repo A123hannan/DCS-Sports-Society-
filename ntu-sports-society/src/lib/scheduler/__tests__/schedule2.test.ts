@@ -308,8 +308,8 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       (d) => res.matches.filter((m) => m.day === d).length
     );
     expect(Math.min(...dailyTotals)).toBeGreaterThanOrEqual(4);
-    // Spread across preliminary days should be balanced (max <= 2.6x min, allowing 5+/day early-day front-loading)
-    expect(Math.max(...dailyTotals)).toBeLessThanOrEqual(Math.min(...dailyTotals) * 2.6);
+    // Spread across preliminary days should be balanced (max <= 2.5x min)
+    expect(Math.max(...dailyTotals)).toBeLessThanOrEqual(Math.min(...dailyTotals) * 2.5);
 
     // Finals on Day 6 should not all start at the exact same minute
     const finals = res.matches.filter((m) => m.day === 6);
@@ -326,6 +326,46 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       const roundNames = [...byRound.values()];
       expect(new Set(roundNames).size).toBe(roundNames.length);
       expect(roundNames[0]).toBe("Round 1");
+    }
+  });
+
+  it("puts every team on the field in Days 1-2 when capacity allows and scales rounds cleanly with days", () => {
+    const tourney10d = makeSchedule2Tournament(10, 16, 540, 980);
+    for (const s of tourney10d.sports) {
+      s.maleEnabled = s.sportId === "football" || s.sportId === "basketball";
+      s.femaleEnabled = false;
+      if (s.maleEnabled) {
+        s.venues.male = [
+          { id: `${s.sportId}-1`, name: `${s.sportId} 1` },
+          { id: `${s.sportId}-2`, name: `${s.sportId} 2` },
+        ];
+      }
+    }
+
+    const res = generateSchedule2(tourney10d, 202718);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, tourney10d)).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+
+    // 10-day tournament with 16 classes should scale up to qual_4_top8 (4 qualification rounds + QF + SF + Final)
+    for (const div of res.summary?.divisions ?? []) {
+      expect(div.format).toBe("qual_4_top8");
+    }
+
+    // Every class must play at least once in each sport within the first 2 days
+    for (const sportId of ["football", "basketball"]) {
+      const day12Teams = new Set<string>();
+      for (const m of res.matches.filter((x) => x.sportId === sportId && x.day <= 2)) {
+        if (m.home) day12Teams.add(m.home);
+        if (m.away) day12Teams.add(m.away);
+      }
+      expect(day12Teams.size).toBe(16);
+    }
+
+    // Daily total across Days 1..9 should stay >= 5 matches/day with no starved preliminary days
+    for (let d = 1; d <= 9; d++) {
+      const count = res.matches.filter((m) => m.day === d).length;
+      expect(count).toBeGreaterThanOrEqual(5);
     }
   });
 });

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSports, getVenues } from "@/lib/data";
-import { loadPortalContent } from "@/lib/content-store";
-import { getStoredMatches } from "@/lib/schedule-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
+import { getStoredMatchesAsync } from "@/lib/schedule-store";
 
 function formatIcsDate(startDate: string, day: number, minutesFromMidnight: number): string {
   const tournamentDay = new Date(`${startDate}T00:00:00.000Z`);
@@ -17,12 +17,12 @@ export async function GET(
   const { team } = await params;
   const teamId = team.toLowerCase();
 
-  const tournament = loadPortalContent().tournament;
+  const tournament = (await loadPortalContentAsync()).tournament;
   if (tournament.status !== "live") {
     return NextResponse.json({ error: "Tournament schedule is not published." }, { status: 404 });
   }
 
-  const allMatches = getStoredMatches();
+  const allMatches = await getStoredMatchesAsync();
   const sports = getSports();
   const venues = getVenues();
 

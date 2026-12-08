@@ -37,9 +37,8 @@ async function getApiErrorMessage(
     return `${fallback} (${response.status}).`;
   }
 
-  return `${fallback} (${response.status}): expected a JSON response but received ${
-    contentType || "an unknown content type"
-  }.`;
+  return `${fallback} (${response.status}): expected a JSON response but received ${contentType || "an unknown content type"
+    }.`;
 }
 
 interface EnrichedMatch {
@@ -148,7 +147,7 @@ interface TournamentSport {
 interface TournamentRule {
   id: string;
   category:
-    "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
+  "General Rules" | "Sport Directives" | "Code of Conduct" | "Eligibility";
   sportId?: string;
   title: string;
   content: string;
@@ -672,15 +671,15 @@ export default function AdminDashboard() {
         dayTimings: resizeConfiguredTimings(sport.dayTimings, timingCount),
         genderDayTimings: sport.genderDayTimings
           ? {
-              male: resizeConfiguredTimings(
-                sport.genderDayTimings.male,
-                timingCount
-              ),
-              female: resizeConfiguredTimings(
-                sport.genderDayTimings.female,
-                timingCount
-              ),
-            }
+            male: resizeConfiguredTimings(
+              sport.genderDayTimings.male,
+              timingCount
+            ),
+            female: resizeConfiguredTimings(
+              sport.genderDayTimings.female,
+              timingCount
+            ),
+          }
           : undefined,
       }))
     );
@@ -713,6 +712,8 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (res.ok && data.ok) {
         setTournament(data.tournament);
+        router.refresh();
+        window.dispatchEvent(new Event("tournament-status-changed"));
         const tournamentsRes = await fetch("/api/admin/tournament?all=true");
         if (tournamentsRes.ok) {
           const tournamentsData = await tournamentsRes.json();
@@ -1007,17 +1008,17 @@ export default function AdminDashboard() {
           dayTimings: sanitizeDayTimingsList(sport.dayTimings),
           genderDayTimings: sport.genderDayTimings
             ? {
-                ...(sport.genderDayTimings.male
-                  ? { male: sanitizeDayTimingsList(sport.genderDayTimings.male) }
-                  : {}),
-                ...(sport.genderDayTimings.female
-                  ? {
-                      female: sanitizeDayTimingsList(
-                        sport.genderDayTimings.female
-                      ),
-                    }
-                  : {}),
-              }
+              ...(sport.genderDayTimings.male
+                ? { male: sanitizeDayTimingsList(sport.genderDayTimings.male) }
+                : {}),
+              ...(sport.genderDayTimings.female
+                ? {
+                  female: sanitizeDayTimingsList(
+                    sport.genderDayTimings.female
+                  ),
+                }
+                : {}),
+            }
             : undefined,
           classIds: {
             male: (sport.classIds?.male ?? availableClassIds).filter(
@@ -1174,12 +1175,12 @@ export default function AdminDashboard() {
     setEditingMatch(match);
     setAssignUmpireId(
       match.assignment?.umpireId ||
-        (umpires[0]?.id ? String(umpires[0].id) : "")
+      (umpires[0]?.id ? String(umpires[0].id) : "")
     );
     setAssignTask(match.assignment?.task || "Lead Match Umpire & Live Scorer");
     setAssignRules(
       match.assignment?.rules ||
-        getSportDefaultRules(match.sportId, match.sportName, match.gender)
+      getSportDefaultRules(match.sportId, match.sportName, match.gender)
     );
   };
 
@@ -1779,8 +1780,8 @@ export default function AdminDashboard() {
       awayTeamId: typeof m.awayTeamId === "string" ? m.awayTeamId : "",
       status:
         m.status === "live" ||
-        m.status === "finished" ||
-        m.status === "scheduled"
+          m.status === "finished" ||
+          m.status === "scheduled"
           ? m.status
           : "scheduled",
       winner: m.winner || "",
@@ -1810,10 +1811,10 @@ export default function AdminDashboard() {
           score:
             editingFixture.homeScore !== "" || editingFixture.awayScore !== ""
               ? {
-                  home: Number(editingFixture.homeScore) || 0,
-                  away: Number(editingFixture.awayScore) || 0,
-                  note: editingFixture.scoreNote || undefined,
-                }
+                home: Number(editingFixture.homeScore) || 0,
+                away: Number(editingFixture.awayScore) || 0,
+                note: editingFixture.scoreNote || undefined,
+              }
               : undefined,
         }),
       });
@@ -1861,11 +1862,11 @@ export default function AdminDashboard() {
       const formatSummary =
         strategy === "schedule2" && d.summary?.divisions?.length
           ? ` Formats: ${d.summary.divisions
-              .map((div: { sportName: string; gender: string; format: string }) =>
-                `${div.sportName} (${div.gender === "male" ? "M" : "W"}: ${div.format.replace(/_/g, " ")})`
-              )
-              .slice(0, 4)
-              .join(", ")}${d.summary.divisions.length > 4 ? "…" : ""}.`
+            .map((div: { sportName: string; gender: string; format: string }) =>
+              `${div.sportName} (${div.gender === "male" ? "M" : "W"}: ${div.format.replace(/_/g, " ")})`
+            )
+            .slice(0, 4)
+            .join(", ")}${d.summary.divisions.length > 4 ? "…" : ""}.`
           : "";
       setSuccessToast(
         `${strategyLabel} generated ${d.count} fixtures as a private draft.${formatSummary} It will be public only after you publish the tournament live.`
@@ -1876,7 +1877,7 @@ export default function AdminDashboard() {
     } catch (err: unknown) {
       showAdminNotice(
         "Error generating schedule: " +
-          (err instanceof Error ? err.message : String(err))
+        (err instanceof Error ? err.message : String(err))
       );
     } finally {
       setIsGeneratingSchedule(null);
@@ -2431,13 +2432,12 @@ export default function AdminDashboard() {
                         Tournament Control Center
                       </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider ${
-                          tournament.status === "live"
-                            ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                            : tournament.status === "upcoming"
-                              ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                              : "bg-slate-700 text-slate-300"
-                        }`}
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider ${tournament.status === "live"
+                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          : tournament.status === "upcoming"
+                            ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                            : "bg-slate-700 text-slate-300"
+                          }`}
                       >
                         {tournament.status === "live"
                           ? "🟢 LIVE (Visible to Students)"
@@ -2624,20 +2624,18 @@ export default function AdminDashboard() {
                 <button
                   key={id}
                   onClick={() => setActiveTab(id)}
-                  className={`min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                    activeTab === id
-                      ? "bg-amber-400 text-slate-950 shadow-md"
-                      : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800"
-                  }`}
+                  className={`min-h-10 shrink-0 whitespace-nowrap rounded-xl px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${activeTab === id
+                    ? "bg-amber-400 text-slate-950 shadow-md"
+                    : "bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800"
+                    }`}
                 >
                   {label}
                   {badge !== null && badge >= 0 && (
                     <span
-                      className={`inline-flex items-center justify-center rounded-full min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold leading-none ${
-                        activeTab === id
-                          ? "bg-slate-950/20 text-slate-950"
-                          : "bg-slate-700 text-slate-300"
-                      }`}
+                      className={`inline-flex items-center justify-center rounded-full min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold leading-none ${activeTab === id
+                        ? "bg-slate-950/20 text-slate-950"
+                        : "bg-slate-700 text-slate-300"
+                        }`}
                     >
                       {badge}
                     </span>
@@ -2833,11 +2831,10 @@ export default function AdminDashboard() {
                           tournament.status === "live" ? "upcoming" : "live"
                         )
                       }
-                      className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
-                        tournament.status === "live"
-                          ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
-                          : "bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-extrabold"
-                      }`}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold transition shadow-md active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${tournament.status === "live"
+                        ? "bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30"
+                        : "bg-emerald-500 text-slate-950 hover:bg-emerald-400 font-extrabold"
+                        }`}
                     >
                       {tournament.status === "live"
                         ? "⏳ Set to Coming Soon"
@@ -2995,11 +2992,10 @@ export default function AdminDashboard() {
                                   };
                                   setTournamentSports(updated);
                                 }}
-                                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                                  sport.maleEnabled
-                                    ? "bg-blue-500/20 border-blue-400 text-blue-300"
-                                    : "bg-slate-800 border-slate-700 text-slate-500"
-                                }`}
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${sport.maleEnabled
+                                  ? "bg-blue-500/20 border-blue-400 text-blue-300"
+                                  : "bg-slate-800 border-slate-700 text-slate-500"
+                                  }`}
                               >
                                 <span>♂</span> Men{" "}
                                 {sport.maleEnabled ? "✓" : "✗"}
@@ -3015,11 +3011,10 @@ export default function AdminDashboard() {
                                   };
                                   setTournamentSports(updated);
                                 }}
-                                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                                  sport.femaleEnabled
-                                    ? "bg-pink-500/20 border-pink-400 text-pink-300"
-                                    : "bg-slate-800 border-slate-700 text-slate-500"
-                                }`}
+                                className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${sport.femaleEnabled
+                                  ? "bg-pink-500/20 border-pink-400 text-pink-300"
+                                  : "bg-slate-800 border-slate-700 text-slate-500"
+                                  }`}
                               >
                                 <span>♀</span> Women{" "}
                                 {sport.femaleEnabled ? "✓" : "✗"}
@@ -3153,11 +3148,10 @@ export default function AdminDashboard() {
                                               return (
                                                 <label
                                                   key={entry.id}
-                                                  className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-left text-[10px] font-medium transition ${
-                                                    selected
-                                                      ? "border-sky-500/60 bg-sky-500/15 text-sky-100 hover:bg-sky-500/25"
-                                                      : "border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:bg-slate-800 hover:text-white"
-                                                  }`}
+                                                  className={`flex min-h-9 cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-left text-[10px] font-medium transition ${selected
+                                                    ? "border-sky-500/60 bg-sky-500/15 text-sky-100 hover:bg-sky-500/25"
+                                                    : "border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:bg-slate-800 hover:text-white"
+                                                    }`}
                                                 >
                                                   <input
                                                     type="checkbox"
@@ -3166,13 +3160,13 @@ export default function AdminDashboard() {
                                                       const nextSelection =
                                                         selected
                                                           ? selectedClassIds.filter(
-                                                              (id) =>
-                                                                id !== entry.id
-                                                            )
+                                                            (id) =>
+                                                              id !== entry.id
+                                                          )
                                                           : [
-                                                              ...selectedClassIds,
-                                                              entry.id,
-                                                            ];
+                                                            ...selectedClassIds,
+                                                            entry.id,
+                                                          ];
                                                       const updated = [
                                                         ...tournamentSports,
                                                       ];
@@ -3267,11 +3261,10 @@ export default function AdminDashboard() {
                                 {(["female", "male"] as const).map((gender) => (
                                   <div
                                     key={gender}
-                                    className={`rounded-lg border p-2 ${
-                                      gender === "female"
-                                        ? "border-pink-900/70 bg-pink-950/20"
-                                        : "border-blue-900/70 bg-blue-950/20"
-                                    }`}
+                                    className={`rounded-lg border p-2 ${gender === "female"
+                                      ? "border-pink-900/70 bg-pink-950/20"
+                                      : "border-blue-900/70 bg-blue-950/20"
+                                      }`}
                                   >
                                     <div className="mb-1.5 text-[10px] font-semibold text-slate-300">
                                       {gender === "female"
@@ -3290,13 +3283,13 @@ export default function AdminDashboard() {
                                           const fallback =
                                             gender === "female"
                                               ? {
-                                                  startMinutes: 840,
-                                                  endMinutes: 900,
-                                                }
+                                                startMinutes: 840,
+                                                endMinutes: 900,
+                                              }
                                               : {
-                                                  startMinutes: 900,
-                                                  endMinutes: 960,
-                                                };
+                                                startMinutes: 900,
+                                                endMinutes: 960,
+                                              };
                                           const startMinutes =
                                             timing?.startMinutes ??
                                             fallback.startMinutes;
@@ -3532,11 +3525,10 @@ export default function AdminDashboard() {
                     onClick={() =>
                       setTournament({ ...tournament, status: "upcoming" })
                     }
-                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${
-                      tournament.status === "upcoming"
-                        ? "bg-amber-500/10 border-amber-400/80 shadow-md ring-1 ring-amber-400"
-                        : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                    }`}
+                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "upcoming"
+                      ? "bg-amber-500/10 border-amber-400/80 shadow-md ring-1 ring-amber-400"
+                      : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xl">⏳</span>
@@ -3558,11 +3550,10 @@ export default function AdminDashboard() {
                     onClick={() =>
                       setTournament({ ...tournament, status: "live" })
                     }
-                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${
-                      tournament.status === "live"
-                        ? "bg-emerald-500/10 border-emerald-400/80 shadow-md ring-1 ring-emerald-400"
-                        : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                    }`}
+                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "live"
+                      ? "bg-emerald-500/10 border-emerald-400/80 shadow-md ring-1 ring-emerald-400"
+                      : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xl">🟢</span>
@@ -3584,11 +3575,10 @@ export default function AdminDashboard() {
                     onClick={() =>
                       setTournament({ ...tournament, status: "completed" })
                     }
-                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${
-                      tournament.status === "completed"
-                        ? "bg-sky-500/10 border-sky-400/80 shadow-md ring-1 ring-sky-400"
-                        : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
-                    }`}
+                    className={`cursor-pointer rounded-2xl p-4 border transition-all ${tournament.status === "completed"
+                      ? "bg-sky-500/10 border-sky-400/80 shadow-md ring-1 ring-sky-400"
+                      : "bg-slate-950/60 border-slate-800 hover:border-slate-700"
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xl">🏆</span>
@@ -4182,11 +4172,10 @@ export default function AdminDashboard() {
                             return (
                               <label
                                 key={sp}
-                                className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer capitalize ${
-                                  checked
-                                    ? "bg-blue-500/10 border-blue-400 text-blue-200"
-                                    : "bg-slate-950 border-slate-800 text-slate-400"
-                                }`}
+                                className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer capitalize ${checked
+                                  ? "bg-blue-500/10 border-blue-400 text-blue-200"
+                                  : "bg-slate-950 border-slate-800 text-slate-400"
+                                  }`}
                               >
                                 <input
                                   type="checkbox"
@@ -4266,11 +4255,10 @@ export default function AdminDashboard() {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setSelectedGender(division.id)}
-                      className={`rounded-xl border px-4 py-2 text-xs font-bold transition ${
-                        selected
-                          ? "border-amber-400 bg-amber-400 text-slate-950"
-                          : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-white"
-                      }`}
+                      className={`rounded-xl border px-4 py-2 text-xs font-bold transition ${selected
+                        ? "border-amber-400 bg-amber-400 text-slate-950"
+                        : "border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-white"
+                        }`}
                     >
                       {division.label}
                       <span
@@ -4460,8 +4448,8 @@ export default function AdminDashboard() {
                                     event.target.checked
                                       ? [...selected, m.id]
                                       : selected.filter(
-                                          (matchId) => matchId !== m.id
-                                        )
+                                        (matchId) => matchId !== m.id
+                                      )
                                   );
                                 }}
                               />
@@ -4706,12 +4694,12 @@ export default function AdminDashboard() {
                             )?.sportId
                         )
                         ?.venues[
-                          editingFixture.gender === "female" ? "female" : "male"
-                        ].map((venue) => (
-                          <option key={venue.id} value={venue.id}>
-                            {venue.name}
-                          </option>
-                        ))}
+                        editingFixture.gender === "female" ? "female" : "male"
+                      ].map((venue) => (
+                        <option key={venue.id} value={venue.id}>
+                          {venue.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -4913,9 +4901,9 @@ export default function AdminDashboard() {
                   const assignedMatches = matches.filter(
                     (m) =>
                       m.assignment?.umpireEmail?.toLowerCase() ===
-                        u.email.toLowerCase() ||
+                      u.email.toLowerCase() ||
                       m.assignment?.umpireName?.toLowerCase() ===
-                        u.name.toLowerCase()
+                      u.name.toLowerCase()
                   );
 
                   return (
@@ -5416,21 +5404,19 @@ export default function AdminDashboard() {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setSelectedSquadGender("male")}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
-                        selectedSquadGender === "male"
-                          ? "bg-amber-400 text-slate-950"
-                          : "bg-slate-950 text-slate-400"
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold ${selectedSquadGender === "male"
+                        ? "bg-amber-400 text-slate-950"
+                        : "bg-slate-950 text-slate-400"
+                        }`}
                     >
                       Men
                     </button>
                     <button
                       onClick={() => setSelectedSquadGender("female")}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
-                        selectedSquadGender === "female"
-                          ? "bg-amber-400 text-slate-950"
-                          : "bg-slate-950 text-slate-400"
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold ${selectedSquadGender === "female"
+                        ? "bg-amber-400 text-slate-950"
+                        : "bg-slate-950 text-slate-400"
+                        }`}
                     >
                       Women
                     </button>

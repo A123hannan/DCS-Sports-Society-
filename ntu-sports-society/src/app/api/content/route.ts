@@ -1,18 +1,27 @@
 import { NextResponse } from "next/server";
-import { loadPortalContent } from "@/lib/content-store";
-import { getAllEnrichedMatches } from "@/lib/match-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
+import { getAllEnrichedMatches, hydrateMatchStoreFromSupabase } from "@/lib/match-store";
+import { getStoredMatchesAsync } from "@/lib/schedule-store";
 
 export async function GET() {
   try {
-    const content = loadPortalContent();
-    const enrichedMatches = getAllEnrichedMatches(true);
+    const content = await loadPortalContentAsync();
     const isLive = content.tournament.status === "live";
+    let enrichedMatches: ReturnType<typeof getAllEnrichedMatches> = [];
+    if (isLive) {
+      await hydrateMatchStoreFromSupabase();
+      const storedSchedule = await getStoredMatchesAsync();
+      enrichedMatches = getAllEnrichedMatches(
+        true,
+        storedSchedule?.length ? storedSchedule : undefined
+      );
+    }
     const liveMatches = isLive
       ? enrichedMatches.filter((m) => m.status === "live")
       : [];
-    const nextMatch = enrichedMatches.find(
-      (m) => m.status === "scheduled" && m.venueId
-    ) || null;
+    const nextMatch = isLive
+      ? enrichedMatches.find((m) => m.status === "scheduled" && m.venueId) || null
+      : null;
 
     return NextResponse.json({
       ok: true,
@@ -20,10 +29,10 @@ export async function GET() {
         isLive
           ? content.tournament
           : {
-              id: content.tournament.id,
-              name: content.tournament.name,
-              status: content.tournament.status,
-            },
+            id: content.tournament.id,
+            name: content.tournament.name,
+            status: content.tournament.status,
+          },
       rules: content.rules,
       announcements: content.announcements,
       committee: content.committee,

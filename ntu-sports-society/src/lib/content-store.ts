@@ -617,8 +617,10 @@ export function getTournamentConfig(): TournamentConfig {
   return store.tournament;
 }
 
-export function updateTournamentConfig(updates: Partial<TournamentConfig>): TournamentConfig {
-  const store = loadPortalContent();
+function applyTournamentConfigUpdates(
+  store: PortalContentData,
+  updates: Partial<TournamentConfig>
+): TournamentConfig {
   const startDate = updates.startDate ?? store.tournament.startDate;
   const dateRangeChanged = updates.startDate !== undefined || updates.endDate !== undefined;
   const requestedEndDate = updates.endDate ?? store.tournament.endDate;
@@ -685,8 +687,23 @@ export function updateTournamentConfig(updates: Partial<TournamentConfig>): Tour
       : `${days} individually configured tournament days`,
     updatedAt: new Date().toISOString(),
   };
-  savePortalContent(store);
   return store.tournament;
+}
+
+export function updateTournamentConfig(updates: Partial<TournamentConfig>): TournamentConfig {
+  const store = loadPortalContent();
+  const updated = applyTournamentConfigUpdates(store, updates);
+  savePortalContent(store);
+  return updated;
+}
+
+export async function updateTournamentConfigAsync(
+  updates: Partial<TournamentConfig>
+): Promise<TournamentConfig> {
+  const store = await loadPortalContentAsync();
+  const updated = applyTournamentConfigUpdates(store, updates);
+  await savePortalContentAsync(store);
+  return updated;
 }
 
 export function resetTournamentConfig(): TournamentConfig {
@@ -694,6 +711,14 @@ export function resetTournamentConfig(): TournamentConfig {
   const tournament = getDefaultData().tournament;
   store.tournament = tournament;
   savePortalContent(store);
+  return tournament;
+}
+
+export async function resetTournamentConfigAsync(): Promise<TournamentConfig> {
+  const store = await loadPortalContentAsync();
+  const tournament = getDefaultData().tournament;
+  store.tournament = tournament;
+  await savePortalContentAsync(store);
   return tournament;
 }
 

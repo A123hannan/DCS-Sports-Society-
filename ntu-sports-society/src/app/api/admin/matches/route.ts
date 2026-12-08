@@ -15,7 +15,7 @@ import {
   saveStoredMatchesAsync,
 } from "@/lib/schedule-store";
 import { getTournamentById } from "@/lib/tournament-store";
-import { loadPortalContent } from "@/lib/content-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
 import {
   buildTournamentScheduleConfig,
   swapBracketTeam,
@@ -49,32 +49,41 @@ export async function GET(req: NextRequest) {
       if (!identity) {
         return NextResponse.json({ error: "Scorer or administrator access required." }, { status: 401 });
       }
+      const portalContent = await loadPortalContentAsync();
+      const tournamentStatus = portalContent.tournament.status;
+      if (identity.role !== "admin" && tournamentStatus !== "live") {
+        return NextResponse.json({ matches: [], tournamentStatus });
+      }
       const matches = await getHydratedMatches(true);
       const visibleMatches = identity.role === "admin"
         ? matches
         : matches
-            .filter((match) =>
-              identity.role === "head"
-                ? match.sportId === identity.sportId
-                : match.assignment?.umpireEmail?.toLowerCase().trim() === identity.email
-            )
-            .map(({ assignment, ...match }) => ({
-              ...match,
-              assignment: assignment
-                ? {
-                    ...assignment,
-                    umpireEmail:
-                      identity.role === "scorer" &&
-                      assignment.umpireEmail?.toLowerCase().trim() === identity.email
-                        ? assignment.umpireEmail
-                        : "",
-                  }
-                : null,
-            }));
-      return NextResponse.json({ matches: visibleMatches });
+          .filter((match) =>
+            identity.role === "head"
+              ? match.sportId === identity.sportId
+              : match.assignment?.umpireEmail?.toLowerCase().trim() === identity.email
+          )
+          .map(({ assignment, ...match }) => ({
+            ...match,
+            assignment: assignment
+              ? {
+                ...assignment,
+                umpireEmail:
+                  identity.role === "scorer" &&
+                    assignment.umpireEmail?.toLowerCase().trim() === identity.email
+                    ? assignment.umpireEmail
+                    : "",
+              }
+              : null,
+          }));
+      return NextResponse.json({ matches: visibleMatches, tournamentStatus });
     }
 
-    const matches = getAllEnrichedMatches(false);
+    const portalContent = await loadPortalContentAsync();
+    if (portalContent.tournament.status !== "live") {
+      return NextResponse.json({ matches: [] });
+    }
+    const matches = await getHydratedMatches(false);
     const visibleMatches = matches.map(({ assignment, ...match }) => ({
       ...match,
       assignment: assignment
@@ -149,7 +158,7 @@ export async function PUT(req: NextRequest) {
       endMinutes = h * 60 + m;
     }
 
-    const portalTournament = loadPortalContent().tournament;
+    const portalTournament = (await loadPortalContentAsync()).tournament;
     const fingerprint = getScheduleFingerprint(portalTournament);
     const currentTournament = getTournamentById(portalTournament.id);
     const hasScheduleEdits =

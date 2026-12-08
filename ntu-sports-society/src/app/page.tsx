@@ -2,8 +2,9 @@ import React from "react";
 import Link from "next/link";
 import { getClasses, getSports } from "@/lib/data";
 import { getAnnouncements, getChampions, getGallery } from "@/lib/portal-data";
-import { loadPortalContent } from "@/lib/content-store";
-import { getAllEnrichedMatches } from "@/lib/match-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
+import { getAllEnrichedMatches, hydrateMatchStoreFromSupabase } from "@/lib/match-store";
+import { getStoredMatchesAsync } from "@/lib/schedule-store";
 import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
@@ -17,11 +18,19 @@ import { formatTime12Hour } from "@/lib/scheduler";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
+export default async function HomePage() {
   const sports = getSports();
-  const portalContent = loadPortalContent();
+  const portalContent = await loadPortalContentAsync();
   const tournament = portalContent.tournament;
-  const allMatches = tournament.status === "live" ? getAllEnrichedMatches(true) : [];
+  let allMatches: ReturnType<typeof getAllEnrichedMatches> = [];
+  if (tournament.status === "live") {
+    await hydrateMatchStoreFromSupabase();
+    const storedSchedule = await getStoredMatchesAsync();
+    allMatches = getAllEnrichedMatches(
+      true,
+      storedSchedule?.length ? storedSchedule : undefined
+    );
+  }
   const champions = getChampions();
   const announcements = getAnnouncements();
   const gallery = getGallery();

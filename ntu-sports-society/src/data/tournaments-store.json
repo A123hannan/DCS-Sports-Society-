@@ -4,7 +4,7 @@
     "name": "NTU DCS Annual Sports Gala 2026",
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
-    "status": "live",
+    "status": "registration",
     "days": 10,
     "startDate": "2026-12-21",
     "dayStartTime": "12:00",
@@ -500,158 +500,158 @@
         "dayTimings": [
           {
             "day": 1,
-            "startMinutes": 720,
-            "endMinutes": 1020
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 2,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 3,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 4,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 5,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 6,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 7,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 8,
-            "startMinutes": 720,
-            "endMinutes": 993
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 9,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 10,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           }
         ],
         "genderDayTimings": {
           "male": [
             {
               "day": 1,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 2,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 3,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 4,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 5,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 6,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 7,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 8,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 9,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 10,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             }
           ],
           "female": [
             {
               "day": 1,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 2,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 3,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 4,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 5,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 6,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 7,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 8,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 9,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 10,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             }
           ]
         },
@@ -882,158 +882,158 @@
         "dayTimings": [
           {
             "day": 1,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 2,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 3,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 4,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 5,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 6,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 7,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 8,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 9,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           },
           {
             "day": 10,
-            "startMinutes": 720,
-            "endMinutes": 990
+            "startMinutes": 840,
+            "endMinutes": 960
           }
         ],
         "genderDayTimings": {
           "male": [
             {
               "day": 1,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 2,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 3,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 4,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 5,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 6,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 7,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 8,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 9,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             },
             {
               "day": 10,
-              "startMinutes": 840,
-              "endMinutes": 990
+              "startMinutes": 900,
+              "endMinutes": 960
             }
           ],
           "female": [
             {
               "day": 1,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 2,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 3,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 4,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 5,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 6,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 7,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 8,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 9,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             },
             {
               "day": 10,
-              "startMinutes": 720,
-              "endMinutes": 840
+              "startMinutes": 840,
+              "endMinutes": 900
             }
           ]
         },
@@ -1129,8 +1129,8 @@
       "ai-7"
     ],
     "announcementText": "Tournament details and fixtures will be announced by the society.",
-    "createdAt": "2026-12-06T14:28:55.497Z",
-    "updatedAt": "2026-12-06T16:28:27.564Z",
+    "createdAt": "2026-12-08T18:04:32.813Z",
+    "updatedAt": "2026-12-08T18:21:33.684Z",
     "endDate": "2027-01-01"
   }
 ]

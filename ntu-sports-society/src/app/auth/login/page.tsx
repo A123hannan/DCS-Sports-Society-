@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -59,7 +58,7 @@ function LoginForm() {
     } else if (data.role === "class_rep") {
       router.push("/rep");
     } else if (data.role === "head") {
-      router.push("/scorer");
+      router.push("/head");
     } else {
       router.push(from === "/auth/login" ? "/" : from);
     }
