@@ -48,6 +48,8 @@ export function PhotoLightbox({
     };
   }, [open]);
 
+  const isInlineDataUrl = src.startsWith("data:") || src.startsWith("blob:");
+
   const overlay =
     mounted && open
       ? createPortal(
@@ -82,7 +84,7 @@ export function PhotoLightbox({
                   src={src}
                   alt={alt}
                   fill
-                  unoptimized
+                  unoptimized={isInlineDataUrl}
                   sizes="100vw"
                   className="object-contain"
                   priority
@@ -107,7 +109,7 @@ export function PhotoLightbox({
           src={src}
           alt={alt}
           fill
-          unoptimized
+          unoptimized={isInlineDataUrl}
           sizes={sizes}
           priority={priority}
           className={imageClassName}
