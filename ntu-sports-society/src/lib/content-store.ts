@@ -273,7 +273,7 @@ function getDefaultData(): PortalContentData {
     instagram: "@ntu_dcs_sports",
     whatsapp: "+92 300 8654321",
     phone: "+92 41 9230081 Ext. 142",
-    office: "DCS Sports Society Desk, Room 204, Department of Computer Science, National Textile University, Faisalabad.",
+    office: "DCS Sports Society Desk, Department of Computer Science, National Textile University, Faisalabad.",
     timings: "Monday – Friday: 9:00 AM – 5:00 PM",
     aboutDescription: "Run by students of the Department of Computer Science, National Textile University, Faisalabad. Dedicated to promoting athletic excellence, fair play, healthy competition, and departmental unity across all academic cohorts.",
   };
