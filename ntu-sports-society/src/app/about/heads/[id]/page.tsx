@@ -14,7 +14,16 @@ export default async function SportsHeadProfilePage({
   const head = getPublicHeads().find((entry) => entry.id === id);
   if (!head) notFound();
 
-  const sportName = getSports().find((sport) => sport.id === head.sportId)?.name ?? head.sportId;
+  const extraLabels: Record<string, string> = {
+    egaming: "E-Gaming",
+    ludo: "Ludo",
+    management: "Management",
+    graphics: "Graphics",
+  };
+  const sportName =
+    getSports().find((sport) => sport.id === head.sportId)?.name ??
+    extraLabels[head.sportId] ??
+    head.sportId;
 
   return (
     <LeadershipProfile

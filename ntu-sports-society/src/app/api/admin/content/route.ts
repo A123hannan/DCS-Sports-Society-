@@ -79,6 +79,30 @@ export async function POST(req: NextRequest) {
           (result.data.dayTimings !== undefined &&
             JSON.stringify(result.data.dayTimings) !== JSON.stringify(current.dayTimings));
 
+        if (result.data.scheduleLaunchAt) {
+          if ((result.data.status ?? current.status) !== "upcoming") {
+            return NextResponse.json(
+              { error: "Schedule a launch only while the tournament is upcoming." },
+              { status: 409 }
+            );
+          }
+          if (
+            result.data.scheduleLaunchAt !== current.scheduleLaunchAt &&
+            Date.parse(`${result.data.scheduleLaunchAt}:00+05:00`) <= Date.now()
+          ) {
+            return NextResponse.json(
+              { error: "Choose a future launch time in Pakistan time." },
+              { status: 400 }
+            );
+          }
+          if (!isScheduleGenerated(getScheduleFingerprint(current))) {
+            return NextResponse.json(
+              { error: "Generate and validate the tournament schedule before scheduling its launch." },
+              { status: 409 }
+            );
+          }
+        }
+
         if (
           result.data.status === "live" &&
           !isScheduleGenerated(getScheduleFingerprint(current))
@@ -99,6 +123,7 @@ export async function POST(req: NextRequest) {
         const updates = scheduleChanged
           ? {
               ...result.data,
+              scheduleLaunchAt: "",
               ...(current.status === "live" ? { status: "upcoming" as const } : {}),
             }
           : result.data;

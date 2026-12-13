@@ -54,7 +54,7 @@ export interface LiveMatchItem {
   } | null;
 }
 
-export function LiveMatchesBroadcast() {
+export function LiveMatchesBroadcast({ fullPage = false }: { fullPage?: boolean }) {
   const [liveMatches, setLiveMatches] = useState<LiveMatchItem[]>([]);
   const [isTournamentLive, setIsTournamentLive] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
@@ -85,68 +85,63 @@ export function LiveMatchesBroadcast() {
   // When no match is live or tournament not live: show the "Live Coming Soon" section
   if (liveMatches.length === 0) {
     return (
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-10">
-        <div className="rounded-3xl bg-slate-950 border border-slate-800 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-          {/* Subtle background glow */}
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      <section className={`${fullPage ? "" : "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-10"}`}>
+        <div className="overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-white via-surface to-primary-soft/40 p-6 shadow-sm sm:p-8">
           {/* Header Bar */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+          <div className="flex flex-col items-start justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <span className="flex h-3.5 w-3.5 relative">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-60"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500"></span>
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60"></span>
+                <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-amber-500"></span>
               </span>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
-                    Live Match Broadcast Center
+                  <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                    Live Matches
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
                     Live Coming Soon
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Real-time court scoring & ball-by-ball scorecards across NTU DCS Sports Gala
+                <p className="mt-0.5 text-sm text-muted">
+                  Live scores from NTU DCS Sports Gala
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/schedule"
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 transition-all flex items-center gap-1.5"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-surface-alt"
               >
                 <span>📅</span>
-                <span>View Full Schedule</span>
+                <span>Full Schedule</span>
               </Link>
               <Link
-                href="/scorer"
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1.5"
+                href="/live"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 text-sm font-bold text-white transition-colors hover:bg-blue-800"
               >
-                <span>⚖️</span>
-                <span>Scorer Portal</span>
+                <span>View all live matches</span>
               </Link>
             </div>
           </div>
 
           {/* Empty State Banner */}
-          <div className="mt-8 flex flex-col items-center justify-center py-8 px-4 text-center">
-            <div className="h-16 w-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-3xl mb-4 shadow-inner">
+          <div className="mt-8 flex flex-col items-center justify-center px-4 py-8 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-line bg-primary-soft text-3xl">
               📡
             </div>
-            <h3 className="text-xl font-bold text-white tracking-tight">
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink">
               {isTournamentLive ? "No Matches Live Right Now" : "Tournament Live Coverage Coming Soon"}
             </h3>
-            <p className="mt-2 max-w-lg text-sm text-slate-400 leading-relaxed">
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted">
               {isTournamentLive
                 ? "Live scorecards, ball-by-ball commentary, and court scores will stream here immediately once an official umpire begins a match."
                 : "The DCS Sports Gala is not live yet. Real-time court scorecards and live broadcasts will activate as soon as the tournament commences."}
             </p>
-            <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-medium text-slate-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Live Court Network Connected · Awaiting Official Scorecard Activation</span>
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2 text-xs font-medium text-muted">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+              <span>Live scores appear here when an official starts a match.</span>
             </div>
           </div>
         </div>
@@ -155,50 +150,42 @@ export function LiveMatchesBroadcast() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-10">
-      <div className="rounded-3xl bg-slate-950 border-2 border-emerald-500/60 p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+    <section className={`${fullPage ? "" : "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-10"}`}>
+      <div className="overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-white via-emerald-50/40 to-primary-soft/40 p-5 shadow-sm sm:p-7">
         {/* Top Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-slate-800 pb-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <div className="flex items-center gap-3">
             <span className="flex h-3.5 w-3.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-500"></span>
             </span>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
-                  Live Match Center & Scorecard
+                <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                  Live Matches
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800">
                   {liveMatches.length} ACTIVE MATCH{liveMatches.length > 1 ? "ES" : ""}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Real-time scoring broadcast across all university grounds & courts · Auto-refreshed {lastUpdated.toLocaleTimeString()}
+              <p className="mt-0.5 text-sm text-muted">
+                Scores refresh automatically · Updated {lastUpdated.toLocaleTimeString()}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/schedule"
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition-all flex items-center gap-1.5"
+              href="/live"
+              className="inline-flex min-h-10 items-center rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-blue-800"
             >
-              <span>📅</span>
-              <span>Draw</span>
-            </Link>
-            <Link
-              href="/scorer"
-              className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition-all flex items-center gap-1.5"
-            >
-              <span>⚖️</span>
-              <span>Scorer Panel</span>
+              View all live matches
             </Link>
           </div>
         </div>
 
         {/* Live Matches Scorecard Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className={`${fullPage ? "" : "max-h-[42rem] overflow-y-auto overscroll-contain pr-1"} grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3`}>
           {liveMatches.map((m) => {
             const isCricket = m.sportId.toLowerCase().includes("cricket");
             const isFootball = m.sportId.toLowerCase().includes("football");
@@ -211,7 +198,7 @@ export function LiveMatchesBroadcast() {
             return (
               <div
                 key={m.id}
-                className="rounded-2xl bg-slate-900 border-2 border-emerald-500/40 p-5 shadow-2xl relative overflow-hidden hover:border-emerald-400 transition-all flex flex-col justify-between"
+                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div>
                   {/* Top tags */}
@@ -226,63 +213,63 @@ export function LiveMatchesBroadcast() {
                     >
                       {m.sportName} · {m.gender.toUpperCase()}
                     </span>
-                    <span className="font-mono text-emerald-400 font-bold text-[11px] flex items-center gap-1">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="flex items-center gap-1 font-mono text-[11px] font-bold text-emerald-700">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                       LIVE
                     </span>
                   </div>
 
                   {/* Team vs Team Scoreboard */}
-                  <div className="flex items-center justify-between my-4 gap-2 bg-slate-950/60 rounded-xl p-3 border border-slate-800">
+                  <div className="my-4 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-alt/60 p-3">
                     {/* Home Team */}
                     <div className="text-left flex-1 min-w-0">
-                      <div className="text-sm font-extrabold text-white truncate">
+                      <div className="truncate text-sm font-extrabold text-ink">
                         {m.homeTeamName}
                       </div>
-                      <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono mt-0.5">
+                      <div className="mt-0.5 font-mono text-2xl font-black text-primary sm:text-3xl">
                         {m.liveState?.homeScore ?? 0}
                         {isCricket && (
-                          <span className="text-sm font-semibold text-slate-400">
+                          <span className="text-sm font-semibold text-muted">
                             /{m.liveState?.wickets ?? 0}
                           </span>
                         )}
                       </div>
                       {isCricket && m.liveState?.firstInningsScore && m.liveState.firstInningsScore.team === "home" && (
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="font-mono text-[10px] text-muted">
                           1st Inn: {m.liveState.firstInningsScore.runs}/{m.liveState.firstInningsScore.wickets}
                         </div>
                       )}
                       {m.liveState?.battingTeam === "home" && isCricket && (
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block mt-0.5">
+                        <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                           🏏 Batting
                         </span>
                       )}
                     </div>
 
-                    <div className="px-2 py-1 rounded-lg bg-slate-900 text-[10px] font-black text-slate-500 font-mono">
+                    <div className="rounded-lg bg-white px-2 py-1 font-mono text-[10px] font-black text-muted">
                       VS
                     </div>
 
                     {/* Away Team */}
                     <div className="text-right flex-1 min-w-0">
-                      <div className="text-sm font-extrabold text-white truncate">
+                      <div className="truncate text-sm font-extrabold text-ink">
                         {m.awayTeamName}
                       </div>
-                      <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono mt-0.5">
+                      <div className="mt-0.5 font-mono text-2xl font-black text-primary sm:text-3xl">
                         {m.liveState?.awayScore ?? 0}
                         {isCricket && m.liveState?.innings === 2 && m.liveState?.battingTeam === "away" && (
-                          <span className="text-sm font-semibold text-slate-400">
+                          <span className="text-sm font-semibold text-muted">
                             /{m.liveState?.wickets ?? 0}
                           </span>
                         )}
                       </div>
                       {isCricket && m.liveState?.firstInningsScore && m.liveState.firstInningsScore.team === "away" && (
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="font-mono text-[10px] text-muted">
                           1st Inn: {m.liveState.firstInningsScore.runs}/{m.liveState.firstInningsScore.wickets}
                         </div>
                       )}
                       {m.liveState?.battingTeam === "away" && isCricket && (
-                        <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block mt-0.5">
+                        <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                           🏏 Batting
                         </span>
                       )}
@@ -291,55 +278,55 @@ export function LiveMatchesBroadcast() {
 
                   {/* Cricket Target Banner if in Innings 2 */}
                   {isCricket && m.liveState?.innings === 2 && m.liveState?.firstInningsScore && (
-                    <div className="mb-3 p-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-amber-500/20 border border-amber-400/50 flex items-center justify-between text-xs font-mono shadow-md">
-                      <div className="flex items-center gap-1.5 font-black text-amber-300">
+                    <div className="mb-3 flex items-center justify-between rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 via-emerald-50 to-amber-50 p-2.5 font-mono text-xs">
+                      <div className="flex items-center gap-1.5 font-black text-amber-800">
                         <span>🎯 TARGET:</span>
-                        <span className="text-sm text-white font-black">{m.liveState.firstInningsScore.runs + 1}</span>
+                        <span className="text-sm font-black text-ink">{m.liveState.firstInningsScore.runs + 1}</span>
                       </div>
                       <div className="text-emerald-300 font-bold text-[11px]">
-                        Need <strong className="text-white text-xs">{Math.max(0, m.liveState.firstInningsScore.runs + 1 - (m.liveState.battingTeam === "home" ? (m.liveState.homeScore ?? 0) : (m.liveState.awayScore ?? 0)))}</strong> from <strong className="text-white text-xs">{Math.max(0, ((m.liveState.maxOvers || 6) * 6) - (m.liveState.balls ?? 0))}</strong> balls
+                        Need <strong className="text-ink text-xs">{Math.max(0, m.liveState.firstInningsScore.runs + 1 - (m.liveState.battingTeam === "home" ? (m.liveState.homeScore ?? 0) : (m.liveState.awayScore ?? 0)))}</strong> from <strong className="text-ink text-xs">{Math.max(0, ((m.liveState.maxOvers || 6) * 6) - (m.liveState.balls ?? 0))}</strong> balls
                       </div>
                     </div>
                   )}
 
                   {/* Sport Specific Details */}
                   {isCricket && m.liveState?.currentOver && (
-                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                    <div className="mb-2 flex items-center justify-between rounded-lg border border-line bg-surface-alt/60 px-2 py-1.5 text-center font-mono text-xs text-muted">
                       <span>Overs: <strong className="text-emerald-300">{m.liveState.currentOver}</strong> / {m.liveState.maxOvers || 6}.0</span>
-                      <span>Balls: <strong className="text-white">{m.liveState.balls ?? 0}</strong></span>
-                      <span className="text-amber-400 font-bold">Inn {m.liveState.innings || 1}/2</span>
+                      <span>Balls: <strong className="text-ink">{m.liveState.balls ?? 0}</strong></span>
+                      <span className="font-bold text-amber-800">Inn {m.liveState.innings || 1}/2</span>
                     </div>
                   )}
 
                   {isFootball && (
-                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
-                      <span>Period: <strong className="text-amber-300">{m.liveState?.footballPeriod || "1st Half"}</strong></span>
-                      <span>Half: <strong className="text-white">{m.liveState?.footballHalfMinutes || 15}m</strong></span>
-                      {m.liveState?.scoreNote && <span className="text-emerald-300 truncate max-w-[120px]">{m.liveState.scoreNote}</span>}
+                    <div className="mb-2 flex items-center justify-between rounded-lg border border-line bg-surface-alt/60 px-2 py-1.5 text-center font-mono text-xs text-muted">
+                      <span>Period: <strong className="text-amber-800">{m.liveState?.footballPeriod || "1st Half"}</strong></span>
+                      <span>Half: <strong className="text-ink">{m.liveState?.footballHalfMinutes || 15}m</strong></span>
+                      {m.liveState?.scoreNote && <span className="max-w-[120px] truncate text-emerald-800">{m.liveState.scoreNote}</span>}
                     </div>
                   )}
 
                   {isBasketball && (
-                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
-                      <span>Quarter: <strong className="text-amber-300">Q{m.liveState?.basketballQuarter || 1}</strong> of {m.liveState?.basketballMaxQuarters || 4}</span>
-                      <span>Length: <strong className="text-white">{m.liveState?.basketballQuarterMinutes || 8}m</strong></span>
+                    <div className="mb-2 flex items-center justify-between rounded-lg border border-line bg-surface-alt/60 px-2 py-1.5 text-center font-mono text-xs text-muted">
+                      <span>Quarter: <strong className="text-amber-800">Q{m.liveState?.basketballQuarter || 1}</strong> of {m.liveState?.basketballMaxQuarters || 4}</span>
+                      <span>Length: <strong className="text-ink">{m.liveState?.basketballQuarterMinutes || 8}m</strong></span>
                     </div>
                   )}
 
                   {isRacket && (
-                    <div className="text-xs text-center text-slate-300 font-mono mb-2 bg-slate-950/40 py-1.5 px-2 rounded-lg border border-slate-800/60 flex items-center justify-between">
+                    <div className="mb-2 flex items-center justify-between rounded-lg border border-line bg-surface-alt/60 px-2 py-1.5 text-center font-mono text-xs text-muted">
                       <span>{m.liveState?.badmintonSets ? `Sets: ${m.liveState.badmintonSets.length + 1}/${m.liveState.badmintonMaxSets || 3}` : m.liveState?.ttGames ? `Games: ${m.liveState.ttGames.length + 1}/${m.liveState.ttMaxGames || 5}` : "Match Live"}</span>
                       {m.liveState?.scoreNote ? (
-                        <span className="text-amber-300 truncate max-w-[150px]">{m.liveState.scoreNote}</span>
+                        <span className="max-w-[150px] truncate text-amber-800">{m.liveState.scoreNote}</span>
                       ) : (
-                        <span className="text-emerald-300">Target {m.liveState?.badmintonTargetPoints || m.liveState?.ttTargetPoints || 21} pts</span>
+                        <span className="text-emerald-800">Target {m.liveState?.badmintonTargetPoints || m.liveState?.ttTargetPoints || 21} pts</span>
                       )}
                     </div>
                   )}
 
                   {/* Recent Ball / Event Ticker */}
                   {m.liveState?.recentEvents && m.liveState.recentEvents.length > 0 && (
-                    <div className="mt-2.5 p-2 rounded-xl bg-slate-950/90 border border-emerald-900/40 text-xs text-emerald-300 flex items-center gap-2">
+                    <div className="mt-2.5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-800">
                       <span className="animate-pulse">⚡</span>
                       <span className="truncate font-medium">{m.liveState.recentEvents[0]}</span>
                     </div>
@@ -347,19 +334,19 @@ export function LiveMatchesBroadcast() {
                 </div>
 
                 {/* Footer Details */}
-                <div className="mt-3 pt-3 border-t border-slate-800/80 text-[11px] text-slate-400 flex items-center justify-between">
+                <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[11px] text-muted">
                   <span className="truncate">
                     {m.assignment?.umpireName ? (
                       <>
-                        Official: <strong className="text-slate-200">{m.assignment.umpireName}</strong>
+                        Official: <strong className="text-ink">{m.assignment.umpireName}</strong>
                       </>
                     ) : (
                       <>
-                        Venue: <strong className="text-slate-200">{m.venueName}</strong>
+                        Venue: <strong className="text-ink">{m.venueName}</strong>
                       </>
                     )}
                   </span>
-                  <span className="text-slate-500 text-[10px] truncate ml-2">
+                  <span className="ml-2 truncate text-[10px] text-muted">
                     {m.roundName}
                   </span>
                 </div>

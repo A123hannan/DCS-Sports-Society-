@@ -293,10 +293,17 @@ export function syncTournamentFromConfig(
   const sports = existing?.sports?.map((sport) => ({
     ...sport,
     dayTimings: resizeWindows(sport.dayTimings),
+    genderScheduleMode: sport.genderScheduleMode,
     genderDayTimings: sport.genderDayTimings
       ? {
           male: resizeWindows(sport.genderDayTimings.male),
           female: resizeWindows(sport.genderDayTimings.female),
+        }
+      : undefined,
+    genderDayAssignments: sport.genderDayAssignments
+      ? {
+          male: sport.genderDayAssignments.male?.filter((d) => d >= 1 && d <= config.days),
+          female: sport.genderDayAssignments.female?.filter((d) => d >= 1 && d <= config.days),
         }
       : undefined,
   })) ?? getDefaultSportsConfig(dayTimings);

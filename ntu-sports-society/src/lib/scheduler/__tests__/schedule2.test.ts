@@ -256,6 +256,17 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(res.success, res.error).toBe(true);
     expect(validateSchedule2(res.matches, tournament)).toEqual([]);
     assertStrictRoundByRound(res.matches);
+
+    // Every sport & gender division with >= 4 teams (including tight-window Badminton & Table Tennis) must include Semi-finals
+    for (const div of res.summary?.divisions ?? []) {
+      const sfs = res.matches.filter(
+        (m) =>
+          m.sportId === div.sportId &&
+          m.gender === div.gender &&
+          m.roundName.includes("Semi-final")
+      );
+      expect(sfs.length, `${div.sportId}:${div.gender} (${div.format}) missing Semi-finals`).toBeGreaterThanOrEqual(2);
+    }
   }, 30000);
 
   it("adapts rest slightly below 45m (>=30m) when tight sport hours require it", () => {
@@ -366,6 +377,75 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     for (let d = 1; d <= 9; d++) {
       const count = res.matches.filter((m) => m.day === d).length;
       expect(count).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("reduces rounds down to 1 qualification round in 4-5 day events and keeps >= 5 matches/day per sport", () => {
+    const short5d = makeSchedule2Tournament(5, 16, 540, 980);
+    for (const s of short5d.sports) {
+      const enabled = s.sportId === "football" || s.sportId === "basketball";
+      s.maleEnabled = enabled;
+      s.femaleEnabled = enabled;
+      if (enabled) {
+        s.venues.male = [
+          { id: `${s.sportId}-m1`, name: `${s.sportId} M1` },
+          { id: `${s.sportId}-m2`, name: `${s.sportId} M2` },
+        ];
+        s.venues.female = [
+          { id: `${s.sportId}-f1`, name: `${s.sportId} F1` },
+          { id: `${s.sportId}-f2`, name: `${s.sportId} F2` },
+        ];
+      }
+    }
+
+    const res = generateSchedule2(short5d, 202719);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, short5d)).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+
+    // 5-day event (4 prelim days) should reduce to 1 qualification round (qual_1_top8 / qual_1_top4) or single_elimination
+    for (const div of res.summary?.divisions ?? []) {
+      expect(["qual_1_top8", "qual_1_top4", "single_elimination"]).toContain(div.format);
+    }
+
+    // Early days (Days 1..3) should schedule at least 5 matches per sport when volume allows
+    for (const sportId of ["football", "basketball"]) {
+      for (const d of [1, 2, 3]) {
+        const sportDayCount = res.matches.filter((m) => m.sportId === sportId && m.day === d).length;
+        expect(sportDayCount).toBeGreaterThanOrEqual(5);
+      }
+    }
+  });
+
+  it("supports split-by-dedicated-days mode for Badminton and Table Tennis", () => {
+    const tourney = makeSchedule2Tournament(9, 16, 540, 980);
+    for (const s of tourney.sports) {
+      s.maleEnabled = s.sportId === "badminton" || s.sportId === "tabletennis";
+      s.femaleEnabled = s.sportId === "badminton" || s.sportId === "tabletennis";
+      if (s.maleEnabled) {
+        s.dayTimings = tourney.dayTimings.map((dt) => ({
+          day: dt.day,
+          startMinutes: 780,
+          endMinutes: 960,
+        }));
+        s.genderScheduleMode = "split_days";
+        s.genderDayAssignments = {
+          female: [1, 2, 5, 6, 9],
+          male: [3, 4, 7, 8, 9],
+        };
+      }
+    }
+
+    const res = generateSchedule2(tourney, 202720);
+    expect(res.success, res.error).toBe(true);
+    expect(validateSchedule2(res.matches, tourney)).toEqual([]);
+    assertStrictRoundByRound(res.matches);
+
+    for (const m of res.matches) {
+      if (m.day < 9) {
+        if (m.gender === "female") expect([1, 2, 5, 6]).toContain(m.day);
+        if (m.gender === "male") expect([3, 4, 7, 8]).toContain(m.day);
+      }
     }
   });
 });

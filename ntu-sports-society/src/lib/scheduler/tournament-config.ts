@@ -99,50 +99,70 @@ export function buildTournamentScheduleConfig(
     });
 
     const genderDayWindows: NonNullable<Sport["genderDayWindows"]> = {};
-    for (const gender of ["female", "male"] as const) {
-      const genderTimings = sport.genderDayTimings?.[gender];
-      if (!genderTimings?.length) continue;
-      if (genderTimings.length !== days) {
-        errors.push(`${sport.name} must have one ${gender} time block for each tournament day.`);
-      }
-
-      genderDayWindows[gender] = timings.map((tournamentTiming) => {
-        const genderTiming = genderTimings.find((timing) => timing.day === tournamentTiming.day);
-        if (!genderTiming) {
-          errors.push(`${sport.name} is missing the ${gender} time block for Day ${tournamentTiming.day}.`);
+    if (sport.genderScheduleMode === "split_days") {
+      for (const gender of ["female", "male"] as const) {
+        const assigned = sport.genderDayAssignments?.[gender];
+        if (!assigned?.length) continue;
+        genderDayWindows[gender] = timings.map((tournamentTiming) => {
+          const sportWindow = sportDayWindows.find((window) => window.day === tournamentTiming.day);
+          const isAllowed = tournamentTiming.day === days || assigned.includes(tournamentTiming.day);
+          if (!isAllowed) {
+            return { day: tournamentTiming.day, start: 0, end: 0 };
+          }
           return {
             day: tournamentTiming.day,
-            start: tournamentTiming.startMinutes,
-            end: tournamentTiming.endMinutes,
+            start: sportWindow?.start ?? tournamentTiming.startMinutes,
+            end: sportWindow?.end ?? tournamentTiming.endMinutes,
           };
+        });
+      }
+    } else {
+      for (const gender of ["female", "male"] as const) {
+        const genderTimings = sport.genderDayTimings?.[gender];
+        if (!genderTimings?.length) continue;
+        if (genderTimings.length !== days) {
+          errors.push(`${sport.name} must have one ${gender} time block for each tournament day.`);
         }
 
-        const sportWindow = sportDayWindows.find((window) => window.day === tournamentTiming.day);
-        if (
-          !Number.isInteger(genderTiming.startMinutes) ||
-          !Number.isInteger(genderTiming.endMinutes) ||
-          genderTiming.startMinutes < 0 ||
-          genderTiming.endMinutes > 1440 ||
-          genderTiming.startMinutes >= genderTiming.endMinutes
-        ) {
-          errors.push(`${sport.name} must have a valid ${gender} time block on Day ${genderTiming.day}.`);
-        } else if (
-          sportWindow &&
-          (genderTiming.startMinutes < sportWindow.start || genderTiming.endMinutes > sportWindow.end)
-        ) {
-          errors.push(`${sport.name} ${gender} hours must stay within the sport hours on Day ${genderTiming.day}.`);
-        }
-        return {
-          day: genderTiming.day,
-          start: genderTiming.startMinutes,
-          end: genderTiming.endMinutes,
-        };
-      });
+        genderDayWindows[gender] = timings.map((tournamentTiming) => {
+          const genderTiming = genderTimings.find((timing) => timing.day === tournamentTiming.day);
+          if (!genderTiming) {
+            errors.push(`${sport.name} is missing the ${gender} time block for Day ${tournamentTiming.day}.`);
+            return {
+              day: tournamentTiming.day,
+              start: tournamentTiming.startMinutes,
+              end: tournamentTiming.endMinutes,
+            };
+          }
+
+          const sportWindow = sportDayWindows.find((window) => window.day === tournamentTiming.day);
+          if (
+            !Number.isInteger(genderTiming.startMinutes) ||
+            !Number.isInteger(genderTiming.endMinutes) ||
+            genderTiming.startMinutes < 0 ||
+            genderTiming.endMinutes > 1440 ||
+            genderTiming.startMinutes >= genderTiming.endMinutes
+          ) {
+            errors.push(`${sport.name} must have a valid ${gender} time block on Day ${genderTiming.day}.`);
+          } else if (
+            sportWindow &&
+            (genderTiming.startMinutes < sportWindow.start || genderTiming.endMinutes > sportWindow.end)
+          ) {
+            errors.push(`${sport.name} ${gender} hours must stay within the sport hours on Day ${genderTiming.day}.`);
+          }
+          return {
+            day: genderTiming.day,
+            start: genderTiming.startMinutes,
+            end: genderTiming.endMinutes,
+          };
+        });
+      }
     }
 
     if (
-      sport.sportId === "badminton" ||
-      sport.sportId === "tabletennis"
+      sport.genderScheduleMode !== "split_days" &&
+      (sport.sportId === "badminton" ||
+      sport.sportId === "tabletennis")
     ) {
       const femaleWindows = genderDayWindows.female;
       const maleWindows = genderDayWindows.male;

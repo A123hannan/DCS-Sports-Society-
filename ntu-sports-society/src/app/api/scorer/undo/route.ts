@@ -7,7 +7,7 @@ import {
   undoLastMatchUpdate,
   resetMatchScore,
 } from "@/lib/match-store";
-import * as contentStore from "@/lib/content-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
 import { canScoreMatch, getScorerIdentity } from "@/lib/auth/scorer-authorization";
 
 export async function POST(req: NextRequest) {
@@ -17,10 +17,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
     await hydrateMatchStoreFromSupabase();
-    const content = Object.prototype.hasOwnProperty.call(contentStore, "loadPortalContentAsync")
-      ? await contentStore.loadPortalContentAsync()
-      : contentStore.loadPortalContent();
-    if (content.tournament.status !== "live") {
+    if ((await loadPortalContentAsync()).tournament.status !== "live") {
       return NextResponse.json({ error: "Score corrections are available only while the tournament is live." }, { status: 409 });
     }
 
@@ -49,9 +46,9 @@ export async function POST(req: NextRequest) {
 
     if (action === "reset_all") {
       const currentStatus = activeMatch.status;
-      if (currentStatus === "live" || currentStatus === "finished") {
+      if (currentStatus === "finished") {
         return NextResponse.json(
-          { error: "A match cannot be reset after it has started. Use score correction to undo the latest action." },
+          { error: "A finished match cannot be reset. Contact an administrator if bracket results must be changed." },
           { status: 409 }
         );
       }

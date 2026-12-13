@@ -4,10 +4,10 @@
     "name": "NTU DCS Annual Sports Gala 2026",
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
-    "status": "live",
+    "status": "upcoming",
     "startDate": "2026-12-21",
-    "endDate": "2027-01-01",
-    "days": 10,
+    "endDate": "2026-12-29",
+    "days": 7,
     "dayStartTime": "12:00",
     "dayEndTime": "16:20",
     "dayTimings": [
@@ -24,7 +24,7 @@
       {
         "day": 3,
         "startTime": "11:00",
-        "endTime": "16:20"
+        "endTime": "15:00"
       },
       {
         "day": 4,
@@ -45,28 +45,13 @@
         "day": 7,
         "startTime": "11:00",
         "endTime": "16:20"
-      },
-      {
-        "day": 8,
-        "startTime": "11:00",
-        "endTime": "16:20"
-      },
-      {
-        "day": 9,
-        "startTime": "11:00",
-        "endTime": "16:20"
-      },
-      {
-        "day": 10,
-        "startTime": "11:00",
-        "endTime": "16:20"
       }
     ],
     "timing": "12:00 PM – 4:20 PM daily",
     "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-12-08T18:35:08.091Z"
+    "updatedAt": "2026-12-13T17:46:36.174Z"
   },
   "rules": [
     {
@@ -115,7 +100,7 @@
     {
       "name": "Mahad Abrar",
       "role": "Vice President",
-      "image": "/uploads/6def0382-b83c-4081-a76f-286cc1f2592a.jpg",
+      "image": "/uploads/093f8c2d-9dd5-49f8-86e8-aa9396dad189.jpg",
       "department": "Department of Computer Science",
       "email": "mahadjutt201@gmail.com",
       "phone": "+923719334201",
@@ -150,10 +135,10 @@
     }
   ],
   "contact": {
-    "email": "sports.society@dcs.ntu.edu.pk",
-    "instagram": "@ntu_dcs_sports",
-    "whatsapp": "+92 300 8654321",
-    "phone": "+92 41 9230081 Ext. 142",
+    "email": "dcssportsntu@gmail.com",
+    "instagram": "https://www.instagram.com/dcs_sports_society?dmpr=ZHdnZ2FwM3Qybmk2",
+    "whatsapp": "+92 325 1098537",
+    "phone": "+92 3719334201",
     "office": "DCS Sports Society Desk, Room 204, Department of Computer Science, National Textile University, Faisalabad.",
     "timings": "Monday – Friday: 9:00 AM – 5:00 PM",
     "aboutDescription": "Run by students of the Department of Computer Science, National Textile University, Faisalabad. Dedicated to promoting athletic excellence, fair play, healthy competition, and departmental unity across all academic cohorts."
@@ -165,6 +150,13 @@
       "color": "#1A6FBF",
       "photoUrl": "/uploads/db262f15-49d2-4a08-90e8-6cb8ec19bf10.webp",
       "id": "gal-1792317966754"
+    },
+    {
+      "label": "E Gaming 2025",
+      "sport": "egaming",
+      "color": "#1A6FBF",
+      "videoUrl": "/uploads/f498aa91-439d-4fce-be50-8e6d3db35588.mp4",
+      "id": "gal-1797067638417"
     }
   ],
   "champions": [

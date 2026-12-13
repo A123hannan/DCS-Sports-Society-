@@ -13,6 +13,7 @@ export function SiteHeader() {
     { href: "/", label: "Home" },
     { href: "/about", label: "About" },
     { href: "/squads", label: "Squads" },
+    { href: "/live", label: "Live" },
     { href: "/schedule", label: "Schedule" },
     { href: "/results", label: "Results" },
     { href: "/rules", label: "Rules" },
@@ -80,10 +81,12 @@ export function SiteHeader() {
   }, [pathname]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setSession(null);
-    router.push("/auth/login");
-    router.refresh();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      setSession(null);
+      window.location.assign("/");
+    }
   };
 
   return (

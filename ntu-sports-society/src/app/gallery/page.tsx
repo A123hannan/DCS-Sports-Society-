@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
+import { VideoLightbox } from "@/components/ui/VideoLightbox";
 import { getGallery } from "@/lib/portal-data";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Tournament Gallery | NTU Sports Society",
   description:
-    "Photos and memorable moments from previous NTU DCS Sports Society tournaments.",
+    "Photos and videos from previous NTU DCS Sports Society tournaments.",
 };
 
 export default function GalleryPage() {
@@ -28,7 +29,7 @@ export default function GalleryPage() {
             Tournament Gallery
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Photos and memorable moments from previous DCS Sports Society tournaments.
+            Photos and videos from previous DCS Sports Society tournaments.
           </p>
         </div>
         <span className="text-sm font-semibold text-muted">
@@ -43,7 +44,14 @@ export default function GalleryPage() {
               key={moment.id}
               className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-md"
             >
-              {moment.photoUrl ? (
+              {moment.videoUrl ? (
+                <VideoLightbox
+                  src={moment.videoUrl}
+                  alt={moment.label}
+                  className="relative aspect-[4/3] w-full bg-surface-alt"
+                  videoClassName="object-cover"
+                />
+              ) : moment.photoUrl ? (
                 <PhotoLightbox
                   src={moment.photoUrl}
                   alt={moment.label}
@@ -73,7 +81,7 @@ export default function GalleryPage() {
       ) : (
         <div className="rounded-2xl border border-dashed border-line bg-surface p-10 text-center">
           <p className="font-display text-lg font-bold text-ink">
-            Photos are coming soon
+            Gallery moments are coming soon
           </p>
           <p className="mt-2 text-sm text-muted">
             Tournament moments will be added to the gallery as they become available.

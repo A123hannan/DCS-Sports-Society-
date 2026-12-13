@@ -17,6 +17,8 @@ export type Schedule2Format =
   | "qual_3_top8"
   | "qual_2_top8"
   | "qual_2_top4"
+  | "qual_1_top8"
+  | "qual_1_top4"
   | "qual_2_top2"
   | "double_elimination"
   | "best_of_5"
@@ -329,7 +331,23 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           errors.push(`${sport.name} must have valid hours on Day ${day}.`);
           continue;
         }
-        const genderTiming = sport.genderDayTimings?.[gender]?.find((dt) => dt.day === day);
+        const isSplitDaysMode = sport.genderScheduleMode === "split_days";
+        const assignedDays = sport.genderDayAssignments?.[gender];
+        if (
+          isSplitDaysMode &&
+          day < days &&
+          assignedDays &&
+          !assignedDays.includes(day)
+        ) {
+          dayIntervals.set(day, []);
+          dayCapacity.set(day, 0);
+          maxRoundsPerDay.set(day, 0);
+          continue;
+        }
+
+        const genderTiming = isSplitDaysMode
+          ? undefined
+          : sport.genderDayTimings?.[gender]?.find((dt) => dt.day === day);
         if (
           genderTiming &&
           (!Number.isInteger(genderTiming.startMinutes) ||
@@ -364,6 +382,12 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           prelimCapacity += slots;
           totalSeqRoundCapacity += seqRounds;
         }
+      }
+
+      if (sport.genderScheduleMode === "split_days" && prelimCapacity === 0) {
+        errors.push(
+          `${sport.name} (${gender}) has no dedicated preliminary days assigned before Finals Day (Day ${days}).`
+        );
       }
 
       const finalCap = dayCapacity.get(days) ?? 0;
@@ -723,7 +747,13 @@ function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
   }
 
   const mMatches =
-    format === "qual_4_top8" ? 4 : format === "qual_3_top8" ? 3 : 2;
+    format === "qual_4_top8"
+      ? 4
+      : format === "qual_3_top8"
+        ? 3
+        : format === "qual_1_top8" || format === "qual_1_top4"
+          ? 1
+          : 2;
   const topK = format.endsWith("top8") ? 8 : format.endsWith("top4") ? 4 : 2;
   const qualMatches =
     n % 2 === 1
@@ -741,7 +771,7 @@ function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
   };
 }
 
-function getOrderedFormatLadder(n: number): Schedule2Format[] {
+function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
   if (n === 2) {
     return ["best_of_5", "best_of_3", "single_elimination"];
   }
@@ -749,32 +779,76 @@ function getOrderedFormatLadder(n: number): Schedule2Format[] {
     return ["double_round_robin_top4", "round_robin_top2", "double_elimination", "single_elimination"];
   }
   if (n <= 5) {
+    if (prelimDays <= 4) {
+      return [
+        ...(n >= 4 ? (["single_elimination"] as const) : []),
+        "round_robin_top4",
+        "double_elimination",
+        "double_round_robin_top4",
+        "round_robin_top2",
+        "qual_2_top2",
+      ];
+    }
     return [
       "double_round_robin_top4",
       "round_robin_top4",
-      "round_robin_top2",
       "double_elimination",
+      ...(n >= 4 ? (["single_elimination"] as const) : []),
+      "round_robin_top2",
       "qual_2_top2",
-      "single_elimination",
     ];
   }
   if (n <= 8) {
+    if (prelimDays <= 4) {
+      return [
+        "qual_1_top4",
+        "single_elimination",
+        "qual_2_top4",
+        "round_robin_top4",
+        "double_elimination",
+        "qual_2_top2",
+      ];
+    }
     return [
       "round_robin_top4",
       "qual_2_top4",
       "double_elimination",
-      "qual_2_top2",
+      "qual_1_top4",
       "single_elimination",
+      "qual_2_top2",
     ];
   }
-  // N >= 9: Order from most rounds to fewest so rounds scale dynamically with tournament days
+  // N >= 9: Scale qualification rounds directly with tournament days (1 round for 4-5 day events, 2-3 for 6-8 days, 3-4 for 9+ days)
+  if (prelimDays <= 4) {
+    return [
+      "qual_1_top8",
+      "qual_1_top4",
+      "single_elimination",
+      "qual_2_top8",
+      "qual_2_top4",
+      "qual_2_top2",
+    ];
+  }
+  if (prelimDays <= 7) {
+    return [
+      "qual_2_top8",
+      "qual_3_top8",
+      "qual_2_top4",
+      "qual_1_top8",
+      "qual_1_top4",
+      "single_elimination",
+      "qual_2_top2",
+    ];
+  }
   const list: Schedule2Format[] = [];
   if (n >= 10) list.push("qual_4_top8");
   if (n >= 9) list.push("qual_3_top8");
   list.push("qual_2_top8");
   list.push("qual_2_top4");
-  list.push("qual_2_top2");
+  list.push("qual_1_top8");
+  list.push("qual_1_top4");
   list.push("single_elimination");
+  list.push("qual_2_top2");
   return list;
 }
 
@@ -795,6 +869,8 @@ function estimateMinPrelimDaysForFormat(
     format === "qual_3_top8" ||
     format === "qual_2_top8" ||
     format === "qual_2_top4" ||
+    format === "qual_1_top8" ||
+    format === "qual_1_top4" ||
     format === "qual_2_top2" ||
     format === "round_robin_top4" ||
     format === "round_robin_top2" ||
@@ -809,7 +885,9 @@ function estimateMinPrelimDaysForFormat(
             ? 4
             : format === "qual_3_top8"
               ? 3
-              : 2;
+              : format === "qual_1_top8" || format === "qual_1_top4"
+                ? 1
+                : 2;
     const dummyRounds = buildQualificationRounds(
       Array.from({ length: n }, (_, i) => String(i)),
       mPerTeam
@@ -817,6 +895,15 @@ function estimateMinPrelimDaysForFormat(
     for (const r of dummyRounds) roundSizes.push(r.length);
     if (format.endsWith("top8")) roundSizes.push(4, 2);
     else if (format.endsWith("top4")) roundSizes.push(2);
+  } else if (format === "single_elimination") {
+    const bracketSize = 1 << Math.ceil(Math.log2(n));
+    const prelimMatchCount = n - bracketSize / 2;
+    if (prelimMatchCount > 0) roundSizes.push(prelimMatchCount);
+    let remTeams = bracketSize / 2;
+    while (remTeams > 2) {
+      roundSizes.push(remTeams / 2);
+      remTeams /= 2;
+    }
   } else {
     // Fallback uniform split
     const avg = Math.ceil(spec.prelimMatches / prelimRounds);
@@ -863,7 +950,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
   for (const div of parsed.divisions) {
     const n = div.teamIds.length;
-    const ladder = getOrderedFormatLadder(n);
+    const ladder = getOrderedFormatLadder(n, prelimDays);
     let picked: Schedule2Format = "single_elimination";
 
     for (const candidate of ladder) {
@@ -909,7 +996,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
     for (const div of parsed.divisions) {
       const currFmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length);
+      const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays);
       const currIdx = ladder.indexOf(currFmt);
       if (currIdx === -1 || currIdx >= ladder.length - 1) continue;
 
@@ -1280,6 +1367,12 @@ function buildQualificationPlayoffDraw(
   } else if (format === "qual_2_top4") {
     matchesPerTeam = 2;
     topK = 4;
+  } else if (format === "qual_1_top8") {
+    matchesPerTeam = 1;
+    topK = 8;
+  } else if (format === "qual_1_top4") {
+    matchesPerTeam = 1;
+    topK = 4;
   } else if (format === "qual_2_top2") {
     matchesPerTeam = 2;
     topK = 2;
@@ -1473,6 +1566,58 @@ function runPlacementAttempt(
         : Math.max(1, Math.round(raw));
       globalDayTargets.set(d, val);
       allocated += val;
+    }
+  }
+
+  // Compute per-sport daily targets: aim for >= 5 and <= 6 matches/day in early days (or higher when fewer days require it)
+  const sportDayTargets = new Map<string, Map<number, number>>();
+  {
+    const sportIds = [...new Set(parsed.divisions.map((d) => d.sport.sportId))];
+    for (const sId of sportIds) {
+      const sDivs = parsed.divisions.filter((d) => d.sport.sportId === sId);
+      const sportTotal = sportPrelimCounts.get(sId) ?? 0;
+      const sTargets = new Map<number, number>();
+      const avgPerDay = sportTotal / prelimDays;
+      const desiredCap = Math.max(6, Math.ceil(avgPerDay));
+      const earlyFrontDays = Math.min(5, Math.max(1, prelimDays - 1));
+      const rawWeights = Array.from({ length: prelimDays }, (_, idx) => {
+        const dayNum = idx + 1;
+        const capSum = sDivs.reduce((acc, d) => acc + (d.dayCapacity.get(dayNum) ?? 0), 0);
+        if (capSum <= 0) return 0;
+        const taper =
+          prelimDays <= 2 ? 1 : dayNum === prelimDays ? 0.85 : dayNum <= earlyFrontDays ? 1.15 : 1.0;
+        return Math.min(capSum, desiredCap) * taper;
+      });
+      const rwSum = rawWeights.reduce((s, w) => s + w, 0) || 1;
+      let rem = sportTotal;
+      for (let d = 1; d <= prelimDays; d++) {
+        const capSum = sDivs.reduce((acc, div) => acc + (div.dayCapacity.get(d) ?? 0), 0);
+        const baseShare =
+          d === prelimDays
+            ? Math.max(0, rem)
+            : Math.round((sportTotal * rawWeights[d - 1]) / rwSum);
+        const target = Math.min(
+          capSum,
+          Math.max(
+            capSum >= 5 && sportTotal >= 5 * prelimDays ? 5 : capSum > 0 && sportTotal >= prelimDays ? 1 : 0,
+            Math.min(desiredCap, baseShare)
+          )
+        );
+        sTargets.set(d, target);
+        rem = Math.max(0, rem - target);
+      }
+      if (rem > 0) {
+        for (let d = 1; d <= prelimDays && rem > 0; d++) {
+          const capSum = sDivs.reduce((acc, div) => acc + (div.dayCapacity.get(d) ?? 0), 0);
+          const cur = sTargets.get(d) ?? 0;
+          if (cur < capSum) {
+            const add = Math.min(rem, capSum - cur);
+            sTargets.set(d, cur + add);
+            rem -= add;
+          }
+        }
+      }
+      sportDayTargets.set(sId, sTargets);
     }
   }
 
@@ -1820,7 +1965,14 @@ function runPlacementAttempt(
 
             // Per-division (sport + gender) daily quota keeps every day active (~5-6 matches/day) without starving later days
             if (divOnDay >= divDayTarget) {
-              dayBaseCost += (divOnDay - divDayTarget + 1) * 28_000;
+              dayBaseCost += (divOnDay - divDayTarget + 1) * 24_000;
+            }
+
+            // Per-sport daily pacing: push every sport toward >= 5 matches/day and soft-cap at 6 (or scaled avg when days are fewer)
+            const sportOnDay = sportDayCount.get(`${match.sportId}:${day}`) ?? 0;
+            const sportTarget = sportDayTargets.get(match.sportId)?.get(day) ?? 6;
+            if (sportOnDay >= sportTarget) {
+              dayBaseCost += (sportOnDay - sportTarget + 1) * 22_000;
             }
 
             // Secondary global daily balance across all sports
@@ -2012,6 +2164,17 @@ function runPlacementAttempt(
     }
   }
 
+  let sportShortfall = 0;
+  for (const [sId, sTargets] of sportDayTargets) {
+    for (let d = 1; d <= prelimDays; d++) {
+      const target = Math.min(5, sTargets.get(d) ?? 0);
+      const actual = sportDayCount.get(`${sId}:${d}`) ?? 0;
+      if (actual < target) {
+        sportShortfall += target - actual;
+      }
+    }
+  }
+
   const openingMisses = openingMatchIds.size - earlyOpeningCount;
   const day2OpeningMisses = openingMatchIds.size - day2OpeningCount;
   const score =
@@ -2020,6 +2183,7 @@ function runPlacementAttempt(
     (minAchievedRest !== null && minAchievedRest < DEFAULT_TARGET_REST
       ? (DEFAULT_TARGET_REST - minAchievedRest) * 50_000
       : 0) +
+    sportShortfall * 8_000 +
     divShortfall * 4_000 +
     variance * 500 +
     totalPenalty * 0.01;
@@ -2332,7 +2496,7 @@ export function generateSchedule2(
     });
     for (const div of candidates) {
       const fmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length);
+      const ladder = getOrderedFormatLadder(div.teamIds.length, Math.max(1, parsed.days - 1));
       const idx = ladder.indexOf(fmt);
       if (idx !== -1 && idx < ladder.length - 1) {
         formats.set(div.key, ladder[idx + 1]);

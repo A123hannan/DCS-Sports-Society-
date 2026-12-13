@@ -82,6 +82,28 @@ describe("POST /api/admin/media", () => {
     expect(mkdir).not.toHaveBeenCalled();
   });
 
+  it("stores valid MP4 video uploads under a generated public URL", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
+    const formData = new FormData();
+    formData.set("file", new File([
+      Uint8Array.from([0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0, 0, 0, 0]),
+    ], "highlight.mp4", { type: "video/mp4" }));
+
+    const response = await POST(new NextRequest("http://localhost/api/admin/media", {
+      method: "POST",
+      body: formData,
+    }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      url: "/uploads/test-upload-id.mp4",
+    });
+    expect(writeFile).toHaveBeenCalledOnce();
+  });
+
   it("does not fall back to ephemeral local storage in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
@@ -115,6 +137,23 @@ describe("POST /api/admin/media", () => {
     expect(response.status).toBe(415);
     await expect(response.json()).resolves.toMatchObject({
       error: "The uploaded file does not match its declared image format.",
+    });
+    expect(writeFile).not.toHaveBeenCalled();
+  });
+
+  it("rejects video uploads that do not match their declared format", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const formData = new FormData();
+    formData.set("file", new File(["not a video"], "highlight.mp4", { type: "video/mp4" }));
+
+    const response = await POST(new NextRequest("http://localhost/api/admin/media", {
+      method: "POST",
+      body: formData,
+    }));
+
+    expect(response.status).toBe(415);
+    await expect(response.json()).resolves.toMatchObject({
+      error: "The uploaded file does not match its declared video format.",
     });
     expect(writeFile).not.toHaveBeenCalled();
   });

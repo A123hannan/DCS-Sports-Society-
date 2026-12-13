@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
+import { getHeadCategory, isCoHead, sortHeadsByCategory } from "@/lib/head-ordering";
 import type { CommitteeMember, PublicHead } from "@/lib/types";
 
 interface AboutLeadershipProps {
@@ -76,6 +77,49 @@ export function AboutLeadership({
   heads,
   sportsById,
 }: AboutLeadershipProps) {
+  const [selectedSport, setSelectedSport] = useState("all");
+  const [selectedRole, setSelectedRole] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const sportOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: Array<{ id: string; label: string }> = [];
+    for (const head of heads) {
+      if (seen.has(head.sportId)) continue;
+      seen.add(head.sportId);
+      list.push({
+        id: head.sportId,
+        label: sportsById[head.sportId] ?? head.sportId,
+      });
+    }
+    return list;
+  }, [heads, sportsById]);
+
+  const filteredHeads = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return heads.filter((head) => {
+      if (selectedSport !== "all" && head.sportId !== selectedSport) return false;
+      const category = getHeadCategory(head);
+      const coHead = isCoHead(head);
+      if (selectedRole === "men" && (category !== "boys" || coHead)) return false;
+      if (selectedRole === "women" && (category !== "girls" || coHead)) return false;
+      if (selectedRole === "coheads" && !coHead) return false;
+      if (!q) return true;
+      const sportLabel = (sportsById[head.sportId] ?? head.sportId).toLowerCase();
+      return (
+        head.name.toLowerCase().includes(q) ||
+        head.designation.toLowerCase().includes(q) ||
+        sportLabel.includes(q)
+      );
+    });
+  }, [heads, selectedSport, selectedRole, searchQuery, sportsById]);
+
+  const groupedHeads = useMemo(() => ({
+    boys: sortHeadsByCategory(filteredHeads.filter((head) => getHeadCategory(head) === "boys")),
+    girls: sortHeadsByCategory(filteredHeads.filter((head) => getHeadCategory(head) === "girls")),
+    other: sortHeadsByCategory(filteredHeads.filter((head) => getHeadCategory(head) === "other")),
+  }), [filteredHeads]);
+
   return (
     <>
       <section
@@ -115,26 +159,126 @@ export function AboutLeadership({
 
       <section id="heads" className="pb-12 pt-6 sm:pb-16 sm:pt-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <header className="mb-8">
-            <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-              Sports Heads
-            </h2>
-            <p className="mt-2 text-sm text-muted">
-              Meet the leaders coordinating each sport.
-            </p>
-          </header>
-          {heads.length ? (
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {heads.map((head) => (
-                <LeadershipCard
-                  key={head.id}
-                  href={`/about/heads/${encodeURIComponent(head.id)}`}
-                  name={head.name}
-                  title={head.designation}
-                  detail={sportsById[head.sportId] ?? head.sportId}
-                  image={head.image}
+          <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+                Sports Heads
+              </h2>
+              <p className="mt-2 text-sm text-muted">
+                Meet the leaders coordinating each sport.
+              </p>
+            </div>
+            {heads.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Filter heads by role"
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value)}
+                  className="min-h-10 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option value="all">All Roles</option>
+                  <option value="men">Men&apos;s Heads</option>
+                  <option value="women">Women&apos;s Heads</option>
+                  <option value="coheads">Co-Heads</option>
+                </select>
+                <select
+                  aria-label="Filter heads by sport"
+                  value={selectedSport}
+                  onChange={(e) => setSelectedSport(e.target.value)}
+                  className="min-h-10 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option value="all">All Sports Heads ({heads.length})</option>
+                  {sportOptions.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="search"
+                  aria-label="Search heads by name, role, or sport"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by name, role, or sport..."
+                  className="min-h-10 w-full sm:w-56 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
-              ))}
+              </div>
+            )}
+          </header>
+          {filteredHeads.length ? (
+            <div className="space-y-10">
+              {groupedHeads.boys.length > 0 && (
+                <section aria-labelledby="boys-heads-heading">
+                  <h3 id="boys-heads-heading" className="mb-5 font-display text-xl font-bold text-ink">
+                    Boys Heads &amp; Co-Heads
+                  </h3>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {groupedHeads.boys.map((head) => (
+                      <LeadershipCard
+                        key={head.id}
+                        href={`/about/heads/${encodeURIComponent(head.id)}`}
+                        name={head.name}
+                        title={head.designation}
+                        detail={sportsById[head.sportId] ?? head.sportId}
+                        image={head.image}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+              {groupedHeads.girls.length > 0 && (
+                <section aria-labelledby="girls-heads-heading">
+                  <h3 id="girls-heads-heading" className="mb-5 font-display text-xl font-bold text-ink">
+                    Girls Heads &amp; Co-Heads
+                  </h3>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {groupedHeads.girls.map((head) => (
+                      <LeadershipCard
+                        key={head.id}
+                        href={`/about/heads/${encodeURIComponent(head.id)}`}
+                        name={head.name}
+                        title={head.designation}
+                        detail={sportsById[head.sportId] ?? head.sportId}
+                        image={head.image}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+              {groupedHeads.other.length > 0 && (
+                <section aria-labelledby="other-heads-heading">
+                  <h3 id="other-heads-heading" className="mb-5 font-display text-xl font-bold text-ink">
+                    Other Sports Heads
+                  </h3>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {groupedHeads.other.map((head) => (
+                      <LeadershipCard
+                        key={head.id}
+                        href={`/about/heads/${encodeURIComponent(head.id)}`}
+                        name={head.name}
+                        title={head.designation}
+                        detail={sportsById[head.sportId] ?? head.sportId}
+                        image={head.image}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          ) : heads.length > 0 ? (
+            <div className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted flex flex-wrap items-center justify-between gap-3">
+              <span>No sports heads match your current role, sport, or search filters.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSport("all");
+                  setSelectedRole("all");
+                  setSearchQuery("");
+                }}
+                className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white"
+              >
+                Reset filters
+              </button>
             </div>
           ) : (
             <p className="text-sm text-muted">

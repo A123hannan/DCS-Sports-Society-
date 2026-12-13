@@ -40,13 +40,14 @@ export function getCommittee(): CommitteeMember[] {
   }));
 }
 
-export function getGallery(): Array<{ id: string; label: string; sport: string; color: string; photoUrl?: string }> {
+export function getGallery(): Array<{ id: string; label: string; sport: string; color: string; photoUrl?: string; videoUrl?: string }> {
   return loadPortalContent().gallery.map((item) => ({
     id: item.id,
     label: item.label,
-    sport: item.sport,
+    sport: item.sport.toLowerCase() === "egaming" ? "E-Gaming" : item.sport,
     color: item.color,
     photoUrl: item.photoUrl ?? item.imageUrl,
+    videoUrl: item.videoUrl,
   }));
 }
 

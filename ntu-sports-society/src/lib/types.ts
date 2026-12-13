@@ -199,7 +199,9 @@ export interface TournamentSport {
   halvesMinutes?: number;  // football
   venues: { male: Venue[]; female: Venue[] };
   dayTimings?: DayTiming[];
+  genderScheduleMode?: "time_blocks" | "split_days";
   genderDayTimings?: Partial<Record<Gender, DayTiming[]>>;
+  genderDayAssignments?: Partial<Record<Gender, number[]>>;
   classIds?: { male?: string[]; female?: string[] };
 }
 

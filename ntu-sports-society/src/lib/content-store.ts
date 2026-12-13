@@ -68,6 +68,7 @@ export interface GalleryItem {
   sport: string;
   color: string;
   photoUrl?: string;
+  videoUrl?: string;
   imageUrl?: string;
 }
 
@@ -87,11 +88,19 @@ export interface TournamentConfig {
   venue: string;
   description: string;
   announcementNotice: string;
+  scheduleLaunchAt?: string;
   updatedAt: string;
 }
 
 const DateSchema = z.string().refine(isValidDate, "Enter a valid calendar date.");
 const TimeSchema = z.string().refine(isValidTime, "Enter a valid 24-hour time.");
+const DateTimeLocalSchema = z.string().refine(
+  (value) =>
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) &&
+    isValidDate(value.slice(0, 10)) &&
+    isValidTime(value.slice(11)),
+  "Enter a valid countdown date and time.",
+);
 
 export const TournamentConfigUpdateSchema = z
   .object({
@@ -114,6 +123,7 @@ export const TournamentConfigUpdateSchema = z
     venue: z.string().optional(),
     description: z.string().optional(),
     announcementNotice: z.string().optional(),
+    scheduleLaunchAt: z.union([z.literal(""), DateTimeLocalSchema]).optional(),
     updatedAt: z.string().optional(),
   })
   .passthrough()
@@ -274,6 +284,7 @@ function getDefaultData(): PortalContentData {
     sport: g.sport || "cricket",
     color: g.color || "#1A6FBF",
     photoUrl: g.photoUrl || g.imageUrl || undefined,
+    videoUrl: g.videoUrl || undefined,
   }));
 
   const defaultTournament: TournamentConfig = {

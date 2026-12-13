@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import type { PublicHead, StoredHead } from "@/lib/types";
+import { sortHeadsByCategory } from "@/lib/head-ordering";
 
 const HEADS_PATH = path.join(process.cwd(), "src", "data", "heads-store.json");
 
@@ -36,12 +37,29 @@ function cleanSlug(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) || "sports";
 }
 
+function insertNearCategory(heads: StoredHead[], head: StoredHead): StoredHead[] {
+  const key = head.sportId.toLowerCase().trim();
+  let lastCategoryIndex = -1;
+  for (let i = 0; i < heads.length; i++) {
+    if (heads[i].sportId.toLowerCase().trim() === key) {
+      lastCategoryIndex = i;
+    }
+  }
+  const next = [...heads];
+  if (lastCategoryIndex >= 0) {
+    next.splice(lastCategoryIndex + 1, 0, head);
+  } else {
+    next.push(head);
+  }
+  return next;
+}
+
 export function getAllHeads(): StoredHead[] {
-  return loadHeads();
+  return sortHeadsByCategory(loadHeads());
 }
 
 export function getPublicHeads(): PublicHead[] {
-  return loadHeads().map(toPublicHead);
+  return sortHeadsByCategory(loadHeads()).map(toPublicHead);
 }
 
 export function findHeadByEmail(email: string): StoredHead | null {
@@ -97,8 +115,8 @@ export function createHead(input: {
     password,
     createdAt: new Date().toISOString(),
   };
-  heads.push(head);
-  saveHeads(heads);
+  const updatedHeads = insertNearCategory(heads, head);
+  saveHeads(updatedHeads);
   return { head, credentials: { email, password } };
 }
 
@@ -110,7 +128,7 @@ export function updateHead(
   const index = heads.findIndex((head) => head.id === id);
   if (index < 0) return null;
 
-  heads[index] = {
+  const updated: StoredHead = {
     ...heads[index],
     ...updates,
     name: updates.name?.trim() ?? heads[index].name,
@@ -119,8 +137,16 @@ export function updateHead(
     phone: updates.phone?.trim() ?? heads[index].phone,
     contactEmail: updates.contactEmail?.trim().toLowerCase() ?? heads[index].contactEmail,
   };
-  saveHeads(heads);
-  return heads[index];
+  let nextHeads: StoredHead[];
+  if (updates.sportId && updates.sportId !== heads[index].sportId) {
+    const remaining = heads.filter((head) => head.id !== id);
+    nextHeads = insertNearCategory(remaining, updated);
+  } else {
+    nextHeads = [...heads];
+    nextHeads[index] = updated;
+  }
+  saveHeads(nextHeads);
+  return updated;
 }
 
 export function deleteHead(id: string): boolean {

@@ -69,6 +69,7 @@ const tournamentUpdateSchema = z.object({
       endMinutes: z.number().int().min(1).max(1440),
       label: z.string().optional(),
     })).optional(),
+    genderScheduleMode: z.enum(["time_blocks", "split_days"]).optional(),
     genderDayTimings: z.object({
       male: z.array(z.object({
         day: z.number().int().positive(),
@@ -82,6 +83,10 @@ const tournamentUpdateSchema = z.object({
         endMinutes: z.number().int().min(1).max(1440),
         label: z.string().optional(),
       })).optional(),
+    }).optional(),
+    genderDayAssignments: z.object({
+      male: z.array(z.number().int().positive()).optional(),
+      female: z.array(z.number().int().positive()).optional(),
     }).optional(),
     classIds: z.object({
       male: z.array(z.string()).optional(),

@@ -34,6 +34,13 @@ vi.mock("@/lib/content-store", () => ({
       sport: "Cricket",
       color: "green",
       imageUrl: "/uploads/moment.png",
+      videoUrl: "/uploads/highlight.mp4",
+    }, {
+      id: "moment-2",
+      label: "E-Gaming 2025",
+      sport: "egaming",
+      color: "blue",
+      videoUrl: "/uploads/esports.mp4",
     }],
     rules: [{
       id: "rule-1",
@@ -83,6 +90,11 @@ describe("public admin-managed portal content", () => {
       photoUrl: "/uploads/champion.png",
     });
     expect(getGallery()[0].photoUrl).toBe("/uploads/moment.png");
+    expect(getGallery()[0].videoUrl).toBe("/uploads/highlight.mp4");
+    expect(getGallery()[1]).toMatchObject({
+      sport: "E-Gaming",
+      videoUrl: "/uploads/esports.mp4",
+    });
   });
 
   it("serves announcements, rules, and contact details from admin content", () => {

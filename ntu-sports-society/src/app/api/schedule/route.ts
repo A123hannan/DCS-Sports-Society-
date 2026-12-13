@@ -3,10 +3,15 @@ import { loadPortalContentAsync } from "@/lib/content-store";
 import { getAllEnrichedMatches, hydrateMatchStoreFromSupabase } from "@/lib/match-store";
 import { getStoredMatchesAsync } from "@/lib/schedule-store";
 import { getClassPoolAsync } from "@/lib/class-pool-store";
+import { activateScheduledTournamentIfDue } from "@/lib/scheduled-tournament-launch";
 import type { Match } from "@/lib/types";
 
 export async function GET() {
   try {
+    const launch = await activateScheduledTournamentIfDue();
+    if (launch.error) {
+      return NextResponse.json({ error: launch.error }, { status: 409 });
+    }
     const tournament = (await loadPortalContentAsync()).tournament;
     let matches: Match[] = [];
     if (tournament.status === "live") {

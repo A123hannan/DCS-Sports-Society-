@@ -660,7 +660,17 @@ export function resetMatchScore(matchId: string): LiveMatchState {
     balls: 0,
     wickets: 0,
     battingTeam: "home",
-    recentEvents: ["Match score reset to 0-0"],
+    winner: null,
+    loser: null,
+    badmintonSets: [],
+    currentSetHome: 0,
+    currentSetAway: 0,
+    ttGames: [],
+    currentGameHome: 0,
+    currentGameAway: 0,
+    footballPeriod: "1st Half",
+    basketballQuarter: 1,
+    recentEvents: ["Match score reset to initial 0-0 stage"],
     updatedAt: new Date().toISOString(),
   };
 

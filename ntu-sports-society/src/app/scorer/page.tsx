@@ -732,6 +732,7 @@ export default function ScorerLiveConsole() {
       setCurrentGameAway(0);
       setFootballPeriod("1st Half");
       setBasketballQuarter(1);
+      setTimerRunning(false);
       setMatchSeconds(isBasketball ? basketballQuarterMinutes * 60 : footballHalfMinutes * 60);
       setTimeout(() => setToast(null), 3000);
       await fetchMatches();
@@ -1448,10 +1449,10 @@ export default function ScorerLiveConsole() {
   const timeFormatted = `${String(timerMins).padStart(2, "0")}:${String(timerSecs).padStart(2, "0")}`;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20 overflow-x-hidden">
       {/* Top Header */}
       <div className="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
             <Image
               src="/Images/DCS Sports society Logo.jpg"
@@ -1500,7 +1501,7 @@ export default function ScorerLiveConsole() {
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-8 w-full min-w-0">
         {/* Toast */}
         {toast && (
           <div className="mb-6 p-4 rounded-2xl bg-emerald-950/90 border border-emerald-500/50 text-emerald-200 text-sm flex items-center justify-between shadow-2xl">
@@ -1596,27 +1597,27 @@ export default function ScorerLiveConsole() {
         ) : (
           <div className="space-y-6">
             {/* Fixture Selector (Only for assigned matches) */}
-            <div className="bg-slate-900/70 p-4 rounded-3xl border border-slate-800 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            <div className="bg-slate-900/70 p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0 w-full">
+              <div className="min-w-0 w-full flex-1">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
                   Your Officiating Fixtures ({displayedMatches.length})
                 </span>
-                <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+                <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none max-w-full">
                   {displayedMatches.map((m) => {
                     const isSelected = m.id === selectedMatchId;
                     return (
                       <button
                         key={m.id}
                         onClick={() => setSelectedMatchId(m.id)}
-                        className={`px-4 py-2.5 rounded-2xl border text-xs font-bold transition-all text-left flex items-center gap-2 ${isSelected
+                        className={`shrink-0 whitespace-nowrap px-3.5 py-2 rounded-2xl border text-xs font-bold transition-all text-left flex items-center gap-2 ${isSelected
                           ? "bg-slate-800 border-emerald-400 ring-2 ring-emerald-400/40 text-white shadow-lg"
                           : "bg-slate-950 border-slate-800 text-slate-400 hover:text-white"
                           }`}
                       >
-                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: m.sportColor || "#1A6FBF" }} />
+                        <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: m.sportColor || "#1A6FBF" }} />
                         <span>{m.sportName}:</span>
                         <span>{m.homeTeamName} vs {m.awayTeamName}</span>
-                        {m.status === "live" && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />}
+                        {m.status === "live" && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping shrink-0" />}
                       </button>
                     );
                   })}
@@ -1637,8 +1638,8 @@ export default function ScorerLiveConsole() {
             {activeMatch && (
               <div className="space-y-6">
                 {/* Main Scoreboard Display Card */}
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-slate-800/80 pb-4">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl relative overflow-hidden min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-6 border-b border-slate-800/80 pb-4">
                     <div>
                       <div className="flex items-center gap-2">
                         <span
@@ -1657,14 +1658,23 @@ export default function ScorerLiveConsole() {
                     </div>
 
                     {/* Status Toggle & Finish Action */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {status === "scheduled" ? (
                         <span className="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-black">
                           Scheduled
                         </span>
+                      ) : status === "live" ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleStatus("scheduled")}
+                          disabled={!isAuthorized || syncing}
+                          className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          ⏸ Unlive (Set Scheduled)
+                        </button>
                       ) : (
                         <span className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-400 text-xs font-bold">
-                          {status === "live" ? "Match locked · LIVE" : "Match locked · Finished"}
+                          Match locked · Finished
                         </span>
                       )}
                       <button
@@ -2104,9 +2114,9 @@ export default function ScorerLiveConsole() {
                         <button
                           type="button"
                           onClick={undoAllActions}
-                          disabled={syncing || status !== "scheduled"}
-                          title={status !== "scheduled" ? "A match cannot be reset after it starts." : undefined}
-                          className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-300 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1.5"
+                          disabled={syncing || status === "finished"}
+                          title={status === "finished" ? "A finished match cannot be reset." : "Reset match status & scores back to initial 0-0 stage"}
+                          className="rounded-full border border-red-500/40 bg-red-500/10 px-3 py-1 text-xs font-bold text-red-300 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-1.5"
                         >
                           🗑 Reset All (0-0)
                         </button>

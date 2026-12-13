@@ -11,10 +11,25 @@ export const dynamic = "force-dynamic";
 export default function AboutPage() {
   const committee = getCommittee();
   const heads = getPublicHeads();
-  const sportsById = Object.fromEntries(
-    getSports().map((sport) => [sport.id, sport.name])
-  );
+  const sportsById: Record<string, string> = {
+    egaming: "E-Gaming",
+    ludo: "Ludo",
+    management: "Management",
+    graphics: "Graphics",
+    ...Object.fromEntries(
+      getSports().map((sport) => [sport.id, sport.name])
+    ),
+  };
   const contact = getContactDetails();
+  const instagramValue = contact.instagram.trim();
+  const instagramHref = /^https?:\/\//i.test(instagramValue)
+    ? instagramValue
+    : `https://www.instagram.com/${instagramValue.replace(/^@/, "")}/`;
+  const whatsappDigits = contact.whatsapp.replace(/[^\d]/g, "");
+  const whatsappNormalized = whatsappDigits.startsWith("0")
+    ? `92${whatsappDigits.slice(1)}`
+    : whatsappDigits;
+  const phoneMain = contact.phone.split(/ext\.?/i)[0].trim();
 
   const faqs = [
     {
@@ -118,36 +133,60 @@ export default function AboutPage() {
             <Card className="h-full p-6 space-y-6">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Email
+                  Official Email
                 </div>
-                <div className="mt-1 text-sm font-semibold text-ink">
-                  [Email address placeholder]
-                </div>
+                <a
+                  href={`mailto:${contact.email.trim()}`}
+                  className="mt-1 inline-block break-all text-sm font-semibold text-primary hover:underline"
+                >
+                  {contact.email}
+                </a>
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-muted">
                   Instagram
                 </div>
-                <div className="mt-1 text-sm font-semibold text-ink">
-                  [Instagram handle placeholder]
-                </div>
+                <a
+                  href={instagramHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-block break-all text-sm font-semibold text-primary hover:underline"
+                >
+                  {contact.instagram}
+                </a>
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                  WhatsApp Helpline
+                  WhatsApp Coordinator
                 </div>
-                <div className="mt-1 text-sm font-semibold text-ink">
-                  [WhatsApp number placeholder]
+                <a
+                  href={`https://wa.me/${whatsappNormalized}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-block text-sm font-semibold text-primary hover:underline"
+                >
+                  {contact.whatsapp}
+                </a>
+              </div>
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-muted">
+                  Phone / Ext.
                 </div>
+                <a
+                  href={`tel:${phoneMain.replace(/(?!^\+)[^\d]/g, "")}`}
+                  className="mt-1 inline-block text-sm font-semibold text-primary hover:underline"
+                >
+                  {contact.phone}
+                </a>
               </div>
               <div className="border-t border-surface-alt pt-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                  Physical Office
+                  Office &amp; Timings
                 </div>
                 <p className="mt-1 text-sm text-ink leading-relaxed">
-                  Sports Society Desk, Department of Computer Science, <br />
-                  National Textile University, Sheikhupura Road, Faisalabad.
+                  {contact.office}
                 </p>
+                <p className="mt-1 text-xs text-muted">{contact.timings}</p>
               </div>
             </Card>
           </div>

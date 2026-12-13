@@ -7,11 +7,22 @@ import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
 const IMAGE_FORMATS = {
   "image/jpeg": { extension: "jpg", signature: (bytes: Buffer) => bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff },
   "image/png": { extension: "png", signature: (bytes: Buffer) => bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
   "image/webp": { extension: "webp", signature: (bytes: Buffer) => bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP" },
   "image/gif": { extension: "gif", signature: (bytes: Buffer) => ["GIF87a", "GIF89a"].includes(bytes.toString("ascii", 0, 6)) },
+} as const;
+const VIDEO_FORMATS = {
+  "video/mp4": {
+    extension: "mp4",
+    signature: (bytes: Buffer) => bytes.length >= 12 && bytes.toString("ascii", 4, 8) === "ftyp",
+  },
+  "video/webm": {
+    extension: "webm",
+    signature: (bytes: Buffer) => bytes.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])),
+  },
 } as const;
 
 export async function POST(req: NextRequest) {
@@ -19,20 +30,31 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const file = formData.get("file");
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: "Choose an image file to upload." }, { status: 400 });
+      return NextResponse.json({ error: "Choose an image or video file to upload." }, { status: 400 });
     }
-    if (file.size === 0 || file.size > MAX_IMAGE_SIZE) {
-      return NextResponse.json({ error: "Image must be between 1 byte and 8 MB." }, { status: 413 });
+    const isVideo = file.type.startsWith("video/");
+    const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
+    if (file.size === 0 || file.size > maxSize) {
+      return NextResponse.json(
+        { error: isVideo ? "Video must be between 1 byte and 50 MB." : "Image must be between 1 byte and 8 MB." },
+        { status: 413 }
+      );
     }
 
-    const format = IMAGE_FORMATS[file.type as keyof typeof IMAGE_FORMATS];
+    const format =
+      IMAGE_FORMATS[file.type as keyof typeof IMAGE_FORMATS] ??
+      VIDEO_FORMATS[file.type as keyof typeof VIDEO_FORMATS];
     if (!format) {
-      return NextResponse.json({ error: "Only JPG, PNG, WebP, and GIF images are supported." }, { status: 415 });
+      return NextResponse.json({ error: "Only JPG, PNG, WebP, GIF, MP4, and WebM files are supported." }, { status: 415 });
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
     if (!format.signature(bytes)) {
-      return NextResponse.json({ error: "The uploaded file does not match its declared image format." }, { status: 415 });
+      return NextResponse.json({
+        error: isVideo
+          ? "The uploaded file does not match its declared video format."
+          : "The uploaded file does not match its declared image format.",
+      }, { status: 415 });
     }
 
     const fileName = `${randomUUID()}.${format.extension}`;
@@ -48,7 +70,7 @@ export async function POST(req: NextRequest) {
         upsert: false,
       });
       if (error) {
-        throw new Error(`Could not save image to Supabase Storage: ${error.message}`);
+        throw new Error(`Could not save media to Supabase Storage: ${error.message}`);
       }
 
       const { data } = supabase.storage.from(bucket).getPublicUrl(fileName);
@@ -56,7 +78,7 @@ export async function POST(req: NextRequest) {
     }
     if (serviceRoleKey || process.env.NODE_ENV === "production") {
       return NextResponse.json(
-        { error: "Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for persistent image uploads." },
+        { error: "Configure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for persistent media uploads." },
         { status: 503 }
       );
     }
@@ -67,9 +89,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, url: `/uploads/${fileName}` });
   } catch (error) {
-    console.error("Admin image upload failed:", error);
+    console.error("Admin media upload failed:", error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Image upload failed." },
+      { error: error instanceof Error ? error.message : "Media upload failed." },
       { status: 500 }
     );
   }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface HeadPortalData {
   head: {
@@ -38,6 +38,8 @@ export default function SportsHeadPage() {
   const [data, setData] = useState<HeadPortalData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedClass, setSelectedClass] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -61,9 +63,33 @@ export default function SportsHeadPage() {
   }, []);
 
   const signOut = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.assign("/auth/login");
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      window.location.assign("/");
+    }
   };
+
+  const classOptions = useMemo(() => {
+    if (!data?.squads) return [];
+    return [...new Set(data.squads.map((s) => s.className))].sort((a, b) =>
+      a.localeCompare(b)
+    );
+  }, [data]);
+
+  const filteredSquads = useMemo(() => {
+    if (!data?.squads) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return data.squads.filter((squad) => {
+      if (selectedClass !== "all" && squad.className !== selectedClass) return false;
+      if (!q) return true;
+      return (
+        squad.className.toLowerCase().includes(q) ||
+        squad.captain.toLowerCase().includes(q) ||
+        (squad.viceCaptain ?? "").toLowerCase().includes(q)
+      );
+    });
+  }, [data, selectedClass, searchQuery]);
 
   if (loading) {
     return <main className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-muted">Loading sports head portal…</main>;
@@ -107,23 +133,53 @@ export default function SportsHeadPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/scorer" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-white">
+            Official Console
+          </Link>
           <Link href="/about#committee" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-bold text-ink">
             Public committee
           </Link>
-          <button onClick={signOut} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-white">
+          <button type="button" onClick={signOut} className="min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-bold text-ink cursor-pointer">
             Sign out
           </button>
         </div>
       </header>
 
       <section aria-labelledby="squads-heading" className="space-y-4">
-        <div>
-          <h2 id="squads-heading" className="font-display text-2xl font-bold text-ink">Registered {data.head.sportName} squads</h2>
-          <p className="mt-1 text-sm text-muted">Captain and vice-captain contact information for this sport only.</p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="squads-heading" className="font-display text-2xl font-bold text-ink">Registered {data.head.sportName} squads</h2>
+            <p className="mt-1 text-sm text-muted">Captain and vice-captain contact information for this sport only.</p>
+          </div>
+          {data.squads.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filter by class"
+                value={selectedClass}
+                onChange={(e) => setSelectedClass(e.target.value)}
+                className="min-h-10 rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                <option value="all">All Classes ({data.squads.length})</option>
+                {classOptions.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="search"
+                aria-label="Search class or captain"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search class or captain..."
+                className="min-h-10 w-full sm:w-56 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
+          )}
         </div>
-        {data.squads.length ? (
+        {filteredSquads.length ? (
           <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {data.squads.map((squad) => (
+            {filteredSquads.map((squad) => (
               <article key={squad.teamId} className="min-w-0 rounded-2xl border border-line bg-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <h3 className="font-display text-lg font-bold text-ink">{squad.className}</h3>
@@ -153,6 +209,10 @@ export default function SportsHeadPage() {
               </article>
             ))}
           </div>
+        ) : data.squads.length > 0 ? (
+          <p className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
+            No {data.head.sportName} squads match the selected class filter.
+          </p>
         ) : (
           <p className="rounded-xl border border-line bg-surface p-5 text-sm text-muted">
             No {data.head.sportName} squads have been submitted yet.

@@ -168,6 +168,18 @@
     "createdAt": "2026-12-07T18:33:52.859244Z"
   },
   {
+    "id": "head-haiderali-egaming-001",
+    "name": "Haider Ali",
+    "sportId": "egaming",
+    "designation": "Boys E-Gaming Head",
+    "image": "/uploads/head-haiderali-egaming.jpg",
+    "phone": "+92 3172583494",
+    "contactEmail": "haiderali.egaming@dcs.ntu.edu.pk",
+    "email": "head.haiderali.egaming.133@dcs.ntu.edu.pk",
+    "password": "Head@HaiderEGaming2026!",
+    "createdAt": "2026-12-10T16:55:00.000000Z"
+  },
+  {
     "id": "head-381d91f9-9b37-4a13-bd35-e728dc499c82",
     "name": "M. Ahmad",
     "sportId": "egaming",
@@ -190,6 +202,18 @@
     "email": "head.hadiafatima.badminton.116@dcs.ntu.edu.pk",
     "password": "Head@AyQmAHv1qKeyqORsZP",
     "createdAt": "2026-12-07T18:33:52.859244Z"
+  },
+  {
+    "id": "head-86a6ce45-364a-4577-8944-b2bac97a8601",
+    "name": "Rameen Hayat",
+    "sportId": "badminton",
+    "designation": "Girls Badminton Co-Head",
+    "image": "/uploads/head-rameenhayat-32.jpg",
+    "phone": "03094229071",
+    "contactEmail": "rameenhayat583@gmail.com",
+    "email": "head.rameenhayat.badminton.117@dcs.ntu.edu.pk",
+    "password": "Head@StCMLHe65SWghDQTsj09GQ",
+    "createdAt": "2026-12-12T12:46:28.003+05:00"
   },
   {
     "id": "head-a7b902c2-192f-42d4-8920-f5640469c8a9",

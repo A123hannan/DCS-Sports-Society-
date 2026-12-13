@@ -37,6 +37,19 @@ export default function ContactPage() {
       .catch((e) => console.warn("Failed to fetch contact details:", e));
   }, []);
 
+  const emailHref = `mailto:${contact.email.trim()}`;
+  const instagramValue = contact.instagram.trim();
+  const instagramHref = /^https?:\/\//i.test(instagramValue)
+    ? instagramValue
+    : `https://www.instagram.com/${instagramValue.replace(/^@/, "")}/`;
+  const whatsappDigits = contact.whatsapp.replace(/[^\d]/g, "");
+  const whatsappNormalized = whatsappDigits.startsWith("0")
+    ? `92${whatsappDigits.slice(1)}`
+    : whatsappDigits;
+  const whatsappHref = `https://wa.me/${whatsappNormalized}`;
+  const phoneMain = contact.phone.split(/ext\.?/i)[0].trim();
+  const phoneHref = `tel:${phoneMain.replace(/(?!^\+)[^\d]/g, "")}`;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
       <div className="max-w-2xl">
@@ -60,8 +73,8 @@ export default function ContactPage() {
                 Official Email
               </div>
               <a
-                href={`mailto:${contact.email}`}
-                className="mt-1 block text-sm font-semibold text-ink hover:text-primary transition-colors"
+                href={emailHref}
+                className="mt-1 inline-block break-all text-sm font-semibold text-primary hover:underline"
               >
                 {contact.email}
               </a>
@@ -70,25 +83,38 @@ export default function ContactPage() {
               <div className="text-xs font-bold uppercase tracking-wider text-muted">
                 Instagram
               </div>
-              <div className="mt-1 text-sm font-semibold text-ink">
+              <a
+                href={instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-block break-all text-sm font-semibold text-primary hover:underline"
+              >
                 {contact.instagram}
-              </div>
+              </a>
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-muted">
                 WhatsApp Coordinator
               </div>
-              <div className="mt-1 text-sm font-semibold text-ink">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-block text-sm font-semibold text-primary hover:underline"
+              >
                 {contact.whatsapp}
-              </div>
+              </a>
             </div>
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-muted">
                 Phone / Ext.
               </div>
-              <div className="mt-1 text-sm font-semibold text-ink">
+              <a
+                href={phoneHref}
+                className="mt-1 inline-block text-sm font-semibold text-primary hover:underline"
+              >
                 {contact.phone}
-              </div>
+              </a>
             </div>
             <div className="border-t border-surface-alt pt-4">
               <div className="text-xs font-bold uppercase tracking-wider text-muted">

@@ -6,6 +6,7 @@ import { loadPortalContentAsync } from "@/lib/content-store";
 import { getAllEnrichedMatches, hydrateMatchStoreFromSupabase } from "@/lib/match-store";
 import { getStoredMatchesAsync } from "@/lib/schedule-store";
 import { LiveMatchesBroadcast } from "@/components/tournament/LiveMatchesBroadcast";
+import { ScheduleLaunchCountdown } from "@/components/tournament/ScheduleLaunchCountdown";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { NoteCallout } from "@/components/ui/NoteCallout";
@@ -14,6 +15,7 @@ import { Medal } from "@/components/ui/Medal";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
+import { VideoLightbox } from "@/components/ui/VideoLightbox";
 import { formatTime12Hour } from "@/lib/scheduler";
 
 export const dynamic = "force-dynamic";
@@ -120,6 +122,25 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
+          {tournament.status === "upcoming" && (
+            <div className="lg:col-span-5">
+              {tournament.scheduleLaunchAt ? (
+                <ScheduleLaunchCountdown
+                  targetAt={`${tournament.scheduleLaunchAt}:00+05:00`}
+                />
+              ) : (
+                <Card className="h-full border-primary/20 bg-primary-soft/70 p-6">
+                  <h2 className="font-display text-lg font-bold text-ink">
+                    Launch time to be announced
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    The tournament schedule will appear here when the launch
+                    time is set by the Society.
+                  </p>
+                </Card>
+              )}
+            </div>
+          )}
           {/* Nearest Up Next Fixture Display */}
           {tournament.status === "live" && (
             <div className="lg:col-span-5">
@@ -505,7 +526,7 @@ export default async function HomePage() {
                   href="/gallery"
                   className="rounded-md text-xs font-bold text-primary hover:text-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  Photos
+                  Photos & Videos
                 </Link>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -514,7 +535,24 @@ export default async function HomePage() {
                     key={g.id}
                     className="relative min-w-0 overflow-hidden rounded-xl border border-line bg-transparent"
                   >
-                    {g.photoUrl ? (
+                    {g.videoUrl ? (
+                      <div className="relative aspect-[4/3] w-full">
+                        <VideoLightbox
+                          src={g.videoUrl}
+                          alt={g.label}
+                          className="absolute inset-0 h-full w-full"
+                          videoClassName="object-cover"
+                        />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
+                          <p className="text-[10px] text-white md:text-sm md:font-bold">
+                            {g.label}
+                          </p>
+                          <p className="line-clamp-1 text-[8px] capitalize text-white/80 md:mt-0.5 md:text-xs">
+                            {g.sport}
+                          </p>
+                        </div>
+                      </div>
+                    ) : g.photoUrl ? (
                       <>
                         <PhotoLightbox
                           src={g.photoUrl}
@@ -554,7 +592,7 @@ export default async function HomePage() {
                 ))}
                 {galleryHighlights.length === 0 && (
                   <p className="col-span-full rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
-                    Tournament photos will appear here soon.
+                    Tournament photos and videos will appear here soon.
                   </p>
                 )}
               </div>
