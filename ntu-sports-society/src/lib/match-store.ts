@@ -86,6 +86,9 @@ import {
 
 let inMemoryMatchStore: MatchStoreData | null = null;
 let lastStoreMtime = 0;
+let lastRemoteMatchHydrateAt = 0;
+let inFlightMatchHydrate: Promise<void> | null = null;
+const MATCH_HYDRATE_TTL_MS = 2000;
 
 export function loadStore(): MatchStoreData {
   try {
@@ -114,38 +117,54 @@ export function loadStore(): MatchStoreData {
 }
 
 export async function hydrateMatchStoreFromSupabase(): Promise<void> {
-  const remote = await fetchMatchesStoreFromSupabase();
-  if (!remote) return;
+  if (Date.now() - lastRemoteMatchHydrateAt < MATCH_HYDRATE_TTL_MS) {
+    return;
+  }
+  if (inFlightMatchHydrate) {
+    return inFlightMatchHydrate;
+  }
 
-  const store = loadStore();
-  for (const [matchId, assignment] of Object.entries(remote.assignments ?? {})) {
-    const existing = store.assignments[matchId];
-    if (
-      !existing ||
-      (assignment.updatedAt &&
-        (!existing.updatedAt || new Date(assignment.updatedAt) >= new Date(existing.updatedAt)))
-    ) {
-      store.assignments[matchId] = assignment;
+  inFlightMatchHydrate = (async () => {
+    try {
+      const remote = await fetchMatchesStoreFromSupabase();
+      lastRemoteMatchHydrateAt = Date.now();
+      if (!remote) return;
+
+      const store = loadStore();
+      for (const [matchId, assignment] of Object.entries(remote.assignments ?? {})) {
+        const existing = store.assignments[matchId];
+        if (
+          !existing ||
+          (assignment.updatedAt &&
+            (!existing.updatedAt || new Date(assignment.updatedAt) >= new Date(existing.updatedAt)))
+        ) {
+          store.assignments[matchId] = assignment;
+        }
+      }
+      for (const [matchId, liveState] of Object.entries(remote.liveStates ?? {})) {
+        const existing = store.liveStates[matchId];
+        if (!existing || new Date(liveState.updatedAt) >= new Date(existing.updatedAt)) {
+          store.liveStates[matchId] = liveState;
+        }
+      }
+      for (const [matchId, history] of Object.entries(remote.scoreHistory ?? {})) {
+        const existing = store.scoreHistory[matchId] ?? [];
+        const remoteLatest = history[history.length - 1]?.timestamp;
+        const localLatest = existing[existing.length - 1]?.timestamp;
+        if (!localLatest || (remoteLatest && new Date(remoteLatest) >= new Date(localLatest))) {
+          store.scoreHistory[matchId] = history;
+        }
+      }
+      if (remote.scoreAudit?.length) {
+        store.scoreAudit = remote.scoreAudit.slice(-2000);
+      }
+      inMemoryMatchStore = store;
+    } finally {
+      inFlightMatchHydrate = null;
     }
-  }
-  for (const [matchId, liveState] of Object.entries(remote.liveStates ?? {})) {
-    const existing = store.liveStates[matchId];
-    if (!existing || new Date(liveState.updatedAt) >= new Date(existing.updatedAt)) {
-      store.liveStates[matchId] = liveState;
-    }
-  }
-  for (const [matchId, history] of Object.entries(remote.scoreHistory ?? {})) {
-    const existing = store.scoreHistory[matchId] ?? [];
-    const remoteLatest = history[history.length - 1]?.timestamp;
-    const localLatest = existing[existing.length - 1]?.timestamp;
-    if (!localLatest || (remoteLatest && new Date(remoteLatest) >= new Date(localLatest))) {
-      store.scoreHistory[matchId] = history;
-    }
-  }
-  if (remote.scoreAudit?.length) {
-    store.scoreAudit = remote.scoreAudit.slice(-2000);
-  }
-  inMemoryMatchStore = store;
+  })();
+
+  return inFlightMatchHydrate;
 }
 
 export function isMatchLocked(matchId: string): boolean {
@@ -178,6 +197,7 @@ export function hasAnyStartedMatch(tournamentId: string): boolean {
 
 function saveStore(data: MatchStoreData) {
   inMemoryMatchStore = data;
+  lastRemoteMatchHydrateAt = Date.now();
   try {
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
     const stat = fs.statSync(STORE_PATH);

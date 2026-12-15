@@ -7,6 +7,7 @@ import { SportBadge } from "@/components/ui/SportBadge";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { Spinner } from "@/components/ui/Spinner";
 import { formatTime12Hour } from "@/lib/scheduler";
 import type { Gender, Match } from "@/lib/types";
 
@@ -190,8 +191,12 @@ function ResultsContent() {
 
   if (!isLoaded) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 text-center text-sm text-muted">
-        Loading tournament results...
+      <div
+        role="status"
+        className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-3 px-4 py-20 text-center text-sm font-medium text-muted"
+      >
+        <Spinner size="lg" className="text-primary" />
+        <span>Loading tournament results...</span>
       </div>
     );
   }

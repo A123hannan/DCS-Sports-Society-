@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Squad, SquadPlayer } from "@/lib/types";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface RepData {
   classId: string;
@@ -21,6 +22,7 @@ export default function ClassRepPage() {
   const [data, setData] = useState<RepData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
   // Selected view
@@ -184,6 +186,8 @@ export default function ClassRepPage() {
   };
 
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
@@ -234,7 +238,21 @@ export default function ClassRepPage() {
         </div>
         <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
           <Link href="/" style={styles.navLink}>Public Portal</Link>
-          <button onClick={handleLogout} style={styles.logoutBtn}>Sign Out</button>
+          <button
+            onClick={handleLogout}
+            disabled={loggingOut}
+            style={{
+              ...styles.logoutBtn,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              opacity: loggingOut ? 0.65 : 1,
+              cursor: loggingOut ? "wait" : "pointer",
+            }}
+          >
+            {loggingOut && <Spinner size="xs" />}
+            <span>{loggingOut ? "Signing Out..." : "Sign Out"}</span>
+          </button>
         </div>
       </header>
 
@@ -357,9 +375,16 @@ export default function ClassRepPage() {
             <button
               onClick={handleSaveSquad}
               disabled={data.isLocked || saving}
-              style={data.isLocked ? styles.buttonDisabled : styles.buttonPrimary}
+              style={{
+                ...(data.isLocked || saving ? styles.buttonDisabled : styles.buttonPrimary),
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "0.5rem",
+              }}
             >
-              {saving ? "Saving..." : "💾 Save Squad Roster"}
+              {saving && <Spinner size="sm" />}
+              <span>{saving ? "Saving..." : "💾 Save Squad Roster"}</span>
             </button>
           </div>
         </div>

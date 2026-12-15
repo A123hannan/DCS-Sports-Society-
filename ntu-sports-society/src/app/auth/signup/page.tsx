@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/components/ui/Spinner";
+import { notifyNavigationStart } from "@/components/layout/NavigationProgress";
 
 function EyeIcon({ show }: { show: boolean }) {
   if (show) {
@@ -49,26 +51,33 @@ export default function SignUpPage() {
 
     setLoading(true);
 
-    const res = await fetch("/api/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role: "visitor" }),
-    });
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role: "visitor" }),
+      });
 
-    const data = await res.json();
-    setLoading(false);
+      const data = await res.json();
+      setLoading(false);
 
-    if (!res.ok) {
-      setError(data.error ?? "Sign-up failed. Please try again.");
-      return;
+      if (!res.ok) {
+        setError(data.error ?? "Sign-up failed. Please try again.");
+        return;
+      }
+
+      setSuccess(true);
+      window.dispatchEvent(new Event("auth-changed"));
+      // Redirect after short delay so user sees success message
+      setTimeout(() => {
+        notifyNavigationStart("/");
+        router.push("/");
+        router.refresh();
+      }, 900);
+    } catch {
+      setLoading(false);
+      setError("Network error while creating account. Please try again.");
     }
-
-    setSuccess(true);
-    // Redirect after short delay so user sees success message
-    setTimeout(() => {
-      router.push("/");
-      router.refresh();
-    }, 1200);
   };
 
   return (
@@ -200,9 +209,19 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={loading || success}
-            style={{ ...S.btn, ...(loading || success ? S.btnDisabled : {}) }}
+            style={{
+              ...S.btn,
+              ...(loading || success ? S.btnDisabled : {}),
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "0.5rem",
+            }}
           >
-            {loading ? "Creating account…" : success ? "Done! ✓" : "Create Account →"}
+            {(loading || success) && <Spinner size="sm" />}
+            <span>
+              {loading ? "Creating account…" : success ? "Opening portal…" : "Create Account →"}
+            </span>
           </button>
         </form>
 

@@ -13,10 +13,15 @@ export async function GET() {
       return NextResponse.json({ error: launch.error }, { status: 409 });
     }
     const tournament = (await loadPortalContentAsync()).tournament;
+
     let matches: Match[] = [];
+    const classPoolPromise = getClassPoolAsync();
+
     if (tournament.status === "live") {
-      await hydrateMatchStoreFromSupabase();
-      const storedSchedule = await getStoredMatchesAsync();
+      const [, storedSchedule] = await Promise.all([
+        hydrateMatchStoreFromSupabase(),
+        getStoredMatchesAsync(),
+      ]);
       const enrichedList = getAllEnrichedMatches(
         true,
         storedSchedule?.length ? storedSchedule : undefined
@@ -46,7 +51,7 @@ export async function GET() {
         .sort((a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id));
     }
     // Include the live class pool so the schedule page filter dropdown is always in sync
-    const classPool = (await getClassPoolAsync()).map((c) => ({ id: c.id, name: c.name }));
+    const classPool = (await classPoolPromise).map((c) => ({ id: c.id, name: c.name }));
     return NextResponse.json(
       {
         tournament: {

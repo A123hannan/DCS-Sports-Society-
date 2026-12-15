@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { Spinner } from "@/components/ui/Spinner";
 
 export interface LiveMatchItem {
   id: string;
@@ -57,6 +58,7 @@ export interface LiveMatchItem {
 export function LiveMatchesBroadcast({ fullPage = false }: { fullPage?: boolean }) {
   const [liveMatches, setLiveMatches] = useState<LiveMatchItem[]>([]);
   const [isTournamentLive, setIsTournamentLive] = useState(true);
+  const [checkingLive, setCheckingLive] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
 
   const fetchLiveMatches = async () => {
@@ -73,12 +75,18 @@ export function LiveMatchesBroadcast({ fullPage = false }: { fullPage?: boolean 
       setLastUpdated(new Date());
     } catch (e) {
       console.warn("Could not poll live matches:", e);
+    } finally {
+      setCheckingLive(false);
     }
   };
 
   useEffect(() => {
     fetchLiveMatches();
-    const interval = setInterval(fetchLiveMatches, 3000); // Poll every 3 seconds for live action
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchLiveMatches();
+      }
+    }, 3000); // Poll every 3 seconds when tab is visible
     return () => clearInterval(interval);
   }, []);
 
@@ -99,8 +107,9 @@ export function LiveMatchesBroadcast({ fullPage = false }: { fullPage?: boolean 
                   <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
                     Live Matches
                   </h2>
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
-                    Live Coming Soon
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                    {checkingLive && <Spinner size="xs" />}
+                    <span>{checkingLive ? "Checking Live Feed…" : "Live Coming Soon"}</span>
                   </span>
                 </div>
                 <p className="mt-0.5 text-sm text-muted">

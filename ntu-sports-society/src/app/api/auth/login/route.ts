@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createFastSupabaseClient, isSupabaseTemporarilyUnavailable } from "@/lib/supabase-store";
 import { findUmpireByCredentials } from "@/lib/umpires-store";
 import { findClassRepByCredentials } from "@/lib/class-reps-store";
 import { createHeadSessionProof, findHeadByCredentials } from "@/lib/heads-store";
@@ -92,10 +92,13 @@ export async function POST(req: NextRequest) {
     console.error("Local class rep check error:", err);
   }
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseKey || isSupabaseTemporarilyUnavailable()) {
+    return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+  }
+
+  const supabase = createFastSupabaseClient(supabaseUrl, supabaseKey);
 
   // ── 2. Check custom app_users table ──
   try {
@@ -113,37 +116,48 @@ export async function POST(req: NextRequest) {
       return setCookieResponse({ ok: true, role: user.role }, cookie);
     }
   } catch {
+    if (isSupabaseTemporarilyUnavailable()) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
     // table doesn't exist yet — fall through to Supabase Auth
   }
 
   // ── 3. Check umpires table ──
-  try {
-    const { data: umpire } = await supabase
-      .from("umpires")
-      .select("*")
-      .eq("email", normalizedEmail)
-      .eq("password_plain", password)
-      .maybeSingle();
+  if (!isSupabaseTemporarilyUnavailable()) {
+    try {
+      const { data: umpire } = await supabase
+        .from("umpires")
+        .select("*")
+        .eq("email", normalizedEmail)
+        .eq("password_plain", password)
+        .maybeSingle();
 
-    if (umpire) {
-      const cookie = makeSession(normalizedEmail, "scorer", umpire.name);
-      return setCookieResponse({ ok: true, role: "scorer" }, cookie);
+      if (umpire) {
+        const cookie = makeSession(normalizedEmail, "scorer", umpire.name);
+        return setCookieResponse({ ok: true, role: "scorer" }, cookie);
+      }
+    } catch {
+      // umpires table may not exist — fall through
     }
-  } catch {
-    // umpires table may not exist — fall through
   }
 
   // ── 4. Fallback: Supabase Auth ──
-  const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
-    email: normalizedEmail,
-    password,
-  });
+  if (!isSupabaseTemporarilyUnavailable()) {
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
 
-  if (!authError && authData.user) {
-    const role = (authData.user.user_metadata?.role as string) || "visitor";
-    const name = (authData.user.user_metadata?.name as string) || "";
-    const cookie = makeSession(normalizedEmail, role, name);
-    return setCookieResponse({ ok: true, role }, cookie);
+      if (!authError && authData.user) {
+        const role = (authData.user.user_metadata?.role as string) || "visitor";
+        const name = (authData.user.user_metadata?.name as string) || "";
+        const cookie = makeSession(normalizedEmail, role, name);
+        return setCookieResponse({ ok: true, role }, cookie);
+      }
+    } catch {
+      // ignore unreachable Supabase Auth
+    }
   }
 
   return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });

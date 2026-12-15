@@ -9,6 +9,7 @@ import { SportBadge } from "@/components/ui/SportBadge";
 
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { Spinner } from "@/components/ui/Spinner";
 import { formatTime12Hour } from "@/lib/scheduler";
 import { useAuth } from "@/lib/auth/auth-context";
 import type { Gender, Match } from "@/lib/types";
@@ -19,20 +20,31 @@ export default function TeamDashboardPage() {
   const sports = getSports();
   const [allMatches, setAllMatches] = useState<Match[]>([]);
   const [isTournamentLive, setIsTournamentLive] = useState(false);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
   useEffect(() => {
+    let cancelled = false;
     fetch("/api/schedule", { cache: "no-store" })
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Could not load tournament schedule.");
+        if (cancelled) return;
         setIsTournamentLive(data.tournament?.status === "live");
         setAllMatches(Array.isArray(data.matches) ? (data.matches as Match[]) : []);
       })
       .catch((error: unknown) => {
-        setScheduleError(error instanceof Error ? error.message : "Could not load tournament schedule.");
+        if (!cancelled) {
+          setScheduleError(error instanceof Error ? error.message : "Could not load tournament schedule.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setScheduleLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Selected team & gender
@@ -125,6 +137,15 @@ export default function TeamDashboardPage() {
       }
     >
       <div className="space-y-8">
+        {scheduleLoading && (
+          <div
+            role="status"
+            className="flex items-center gap-2.5 rounded-2xl border border-primary/20 bg-primary-soft/60 px-4 py-3 text-xs font-bold text-primary"
+          >
+            <Spinner size="sm" />
+            <span>Loading latest tournament schedule &amp; fixtures…</span>
+          </div>
+        )}
         {/* Next Match Card */}
         {nextMatch ? (
           <Card className="border-[#A7DDCB] bg-[#E2F3EC] p-6 shadow-sm">

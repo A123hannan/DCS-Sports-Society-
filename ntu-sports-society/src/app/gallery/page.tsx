@@ -4,7 +4,7 @@ import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
 import { VideoLightbox } from "@/components/ui/VideoLightbox";
 import { getGallery } from "@/lib/portal-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Tournament Gallery | NTU Sports Society",

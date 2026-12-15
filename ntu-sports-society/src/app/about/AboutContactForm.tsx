@@ -1,17 +1,35 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
 export default function AboutContactForm() {
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (submitting) return;
+    const form = e.currentTarget;
+    setSubmitting(true);
+    setSubmitted(false);
+    setTimeout(() => {
+      setSubmitting(false);
+      setSubmitted(true);
+      form.reset();
+    }, 300);
+  };
+
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        alert("Thank you! Your message has been received.");
-      }}
-      className="space-y-4"
-    >
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {submitted && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+        >
+          Thank you! Your message has been received by the Sports Society desk.
+        </div>
+      )}
       <div>
         <label
           htmlFor="contact-name"
@@ -59,8 +77,8 @@ export default function AboutContactForm() {
         />
       </div>
 
-      <Button type="submit" variant="primary" className="w-full sm:w-auto">
-        Send Message
+      <Button type="submit" variant="primary" loading={submitting} className="w-full sm:w-auto">
+        {submitting ? "Sending..." : "Send Message"}
       </Button>
     </form>
   );

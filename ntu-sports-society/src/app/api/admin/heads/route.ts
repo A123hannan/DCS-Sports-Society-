@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSports } from "@/lib/data";
 import { hasValidAdminSession } from "@/lib/admin-session";
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { head, credentials } = createHead(parsed.data);
+    try { revalidatePath("/", "layout"); } catch {}
     return NextResponse.json({
       ok: true,
       head: adminHead(head),
@@ -94,6 +96,7 @@ export async function PUT(req: NextRequest) {
     }
     const head = updateHead(id, updates);
     if (!head) return NextResponse.json({ error: "Sports head not found." }, { status: 404 });
+    try { revalidatePath("/", "layout"); } catch {}
     return NextResponse.json({ ok: true, head: adminHead(head) });
   } catch (error) {
     console.error("Could not update sports head:", error);
@@ -112,6 +115,7 @@ export async function DELETE(req: NextRequest) {
     const id = req.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Sports head ID is required." }, { status: 400 });
     if (!deleteHead(id)) return NextResponse.json({ error: "Sports head not found." }, { status: 404 });
+    try { revalidatePath("/", "layout"); } catch {}
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Could not delete sports head:", error);

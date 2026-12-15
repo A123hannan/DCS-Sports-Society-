@@ -7,6 +7,9 @@ import { Match } from "./types";
 const SCHEDULE_PATH = path.join(process.cwd(), "src", "data", "schedule-store.json");
 
 let inMemorySchedule: { matches: Match[]; generatedFor?: string; strategy?: "schedule1" | "schedule2" } | null = null;
+let lastRemoteScheduleFetchAt = 0;
+let inFlightScheduleFetch: Promise<Match[]> | null = null;
+const SCHEDULE_REMOTE_TTL_MS = 3000;
 
 export function getScheduleFingerprint(config: {
   id: string;
@@ -86,6 +89,7 @@ export function saveStoredMatches(
       ? "schedule2"
       : "schedule1");
   inMemorySchedule = { matches, generatedFor, strategy: resolvedStrategy };
+  lastRemoteScheduleFetchAt = Date.now();
   const contents = generatedFor ? { matches, generatedFor, strategy: resolvedStrategy } : matches;
   try {
     fs.writeFileSync(SCHEDULE_PATH, JSON.stringify(contents, null, 2), "utf-8");
@@ -137,6 +141,7 @@ export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {
 
 export function clearStoredMatches(): void {
   inMemorySchedule = { matches: [], generatedFor: "" };
+  lastRemoteScheduleFetchAt = Date.now();
   try {
     if (fs.existsSync(SCHEDULE_PATH)) {
       fs.writeFileSync(SCHEDULE_PATH, JSON.stringify({ matches: [], generatedFor: "" }, null, 2), "utf-8");
@@ -201,14 +206,33 @@ export function getStoredScheduleTournamentId(): string | null {
 }
 
 export async function getStoredMatchesAsync(): Promise<Match[]> {
-  const remote = await fetchScheduleFromSupabase();
-  if (remote) {
-    inMemorySchedule = remote;
-    if (isScheduleGenerated()) {
-      return remote.matches;
-    }
+  if (
+    inMemorySchedule &&
+    Date.now() - lastRemoteScheduleFetchAt < SCHEDULE_REMOTE_TTL_MS
+  ) {
+    return isScheduleGenerated() ? inMemorySchedule.matches : [];
   }
-  return getStoredMatches();
+  if (inFlightScheduleFetch) {
+    return inFlightScheduleFetch;
+  }
+
+  inFlightScheduleFetch = (async () => {
+    try {
+      const remote = await fetchScheduleFromSupabase();
+      lastRemoteScheduleFetchAt = Date.now();
+      if (remote) {
+        inMemorySchedule = remote;
+        if (isScheduleGenerated()) {
+          return remote.matches;
+        }
+      }
+      return getStoredMatches();
+    } finally {
+      inFlightScheduleFetch = null;
+    }
+  })();
+
+  return inFlightScheduleFetch;
 }
 
 export function updateStoredMatch(matchId: string, updates: Partial<Match>): Match | null {

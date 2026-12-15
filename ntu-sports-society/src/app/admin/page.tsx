@@ -7142,10 +7142,11 @@ export default function AdminDashboard() {
       {isOperationPending && (
         <div
           role="status"
-          className="fixed bottom-5 left-5 z-[60] flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs text-slate-200 shadow-xl"
+          aria-live="polite"
+          className="fixed right-5 top-20 z-[75] flex items-center gap-2.5 rounded-2xl border border-amber-400/50 bg-slate-900/95 px-4 py-3 text-xs font-bold text-amber-200 shadow-2xl backdrop-blur-md"
         >
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-          Processing…
+          <span>Processing request…</span>
         </div>
       )}
       {confirmation && (

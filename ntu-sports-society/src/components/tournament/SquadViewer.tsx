@@ -8,6 +8,7 @@ import { GenderTag } from "@/components/ui/GenderTag";
 import { Chip, ChipRow } from "@/components/ui/Chip";
 import { Card } from "@/components/ui/Card";
 import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
+import { Spinner } from "@/components/ui/Spinner";
 import { formatTime12Hour } from "@/lib/scheduler";
 import type { Gender, Match, Squad } from "@/lib/types";
 
@@ -181,6 +182,15 @@ export function SquadViewer({
                 <div className="flex items-center gap-2">
                   <SportBadge sportId={sportId} size="sm" />
                   <GenderTag gender={gender} size="sm" />
+                  {squadLoading && (
+                    <span
+                      role="status"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold text-primary"
+                    >
+                      <Spinner size="xs" />
+                      <span>Loading…</span>
+                    </span>
+                  )}
                 </div>
                 {isTournamentLive && (
                   <Link

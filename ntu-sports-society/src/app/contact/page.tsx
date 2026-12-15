@@ -26,6 +26,22 @@ export default function ContactPage() {
     aboutDescription: "Run by students of the Department of Computer Science, National Textile University, Faisalabad.",
   });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleInquirySubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (submitting) return;
+    const form = e.currentTarget;
+    setSubmitting(true);
+    setSubmitted(false);
+    setTimeout(() => {
+      setSubmitting(false);
+      setSubmitted(true);
+      form.reset();
+    }, 300);
+  };
+
   useEffect(() => {
     fetch("/api/content", { cache: "no-store" })
       .then((r) => r.json())
@@ -143,13 +159,15 @@ export default function ContactPage() {
             <h2 className="font-display text-xl font-bold text-ink mb-4">
               Send us a message
             </h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                alert("Message submitted! The committee will respond shortly.");
-              }}
-              className="space-y-4"
-            >
+            <form onSubmit={handleInquirySubmit} className="space-y-4">
+              {submitted && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+                >
+                  Message submitted! The committee will respond shortly.
+                </div>
+              )}
               <div>
                 <label
                   htmlFor="contact-name"
@@ -213,8 +231,8 @@ export default function ContactPage() {
                 />
               </div>
 
-              <Button type="submit" variant="primary">
-                Submit Inquiry
+              <Button type="submit" variant="primary" loading={submitting}>
+                {submitting ? "Submitting..." : "Submit Inquiry"}
               </Button>
             </form>
           </Card>

@@ -3,7 +3,7 @@ import { LeadershipProfile } from "@/components/layout/LeadershipProfile";
 import { getSports } from "@/lib/data";
 import { getPublicHeads } from "@/lib/heads-store";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function SportsHeadProfilePage({
   params,

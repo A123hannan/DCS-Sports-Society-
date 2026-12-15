@@ -10,6 +10,7 @@ import {
 const POOL_PATH = path.join(process.cwd(), "src", "data", "class-pool-store.json");
 
 let inMemoryClassPool: ClassPoolEntry[] | null = null;
+let inFlightClassPoolFetch: Promise<ClassPoolEntry[]> | null = null;
 
 function getInitialPool(): ClassPoolEntry[] {
   return (defaultClassesJson as Array<{ id: string; program: string; semester: number; section: string; name: string }>).map((c) => ({
@@ -51,23 +52,34 @@ export async function getClassPoolAsync(): Promise<ClassPoolEntry[]> {
   if (inMemoryClassPool && inMemoryClassPool.length > 0) {
     return inMemoryClassPool;
   }
-
-  // Try Supabase first
-  try {
-    const fromSupabase = await fetchClassPoolFromSupabase();
-    if (fromSupabase && Array.isArray(fromSupabase) && fromSupabase.length > 0) {
-      inMemoryClassPool = fromSupabase;
-      return fromSupabase;
-    }
-  } catch (err) {
-    console.warn("Could not load class pool from Supabase:", err);
+  if (inFlightClassPoolFetch) {
+    return inFlightClassPoolFetch;
   }
 
-  // Fallback to local / initial seed
-  const pool = getClassPool();
-  inMemoryClassPool = pool;
-  syncClassPoolToSupabase(pool).catch(() => {});
-  return pool;
+  inFlightClassPoolFetch = (async () => {
+    try {
+      // Try Supabase first
+      try {
+        const fromSupabase = await fetchClassPoolFromSupabase();
+        if (fromSupabase && Array.isArray(fromSupabase) && fromSupabase.length > 0) {
+          inMemoryClassPool = fromSupabase;
+          return fromSupabase;
+        }
+      } catch (err) {
+        console.warn("Could not load class pool from Supabase:", err);
+      }
+
+      // Fallback to local / initial seed
+      const pool = getClassPool();
+      inMemoryClassPool = pool;
+      syncClassPoolToSupabase(pool).catch(() => {});
+      return pool;
+    } finally {
+      inFlightClassPoolFetch = null;
+    }
+  })();
+
+  return inFlightClassPoolFetch;
 }
 
 export function saveClassPool(pool: ClassPoolEntry[]): void {

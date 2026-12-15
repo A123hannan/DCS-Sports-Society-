@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
+import { Spinner } from "@/components/ui/Spinner";
 import { useEffect, useMemo, useState } from "react";
 
 interface HeadPortalData {
@@ -38,6 +39,7 @@ export default function SportsHeadPage() {
   const [data, setData] = useState<HeadPortalData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [signingOut, setSigningOut] = useState(false);
   const [selectedClass, setSelectedClass] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -63,6 +65,8 @@ export default function SportsHeadPage() {
   }, []);
 
   const signOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
@@ -92,7 +96,12 @@ export default function SportsHeadPage() {
   }, [data, selectedClass, searchQuery]);
 
   if (loading) {
-    return <main className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-muted">Loading sports head portal…</main>;
+    return (
+      <main className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-3 px-4 py-20 text-center text-muted" role="status">
+        <Spinner size="lg" className="text-primary" />
+        <p className="text-sm font-semibold">Loading sports head portal…</p>
+      </main>
+    );
   }
 
   if (error || !data) {
@@ -139,8 +148,14 @@ export default function SportsHeadPage() {
           <Link href="/about#committee" className="inline-flex min-h-11 items-center rounded-xl border border-line px-4 text-sm font-bold text-ink">
             Public committee
           </Link>
-          <button type="button" onClick={signOut} className="min-h-11 rounded-xl border border-line bg-surface px-4 text-sm font-bold text-ink cursor-pointer">
-            Sign out
+          <button
+            type="button"
+            onClick={signOut}
+            disabled={signingOut}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-bold text-ink cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+          >
+            {signingOut && <Spinner size="xs" />}
+            <span>{signingOut ? "Signing out…" : "Sign out"}</span>
           </button>
         </div>
       </header>

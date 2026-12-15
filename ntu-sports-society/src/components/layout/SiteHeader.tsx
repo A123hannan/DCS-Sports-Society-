@@ -1,12 +1,34 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { Spinner } from "@/components/ui/Spinner";
+import { useNavigationStatus } from "@/components/layout/NavigationProgress";
+
+function readSessionFromCookie(): {
+  email: string;
+  role: string;
+  name?: string;
+} | null {
+  try {
+    const match = document.cookie
+      .split("; ")
+      .find((c) => c.startsWith("ntu_session="));
+    if (match) {
+      const val = decodeURIComponent(match.split("=")[1]);
+      return JSON.parse(atob(val));
+    }
+  } catch {
+    // ignore malformed cookie
+  }
+  return null;
+}
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { isNavigating, pendingPath } = useNavigationStatus();
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -26,21 +48,14 @@ export function SiteHeader() {
     name?: string;
   } | null>(null);
   const [tournamentLive, setTournamentLive] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const lastStatusCheckRef = useRef(0);
 
-  useEffect(() => {
-    // Try reading cookie synchronously
-    try {
-      const match = document.cookie
-        .split("; ")
-        .find((c) => c.startsWith("ntu_session="));
-      if (match) {
-        const val = decodeURIComponent(match.split("=")[1]);
-        const data = JSON.parse(atob(val));
-        setSession(data);
-      }
-    } catch { }
+  const verifySession = useCallback(() => {
+    const cookieSession = readSessionFromCookie();
+    setSession(cookieSession);
+    if (!cookieSession) return;
 
-    // Fetch verified session from API
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((res) => {
@@ -50,36 +65,59 @@ export function SiteHeader() {
           setSession(null);
         }
       })
-      .catch(() => { });
+      .catch(() => {});
+  }, []);
 
-    const fetchTournamentStatus = () => {
-      fetch("/api/schedule", { cache: "no-store" })
-        .then(async (response) => {
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error || "Could not load tournament status.");
-          }
-          setTournamentLive(data.tournament?.status === "live");
-        })
-        .catch((error: unknown) => {
-          setTournamentLive(false);
-          console.error(
-            "Could not determine whether tournament navigation is available:",
-            error
-          );
-        });
-    };
+  const fetchTournamentStatus = useCallback((force = false) => {
+    const now = Date.now();
+    if (!force && now - lastStatusCheckRef.current < 30_000) {
+      return;
+    }
+    lastStatusCheckRef.current = now;
 
-    fetchTournamentStatus();
-    window.addEventListener("tournament-status-changed", fetchTournamentStatus);
-    window.addEventListener("focus", fetchTournamentStatus);
-    return () => {
-      window.removeEventListener("tournament-status-changed", fetchTournamentStatus);
-      window.removeEventListener("focus", fetchTournamentStatus);
-    };
+    fetch("/api/schedule/status", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Could not load tournament status.");
+        }
+        setTournamentLive(data.tournament?.status === "live");
+      })
+      .catch((error: unknown) => {
+        setTournamentLive(false);
+        console.error(
+          "Could not determine whether tournament navigation is available:",
+          error
+        );
+      });
+  }, []);
+
+  // Sync cookie synchronously when pathname changes without hammering APIs on every click
+  useEffect(() => {
+    setSession(readSessionFromCookie());
   }, [pathname]);
 
+  useEffect(() => {
+    verifySession();
+    fetchTournamentStatus(true);
+
+    const handleTournamentChanged = () => fetchTournamentStatus(true);
+    const handleFocus = () => fetchTournamentStatus(false);
+    const handleAuthChanged = () => verifySession();
+
+    window.addEventListener("tournament-status-changed", handleTournamentChanged);
+    window.addEventListener("focus", handleFocus);
+    window.addEventListener("auth-changed", handleAuthChanged);
+    return () => {
+      window.removeEventListener("tournament-status-changed", handleTournamentChanged);
+      window.removeEventListener("focus", handleFocus);
+      window.removeEventListener("auth-changed", handleAuthChanged);
+    };
+  }, [fetchTournamentStatus, verifySession]);
+
   const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
@@ -126,16 +164,21 @@ export function SiteHeader() {
                 link.href === "/"
                   ? pathname === "/"
                   : pathname?.startsWith(link.href);
+              const isPending = isNavigating && pendingPath === link.href;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`py-1 transition-colors shrink-0 ${isActive
-                    ? "font-bold text-primary"
-                    : "text-ink hover:text-primary"
-                    }`}
+                  className={`inline-flex items-center gap-1.5 py-1 transition-colors shrink-0 ${
+                    isActive
+                      ? "font-bold text-primary"
+                      : isPending
+                        ? "font-semibold text-primary"
+                        : "text-ink hover:text-primary"
+                  }`}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  {isPending && <Spinner size="xs" />}
                 </Link>
               );
             })}
@@ -148,41 +191,47 @@ export function SiteHeader() {
               {session.role === "admin" && (
                 <Link
                   href="/admin"
-                  className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
                 >
-                  Admin
+                  {isNavigating && pendingPath === "/admin" && <Spinner size="xs" />}
+                  <span>Admin</span>
                 </Link>
               )}
               {session.role === "scorer" && (
                 <Link
                   href="/scorer"
-                  className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
                 >
-                  Scorer
+                  {isNavigating && pendingPath === "/scorer" && <Spinner size="xs" />}
+                  <span>Scorer</span>
                 </Link>
               )}
               {session.role === "head" && (
                 <Link
                   href="/scorer"
-                  className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
                 >
-                  Official Console
+                  {isNavigating && pendingPath === "/scorer" && <Spinner size="xs" />}
+                  <span>Official Console</span>
                 </Link>
               )}
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 py-2 text-xs sm:text-sm font-bold text-ink transition-all hover:bg-surface-alt cursor-pointer"
+                disabled={loggingOut}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-xs sm:text-sm font-bold text-ink transition-all hover:bg-surface-alt cursor-pointer disabled:opacity-60 disabled:cursor-wait"
               >
-                Logout
+                {loggingOut && <Spinner size="xs" />}
+                <span>{loggingOut ? "Signing out..." : "Logout"}</span>
               </button>
             </>
           ) : (
             <Link
               href="/auth/login"
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
             >
-              Sign in
+              {isNavigating && pendingPath === "/auth/login" && <Spinner size="xs" />}
+              <span>Sign in</span>
             </Link>
           )}
         </div>

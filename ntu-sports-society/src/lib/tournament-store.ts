@@ -73,6 +73,9 @@ export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
 import { fetchTournamentsFromSupabase, syncTournamentsToSupabase } from "./supabase-store";
 
 let inMemoryTournaments: Tournament[] | null = null;
+let lastRemoteTournamentsFetchAt = 0;
+let inFlightTournamentsFetch: Promise<Tournament[]> | null = null;
+const TOURNAMENTS_REMOTE_TTL_MS = 3000;
 
 export function getAllTournaments(): Tournament[] {
   if (inMemoryTournaments) return inMemoryTournaments;
@@ -96,6 +99,7 @@ export function hasTournamentStoreFile(): boolean {
 
 export function saveAllTournaments(tournaments: Tournament[]): void {
   inMemoryTournaments = tournaments;
+  lastRemoteTournamentsFetchAt = Date.now();
   try {
     fs.writeFileSync(TOURNAMENTS_PATH, JSON.stringify(tournaments, null, 2), "utf-8");
   } catch (err: unknown) {
@@ -115,12 +119,31 @@ export async function saveAllTournamentsAsync(tournaments: Tournament[]): Promis
 }
 
 export async function getAllTournamentsAsync(): Promise<Tournament[]> {
-  const remote = await fetchTournamentsFromSupabase();
-  if (remote) {
-    inMemoryTournaments = remote;
-    return remote;
+  if (
+    inMemoryTournaments &&
+    Date.now() - lastRemoteTournamentsFetchAt < TOURNAMENTS_REMOTE_TTL_MS
+  ) {
+    return inMemoryTournaments;
   }
-  return getAllTournaments();
+  if (inFlightTournamentsFetch) {
+    return inFlightTournamentsFetch;
+  }
+
+  inFlightTournamentsFetch = (async () => {
+    try {
+      const remote = await fetchTournamentsFromSupabase();
+      lastRemoteTournamentsFetchAt = Date.now();
+      if (remote) {
+        inMemoryTournaments = remote;
+        return remote;
+      }
+      return getAllTournaments();
+    } finally {
+      inFlightTournamentsFetch = null;
+    }
+  })();
+
+  return inFlightTournamentsFetch;
 }
 
 export function getActiveTournament(): Tournament | null {

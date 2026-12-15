@@ -9,8 +9,10 @@ export async function GET() {
     const isLive = content.tournament.status === "live";
     let enrichedMatches: ReturnType<typeof getAllEnrichedMatches> = [];
     if (isLive) {
-      await hydrateMatchStoreFromSupabase();
-      const storedSchedule = await getStoredMatchesAsync();
+      const [, storedSchedule] = await Promise.all([
+        hydrateMatchStoreFromSupabase(),
+        getStoredMatchesAsync(),
+      ]);
       enrichedMatches = getAllEnrichedMatches(
         true,
         storedSchedule?.length ? storedSchedule : undefined

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { LeadershipProfile } from "@/components/layout/LeadershipProfile";
 import { getCommittee } from "@/lib/portal-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function CommitteeMemberPage({
   params,

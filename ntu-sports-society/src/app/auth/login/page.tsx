@@ -1,8 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { notifyNavigationStart } from "@/components/layout/NavigationProgress";
 
 function EyeIcon({ show }: { show: boolean }) {
   if (show) {
@@ -27,42 +28,57 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
   const params = useSearchParams();
   const from = params.get("from") ?? "/";
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || redirecting) return;
     setError(null);
     setLoading(true);
 
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email.trim(), password }),
-    });
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
 
-    const data = await res.json();
-    setLoading(false);
+      const data = await res.json();
 
-    if (!res.ok) {
-      setError(data.error ?? "Login failed.");
-      return;
+      if (!res.ok) {
+        setLoading(false);
+        setError(data.error ?? "Login failed.");
+        return;
+      }
+
+      setLoading(false);
+      setRedirecting(true);
+      window.dispatchEvent(new Event("auth-changed"));
+
+      const target =
+        data.role === "admin"
+          ? "/admin"
+          : data.role === "scorer"
+            ? "/scorer"
+            : data.role === "class_rep"
+              ? "/rep"
+              : data.role === "head"
+                ? "/head"
+                : from === "/auth/login"
+                  ? "/"
+                  : from;
+
+      notifyNavigationStart(target);
+      router.push(target);
+      router.refresh();
+    } catch {
+      setLoading(false);
+      setRedirecting(false);
+      setError("Network error while signing in. Please try again.");
     }
-
-    // Redirect based on role
-    if (data.role === "admin") {
-      router.push("/admin");
-    } else if (data.role === "scorer") {
-      router.push("/scorer");
-    } else if (data.role === "class_rep") {
-      router.push("/rep");
-    } else if (data.role === "head") {
-      router.push("/head");
-    } else {
-      router.push(from === "/auth/login" ? "/" : from);
-    }
-    router.refresh();
   };
 
   return (
@@ -146,13 +162,13 @@ function LoginForm() {
 
           <button
             type="submit"
-            disabled={loading}
-            style={{ ...styles.btn, ...(loading ? styles.btnDisabled : {}) }}
+            disabled={loading || redirecting}
+            style={{ ...styles.btn, ...(loading || redirecting ? styles.btnDisabled : {}) }}
           >
-            {loading ? (
+            {loading || redirecting ? (
               <span style={styles.btnLoading}>
                 <span style={styles.spinner} />
-                Signing in…
+                {redirecting ? "Opening portal…" : "Signing in…"}
               </span>
             ) : (
               "Sign In →"
@@ -183,9 +199,9 @@ function LoginForm() {
         </p>
         <p style={{ ...styles.foot, marginTop: "0.5rem" }}>
           New here?{" "}
-          <a href="/auth/signup" style={{ color: "#1A6FBF", fontWeight: 700, textDecoration: "none" }}>
+          <Link href="/auth/signup" style={{ color: "#1A6FBF", fontWeight: 700, textDecoration: "none" }}>
             Create an account →
-          </a>
+          </Link>
         </p>
       </div>
     </div>

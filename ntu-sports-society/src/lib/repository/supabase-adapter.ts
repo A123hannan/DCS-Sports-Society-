@@ -1,4 +1,5 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { SupabaseClient } from "@supabase/supabase-js";
+import { createFastSupabaseClient } from "../supabase-store";
 import type {
   Match,
   PlacementLogEntry,
@@ -16,7 +17,7 @@ import { devRepository } from "./dev-adapter";
 function getClient(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
-  return createClient(url, key);
+  return createFastSupabaseClient(url, key);
 }
 
 export class SupabaseTournamentRepository implements TournamentRepository {

@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/Card";
 import { getPortalRules } from "@/lib/portal-data";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default function RulesPage() {
   const rules = getPortalRules();

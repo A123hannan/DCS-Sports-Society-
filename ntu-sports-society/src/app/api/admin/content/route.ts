@@ -38,6 +38,14 @@ const CommitteeMemberInputSchema = StoredCommitteeMemberSchema.extend({
   department: z.string().trim().max(120).optional(),
 });
 
+function safeRevalidateLayout() {
+  try {
+    revalidatePath("/", "layout");
+  } catch {
+    // Ignore outside Next.js request lifecycle
+  }
+}
+
 export async function GET() {
   try {
     const data = await loadPortalContentAsync();
@@ -152,14 +160,17 @@ export async function POST(req: NextRequest) {
     if (section === "rules") {
       if (action === "create") {
         const created = addRule(data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
         const updated = updateRule(data.id, data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
         const deleted = deleteRule(data.id);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
     }
@@ -168,14 +179,17 @@ export async function POST(req: NextRequest) {
     if (section === "announcements") {
       if (action === "create") {
         const created = addAnnouncement(data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
         const updated = updateAnnouncement(data.id, data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
         const deleted = deleteAnnouncement(data.id);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
     }
@@ -191,6 +205,7 @@ export async function POST(req: NextRequest) {
           );
         }
         const created = addCommitteeMember(parsed.data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
@@ -209,10 +224,12 @@ export async function POST(req: NextRequest) {
         if (!updated) {
           return NextResponse.json({ error: "Committee member not found." }, { status: 404 });
         }
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
         const deleted = deleteCommitteeMember(data.id);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
     }
@@ -221,6 +238,7 @@ export async function POST(req: NextRequest) {
     if (section === "contact") {
       if (action === "update") {
         const updated = updateContactDetails(data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, contact: updated });
       }
     }
@@ -229,10 +247,12 @@ export async function POST(req: NextRequest) {
     if (section === "gallery") {
       if (action === "create") {
         const created = addGalleryItem(data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "delete") {
         const deleted = deleteGalleryItem(data.id);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
     }
@@ -241,14 +261,17 @@ export async function POST(req: NextRequest) {
     if (section === "champions") {
       if (action === "create") {
         const created = addChampion(data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
         const updated = updateChampion(data.id, data);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
         const deleted = deleteChampion(data.id);
+        safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
     }

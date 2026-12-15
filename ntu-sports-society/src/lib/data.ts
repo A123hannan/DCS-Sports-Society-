@@ -47,7 +47,16 @@ function validateData<T extends z.ZodTypeAny>(
   return result.data;
 }
 
+let cachedClasses: SchoolClass[] | null = null;
+let cachedTeams: Team[] | null = null;
+let cachedSports: Sport[] | null = null;
+let cachedVenues: Venue[] | null = null;
+let cachedSettings: Settings | null = null;
+let cachedMatches: Match[] | null = null;
+let cachedSquads: Squad[] | null = null;
+
 export function getClasses(): SchoolClass[] {
+  if (cachedClasses) return [...cachedClasses];
   const list = validateData(z.array(SchoolClassSchema), classesJson, "classes.json");
   const existingIds = new Set(list.map((c) => c.id));
   try {
@@ -67,10 +76,12 @@ export function getClasses(): SchoolClass[] {
   } catch {
     // fallback
   }
-  return list;
+  cachedClasses = list;
+  return [...cachedClasses];
 }
 
 export function getTeams(): Team[] {
+  if (cachedTeams) return [...cachedTeams];
   const teams = validateData(z.array(TeamSchema), teamsJson, "teams.json");
   const existingIds = new Set(teams.map((t) => t.id));
   try {
@@ -90,28 +101,42 @@ export function getTeams(): Team[] {
   } catch {
     // fallback
   }
-  return teams;
+  cachedTeams = teams;
+  return [...cachedTeams];
 }
 
 export function getSports(): Sport[] {
-  return validateData(z.array(SportSchema), sportsJson, "sports.json");
+  if (!cachedSports) {
+    cachedSports = validateData(z.array(SportSchema), sportsJson, "sports.json");
+  }
+  return [...cachedSports];
 }
 
 export function getVenues(): Venue[] {
-  return validateData(z.array(VenueSchema), venuesJson, "venues.json");
+  if (!cachedVenues) {
+    cachedVenues = validateData(z.array(VenueSchema), venuesJson, "venues.json");
+  }
+  return [...cachedVenues];
 }
 
 export function getSettings(): Settings {
-  return validateData(SettingsSchema, settingsJson, "settings.json");
+  if (!cachedSettings) {
+    cachedSettings = validateData(SettingsSchema, settingsJson, "settings.json");
+  }
+  return cachedSettings;
 }
 
 export function getMatches(): Match[] {
-  return validateData(z.array(MatchSchema), scheduleJson.matches, "schedule.generated.json");
+  if (!cachedMatches) {
+    cachedMatches = validateData(z.array(MatchSchema), scheduleJson.matches, "schedule.generated.json");
+  }
+  return [...cachedMatches];
 }
 
 export function getSquads(): Squad[] {
+  if (cachedSquads) return [...cachedSquads];
   const squads = validateData(z.array(SquadSchema), squadsJson, "squads.json");
-  return squads.filter((squad) => {
+  cachedSquads = squads.filter((squad) => {
     if (squad._sample) return false;
     const values = [
       squad.captain,
@@ -121,6 +146,7 @@ export function getSquads(): Squad[] {
     ];
     return !values.some((value) => /\[(?:player|roll\s*no\.?)/i.test(value));
   });
+  return [...cachedSquads];
 }
 
 export function getSquad(teamId: string, sportId: string): Squad | null {

@@ -337,6 +337,9 @@ function getDefaultData(): PortalContentData {
 import { fetchPortalContentFromSupabase, syncPortalContentToSupabase } from "./supabase-store";
 
 let inMemoryPortalContent: PortalContentData | null = null;
+let lastRemotePortalFetchAt = 0;
+let inFlightPortalFetch: Promise<PortalContentData> | null = null;
+const PORTAL_REMOTE_TTL_MS = 3000;
 
 export function loadPortalContent(): PortalContentData {
   if (inMemoryPortalContent) {
@@ -451,6 +454,7 @@ export function loadPortalContent(): PortalContentData {
 
 export function savePortalContent(data: PortalContentData) {
   inMemoryPortalContent = data;
+  lastRemotePortalFetchAt = Date.now();
   try {
     fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
   } catch (err: unknown) {
@@ -471,12 +475,28 @@ export async function savePortalContentAsync(data: PortalContentData): Promise<v
 }
 
 export async function loadPortalContentAsync(): Promise<PortalContentData> {
-  const remote = await fetchPortalContentFromSupabase();
-  if (remote) {
-    inMemoryPortalContent = remote;
-    return remote;
+  if (inMemoryPortalContent && Date.now() - lastRemotePortalFetchAt < PORTAL_REMOTE_TTL_MS) {
+    return inMemoryPortalContent;
   }
-  return loadPortalContent();
+  if (inFlightPortalFetch) {
+    return inFlightPortalFetch;
+  }
+
+  inFlightPortalFetch = (async () => {
+    try {
+      const remote = await fetchPortalContentFromSupabase();
+      lastRemotePortalFetchAt = Date.now();
+      if (remote) {
+        inMemoryPortalContent = remote;
+        return remote;
+      }
+      return loadPortalContent();
+    } finally {
+      inFlightPortalFetch = null;
+    }
+  })();
+
+  return inFlightPortalFetch;
 }
 
 // ── Rules CRUD ──

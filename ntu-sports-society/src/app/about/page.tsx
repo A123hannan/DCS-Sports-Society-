@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { AboutLeadership } from "@/components/layout/AboutLeadership";
 import AboutContactForm from "./AboutContactForm";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default function AboutPage() {
   const committee = getCommittee();

@@ -18,7 +18,7 @@ import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
 import { VideoLightbox } from "@/components/ui/VideoLightbox";
 import { formatTime12Hour } from "@/lib/scheduler";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 30;
 
 export default async function HomePage() {
   const sports = getSports();
@@ -26,8 +26,10 @@ export default async function HomePage() {
   const tournament = portalContent.tournament;
   let allMatches: ReturnType<typeof getAllEnrichedMatches> = [];
   if (tournament.status === "live") {
-    await hydrateMatchStoreFromSupabase();
-    const storedSchedule = await getStoredMatchesAsync();
+    const [, storedSchedule] = await Promise.all([
+      hydrateMatchStoreFromSupabase(),
+      getStoredMatchesAsync(),
+    ]);
     allMatches = getAllEnrichedMatches(
       true,
       storedSchedule?.length ? storedSchedule : undefined
