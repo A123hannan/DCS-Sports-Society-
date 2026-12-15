@@ -3,7 +3,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CommitteeMemberSchema as StoredCommitteeMemberSchema } from "@/lib/schemas";
 import {
-  loadPortalContent,
   loadPortalContentAsync,
   addRuleAsync,
   updateRuleAsync,
@@ -150,10 +149,10 @@ export async function POST(req: NextRequest) {
 
         const updates = scheduleChanged
           ? {
-              ...result.data,
-              scheduleLaunchAt: "",
-              ...(current.status === "live" ? { status: "upcoming" as const } : {}),
-            }
+            ...result.data,
+            scheduleLaunchAt: "",
+            ...(current.status === "live" ? { status: "upcoming" as const } : {}),
+          }
           : result.data;
         if (scheduleChanged) {
           await invalidateStoredScheduleAsync();

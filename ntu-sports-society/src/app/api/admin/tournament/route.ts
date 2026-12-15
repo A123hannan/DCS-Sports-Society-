@@ -19,7 +19,7 @@ import * as contentStore from "@/lib/content-store";
 import { getClassPool, getClassPoolAsync } from "@/lib/class-pool-store";
 import { deleteClassRepsForClasses, getClassReps } from "@/lib/class-reps-store";
 import * as matchStore from "@/lib/match-store";
-import { invalidateStoredSchedule, invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
+import { invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
 import * as scheduleStore from "@/lib/schedule-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import {
