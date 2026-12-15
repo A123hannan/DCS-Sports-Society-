@@ -11,6 +11,40 @@ let lastRemoteScheduleFetchAt = 0;
 let inFlightScheduleFetch: Promise<Match[]> | null = null;
 const SCHEDULE_REMOTE_TTL_MS = 3000;
 
+function normalizeScheduleFingerprint(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as {
+      id?: unknown;
+      startDate?: unknown;
+      days?: unknown;
+      dayTimings?: Array<{ day?: unknown; startTime?: unknown; endTime?: unknown }>;
+    };
+    if (
+      typeof parsed?.id === "string" &&
+      typeof parsed?.startDate === "string" &&
+      typeof parsed?.days === "number" &&
+      Array.isArray(parsed?.dayTimings)
+    ) {
+      return JSON.stringify({
+        id: parsed.id,
+        startDate: parsed.startDate,
+        days: parsed.days,
+        dayTimings: [...parsed.dayTimings]
+          .map((t) => ({
+            day: Number(t.day),
+            startTime: String(t.startTime ?? ""),
+            endTime: String(t.endTime ?? ""),
+          }))
+          .sort((a, b) => a.day - b.day),
+      });
+    }
+  } catch {
+    // Fall back to raw comparison for non-JSON test fingerprints
+  }
+  return raw;
+}
+
 export function getScheduleFingerprint(config: {
   id: string;
   startDate: string;
@@ -21,7 +55,13 @@ export function getScheduleFingerprint(config: {
     id: config.id,
     startDate: config.startDate,
     days: config.days,
-    dayTimings: config.dayTimings,
+    dayTimings: [...config.dayTimings]
+      .map((t) => ({
+        day: t.day,
+        startTime: t.startTime,
+        endTime: t.endTime,
+      }))
+      .sort((a, b) => a.day - b.day),
   });
 }
 
@@ -126,8 +166,22 @@ export async function saveStoredMatchesAsync(
   }
 }
 
+function detectScheduleStrategy(list: Match[]): "schedule1" | "schedule2" {
+  return list.some(
+    (m) =>
+      m.id.startsWith("s2-") ||
+      Boolean(m.groupId) ||
+      m.feeders?.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
+  )
+    ? "schedule2"
+    : "schedule1";
+}
+
 export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {
   if (inMemorySchedule?.strategy) return inMemorySchedule.strategy;
+  if (inMemorySchedule?.matches?.length) {
+    return detectScheduleStrategy(inMemorySchedule.matches);
+  }
   try {
     if (fs.existsSync(SCHEDULE_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(SCHEDULE_PATH, "utf-8"));
@@ -135,16 +189,7 @@ export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {
         return parsed.strategy;
       }
       const list: Match[] = Array.isArray(parsed) ? parsed : (parsed?.matches ?? []);
-      if (
-        list.some(
-          (m) =>
-            m.id.startsWith("s2-") ||
-            Boolean(m.groupId) ||
-            m.feeders?.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
-        )
-      ) {
-        return "schedule2";
-      }
+      return detectScheduleStrategy(list);
     }
   } catch {
     // fallback
@@ -173,9 +218,14 @@ export async function clearStoredMatchesAsync(): Promise<void> {
 }
 
 export function isScheduleGenerated(expectedFingerprint?: string): boolean {
-  const expected = expectedFingerprint ?? getScheduleFingerprint(loadPortalContent().tournament);
+  const expected = normalizeScheduleFingerprint(
+    expectedFingerprint ?? getScheduleFingerprint(loadPortalContent().tournament)
+  );
   if (inMemorySchedule && inMemorySchedule.generatedFor) {
-    return inMemorySchedule.generatedFor === expected;
+    return (
+      inMemorySchedule.matches.length > 0 &&
+      normalizeScheduleFingerprint(inMemorySchedule.generatedFor) === expected
+    );
   }
 
   try {
@@ -188,7 +238,7 @@ export function isScheduleGenerated(expectedFingerprint?: string): boolean {
       matches: parsed.matches,
       generatedFor: parsed.generatedFor,
     };
-    return parsed.generatedFor === expected;
+    return normalizeScheduleFingerprint(parsed.generatedFor) === expected;
   } catch (err) {
     console.error("Error checking generated schedule:", err);
     return false;

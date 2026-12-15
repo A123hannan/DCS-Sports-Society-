@@ -792,7 +792,9 @@ export function editMatchFixture(
   if (updates.winner !== undefined) matchUpdates.winner = updates.winner;
   if (updates.score !== undefined) matchUpdates.score = updates.score;
 
-  updateStoredMatch(matchId, matchUpdates);
+  if (Object.keys(matchUpdates).length > 0) {
+    updateStoredMatch(matchId, matchUpdates);
+  }
 
   if (
     updates.status !== undefined ||

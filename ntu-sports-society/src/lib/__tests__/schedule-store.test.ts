@@ -76,4 +76,24 @@ describe("tournament-bound schedule store", () => {
     expect(getStoredMatches()).toEqual([fixture]);
     expect(isScheduleGenerated()).toBe(true);
   });
+
+  it("matches fingerprints regardless of JSONB object key ordering", () => {
+    const jsonbReorderedConfig = {
+      ...tournamentConfig,
+      dayTimings: tournamentConfig.dayTimings.map((t) => ({
+        day: t.day,
+        endTime: t.endTime,
+        startTime: t.startTime,
+      })),
+    };
+    const reorderedFingerprint = JSON.stringify({
+      id: jsonbReorderedConfig.id,
+      startDate: jsonbReorderedConfig.startDate,
+      days: jsonbReorderedConfig.days,
+      dayTimings: jsonbReorderedConfig.dayTimings,
+    });
+    saveStoredMatches([fixture], reorderedFingerprint);
+
+    expect(isScheduleGenerated(getScheduleFingerprint(tournamentConfig))).toBe(true);
+  });
 });

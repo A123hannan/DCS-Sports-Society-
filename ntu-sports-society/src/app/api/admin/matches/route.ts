@@ -14,8 +14,8 @@ import {
   isScheduleGenerated,
   saveStoredMatchesAsync,
 } from "@/lib/schedule-store";
-import { getTournamentById } from "@/lib/tournament-store";
-import { loadPortalContentAsync } from "@/lib/content-store";
+import { getAllTournamentsAsync, getTournamentById } from "@/lib/tournament-store";
+import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/content-store";
 import {
   buildTournamentScheduleConfig,
   swapBracketTeam,
@@ -159,6 +159,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const portalTournament = (await loadPortalContentAsync()).tournament;
+    await getAllTournamentsAsync();
     const fingerprint = getScheduleFingerprint(portalTournament);
     const currentTournament = getTournamentById(portalTournament.id);
     const hasScheduleEdits =
@@ -297,7 +298,7 @@ export async function PUT(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to update match" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }
