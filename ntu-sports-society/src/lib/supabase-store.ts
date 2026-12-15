@@ -3,7 +3,7 @@ import type { Match, Tournament, ClassPoolEntry } from "./types";
 import type { PortalContentData } from "./content-store";
 import type { MatchStoreData } from "./match-store";
 
-const SUPABASE_REQUEST_TIMEOUT_MS = 2000;
+const SUPABASE_REQUEST_TIMEOUT_MS = 8000;
 const SUPABASE_UNAVAILABLE_COOLDOWN_MS = 60_000;
 
 let supabaseClient: SupabaseClient | null = null;
@@ -158,7 +158,6 @@ export async function fetchPortalContentFromSupabase(): Promise<PortalContentDat
 }
 
 export async function syncPortalContentToSupabase(data: PortalContentData): Promise<boolean> {
-  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
@@ -207,7 +206,6 @@ export async function fetchTournamentsFromSupabase(): Promise<Tournament[] | nul
 }
 
 export async function syncTournamentsToSupabase(tournaments: Tournament[]): Promise<boolean> {
-  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
@@ -267,7 +265,6 @@ export async function syncScheduleToSupabase(
   matches: Match[],
   generatedFor?: string
 ): Promise<boolean> {
-  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
@@ -317,7 +314,6 @@ export async function fetchMatchesStoreFromSupabase(): Promise<MatchStoreData | 
 }
 
 export async function syncMatchesStoreToSupabase(data: MatchStoreData): Promise<boolean> {
-  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
@@ -366,7 +362,6 @@ export async function fetchClassPoolFromSupabase(): Promise<ClassPoolEntry[] | n
 }
 
 export async function syncClassPoolToSupabase(pool: ClassPoolEntry[]): Promise<boolean> {
-  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
