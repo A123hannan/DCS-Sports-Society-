@@ -475,15 +475,22 @@ export function savePortalContent(data: PortalContentData) {
   });
 }
 
+export class PersistenceUnavailableError extends Error {
+  constructor(
+    message = "Database unavailable: Supabase cannot be reached on a read-only server filesystem. Update NEXT_PUBLIC_SUPABASE_URL and keys in Vercel Environment Variables."
+  ) {
+    super(message);
+    this.name = "PersistenceUnavailableError";
+  }
+}
+
 export async function savePortalContentAsync(data: PortalContentData): Promise<void> {
   inMemoryPortalContent = data;
   lastRemotePortalFetchAt = Date.now();
   const localSaved = writePortalContentToDisk(data);
   const remoteSaved = await syncPortalContentToSupabase(data);
   if (!localSaved && !remoteSaved) {
-    throw new Error(
-      "Could not save changes: server filesystem is read-only and Supabase database is unreachable or not configured."
-    );
+    throw new PersistenceUnavailableError();
   }
 }
 

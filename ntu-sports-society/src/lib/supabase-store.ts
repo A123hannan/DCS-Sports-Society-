@@ -158,14 +158,17 @@ export async function fetchPortalContentFromSupabase(): Promise<PortalContentDat
 }
 
 export async function syncPortalContentToSupabase(data: PortalContentData): Promise<boolean> {
+  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
-    const { error } = await client.from("portal_content").upsert({
-      id: "active",
-      data,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await withSupabaseTimeout(
+      client.from("portal_content").upsert({
+        id: "active",
+        data,
+        updated_at: new Date().toISOString(),
+      })
+    );
     checkSupabaseResultError(error);
     if (error) {
       console.warn("Error syncing portal_content to Supabase:", error.message);
@@ -204,14 +207,17 @@ export async function fetchTournamentsFromSupabase(): Promise<Tournament[] | nul
 }
 
 export async function syncTournamentsToSupabase(tournaments: Tournament[]): Promise<boolean> {
+  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
-    const { error } = await client.from("tournaments_store").upsert({
-      id: "all",
-      data: tournaments,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await withSupabaseTimeout(
+      client.from("tournaments_store").upsert({
+        id: "all",
+        data: tournaments,
+        updated_at: new Date().toISOString(),
+      })
+    );
     checkSupabaseResultError(error);
     if (error) {
       console.warn("Error syncing tournaments to Supabase:", error.message);
@@ -261,15 +267,18 @@ export async function syncScheduleToSupabase(
   matches: Match[],
   generatedFor?: string
 ): Promise<boolean> {
+  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
-    const { error } = await client.from("schedule_store").upsert({
-      id: "active",
-      data: { matches, generatedFor },
-      fingerprint: generatedFor || null,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await withSupabaseTimeout(
+      client.from("schedule_store").upsert({
+        id: "active",
+        data: { matches, generatedFor },
+        fingerprint: generatedFor || null,
+        updated_at: new Date().toISOString(),
+      })
+    );
     checkSupabaseResultError(error);
     if (error) {
       console.warn("Error syncing schedule to Supabase:", error.message);
@@ -308,14 +317,17 @@ export async function fetchMatchesStoreFromSupabase(): Promise<MatchStoreData | 
 }
 
 export async function syncMatchesStoreToSupabase(data: MatchStoreData): Promise<boolean> {
+  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
-    const { error } = await client.from("matches_store").upsert({
-      id: "active",
-      data,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await withSupabaseTimeout(
+      client.from("matches_store").upsert({
+        id: "active",
+        data,
+        updated_at: new Date().toISOString(),
+      })
+    );
     checkSupabaseResultError(error);
     if (error) {
       console.warn("Error syncing matches_store to Supabase:", error.message);
@@ -354,14 +366,17 @@ export async function fetchClassPoolFromSupabase(): Promise<ClassPoolEntry[] | n
 }
 
 export async function syncClassPoolToSupabase(pool: ClassPoolEntry[]): Promise<boolean> {
+  if (isSupabaseTemporarilyUnavailable()) return false;
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
-    const { error } = await client.from("portal_content").upsert({
-      id: "class_pool",
-      data: pool,
-      updated_at: new Date().toISOString(),
-    });
+    const { error } = await withSupabaseTimeout(
+      client.from("portal_content").upsert({
+        id: "class_pool",
+        data: pool,
+        updated_at: new Date().toISOString(),
+      })
+    );
     checkSupabaseResultError(error);
     if (error) {
       console.warn("Error syncing class_pool to Supabase:", error.message);

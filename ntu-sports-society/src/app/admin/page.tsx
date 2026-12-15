@@ -738,6 +738,25 @@ export default function AdminDashboard() {
     );
   };
 
+  const readApiJson = async <T extends Record<string, unknown>>(
+    res: Response,
+    fallbackError: string
+  ): Promise<T & { error?: string }> => {
+    const raw = await res.text();
+    if (!raw) {
+      return (res.ok ? {} : { error: `${fallbackError} (HTTP ${res.status})` }) as T & {
+        error?: string;
+      };
+    }
+    try {
+      return JSON.parse(raw) as T & { error?: string };
+    } catch {
+      return {
+        error: `${fallbackError} (HTTP ${res.status})`,
+      } as T & { error?: string };
+    }
+  };
+
   const handleSaveTournament = async (
     newStatus?: "upcoming" | "live" | "completed"
   ): Promise<boolean> => {
@@ -764,8 +783,12 @@ export default function AdminDashboard() {
           data: payload,
         }),
       });
-      const data = await res.json();
-      if (res.ok && data.ok) {
+      const data = await readApiJson<{
+        ok?: boolean;
+        tournament?: TournamentConfig;
+        scheduleInvalidated?: boolean;
+      }>(res, "Failed to update tournament");
+      if (res.ok && data.ok && data.tournament) {
         setTournament(data.tournament);
         if (newStatus === "live") {
           setShowTournamentLaunchModal(false);
@@ -1845,7 +1868,10 @@ export default function AdminDashboard() {
           sports: sportsToSave,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<Record<string, unknown>>(
+        res,
+        "Failed to save sport settings."
+      );
       if (res.ok) {
         setSuccessToast(
           "Sport gender divisions saved! Regenerate the schedule to apply changes."
@@ -1939,7 +1965,10 @@ export default function AdminDashboard() {
               : undefined,
         }),
       });
-      const data = await res.json();
+      const data = await readApiJson<Record<string, unknown>>(
+        res,
+        "Failed to save sport settings."
+      );
       if (res.ok) {
         setSuccessToast("Fixture updated successfully!");
         setTimeout(() => setSuccessToast(null), 3000);
@@ -1975,7 +2004,12 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strategy }),
       });
-      const d = await res.json();
+      const d = await readApiJson<{
+        count?: number;
+        summary?: {
+          divisions?: Array<{ sportName: string; gender: string; format: string }>;
+        };
+      }>(res, "Failed to generate schedule");
       if (!res.ok) {
         showAdminNotice(d.error || "Failed to generate schedule");
         return;

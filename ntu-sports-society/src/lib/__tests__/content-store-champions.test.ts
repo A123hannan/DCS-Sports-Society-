@@ -69,6 +69,6 @@ describe("Champions persistence and photo sanitization", () => {
         gender: "male",
         championClassId: "BSCS-5A",
       })
-    ).rejects.toThrow(/Supabase database is unreachable/i);
+    ).rejects.toThrow(/Supabase cannot be reached/i);
   });
 });

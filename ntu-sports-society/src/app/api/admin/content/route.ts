@@ -22,11 +22,19 @@ import {
   addChampionAsync,
   updateChampionAsync,
   deleteChampionAsync,
+  PersistenceUnavailableError,
 } from "@/lib/content-store";
-import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
-import { invalidateStoredSchedule, resetMatchProgressForLaunch } from "@/lib/match-store";
-import { getClassPool } from "@/lib/class-pool-store";
-import { syncTournamentFromConfig } from "@/lib/tournament-store";
+import {
+  getScheduleFingerprint,
+  getStoredMatchesAsync,
+  isScheduleGenerated,
+} from "@/lib/schedule-store";
+import {
+  invalidateStoredScheduleAsync,
+  resetMatchProgressForLaunchAsync,
+} from "@/lib/match-store";
+import { getClassPoolAsync } from "@/lib/class-pool-store";
+import { syncTournamentFromConfigAsync } from "@/lib/tournament-store";
 
 const CommitteeMemberInputSchema = StoredCommitteeMemberSchema.extend({
   id: z.string().min(1).optional(),
@@ -68,7 +76,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    await loadPortalContentAsync();
+    const loadedPortal = await loadPortalContentAsync(true);
     const body = await req.json();
     const { section, action, data } = body;
 
@@ -88,12 +96,16 @@ export async function POST(req: NextRequest) {
             { status: 400 }
           );
         }
-        const current = loadPortalContent().tournament;
+        const current = loadedPortal.tournament;
         const scheduleChanged =
           (result.data.days !== undefined && result.data.days !== current.days) ||
           (result.data.startDate !== undefined && result.data.startDate !== current.startDate) ||
           (result.data.dayTimings !== undefined &&
             JSON.stringify(result.data.dayTimings) !== JSON.stringify(current.dayTimings));
+
+        if (result.data.scheduleLaunchAt || result.data.status === "live") {
+          await getStoredMatchesAsync();
+        }
 
         if (result.data.scheduleLaunchAt) {
           if ((result.data.status ?? current.status) !== "upcoming") {
@@ -144,12 +156,16 @@ export async function POST(req: NextRequest) {
             }
           : result.data;
         if (scheduleChanged) {
-          invalidateStoredSchedule();
+          await invalidateStoredScheduleAsync();
         }
         const updated = await updateTournamentConfigAsync(updates);
-        syncTournamentFromConfig(updated, getClassPool().map((entry) => entry.id));
+        const classPool = await getClassPoolAsync();
+        await syncTournamentFromConfigAsync(
+          updated,
+          classPool.map((entry) => entry.id)
+        );
         if (current.status !== "live" && updated.status === "live") {
-          resetMatchProgressForLaunch();
+          await resetMatchProgressForLaunchAsync();
         }
         try {
           revalidatePath("/", "layout");
@@ -304,6 +320,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: "Invalid section or action" }, { status: 400 });
   } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Content update failed" },
       { status: 500 }

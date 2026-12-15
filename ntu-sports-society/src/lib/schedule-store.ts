@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { loadPortalContent } from "@/lib/content-store";
+import { loadPortalContent, PersistenceUnavailableError } from "@/lib/content-store";
 import { fetchScheduleFromSupabase, syncScheduleToSupabase } from "./supabase-store";
 import { Match } from "./types";
 
@@ -73,18 +73,18 @@ export function getStoredMatchesRaw(): Match[] {
   return [];
 }
 
-export function saveStoredMatches(
+function writeStoredMatchesToDisk(
   matches: Match[],
   generatedFor?: string,
   strategy?: "schedule1" | "schedule2"
-): void {
+): boolean {
   const resolvedStrategy =
     strategy ??
     (matches.some(
       (m) =>
         m.id.startsWith("s2-") ||
         Boolean(m.groupId) ||
-        m.feeders.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
+        m.feeders?.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
     )
       ? "schedule2"
       : "schedule1");
@@ -93,12 +93,22 @@ export function saveStoredMatches(
   const contents = generatedFor ? { matches, generatedFor, strategy: resolvedStrategy } : matches;
   try {
     fs.writeFileSync(SCHEDULE_PATH, JSON.stringify(contents, null, 2), "utf-8");
+    return true;
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
       console.warn("Could not write to local schedule-store.json:", errorMsg);
     }
+    return false;
   }
+}
+
+export function saveStoredMatches(
+  matches: Match[],
+  generatedFor?: string,
+  strategy?: "schedule1" | "schedule2"
+): void {
+  writeStoredMatchesToDisk(matches, generatedFor, strategy);
   syncScheduleToSupabase(matches, generatedFor).catch((err) => {
     console.warn("Could not sync schedule to Supabase:", err);
   });
@@ -109,8 +119,11 @@ export async function saveStoredMatchesAsync(
   generatedFor?: string,
   strategy?: "schedule1" | "schedule2"
 ): Promise<void> {
-  saveStoredMatches(matches, generatedFor, strategy);
-  await syncScheduleToSupabase(matches, generatedFor);
+  const localSaved = writeStoredMatchesToDisk(matches, generatedFor, strategy);
+  const remoteSaved = await syncScheduleToSupabase(matches, generatedFor);
+  if (!localSaved && !remoteSaved) {
+    throw new PersistenceUnavailableError();
+  }
 }
 
 export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {

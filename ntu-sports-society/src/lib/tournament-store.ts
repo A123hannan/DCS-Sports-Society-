@@ -45,9 +45,9 @@ export function getDefaultSportsConfig(defaultTimings?: DayTiming[]): Tournament
         : defaultTimings ? defaultTimings.map((timing) => ({ ...timing })) : undefined,
       genderDayTimings: usesGenderCourtBlocks
         ? {
-            female: femaleCourtTimings.map((timing) => ({ ...timing })),
-            male: maleCourtTimings.map((timing) => ({ ...timing })),
-          }
+          female: femaleCourtTimings.map((timing) => ({ ...timing })),
+          male: maleCourtTimings.map((timing) => ({ ...timing })),
+        }
         : undefined,
     };
   });
@@ -63,14 +63,15 @@ export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
     const label = d === daysCount
       ? `Day ${d} (Finals Day)`
       : d === 1
-      ? `Day 1 (Opening & Day 1)`
-      : `Day ${d}`;
+        ? `Day 1 (Opening & Day 1)`
+        : `Day ${d}`;
     timings.push({ day: d, startMinutes, endMinutes, label });
   }
   return timings;
 }
 
 import { fetchTournamentsFromSupabase, syncTournamentsToSupabase } from "./supabase-store";
+import { PersistenceUnavailableError } from "./content-store";
 
 let inMemoryTournaments: Tournament[] | null = null;
 let lastRemoteTournamentsFetchAt = 0;
@@ -97,25 +98,36 @@ export function hasTournamentStoreFile(): boolean {
   return inMemoryTournaments !== null || fs.existsSync(TOURNAMENTS_PATH);
 }
 
-export function saveAllTournaments(tournaments: Tournament[]): void {
-  inMemoryTournaments = tournaments;
-  lastRemoteTournamentsFetchAt = Date.now();
+function writeTournamentsToDisk(tournaments: Tournament[]): boolean {
   try {
     fs.writeFileSync(TOURNAMENTS_PATH, JSON.stringify(tournaments, null, 2), "utf-8");
+    return true;
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
       console.warn("Could not write to local tournaments-store.json:", errorMsg);
     }
+    return false;
   }
+}
+
+export function saveAllTournaments(tournaments: Tournament[]): void {
+  inMemoryTournaments = tournaments;
+  lastRemoteTournamentsFetchAt = Date.now();
+  writeTournamentsToDisk(tournaments);
   syncTournamentsToSupabase(tournaments).catch((err) => {
     console.warn("Could not sync tournaments to Supabase:", err);
   });
 }
 
 export async function saveAllTournamentsAsync(tournaments: Tournament[]): Promise<void> {
-  saveAllTournaments(tournaments);
-  await syncTournamentsToSupabase(tournaments);
+  inMemoryTournaments = tournaments;
+  lastRemoteTournamentsFetchAt = Date.now();
+  const localSaved = writeTournamentsToDisk(tournaments);
+  const remoteSaved = await syncTournamentsToSupabase(tournaments);
+  if (!localSaved && !remoteSaved) {
+    throw new PersistenceUnavailableError();
+  }
 }
 
 export async function getAllTournamentsAsync(): Promise<Tournament[]> {
@@ -166,7 +178,7 @@ export function getTournamentById(id: string): Tournament | null {
   return list.find((t) => t.id === id) ?? null;
 }
 
-export function createTournament(data: Partial<Tournament>): Tournament {
+function applyCreateTournament(data: Partial<Tournament>): { list: Tournament[]; created: Tournament } {
   const list = getAllTournaments();
   const id = data.id || `tourn-${Date.now()}`;
   if (list.some((tournament) => tournament.id === id)) {
@@ -202,33 +214,59 @@ export function createTournament(data: Partial<Tournament>): Tournament {
   };
 
   list.push(newTourn);
-  saveAllTournaments(list);
-  return newTourn;
+  return { list, created: newTourn };
 }
 
-  export function updateTournament(id: string, data: Partial<Tournament>): Tournament | null {
-    const list = getAllTournaments();
-    const idx = list.findIndex((t) => t.id === id);
-    if (idx === -1) return null;
+export function createTournament(data: Partial<Tournament>): Tournament {
+  const { list, created } = applyCreateTournament(data);
+  saveAllTournaments(list);
+  return created;
+}
 
-    const baseTimings = data.dayTimings ?? list[idx].dayTimings ?? getDefaultDayTimings(data.days ?? list[idx].days);
-    const normalizedSports = data.sports
-      ? data.sports.map((s) => ({
-          ...s,
-          dayTimings: s.dayTimings && s.dayTimings.length > 0 ? s.dayTimings : baseTimings.map((t) => ({ ...t })),
-        }))
-      : list[idx].sports;
+export async function createTournamentAsync(data: Partial<Tournament>): Promise<Tournament> {
+  await getAllTournamentsAsync();
+  const { list, created } = applyCreateTournament(data);
+  await saveAllTournamentsAsync(list);
+  return created;
+}
 
-    list[idx] = {
-      ...list[idx],
-      ...data,
-      ...(data.sports ? { sports: normalizedSports } : {}),
-      updatedAt: new Date().toISOString(),
-    };
+function applyUpdateTournament(id: string, data: Partial<Tournament>): { list: Tournament[]; updated: Tournament | null } {
+  const list = getAllTournaments();
+  const idx = list.findIndex((t) => t.id === id);
+  if (idx === -1) return { list, updated: null };
 
-    saveAllTournaments(list);
-    return list[idx];
-  }
+  const baseTimings = data.dayTimings ?? list[idx].dayTimings ?? getDefaultDayTimings(data.days ?? list[idx].days);
+  const normalizedSports = data.sports
+    ? data.sports.map((s) => ({
+      ...s,
+      dayTimings: s.dayTimings && s.dayTimings.length > 0 ? s.dayTimings : baseTimings.map((t) => ({ ...t })),
+    }))
+    : list[idx].sports;
+
+  list[idx] = {
+    ...list[idx],
+    ...data,
+    ...(data.sports ? { sports: normalizedSports } : {}),
+    updatedAt: new Date().toISOString(),
+  };
+
+  return { list, updated: list[idx] };
+}
+
+export function updateTournament(id: string, data: Partial<Tournament>): Tournament | null {
+  const { list, updated } = applyUpdateTournament(id, data);
+  if (!updated) return null;
+  saveAllTournaments(list);
+  return updated;
+}
+
+export async function updateTournamentAsync(id: string, data: Partial<Tournament>): Promise<Tournament | null> {
+  await getAllTournamentsAsync();
+  const { list, updated } = applyUpdateTournament(id, data);
+  if (!updated) return null;
+  await saveAllTournamentsAsync(list);
+  return updated;
+}
 
 export function deleteTournament(id: string): boolean {
   const list = getAllTournaments();
@@ -238,10 +276,19 @@ export function deleteTournament(id: string): boolean {
   return true;
 }
 
-export function setTournamentStatus(id: string, status: TournamentStatus): Tournament | null {
+export async function deleteTournamentAsync(id: string): Promise<boolean> {
+  await getAllTournamentsAsync();
+  const list = getAllTournaments();
+  const filtered = list.filter((t) => t.id !== id);
+  if (filtered.length === list.length) return false;
+  await saveAllTournamentsAsync(filtered);
+  return true;
+}
+
+function applySetTournamentStatus(id: string, status: TournamentStatus): { list: Tournament[]; updated: Tournament | null } {
   const list = getAllTournaments();
   const idx = list.findIndex((t) => t.id === id);
-  if (idx === -1) return null;
+  if (idx === -1) return { list, updated: null };
 
   if (!["draft", "registration", "live", "completed"].includes(status)) {
     throw new Error(`Invalid tournament status: ${status}`);
@@ -265,11 +312,25 @@ export function setTournamentStatus(id: string, status: TournamentStatus): Tourn
 
   list[idx].status = status;
   list[idx].updatedAt = new Date().toISOString();
-  saveAllTournaments(list);
-  return list[idx];
+  return { list, updated: list[idx] };
 }
 
-export function syncTournamentFromConfig(
+export function setTournamentStatus(id: string, status: TournamentStatus): Tournament | null {
+  const { list, updated } = applySetTournamentStatus(id, status);
+  if (!updated) return null;
+  saveAllTournaments(list);
+  return updated;
+}
+
+export async function setTournamentStatusAsync(id: string, status: TournamentStatus): Promise<Tournament | null> {
+  await getAllTournamentsAsync();
+  const { list, updated } = applySetTournamentStatus(id, status);
+  if (!updated) return null;
+  await saveAllTournamentsAsync(list);
+  return updated;
+}
+
+function applySyncTournamentFromConfig(
   config: {
     id: string;
     name: string;
@@ -287,7 +348,7 @@ export function syncTournamentFromConfig(
     announcementNotice: string;
   },
   classIds: string[]
-): Tournament {
+): { list: Tournament[]; synced: Tournament } {
   const existing = getTournamentById(config.id);
   const toMinutes = (time: string) => {
     const [hours, minutes] = time.split(":").map(Number);
@@ -319,15 +380,15 @@ export function syncTournamentFromConfig(
     genderScheduleMode: sport.genderScheduleMode,
     genderDayTimings: sport.genderDayTimings
       ? {
-          male: resizeWindows(sport.genderDayTimings.male),
-          female: resizeWindows(sport.genderDayTimings.female),
-        }
+        male: resizeWindows(sport.genderDayTimings.male),
+        female: resizeWindows(sport.genderDayTimings.female),
+      }
       : undefined,
     genderDayAssignments: sport.genderDayAssignments
       ? {
-          male: sport.genderDayAssignments.male?.filter((d) => d >= 1 && d <= config.days),
-          female: sport.genderDayAssignments.female?.filter((d) => d >= 1 && d <= config.days),
-        }
+        male: sport.genderDayAssignments.male?.filter((d) => d >= 1 && d <= config.days),
+        female: sport.genderDayAssignments.female?.filter((d) => d >= 1 && d <= config.days),
+      }
       : undefined,
   })) ?? getDefaultSportsConfig(dayTimings);
   const details: Partial<Tournament> = {
@@ -349,13 +410,40 @@ export function syncTournamentFromConfig(
     classes: classIds,
     createdAt: existing?.createdAt ?? new Date().toISOString(),
   };
-  const synced = existing
-    ? updateTournament(config.id, details)
-    : createTournament(details);
-  if (!synced) {
+  const firstStep = existing
+    ? applyUpdateTournament(config.id, details)
+    : (() => {
+      const res = applyCreateTournament(details);
+      return { list: res.list, updated: res.created };
+    })();
+  if (!firstStep.updated) {
     throw new Error(`Could not synchronize tournament ${config.id}.`);
   }
-  return currentStatus === "registration" || currentStatus === "live"
-    ? setTournamentStatus(config.id, currentStatus) ?? synced
-    : synced;
+  inMemoryTournaments = firstStep.list;
+  if (currentStatus === "registration" || currentStatus === "live") {
+    const secondStep = applySetTournamentStatus(config.id, currentStatus);
+    if (secondStep.updated) {
+      return { list: secondStep.list, synced: secondStep.updated };
+    }
+  }
+  return { list: firstStep.list, synced: firstStep.updated };
+}
+
+export function syncTournamentFromConfig(
+  config: Parameters<typeof applySyncTournamentFromConfig>[0],
+  classIds: string[]
+): Tournament {
+  const { list, synced } = applySyncTournamentFromConfig(config, classIds);
+  saveAllTournaments(list);
+  return synced;
+}
+
+export async function syncTournamentFromConfigAsync(
+  config: Parameters<typeof applySyncTournamentFromConfig>[0],
+  classIds: string[]
+): Promise<Tournament> {
+  await getAllTournamentsAsync();
+  const { list, synced } = applySyncTournamentFromConfig(config, classIds);
+  await saveAllTournamentsAsync(list);
+  return synced;
 }

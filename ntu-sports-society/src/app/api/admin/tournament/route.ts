@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import * as tournamentStore from "@/lib/tournament-store";
 import {
   getAllTournaments,
   getAllTournamentsAsync,
@@ -17,7 +18,9 @@ import {
 import * as contentStore from "@/lib/content-store";
 import { getClassPool, getClassPoolAsync } from "@/lib/class-pool-store";
 import { deleteClassRepsForClasses, getClassReps } from "@/lib/class-reps-store";
+import * as matchStore from "@/lib/match-store";
 import { invalidateStoredSchedule, invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
+import * as scheduleStore from "@/lib/schedule-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import {
   getTournamentEventDates,
@@ -132,6 +135,57 @@ async function resetPortalTournamentConfig() {
     : contentStore.resetTournamentConfig();
 }
 
+async function createTournamentPersisted(data: Partial<Tournament>) {
+  return Object.prototype.hasOwnProperty.call(tournamentStore, "createTournamentAsync")
+    ? await tournamentStore.createTournamentAsync(data)
+    : createTournament(data);
+}
+
+async function updateTournamentPersisted(id: string, data: Partial<Tournament>) {
+  return Object.prototype.hasOwnProperty.call(tournamentStore, "updateTournamentAsync")
+    ? await tournamentStore.updateTournamentAsync(id, data)
+    : updateTournament(id, data);
+}
+
+async function deleteTournamentPersisted(id: string) {
+  return Object.prototype.hasOwnProperty.call(tournamentStore, "deleteTournamentAsync")
+    ? await tournamentStore.deleteTournamentAsync(id)
+    : deleteTournament(id);
+}
+
+async function setTournamentStatusPersisted(id: string, status: Tournament["status"]) {
+  return Object.prototype.hasOwnProperty.call(tournamentStore, "setTournamentStatusAsync")
+    ? await tournamentStore.setTournamentStatusAsync(id, status)
+    : setTournamentStatus(id, status);
+}
+
+async function syncTournamentPersisted(
+  config: Parameters<typeof syncTournamentFromConfig>[0],
+  classIds: string[]
+) {
+  return Object.prototype.hasOwnProperty.call(tournamentStore, "syncTournamentFromConfigAsync")
+    ? await tournamentStore.syncTournamentFromConfigAsync(config, classIds)
+    : syncTournamentFromConfig(config, classIds);
+}
+
+async function resetMatchProgressPersisted() {
+  return Object.prototype.hasOwnProperty.call(matchStore, "resetMatchProgressForLaunchAsync")
+    ? await matchStore.resetMatchProgressForLaunchAsync()
+    : resetMatchProgressForLaunch();
+}
+
+async function hydrateStoredMatches() {
+  if (Object.prototype.hasOwnProperty.call(scheduleStore, "getStoredMatchesAsync")) {
+    await scheduleStore.getStoredMatchesAsync();
+  }
+}
+
+function persistenceErrorStatus(err: unknown): number {
+  const ctor = (contentStore as { PersistenceUnavailableError?: new (...args: never[]) => Error })
+    .PersistenceUnavailableError;
+  return ctor && err instanceof ctor ? 503 : 500;
+}
+
 async function applyTournamentToPortal(tournament: Tournament) {
   const current = (await readPortalContent()).tournament;
   const dayTimings = tournament.dayTimings.map((timing) => ({
@@ -242,7 +296,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const created = createTournament({
+    const created = await createTournamentPersisted({
       name,
       session: typeof details.session === "string" && details.session.trim()
         ? details.session.trim()
@@ -250,7 +304,7 @@ export async function POST(req: NextRequest) {
       startDate,
         endDate,
         days,
-      classes: getClassPool().map((entry) => entry.id),
+      classes: (await getClassPoolAsync()).map((entry) => entry.id),
       status: "draft",
       dayTimings: getDefaultDayTimings(days),
     });
@@ -258,7 +312,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create tournament" },
-      { status: 500 }
+      { status: persistenceErrorStatus(err) }
     );
   }
 }
@@ -273,6 +327,7 @@ export async function PUT(req: NextRequest) {
     if (typeof id !== "string" || !id.trim()) {
       return NextResponse.json({ error: "Tournament ID is required." }, { status: 400 });
     }
+    await getAllTournamentsAsync();
     const existing = getTournamentById(id);
     if (!existing) {
       return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
@@ -285,13 +340,13 @@ export async function PUT(req: NextRequest) {
           { status: 409 }
         );
       }
-      const current = setTournamentStatus(id, "registration");
+      const current = await setTournamentStatusPersisted(id, "registration");
       if (!current) {
         return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
       }
-      invalidateStoredSchedule();
+      await invalidateStoredScheduleAsync();
       const config = await applyTournamentToPortal(current);
-      const synced = syncTournamentFromConfig(config, current.classes);
+      const synced = await syncTournamentPersisted(config, current.classes);
       safeRevalidatePortal();
       return NextResponse.json({ tournament: synced, config });
     }
@@ -309,6 +364,9 @@ export async function PUT(req: NextRequest) {
         );
       }
       const tournamentStatus = parsedStatus.data;
+      if (tournamentStatus === "live") {
+        await hydrateStoredMatches();
+      }
       if (
         tournamentStatus === "live" &&
         !isScheduleGenerated(getScheduleFingerprint(currentConfig))
@@ -318,7 +376,7 @@ export async function PUT(req: NextRequest) {
           { status: 409 }
         );
       }
-      const updated = setTournamentStatus(id, tournamentStatus);
+      const updated = await setTournamentStatusPersisted(id, tournamentStatus);
       if (!updated) {
         return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
       }
@@ -329,7 +387,7 @@ export async function PUT(req: NextRequest) {
           : "upcoming";
       const config = await writeTournamentConfig({ status: configStatus });
       if (configStatus === "live" && currentConfig.status !== "live") {
-        resetMatchProgressForLaunch();
+        await resetMatchProgressPersisted();
       }
       safeRevalidatePortal();
       return NextResponse.json({ tournament: updated, config });
@@ -356,14 +414,14 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       );
     }
-    const updated = updateTournament(id, updateResult.data);
+    const updated = await updateTournamentPersisted(id, updateResult.data);
     if (!updated) {
       return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
     }
     if ((await readPortalContent()).tournament.id === id) {
-      invalidateStoredSchedule();
+      await invalidateStoredScheduleAsync();
       const config = await applyTournamentToPortal(updated);
-      const synced = syncTournamentFromConfig(config, updated.classes);
+      const synced = await syncTournamentPersisted(config, updated.classes);
       safeRevalidatePortal();
       return NextResponse.json({ tournament: synced, config });
     }
@@ -371,7 +429,7 @@ export async function PUT(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to update tournament" },
-      { status: 500 }
+      { status: persistenceErrorStatus(err) }
     );
   }
 }
@@ -386,6 +444,7 @@ export async function DELETE(req: NextRequest) {
     if (!id) {
       return NextResponse.json({ error: "Tournament ID is required." }, { status: 400 });
     }
+    await getAllTournamentsAsync();
     const target = getTournamentById(id);
     if (!target) {
       return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
@@ -394,7 +453,7 @@ export async function DELETE(req: NextRequest) {
     const currentConfig = (await readPortalContent()).tournament;
     const removesCurrent = currentConfig.id === id;
     const remaining = getAllTournaments().filter((tournament) => tournament.id !== id);
-    if (!deleteTournament(id)) {
+    if (!(await deleteTournamentPersisted(id))) {
       return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
     }
 
@@ -410,10 +469,10 @@ export async function DELETE(req: NextRequest) {
       await invalidateStoredScheduleAsync(true);
       const replacement = remaining.find((tournament) => tournament.status !== "completed");
       if (replacement) {
-        const activated = setTournamentStatus(replacement.id, "registration");
+        const activated = await setTournamentStatusPersisted(replacement.id, "registration");
         if (!activated) throw new Error("Could not activate the replacement tournament.");
         config = await applyTournamentToPortal(activated);
-        syncTournamentFromConfig(config, activated.classes);
+        await syncTournamentPersisted(config, activated.classes);
       } else {
         config = await resetPortalTournamentConfig();
       }
@@ -431,7 +490,7 @@ export async function DELETE(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to delete tournament" },
-      { status: 500 }
+      { status: persistenceErrorStatus(err) }
     );
   }
 }

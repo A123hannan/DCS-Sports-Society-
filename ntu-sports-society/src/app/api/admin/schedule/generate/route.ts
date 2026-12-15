@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getActiveTournament, getAllTournamentsAsync, getDefaultSportsConfig, getTournamentById } from "@/lib/tournament-store";
 import { getClassPoolAsync } from "@/lib/class-pool-store";
-import { loadPortalContentAsync } from "@/lib/content-store";
+import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/content-store";
 import {
   generateSchedule2,
   generateTournamentSchedule,
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
     console.error("Generate schedule route error:", err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to generate schedule" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }

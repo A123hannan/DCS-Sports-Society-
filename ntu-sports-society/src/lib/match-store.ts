@@ -273,6 +273,31 @@ export function resetMatchProgressForLaunch() {
   saveStore(store);
 }
 
+export async function resetMatchProgressForLaunchAsync(): Promise<void> {
+  const store = loadStore();
+  store.liveStates = {};
+  store.scoreHistory = {};
+  store.scoreAudit.push({
+    matchId: "*",
+    action: "tournament_reset",
+    timestamp: new Date().toISOString(),
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  inMemoryMatchStore = store;
+  lastRemoteMatchHydrateAt = Date.now();
+  try {
+    fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf-8");
+    const stat = fs.statSync(STORE_PATH);
+    lastStoreMtime = stat.mtimeMs;
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local matches-store.json:", errorMsg);
+    }
+  }
+  await syncMatchesStoreToSupabase(store);
+}
+
 export function invalidateStoredSchedule(purgeAudit = false) {
   clearStoredMatches();
   clearMatchOperationalData(purgeAudit);
