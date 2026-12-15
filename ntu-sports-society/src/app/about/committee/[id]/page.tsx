@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { LeadershipProfile } from "@/components/layout/LeadershipProfile";
-import { getCommittee } from "@/lib/portal-data";
+import { getCommitteeAsync } from "@/lib/portal-data";
 
 export const revalidate = 300;
 
@@ -10,7 +10,7 @@ export default async function CommitteeMemberPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const member = getCommittee().find((entry) => entry.id === id);
+  const member = (await getCommitteeAsync()).find((entry) => entry.id === id);
   if (!member) notFound();
 
   return (

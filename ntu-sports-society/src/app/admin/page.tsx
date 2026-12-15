@@ -1035,13 +1035,13 @@ export default function AdminDashboard() {
         repsRes,
         squadsRes,
       ] = await Promise.all([
-        fetch("/api/admin/matches?all=true"),
-        fetch("/api/admin/umpires"),
-        fetch("/api/admin/content"),
-        fetch("/api/admin/tournament?all=true"),
-        fetch("/api/admin/classes"),
-        fetch("/api/admin/reps"),
-        fetch("/api/admin/squads"),
+        fetch("/api/admin/matches?all=true", { cache: "no-store" }),
+        fetch("/api/admin/umpires", { cache: "no-store" }),
+        fetch("/api/admin/content", { cache: "no-store" }),
+        fetch("/api/admin/tournament?all=true", { cache: "no-store" }),
+        fetch("/api/admin/classes", { cache: "no-store" }),
+        fetch("/api/admin/reps", { cache: "no-store" }),
+        fetch("/api/admin/squads", { cache: "no-store" }),
       ]);
       const responses = [
         matchesRes,
@@ -1651,7 +1651,9 @@ export default function AdminDashboard() {
     try {
       const photoUrl = championPhoto
         ? await uploadAdminMedia(championPhoto)
-        : editingChampion.photoUrl;
+        : isNew
+          ? undefined
+          : editingChampion.photoUrl || undefined;
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1675,6 +1677,7 @@ export default function AdminDashboard() {
         setEditingChampion(null);
         setChampionPhoto(null);
         await loadData();
+        router.refresh();
       } else {
         const result = await res.json();
         showAdminNotice(result.error || "Failed to save champion record.");
@@ -1709,9 +1712,16 @@ export default function AdminDashboard() {
         setSuccessToast("Champion record removed.");
         setTimeout(() => setSuccessToast(null), 3000);
         await loadData();
+        router.refresh();
+      } else {
+        showAdminNotice(
+          await getApiErrorMessage(res, "Failed to delete champion record.")
+        );
       }
-    } catch {
-      showAdminNotice("Error deleting champion record.");
+    } catch (error) {
+      showAdminNotice(
+        error instanceof Error ? error.message : "Error deleting champion record."
+      );
     }
   };
 
@@ -6328,9 +6338,17 @@ export default function AdminDashboard() {
                   />
                 </div>
                 <ImageUploadField
+                  key={editingChampion.id ?? "new-champion"}
                   label="Champion / Final Photo"
                   value={editingChampion.photoUrl}
                   onFileChange={setChampionPhoto}
+                  onClear={() => {
+                    setChampionPhoto(null);
+                    setEditingChampion({
+                      ...editingChampion,
+                      photoUrl: undefined,
+                    });
+                  }}
                 />
               </div>
 
@@ -6338,6 +6356,7 @@ export default function AdminDashboard() {
                 <button
                   onClick={() => {
                     setIsChampionModalOpen(false);
+                    setEditingChampion(null);
                     setChampionPhoto(null);
                   }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"
@@ -6943,6 +6962,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <ImageUploadField
+                  key={editingMember.id ?? "new-member"}
                   label="Committee Member Photo"
                   value={editingMember.image}
                   onFileChange={setCommitteePhoto}
@@ -6953,6 +6973,7 @@ export default function AdminDashboard() {
                 <button
                   onClick={() => {
                     setIsMemberModalOpen(false);
+                    setEditingMember(null);
                     setCommitteePhoto(null);
                   }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800"

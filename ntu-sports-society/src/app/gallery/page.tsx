@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
 import { VideoLightbox } from "@/components/ui/VideoLightbox";
-import { getGallery } from "@/lib/portal-data";
+import { getGalleryAsync } from "@/lib/portal-data";
 
 export const revalidate = 300;
 
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
     "Photos and videos from previous NTU DCS Sports Society tournaments.",
 };
 
-export default function GalleryPage() {
-  const gallery = getGallery();
+export default async function GalleryPage() {
+  const gallery = await getGalleryAsync();
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">

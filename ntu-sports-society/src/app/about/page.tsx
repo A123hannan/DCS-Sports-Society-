@@ -1,5 +1,5 @@
 import React from "react";
-import { getCommittee, getContactDetails } from "@/lib/portal-data";
+import { getCommitteeAsync, getContactDetailsAsync } from "@/lib/portal-data";
 import { getPublicHeads } from "@/lib/heads-store";
 import { getSports } from "@/lib/data";
 import { Card } from "@/components/ui/Card";
@@ -8,8 +8,11 @@ import AboutContactForm from "./AboutContactForm";
 
 export const revalidate = 300;
 
-export default function AboutPage() {
-  const committee = getCommittee();
+export default async function AboutPage() {
+  const [committee, contact] = await Promise.all([
+    getCommitteeAsync(),
+    getContactDetailsAsync(),
+  ]);
   const heads = getPublicHeads();
   const sportsById: Record<string, string> = {
     egaming: "E-Gaming",
@@ -20,7 +23,6 @@ export default function AboutPage() {
       getSports().map((sport) => [sport.id, sport.name])
     ),
   };
-  const contact = getContactDetails();
   const instagramValue = contact.instagram.trim();
   const instagramHref = /^https?:\/\//i.test(instagramValue)
     ? instagramValue

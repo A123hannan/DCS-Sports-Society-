@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { getClasses, getSports } from "@/lib/data";
-import { getAnnouncements, getChampions, getGallery } from "@/lib/portal-data";
+import { getAnnouncementsAsync, getChampionsAsync, getGalleryAsync } from "@/lib/portal-data";
 import { loadPortalContentAsync } from "@/lib/content-store";
 import { getAllEnrichedMatches, hydrateMatchStoreFromSupabase } from "@/lib/match-store";
 import { getStoredMatchesAsync } from "@/lib/schedule-store";
@@ -35,9 +35,11 @@ export default async function HomePage() {
       storedSchedule?.length ? storedSchedule : undefined
     );
   }
-  const champions = getChampions();
-  const announcements = getAnnouncements();
-  const gallery = getGallery();
+  const [champions, announcements, gallery] = await Promise.all([
+    getChampionsAsync(),
+    getAnnouncementsAsync(),
+    getGalleryAsync(),
+  ]);
   const galleryHighlights = gallery.slice(0, 4);
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));

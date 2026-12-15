@@ -1,6 +1,6 @@
 import React from "react";
 import { getClasses } from "@/lib/data";
-import { getChampions } from "@/lib/portal-data";
+import { getChampionsAsync } from "@/lib/portal-data";
 import { SportBadge } from "@/components/ui/SportBadge";
 import { GenderTag } from "@/components/ui/GenderTag";
 import { Medal } from "@/components/ui/Medal";
@@ -10,8 +10,8 @@ import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
 
 export const revalidate = 300;
 
-export default function ChampionsPage() {
-  const champions = getChampions();
+export default async function ChampionsPage() {
+  const champions = await getChampionsAsync();
   const classes = getClasses();
   const classMap = new Map(classes.map((c) => [c.id, c.name]));
 
@@ -119,7 +119,7 @@ export default function ChampionsPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {menLatest.map((c) => {
+            {menLatest.map((c, idx) => {
               const champName =
                 classMap.get(c.championClassId) ||
                 c.championClassId.toUpperCase();
@@ -128,7 +128,7 @@ export default function ChampionsPage() {
                   c.runnerUpClassId.toUpperCase()
                 : null;
               return (
-                <Card key={`men-${c.sportId}`} className="p-4">
+                <Card key={`men-${c.sportId}-${c.championClassId}-${idx}`} className="p-4">
                   {c.photoUrl && (
                     <PhotoLightbox
                       src={c.photoUrl}
@@ -167,7 +167,7 @@ export default function ChampionsPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {womenLatest.map((c) => {
+            {womenLatest.map((c, idx) => {
               const champName =
                 classMap.get(c.championClassId) ||
                 c.championClassId.toUpperCase();
@@ -176,7 +176,7 @@ export default function ChampionsPage() {
                   c.runnerUpClassId.toUpperCase()
                 : null;
               return (
-                <Card key={`women-${c.sportId}`} className="p-4">
+                <Card key={`women-${c.sportId}-${c.championClassId}-${idx}`} className="p-4">
                   {c.photoUrl && (
                     <PhotoLightbox
                       src={c.photoUrl}

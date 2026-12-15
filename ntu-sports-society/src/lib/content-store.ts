@@ -452,17 +452,23 @@ export function loadPortalContent(): PortalContentData {
   return defaults;
 }
 
-export function savePortalContent(data: PortalContentData) {
-  inMemoryPortalContent = data;
-  lastRemotePortalFetchAt = Date.now();
+function writePortalContentToDisk(data: PortalContentData): boolean {
   try {
     fs.writeFileSync(CONTENT_PATH, JSON.stringify(data, null, 2), "utf-8");
+    return true;
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
       console.warn("Could not write to local portal-content.json:", errorMsg);
     }
+    return false;
   }
+}
+
+export function savePortalContent(data: PortalContentData) {
+  inMemoryPortalContent = data;
+  lastRemotePortalFetchAt = Date.now();
+  writePortalContentToDisk(data);
   // Asynchronously sync to Supabase database
   syncPortalContentToSupabase(data).catch((err) => {
     console.warn("Could not sync portal content to Supabase:", err);
@@ -470,19 +476,30 @@ export function savePortalContent(data: PortalContentData) {
 }
 
 export async function savePortalContentAsync(data: PortalContentData): Promise<void> {
-  savePortalContent(data);
-  await syncPortalContentToSupabase(data);
+  inMemoryPortalContent = data;
+  lastRemotePortalFetchAt = Date.now();
+  const localSaved = writePortalContentToDisk(data);
+  const remoteSaved = await syncPortalContentToSupabase(data);
+  if (!localSaved && !remoteSaved) {
+    throw new Error(
+      "Could not save changes: server filesystem is read-only and Supabase database is unreachable or not configured."
+    );
+  }
 }
 
-export async function loadPortalContentAsync(): Promise<PortalContentData> {
-  if (inMemoryPortalContent && Date.now() - lastRemotePortalFetchAt < PORTAL_REMOTE_TTL_MS) {
+export async function loadPortalContentAsync(forceRefresh = false): Promise<PortalContentData> {
+  if (
+    !forceRefresh &&
+    inMemoryPortalContent &&
+    Date.now() - lastRemotePortalFetchAt < PORTAL_REMOTE_TTL_MS
+  ) {
     return inMemoryPortalContent;
   }
-  if (inFlightPortalFetch) {
+  if (!forceRefresh && inFlightPortalFetch) {
     return inFlightPortalFetch;
   }
 
-  inFlightPortalFetch = (async () => {
+  const fetchPromise = (async () => {
     try {
       const remote = await fetchPortalContentFromSupabase();
       lastRemotePortalFetchAt = Date.now();
@@ -492,11 +509,16 @@ export async function loadPortalContentAsync(): Promise<PortalContentData> {
       }
       return loadPortalContent();
     } finally {
-      inFlightPortalFetch = null;
+      if (!forceRefresh) {
+        inFlightPortalFetch = null;
+      }
     }
   })();
 
-  return inFlightPortalFetch;
+  if (!forceRefresh) {
+    inFlightPortalFetch = fetchPromise;
+  }
+  return fetchPromise;
 }
 
 // ── Rules CRUD ──
@@ -509,6 +531,18 @@ export function addRule(rule: Omit<TournamentRule, "id" | "updatedAt">): Tournam
   };
   store.rules.push(newRule);
   savePortalContent(store);
+  return newRule;
+}
+
+export async function addRuleAsync(rule: Omit<TournamentRule, "id" | "updatedAt">): Promise<TournamentRule> {
+  const store = await loadPortalContentAsync(true);
+  const newRule: TournamentRule = {
+    ...rule,
+    id: `rule-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+  };
+  store.rules.push(newRule);
+  await savePortalContentAsync(store);
   return newRule;
 }
 
@@ -525,12 +559,36 @@ export function updateRule(id: string, updates: Partial<TournamentRule>): Tourna
   return store.rules[idx];
 }
 
+export async function updateRuleAsync(id: string, updates: Partial<TournamentRule>): Promise<TournamentRule | null> {
+  const store = await loadPortalContentAsync(true);
+  const idx = store.rules.findIndex((r) => r.id === id);
+  if (idx === -1) return null;
+  store.rules[idx] = {
+    ...store.rules[idx],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  await savePortalContentAsync(store);
+  return store.rules[idx];
+}
+
 export function deleteRule(id: string): boolean {
   const store = loadPortalContent();
   const len = store.rules.length;
   store.rules = store.rules.filter((r) => r.id !== id);
   if (store.rules.length !== len) {
     savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+export async function deleteRuleAsync(id: string): Promise<boolean> {
+  const store = await loadPortalContentAsync(true);
+  const len = store.rules.length;
+  store.rules = store.rules.filter((r) => r.id !== id);
+  if (store.rules.length !== len) {
+    await savePortalContentAsync(store);
     return true;
   }
   return false;
@@ -549,6 +607,18 @@ export function addAnnouncement(ann: Omit<StoredAnnouncement, "id" | "updatedAt"
   return newAnn;
 }
 
+export async function addAnnouncementAsync(ann: Omit<StoredAnnouncement, "id" | "updatedAt">): Promise<StoredAnnouncement> {
+  const store = await loadPortalContentAsync(true);
+  const newAnn: StoredAnnouncement = {
+    ...ann,
+    id: `ann-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+  };
+  store.announcements.unshift(newAnn);
+  await savePortalContentAsync(store);
+  return newAnn;
+}
+
 export function updateAnnouncement(id: string, updates: Partial<StoredAnnouncement>): StoredAnnouncement | null {
   const store = loadPortalContent();
   const idx = store.announcements.findIndex((a) => a.id === id);
@@ -562,12 +632,36 @@ export function updateAnnouncement(id: string, updates: Partial<StoredAnnounceme
   return store.announcements[idx];
 }
 
+export async function updateAnnouncementAsync(id: string, updates: Partial<StoredAnnouncement>): Promise<StoredAnnouncement | null> {
+  const store = await loadPortalContentAsync(true);
+  const idx = store.announcements.findIndex((a) => a.id === id);
+  if (idx === -1) return null;
+  store.announcements[idx] = {
+    ...store.announcements[idx],
+    ...updates,
+    updatedAt: new Date().toISOString(),
+  };
+  await savePortalContentAsync(store);
+  return store.announcements[idx];
+}
+
 export function deleteAnnouncement(id: string): boolean {
   const store = loadPortalContent();
   const len = store.announcements.length;
   store.announcements = store.announcements.filter((a) => a.id !== id);
   if (store.announcements.length !== len) {
     savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+export async function deleteAnnouncementAsync(id: string): Promise<boolean> {
+  const store = await loadPortalContentAsync(true);
+  const len = store.announcements.length;
+  store.announcements = store.announcements.filter((a) => a.id !== id);
+  if (store.announcements.length !== len) {
+    await savePortalContentAsync(store);
     return true;
   }
   return false;
@@ -585,6 +679,17 @@ export function addCommitteeMember(member: Omit<StoredCommitteeMember, "id">): S
   return newMember;
 }
 
+export async function addCommitteeMemberAsync(member: Omit<StoredCommitteeMember, "id">): Promise<StoredCommitteeMember> {
+  const store = await loadPortalContentAsync(true);
+  const newMember: StoredCommitteeMember = {
+    ...member,
+    id: `comm-${Date.now()}`,
+  };
+  store.committee.push(newMember);
+  await savePortalContentAsync(store);
+  return newMember;
+}
+
 export function updateCommitteeMember(id: string, updates: Partial<StoredCommitteeMember>): StoredCommitteeMember | null {
   const store = loadPortalContent();
   const idx = store.committee.findIndex((c) => c.id === id);
@@ -597,12 +702,35 @@ export function updateCommitteeMember(id: string, updates: Partial<StoredCommitt
   return store.committee[idx];
 }
 
+export async function updateCommitteeMemberAsync(id: string, updates: Partial<StoredCommitteeMember>): Promise<StoredCommitteeMember | null> {
+  const store = await loadPortalContentAsync(true);
+  const idx = store.committee.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  store.committee[idx] = {
+    ...store.committee[idx],
+    ...updates,
+  };
+  await savePortalContentAsync(store);
+  return store.committee[idx];
+}
+
 export function deleteCommitteeMember(id: string): boolean {
   const store = loadPortalContent();
   const len = store.committee.length;
   store.committee = store.committee.filter((c) => c.id !== id);
   if (store.committee.length !== len) {
     savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+export async function deleteCommitteeMemberAsync(id: string): Promise<boolean> {
+  const store = await loadPortalContentAsync(true);
+  const len = store.committee.length;
+  store.committee = store.committee.filter((c) => c.id !== id);
+  if (store.committee.length !== len) {
+    await savePortalContentAsync(store);
     return true;
   }
   return false;
@@ -619,6 +747,16 @@ export function updateContactDetails(updates: Partial<ContactDetails>): ContactD
   return store.contact;
 }
 
+export async function updateContactDetailsAsync(updates: Partial<ContactDetails>): Promise<ContactDetails> {
+  const store = await loadPortalContentAsync(true);
+  store.contact = {
+    ...store.contact,
+    ...updates,
+  };
+  await savePortalContentAsync(store);
+  return store.contact;
+}
+
 // ── Gallery CRUD ──
 export function addGalleryItem(item: Omit<GalleryItem, "id">): GalleryItem {
   const store = loadPortalContent();
@@ -631,12 +769,34 @@ export function addGalleryItem(item: Omit<GalleryItem, "id">): GalleryItem {
   return newItem;
 }
 
+export async function addGalleryItemAsync(item: Omit<GalleryItem, "id">): Promise<GalleryItem> {
+  const store = await loadPortalContentAsync(true);
+  const newItem: GalleryItem = {
+    ...item,
+    id: `gal-${Date.now()}`,
+  };
+  store.gallery.push(newItem);
+  await savePortalContentAsync(store);
+  return newItem;
+}
+
 export function deleteGalleryItem(id: string): boolean {
   const store = loadPortalContent();
   const len = store.gallery.length;
   store.gallery = store.gallery.filter((g) => g.id !== id);
   if (store.gallery.length !== len) {
     savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+export async function deleteGalleryItemAsync(id: string): Promise<boolean> {
+  const store = await loadPortalContentAsync(true);
+  const len = store.gallery.length;
+  store.gallery = store.gallery.filter((g) => g.id !== id);
+  if (store.gallery.length !== len) {
+    await savePortalContentAsync(store);
     return true;
   }
   return false;
@@ -762,8 +922,13 @@ export function getChampionsList(): StoredChampion[] {
 export function addChampion(champ: Omit<StoredChampion, "id" | "updatedAt">): StoredChampion {
   const store = loadPortalContent();
   if (!store.champions) store.champions = [];
+  const cleanPhotoUrl =
+    typeof champ.photoUrl === "string" && champ.photoUrl.trim()
+      ? champ.photoUrl.trim()
+      : undefined;
   const newChamp: StoredChampion = {
     ...champ,
+    photoUrl: cleanPhotoUrl,
     id: `champ-${Date.now()}`,
     updatedAt: new Date().toISOString(),
   };
@@ -772,17 +937,66 @@ export function addChampion(champ: Omit<StoredChampion, "id" | "updatedAt">): St
   return newChamp;
 }
 
+export async function addChampionAsync(
+  champ: Omit<StoredChampion, "id" | "updatedAt">
+): Promise<StoredChampion> {
+  const store = await loadPortalContentAsync(true);
+  if (!store.champions) store.champions = [];
+  const cleanPhotoUrl =
+    typeof champ.photoUrl === "string" && champ.photoUrl.trim()
+      ? champ.photoUrl.trim()
+      : undefined;
+  const newChamp: StoredChampion = {
+    ...champ,
+    photoUrl: cleanPhotoUrl,
+    id: `champ-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+  };
+  store.champions.unshift(newChamp);
+  await savePortalContentAsync(store);
+  return newChamp;
+}
+
 export function updateChampion(id: string, updates: Partial<StoredChampion>): StoredChampion | null {
   const store = loadPortalContent();
   if (!store.champions) return null;
   const idx = store.champions.findIndex((c) => c.id === id);
   if (idx === -1) return null;
+  const hasPhotoUpdate = "photoUrl" in updates;
+  const cleanPhotoUrl =
+    typeof updates.photoUrl === "string" && updates.photoUrl.trim()
+      ? updates.photoUrl.trim()
+      : undefined;
   store.champions[idx] = {
     ...store.champions[idx],
     ...updates,
+    ...(hasPhotoUpdate ? { photoUrl: cleanPhotoUrl } : {}),
     updatedAt: new Date().toISOString(),
   };
   savePortalContent(store);
+  return store.champions[idx];
+}
+
+export async function updateChampionAsync(
+  id: string,
+  updates: Partial<StoredChampion>
+): Promise<StoredChampion | null> {
+  const store = await loadPortalContentAsync(true);
+  if (!store.champions) return null;
+  const idx = store.champions.findIndex((c) => c.id === id);
+  if (idx === -1) return null;
+  const hasPhotoUpdate = "photoUrl" in updates;
+  const cleanPhotoUrl =
+    typeof updates.photoUrl === "string" && updates.photoUrl.trim()
+      ? updates.photoUrl.trim()
+      : undefined;
+  store.champions[idx] = {
+    ...store.champions[idx],
+    ...updates,
+    ...(hasPhotoUpdate ? { photoUrl: cleanPhotoUrl } : {}),
+    updatedAt: new Date().toISOString(),
+  };
+  await savePortalContentAsync(store);
   return store.champions[idx];
 }
 
@@ -793,6 +1007,18 @@ export function deleteChampion(id: string): boolean {
   store.champions = store.champions.filter((c) => c.id !== id);
   if (store.champions.length !== len) {
     savePortalContent(store);
+    return true;
+  }
+  return false;
+}
+
+export async function deleteChampionAsync(id: string): Promise<boolean> {
+  const store = await loadPortalContentAsync(true);
+  if (!store.champions) return false;
+  const len = store.champions.length;
+  store.champions = store.champions.filter((c) => c.id !== id);
+  if (store.champions.length !== len) {
+    await savePortalContentAsync(store);
     return true;
   }
   return false;

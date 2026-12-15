@@ -1,10 +1,10 @@
 import { Card } from "@/components/ui/Card";
-import { getPortalRules } from "@/lib/portal-data";
+import { getPortalRulesAsync } from "@/lib/portal-data";
 
 export const revalidate = 300;
 
-export default function RulesPage() {
-  const rules = getPortalRules();
+export default async function RulesPage() {
+  const rules = await getPortalRulesAsync();
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">

@@ -5,23 +5,23 @@ import { CommitteeMemberSchema as StoredCommitteeMemberSchema } from "@/lib/sche
 import {
   loadPortalContent,
   loadPortalContentAsync,
-  addRule,
-  updateRule,
-  deleteRule,
-  addAnnouncement,
-  updateAnnouncement,
-  deleteAnnouncement,
-  addCommitteeMember,
-  updateCommitteeMember,
-  deleteCommitteeMember,
-  updateContactDetails,
-  addGalleryItem,
-  deleteGalleryItem,
+  addRuleAsync,
+  updateRuleAsync,
+  deleteRuleAsync,
+  addAnnouncementAsync,
+  updateAnnouncementAsync,
+  deleteAnnouncementAsync,
+  addCommitteeMemberAsync,
+  updateCommitteeMemberAsync,
+  deleteCommitteeMemberAsync,
+  updateContactDetailsAsync,
+  addGalleryItemAsync,
+  deleteGalleryItemAsync,
   updateTournamentConfigAsync,
   TournamentConfigUpdateSchema,
-  addChampion,
-  updateChampion,
-  deleteChampion,
+  addChampionAsync,
+  updateChampionAsync,
+  deleteChampionAsync,
 } from "@/lib/content-store";
 import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
 import { invalidateStoredSchedule, resetMatchProgressForLaunch } from "@/lib/match-store";
@@ -41,6 +41,11 @@ const CommitteeMemberInputSchema = StoredCommitteeMemberSchema.extend({
 function safeRevalidateLayout() {
   try {
     revalidatePath("/", "layout");
+    revalidatePath("/");
+    revalidatePath("/champions");
+    revalidatePath("/about");
+    revalidatePath("/rules");
+    revalidatePath("/gallery");
   } catch {
     // Ignore outside Next.js request lifecycle
   }
@@ -48,8 +53,11 @@ function safeRevalidateLayout() {
 
 export async function GET() {
   try {
-    const data = await loadPortalContentAsync();
-    return NextResponse.json({ ok: true, data });
+    const data = await loadPortalContentAsync(true);
+    return NextResponse.json(
+      { ok: true, data },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load content" },
@@ -159,17 +167,17 @@ export async function POST(req: NextRequest) {
     // ── Rules ──
     if (section === "rules") {
       if (action === "create") {
-        const created = addRule(data);
+        const created = await addRuleAsync(data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
-        const updated = updateRule(data.id, data);
+        const updated = await updateRuleAsync(data.id, data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
-        const deleted = deleteRule(data.id);
+        const deleted = await deleteRuleAsync(data.id);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
@@ -178,17 +186,17 @@ export async function POST(req: NextRequest) {
     // ── Announcements ──
     if (section === "announcements") {
       if (action === "create") {
-        const created = addAnnouncement(data);
+        const created = await addAnnouncementAsync(data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
-        const updated = updateAnnouncement(data.id, data);
+        const updated = await updateAnnouncementAsync(data.id, data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
-        const deleted = deleteAnnouncement(data.id);
+        const deleted = await deleteAnnouncementAsync(data.id);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
@@ -204,7 +212,7 @@ export async function POST(req: NextRequest) {
             { status: 400 }
           );
         }
-        const created = addCommitteeMember(parsed.data);
+        const created = await addCommitteeMemberAsync(parsed.data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
@@ -220,7 +228,7 @@ export async function POST(req: NextRequest) {
         if (!id) {
           return NextResponse.json({ error: "Committee member ID is required." }, { status: 400 });
         }
-        const updated = updateCommitteeMember(id, updates);
+        const updated = await updateCommitteeMemberAsync(id, updates);
         if (!updated) {
           return NextResponse.json({ error: "Committee member not found." }, { status: 404 });
         }
@@ -228,7 +236,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
-        const deleted = deleteCommitteeMember(data.id);
+        const deleted = await deleteCommitteeMemberAsync(data.id);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
@@ -237,7 +245,7 @@ export async function POST(req: NextRequest) {
     // ── Contact Details ──
     if (section === "contact") {
       if (action === "update") {
-        const updated = updateContactDetails(data);
+        const updated = await updateContactDetailsAsync(data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, contact: updated });
       }
@@ -246,12 +254,12 @@ export async function POST(req: NextRequest) {
     // ── Gallery ──
     if (section === "gallery") {
       if (action === "create") {
-        const created = addGalleryItem(data);
+        const created = await addGalleryItemAsync(data);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "delete") {
-        const deleted = deleteGalleryItem(data.id);
+        const deleted = await deleteGalleryItemAsync(data.id);
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
@@ -260,17 +268,35 @@ export async function POST(req: NextRequest) {
     // ── Champions / Hall of Fame ──
     if (section === "champions") {
       if (action === "create") {
-        const created = addChampion(data);
+        const created = await addChampionAsync({
+          year: Number(data.year) || 2025,
+          sportId: String(data.sportId || "cricket"),
+          gender: data.gender === "female" ? "female" : "male",
+          championClassId: String(data.championClassId || "").trim(),
+          runnerUpClassId: data.runnerUpClassId ? String(data.runnerUpClassId).trim() : undefined,
+          scoreSummary: data.scoreSummary ? String(data.scoreSummary).trim() : undefined,
+          notes: data.notes ? String(data.notes).trim() : undefined,
+          photoUrl: typeof data.photoUrl === "string" && data.photoUrl.trim() ? data.photoUrl.trim() : undefined,
+        });
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: created });
       }
       if (action === "update") {
-        const updated = updateChampion(data.id, data);
+        const updated = await updateChampionAsync(data.id, {
+          ...data,
+          photoUrl: typeof data.photoUrl === "string" && data.photoUrl.trim() ? data.photoUrl.trim() : undefined,
+        });
+        if (!updated) {
+          return NextResponse.json({ error: "Champion record not found." }, { status: 404 });
+        }
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, item: updated });
       }
       if (action === "delete") {
-        const deleted = deleteChampion(data.id);
+        const deleted = await deleteChampionAsync(data.id);
+        if (!deleted) {
+          return NextResponse.json({ error: "Champion record not found." }, { status: 404 });
+        }
         safeRevalidateLayout();
         return NextResponse.json({ ok: true, deleted });
       }
