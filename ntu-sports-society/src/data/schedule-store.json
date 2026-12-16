@@ -23,8 +23,8 @@
       "day": 1,
       "start": 720,
       "end": 745,
-      "status": "scheduled",
-      "winner": null,
+      "status": "finished",
+      "winner": "BSCS 1A",
       "provisional": false
     },
     {

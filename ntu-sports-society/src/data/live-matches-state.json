@@ -1,6 +1,49 @@
 {
   "assignments": {},
-  "liveStates": {},
-  "scoreHistory": {},
-  "scoreAudit": []
+  "liveStates": {
+    "s2-basketball-m-q-r1-m03": {
+      "status": "finished",
+      "homeScore": 0,
+      "awayScore": 0,
+      "scoreNote": "",
+      "updatedAt": "2026-12-15T19:32:38.174Z",
+      "winner": "BSCS 1A"
+    }
+  },
+  "scoreHistory": {
+    "s2-basketball-m-q-r1-m03": [
+      {
+        "previousState": {
+          "status": "scheduled",
+          "homeScore": 0,
+          "awayScore": 0,
+          "scoreNote": "",
+          "updatedAt": "2026-12-15T19:32:38.174Z"
+        },
+        "timestamp": "2026-12-15T19:32:38.174Z"
+      }
+    ]
+  },
+  "scoreAudit": [
+    {
+      "matchId": "s2-basketball-m-q-r1-m03",
+      "action": "score_update",
+      "timestamp": "2026-12-15T19:32:38.174Z",
+      "before": {
+        "status": "scheduled",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-12-15T19:32:38.174Z"
+      },
+      "after": {
+        "status": "finished",
+        "homeScore": 0,
+        "awayScore": 0,
+        "scoreNote": "",
+        "updatedAt": "2026-12-15T19:32:38.174Z",
+        "winner": "BSCS 1A"
+      }
+    }
+  ]
 }
