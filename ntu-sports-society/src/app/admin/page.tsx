@@ -14,7 +14,10 @@ import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { VideoUploadField } from "@/components/admin/VideoUploadField";
 import { HeadManagement } from "@/components/admin/HeadManagement";
 import { PhotoLightbox } from "@/components/ui/PhotoLightbox";
-import { getTournamentEventDatesInRange } from "@/lib/tournament-dates";
+import {
+  adaptSportScheduleForDays,
+  getTournamentEventDatesInRange,
+} from "@/lib/tournament-dates";
 
 async function getApiErrorMessage(
   response: Response,
@@ -243,20 +246,6 @@ interface ClassRepItem {
   password: string;
   classId: string;
   sportIds: string[];
-}
-
-function resizeConfiguredTimings<T extends { day: number }>(
-  timings: T[] | undefined,
-  days: number
-): T[] | undefined {
-  if (!timings?.length) return timings;
-  return Array.from({ length: days }, (_, index) => {
-    const day = index + 1;
-    const existing =
-      timings.find((timing) => timing.day === day) ??
-      timings[timings.length - 1];
-    return { ...existing, day };
-  });
 }
 
 function formatTournamentTime(time: string): string {
@@ -688,6 +677,7 @@ export default function AdminDashboard() {
   const updateTournamentDateRange = (startDate: string, endDate: string) => {
     const days = getTournamentEventDatesInRange(startDate, endDate).length;
     const timingCount = Math.min(days, 30);
+    const prevDays = tournament.days;
     setTournament((current) => ({
       ...current,
       startDate,
@@ -705,37 +695,13 @@ export default function AdminDashboard() {
           current.dayEndTime,
       })),
     }));
-    setTournamentSports((current) =>
-      current.map((sport) => ({
-        ...sport,
-        dayTimings: resizeConfiguredTimings(sport.dayTimings, timingCount),
-        genderDayTimings: sport.genderDayTimings
-          ? {
-            male: resizeConfiguredTimings(
-              sport.genderDayTimings.male,
-              timingCount
-            ),
-            female: resizeConfiguredTimings(
-              sport.genderDayTimings.female,
-              timingCount
-            ),
-          }
-          : undefined,
-        genderDayAssignments:
-          sport.genderScheduleMode === "split_days" && sport.genderDayAssignments
-            ? {
-              male: [...new Set([
-                ...(sport.genderDayAssignments.male ?? []).filter((d) => d >= 1 && d < timingCount),
-                timingCount,
-              ])].sort((a, b) => a - b),
-              female: [...new Set([
-                ...(sport.genderDayAssignments.female ?? []).filter((d) => d >= 1 && d < timingCount),
-                timingCount,
-              ])].sort((a, b) => a - b),
-            }
-            : sport.genderDayAssignments,
-      }))
-    );
+    if (timingCount >= 2) {
+      setTournamentSports((current) =>
+        current.map((sport) =>
+          adaptSportScheduleForDays(sport, timingCount, prevDays, classPool.length)
+        )
+      );
+    }
   };
 
   const readApiJson = async <T extends Record<string, unknown>>(
@@ -1990,10 +1956,12 @@ export default function AdminDashboard() {
   ) => {
     const strategyLabel =
       strategy === "schedule1" ? "Schedule 1" : "Schedule 2";
+    const dailyTargetNote =
+      "Both schedulers target at least 5 matches per sport and gender division on each preliminary day when fixture volume and capacity allow, with no daily maximum.";
     const confirmMessage =
       strategy === "schedule2"
-        ? `Generate a ${tournament.days}-day Schedule 2 from the saved class pool, sport hours, and gender divisions? Schedule 2 finishes each round completely before starting the next (never mixed), maximizes total matches (e.g. 2–4 matches per team + Top 8/Top 4 playoffs, Round-Robin, or 2-Loss Double Elimination), avoids class clashes with ~45-minute rest gaps, and puts Finals on Day ${tournament.days}.`
-        : `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`;
+        ? `Generate a ${tournament.days}-day Schedule 2 from the saved class pool, sport hours, and gender divisions? Schedule 2 finishes each round completely before starting the next (never mixed), maximizes total matches (e.g. 2–4 matches per team + Top 8/Top 4 playoffs, Round-Robin, or 2-Loss Double Elimination), avoids class clashes with ~45-minute rest gaps, and puts Finals on Day ${tournament.days}. ${dailyTargetNote}`
+        : `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day. ${dailyTargetNote}`;
     if (!(await requestConfirmation(confirmMessage))) return;
     setIsGeneratingSchedule(strategy);
     try {
@@ -3238,10 +3206,15 @@ export default function AdminDashboard() {
                                 type="button"
                                 onClick={() => {
                                   const updated = [...tournamentSports];
-                                  updated[idx] = {
-                                    ...sport,
-                                    maleEnabled: !sport.maleEnabled,
-                                  };
+                                  updated[idx] = adaptSportScheduleForDays(
+                                    {
+                                      ...sport,
+                                      maleEnabled: !sport.maleEnabled,
+                                    },
+                                    tournament.days,
+                                    tournament.days,
+                                    classPool.length
+                                  );
                                   setTournamentSports(updated);
                                 }}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${sport.maleEnabled
@@ -3257,10 +3230,15 @@ export default function AdminDashboard() {
                                 type="button"
                                 onClick={() => {
                                   const updated = [...tournamentSports];
-                                  updated[idx] = {
-                                    ...sport,
-                                    femaleEnabled: !sport.femaleEnabled,
-                                  };
+                                  updated[idx] = adaptSportScheduleForDays(
+                                    {
+                                      ...sport,
+                                      femaleEnabled: !sport.femaleEnabled,
+                                    },
+                                    tournament.days,
+                                    tournament.days,
+                                    classPool.length
+                                  );
                                   setTournamentSports(updated);
                                 }}
                                 className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold border transition-all ${sport.femaleEnabled
@@ -5149,8 +5127,9 @@ export default function AdminDashboard() {
                       <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
                         Select a class already scheduled in this sport and
                         division. Its existing opponent will exchange places
-                        with the replaced team. Only one team can be changed per
-                        save.
+                        with the replaced team. If needed, their fixtures also
+                        exchange time slots to preserve team rest. Only one team
+                        can be changed per save.
                       </p>
                     </fieldset>
                   )}

@@ -4,7 +4,7 @@ import { getAllEnrichedMatches } from "@/lib/match-store";
 import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import type { Tournament } from "@/lib/types";
 import { formatTime12Hour } from "../constraints";
-import { swapBracketTeam } from "../manual-edits";
+import { exchangeFixtureSlots, swapBracketTeam } from "../manual-edits";
 import { Schedule } from "../plan";
 import { simulateLive } from "../simulate";
 import { buildTournamentScheduleConfig } from "../tournament-config";
@@ -371,6 +371,29 @@ describe("admin-configured tournament schedule", () => {
     expect(result.matches.length).toBeGreaterThan(0);
     expect(result.matches.filter((match) => match.round === match.rounds - 1)
       .every((match) => match.day === tournament.days)).toBe(true);
+  }, 20000);
+
+  it("balances each playable sport and gender division toward five preliminary matches per day", () => {
+    const tournament = makeTournament(6, 600, 980);
+    tournament.classes = Array.from({ length: 31 }, (_, index) => `class-${index + 1}`);
+    for (const sport of tournament.sports) {
+      sport.maleEnabled = sport.sportId === "cricket";
+      sport.femaleEnabled = false;
+    }
+
+    const result = generateTournamentSchedule(tournament, 20261216);
+
+    expect(result.success, result.error).toBe(true);
+    const cricketPreliminaries = result.matches.filter(
+      (match) => match.sportId === "cricket" && match.gender === "male" && match.round < match.rounds - 1
+    );
+    expect(cricketPreliminaries.length).toBeGreaterThanOrEqual(25);
+    for (let day = 1; day < tournament.days; day++) {
+      expect(
+        cricketPreliminaries.filter((match) => match.day === day).length,
+        `Cricket male should have at least five preliminary matches on Day ${day}`
+      ).toBeGreaterThanOrEqual(5);
+    }
   }, 20000);
 
   it("keeps badminton feeder rounds schedulable in a 2:00-4:20 PM sport window", () => {
@@ -782,6 +805,38 @@ describe("admin-configured tournament schedule", () => {
     expect(result.matches.find((match) => match.id === other.id)?.home).toBe(currentTeam);
     expect(result.matches.find((match) => match.id === target.id)?.feeders[1]).toEqual({ team: replacementTeam });
     expect(result.matches.find((match) => match.id === other.id)?.feeders[0]).toEqual({ team: currentTeam });
+  });
+
+  it("can exchange schedule slots between two unplayed first-round fixtures", () => {
+    const tournament = makeTournament(4);
+    tournament.classes = Array.from({ length: 8 }, (_, index) => `class-${index + 1}`);
+    const generated = generateTournamentSchedule(tournament, 2026);
+    expect(generated.success).toBe(true);
+
+    const fixtures = generated.matches.filter(
+      (match) => match.sportId === "cricket" && match.gender === "male" && match.round === 0
+    );
+    const first = fixtures[0];
+    const second = fixtures[1];
+    const exchanged = exchangeFixtureSlots(generated.matches, first.id, second.id);
+
+    expect(exchanged).not.toBeNull();
+    expect(exchanged?.find((match) => match.id === first.id)).toMatchObject({
+      home: first.home,
+      away: first.away,
+      day: second.day,
+      start: second.start,
+      end: second.end,
+      venueId: second.venueId,
+    });
+    expect(exchanged?.find((match) => match.id === second.id)).toMatchObject({
+      home: second.home,
+      away: second.away,
+      day: first.day,
+      start: first.start,
+      end: first.end,
+      venueId: first.venueId,
+    });
   });
 
   it("does not allow team edits after a first-round match has started or finished", () => {

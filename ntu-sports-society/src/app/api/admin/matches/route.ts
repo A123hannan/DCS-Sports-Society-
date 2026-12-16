@@ -18,6 +18,7 @@ import { getAllTournamentsAsync, getTournamentById } from "@/lib/tournament-stor
 import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/content-store";
 import {
   buildTournamentScheduleConfig,
+  exchangeFixtureSlots,
   swapBracketTeam,
   validateSchedule,
   validateSchedule2,
@@ -195,6 +196,7 @@ export async function PUT(req: NextRequest) {
 
       const homeChanged = data.home !== undefined && data.home !== currentMatch.home;
       const awayChanged = data.away !== undefined && data.away !== currentMatch.away;
+      let swappedOpponentMatchId: string | null = null;
       if (homeChanged && awayChanged) {
         return NextResponse.json(
           { error: "Change one team at a time so its opponent can be exchanged safely." },
@@ -215,6 +217,7 @@ export async function PUT(req: NextRequest) {
           return NextResponse.json({ error: swap.error }, { status: 400 });
         }
         candidateMatches = swap.matches;
+        swappedOpponentMatchId = swap.affectedMatchId;
         auditDetails.push(
           `Exchanged ${previousTeamId} with ${replacementTeamId} in ${swap.affectedMatchId}.`
         );
@@ -261,10 +264,36 @@ export async function PUT(req: NextRequest) {
       };
 
       const scheduleStrategy = getStoredScheduleStrategy();
-      const violations =
+      const findViolations = (matches: typeof candidateMatches) =>
         scheduleStrategy === "schedule2"
-          ? validateSchedule2(candidateMatches, currentTournament)
-          : validateSchedule(candidateMatches, sports, settings);
+          ? validateSchedule2(matches, currentTournament)
+          : validateSchedule(matches, sports, settings);
+      let violations = findViolations(candidateMatches);
+
+      const hasExplicitSlotEdit =
+        (data.day !== undefined && data.day !== currentMatch.day) ||
+        (startMinutes !== undefined && startMinutes !== currentMatch.start) ||
+        (endMinutes !== undefined && endMinutes !== currentMatch.end) ||
+        (data.venueId !== undefined && data.venueId !== currentMatch.venueId);
+      if (
+        violations.length > 0 &&
+        swappedOpponentMatchId &&
+        !hasExplicitSlotEdit
+      ) {
+        const slotExchangeCandidates = exchangeFixtureSlots(
+          candidateMatches,
+          data.matchId,
+          swappedOpponentMatchId
+        );
+        if (slotExchangeCandidates && findViolations(slotExchangeCandidates).length === 0) {
+          candidateMatches = slotExchangeCandidates;
+          violations = [];
+          auditDetails.push(
+            `Exchanged the schedule slots of ${data.matchId} and ${swappedOpponentMatchId} to preserve team rest.`
+          );
+        }
+      }
+
       if (violations.length > 0) {
         return NextResponse.json(
           {

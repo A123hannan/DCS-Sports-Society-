@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { adaptSportScheduleForDays, resizeDayTimingList } from "@/lib/tournament-dates";
 import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import type { Match, Tournament } from "@/lib/types";
 import { generateSchedule2, validateSchedule2 } from "../schedule2";
@@ -306,6 +307,19 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(validateSchedule2(res.matches, tournament)).toEqual([]);
     assertStrictRoundByRound(res.matches);
 
+    for (const sportId of ["football", "basketball", "cricket"]) {
+      const preliminaryMatches = res.matches.filter(
+        (match) => match.sportId === sportId && match.gender === "male" && match.round < match.rounds - 1
+      );
+      if (preliminaryMatches.length < 5 * (tournament.days - 1)) continue;
+      for (let day = 1; day < tournament.days; day++) {
+        expect(
+          preliminaryMatches.filter((match) => match.day === day).length,
+          `${sportId} male should have at least five preliminary matches on Day ${day}`
+        ).toBeGreaterThanOrEqual(5);
+      }
+    }
+
     // Every division with >= 4 teams must include Semi-finals
     for (const sportId of ["football", "basketball", "cricket"]) {
       const sfs = res.matches.filter(
@@ -448,4 +462,42 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       }
     }
   });
+
+  it("ignores stale split_days on single-gender sports and scales cleanly from 4 to 8 days", () => {
+    const base = makeSchedule2Tournament(7, 22, 660, 980);
+    base.dayTimings[0] = { day: 1, startMinutes: 720, endMinutes: 980 };
+    for (const s of base.sports) {
+      if (s.sportId === "tabletennis") {
+        s.maleEnabled = true;
+        s.femaleEnabled = false;
+        s.genderScheduleMode = "split_days";
+        s.genderDayAssignments = { male: [1, 7], female: [2, 5, 7] };
+        s.dayTimings = base.dayTimings.map((dt) => ({ day: dt.day, startMinutes: 860, endMinutes: 980 }));
+        s.genderDayTimings = { male: [], female: [] };
+      } else if (s.sportId === "badminton") {
+        s.maleEnabled = true;
+        s.femaleEnabled = true;
+        s.genderScheduleMode = "split_days";
+        s.genderDayAssignments = { male: [1, 3, 4, 6, 7], female: [2, 5, 7] };
+        s.dayTimings = base.dayTimings.map((dt) => ({ day: dt.day, startMinutes: 860, endMinutes: 980 }));
+        s.genderDayTimings = { male: [], female: [] };
+      } else {
+        s.dayTimings = base.dayTimings.map((dt) => ({ ...dt }));
+        s.genderDayTimings = undefined;
+      }
+    }
+
+    for (const days of [4, 5, 6, 7, 8]) {
+      const variant: Tournament = {
+        ...base,
+        days,
+        dayTimings: resizeDayTimingList(base.dayTimings, days) ?? [],
+        sports: base.sports.map((s) => adaptSportScheduleForDays(s, days, base.days, base.classes.length)),
+      };
+      const res = generateSchedule2(variant, 2026);
+      expect(res.success, `days=${days}: ${res.error}`).toBe(true);
+      expect(validateSchedule2(res.matches, variant)).toEqual([]);
+      assertStrictRoundByRound(res.matches);
+    }
+  }, 30000);
 });

@@ -4,9 +4,11 @@ import { buildTournamentDraw } from "./tournament-draw";
 import {
   getFirstRoundDailyTargets,
   getLatestDayByMatch,
+  getPreliminaryDailyTargets,
   placeTournamentMatches,
 } from "./tournament-placement";
 
+const PRELIMINARY_DAILY_SHORTFALL_WEIGHT = 100_000;
 const FIRST_ROUND_SHORTFALL_WEIGHT = 1_000_000_000;
 const EARLY_BYE_ROUND_WEIGHT = 1_000_000;
 
@@ -32,12 +34,24 @@ function getDailyBalanceScore(
   const variance = counts.reduce((total, count) => total + (count - average) ** 2, 0);
 
   const divisions = new Set(matches.map((match) => `${match.sportId}:${match.gender}`));
+  const preliminaryTargets = getPreliminaryDailyTargets(matches, preliminaryDays);
   let missingSportDays = 0;
+  let preliminaryDailyShortfall = 0;
   for (const division of divisions) {
+    const [sportId, gender] = division.split(":");
+    const dailyTarget = preliminaryTargets.get(division) ?? 0;
     for (let day = 1; day <= preliminaryDays; day++) {
-      if (!matches.some((match) => match.day === day && `${match.sportId}:${match.gender}` === division)) {
+      const dailyMatches = matches.filter(
+        (match) =>
+          match.day === day &&
+          match.sportId === sportId &&
+          match.gender === gender &&
+          match.round < match.rounds - 1
+      );
+      if (dailyMatches.length === 0) {
         missingSportDays++;
       }
+      preliminaryDailyShortfall += Math.max(0, dailyTarget - dailyMatches.length);
     }
   }
 
@@ -69,7 +83,8 @@ function getDailyBalanceScore(
       match.day > 3
   ).length;
 
-  return firstRoundShortfall * FIRST_ROUND_SHORTFALL_WEIGHT +
+  return preliminaryDailyShortfall * PRELIMINARY_DAILY_SHORTFALL_WEIGHT +
+    firstRoundShortfall * FIRST_ROUND_SHORTFALL_WEIGHT +
     lateByeMatches * EARLY_BYE_ROUND_WEIGHT +
     range * 1_000_000 +
     variance * 1_000 +
@@ -104,10 +119,25 @@ export function generateTournamentSchedule(
       };
     }
 
+    const canRelaxDeadlines =
+      tournament.days < 6 ||
+      tournament.sports.some(
+        (s) => s.genderScheduleMode === "split_days" && s.maleEnabled && s.femaleEnabled
+      );
+
     try {
       const latestDayByMatch = getLatestDayByMatch(tournament, matches);
       const firstRoundTargets = getFirstRoundDailyTargets(matches, latestDayByMatch);
-      const placement = placeTournamentMatches(tournament, matches, sports, settings);
+      let placement: ReturnType<typeof placeTournamentMatches>;
+      try {
+        placement = placeTournamentMatches(tournament, matches, sports, settings);
+      } catch (strictErr) {
+        if (!canRelaxDeadlines) throw strictErr;
+        const relaxedDraw = buildTournamentDraw(tournament, sports, currentSeed);
+        placement = placeTournamentMatches(tournament, relaxedDraw, sports, settings, {
+          relaxDeadlines: true,
+        });
+      }
       if (placement.violations.length > 0) {
         lastError = `Generated schedule violates ${placement.violations.length} tournament rule(s).`;
         lastViolations = placement.violations;

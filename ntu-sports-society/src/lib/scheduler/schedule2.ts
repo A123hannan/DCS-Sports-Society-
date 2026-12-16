@@ -88,7 +88,9 @@ interface DivisionConfig {
   dayCapacity: Map<number, number>;
   prelimCapacity: number;
   maxRoundsPerDay: Map<number, number>;
+  maxAdaptiveRoundsPerDay: Map<number, number>;
   totalSeqRoundCapacity: number;
+  totalAdaptiveSeqRoundCapacity: number;
 }
 
 interface ParsedSchedule2Input {
@@ -312,8 +314,10 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
       const dayIntervals = new Map<number, TimeInterval[]>();
       const dayCapacity = new Map<number, number>();
       const maxRoundsPerDay = new Map<number, number>();
+      const maxAdaptiveRoundsPerDay = new Map<number, number>();
       let prelimCapacity = 0;
       let totalSeqRoundCapacity = 0;
+      let totalAdaptiveSeqRoundCapacity = 0;
 
       for (let day = 1; day <= days; day++) {
         const baseWin = dayWindows.get(day);
@@ -331,7 +335,10 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           errors.push(`${sport.name} must have valid hours on Day ${day}.`);
           continue;
         }
-        const isSplitDaysMode = sport.genderScheduleMode === "split_days";
+        const isSplitDaysMode =
+          sport.genderScheduleMode === "split_days" &&
+          sport.maleEnabled &&
+          sport.femaleEnabled;
         const assignedDays = sport.genderDayAssignments?.[gender];
         if (
           isSplitDaysMode &&
@@ -342,6 +349,7 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           dayIntervals.set(day, []);
           dayCapacity.set(day, 0);
           maxRoundsPerDay.set(day, 0);
+          maxAdaptiveRoundsPerDay.set(day, 0);
           continue;
         }
 
@@ -373,18 +381,29 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           sport.matchDurationMinutes,
           DEFAULT_TARGET_REST
         );
+        const adaptiveSeqRounds = estimateRoundsInDay(
+          free,
+          sport.matchDurationMinutes,
+          ADAPTIVE_REST_TIERS[ADAPTIVE_REST_TIERS.length - 1]
+        );
 
         dayIntervals.set(day, free);
         dayCapacity.set(day, slots);
         maxRoundsPerDay.set(day, seqRounds);
+        maxAdaptiveRoundsPerDay.set(day, adaptiveSeqRounds);
 
         if (day <= prelimEndDay) {
           prelimCapacity += slots;
           totalSeqRoundCapacity += seqRounds;
+          totalAdaptiveSeqRoundCapacity += adaptiveSeqRounds;
         }
       }
 
-      if (sport.genderScheduleMode === "split_days" && prelimCapacity === 0) {
+      const isSplitDaysSport =
+        sport.genderScheduleMode === "split_days" &&
+        sport.maleEnabled &&
+        sport.femaleEnabled;
+      if (isSplitDaysSport && prelimCapacity === 0) {
         errors.push(
           `${sport.name} (${gender}) has no dedicated preliminary days assigned before Finals Day (Day ${days}).`
         );
@@ -409,7 +428,9 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
         dayCapacity,
         prelimCapacity,
         maxRoundsPerDay,
+        maxAdaptiveRoundsPerDay,
         totalSeqRoundCapacity,
+        totalAdaptiveSeqRoundCapacity,
       });
     }
   }
@@ -462,8 +483,21 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
 
         const excess = sumOwn - unionSlots;
         const totalTeams = users.reduce((s, u) => s + u.teamIds.length, 0) || 1;
+        const exactShares = users.map((u) => (unionSlots * u.teamIds.length) / totalTeams);
+        const shares = exactShares.map((val) => Math.floor(val));
+        let remSlots = unionSlots - shares.reduce((s, c) => s + c, 0);
+        const byRemainder = users
+          .map((_, idx) => ({ idx, frac: exactShares[idx] - shares[idx] }))
+          .sort((a, b) => b.frac - a.frac);
+        for (const item of byRemainder) {
+          if (remSlots <= 0) break;
+          if (shares[item.idx] < ownPerUser[item.idx]) {
+            shares[item.idx]++;
+            remSlots--;
+          }
+        }
         users.forEach((u, idx) => {
-          const shareOfUnion = Math.floor((unionSlots * u.teamIds.length) / totalTeams);
+          const shareOfUnion = shares[idx];
           const loss = Math.max(0, Math.min(ownPerUser[idx] - shareOfUnion, excess));
           const key = `${u.key}:${venueId}`;
           venueDeductions.set(key, loss);
@@ -779,34 +813,43 @@ function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
     return ["double_round_robin_top4", "round_robin_top2", "double_elimination", "single_elimination"];
   }
   if (n <= 5) {
+    if (prelimDays <= 2) {
+      return [
+        "double_elimination",
+        "round_robin_top2",
+        "single_elimination",
+      ];
+    }
     if (prelimDays <= 4) {
       return [
-        ...(n >= 4 ? (["single_elimination"] as const) : []),
         "round_robin_top4",
         "double_elimination",
-        "double_round_robin_top4",
         "round_robin_top2",
-        "qual_2_top2",
+        "single_elimination",
       ];
     }
     return [
       "double_round_robin_top4",
       "round_robin_top4",
       "double_elimination",
-      ...(n >= 4 ? (["single_elimination"] as const) : []),
       "round_robin_top2",
-      "qual_2_top2",
+      "single_elimination",
     ];
   }
   if (n <= 8) {
-    if (prelimDays <= 4) {
+    if (prelimDays <= 2) {
       return [
         "qual_1_top4",
         "single_elimination",
+      ];
+    }
+    if (prelimDays <= 4) {
+      return [
         "qual_2_top4",
         "round_robin_top4",
         "double_elimination",
-        "qual_2_top2",
+        "qual_1_top4",
+        "single_elimination",
       ];
     }
     return [
@@ -815,18 +858,14 @@ function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
       "double_elimination",
       "qual_1_top4",
       "single_elimination",
-      "qual_2_top2",
     ];
   }
-  // N >= 9: Scale qualification rounds directly with tournament days (1 round for 4-5 day events, 2-3 for 6-8 days, 3-4 for 9+ days)
+  // N >= 9: Scale qualification rounds directly with tournament days (1 round for 2-5 day events, 2-3 for 6-8 days, 3-4 for 9+ days)
   if (prelimDays <= 4) {
     return [
       "qual_1_top8",
-      "qual_1_top4",
       "single_elimination",
-      "qual_2_top8",
-      "qual_2_top4",
-      "qual_2_top2",
+      "qual_1_top4",
     ];
   }
   if (prelimDays <= 7) {
@@ -835,9 +874,8 @@ function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
       "qual_3_top8",
       "qual_2_top4",
       "qual_1_top8",
-      "qual_1_top4",
       "single_elimination",
-      "qual_2_top2",
+      "qual_1_top4",
     ];
   }
   const list: Schedule2Format[] = [];
@@ -846,9 +884,8 @@ function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
   list.push("qual_2_top8");
   list.push("qual_2_top4");
   list.push("qual_1_top8");
-  list.push("qual_1_top4");
   list.push("single_elimination");
-  list.push("qual_2_top2");
+  list.push("qual_1_top4");
   return list;
 }
 
@@ -904,39 +941,72 @@ function estimateMinPrelimDaysForFormat(
       roundSizes.push(remTeams / 2);
       remTeams /= 2;
     }
+  } else if (format === "double_elimination") {
+    const bracketSize = 1 << Math.ceil(Math.log2(n));
+    const r0 = Math.max(1, n - bracketSize / 2);
+    roundSizes.push(r0);
+    const remMatches = Math.max(0, spec.prelimMatches - r0);
+    const remRounds = Math.max(1, prelimRounds - 1);
+    const perRound = Math.ceil(remMatches / remRounds);
+    let left = remMatches;
+    for (let i = 0; i < remRounds; i++) {
+      const sz = i === remRounds - 1 ? left : Math.min(left, perRound);
+      if (sz > 0) roundSizes.push(sz);
+      left = Math.max(0, left - sz);
+    }
   } else {
-    // Fallback uniform split
     const avg = Math.ceil(spec.prelimMatches / prelimRounds);
     for (let i = 0; i < prelimRounds; i++) roundSizes.push(avg);
   }
 
-  // Simulate greedy day consumption respecting both daily slot capacity AND maxRoundsPerDay
+  // Simulate greedy day consumption respecting daily slot capacity, wave clock time, and maxRoundsPerDay
   let dayIdx = 1;
   let usedSlotsOnDay = 0;
+  let usedMinutesOnDay = 0;
   let usedRoundsOnDay = 0;
+  const venueCount = Math.max(1, div.venues.length);
 
-  for (const sz of roundSizes) {
-    let rem = sz;
+  for (let rIdx = 0; rIdx < roundSizes.length; rIdx++) {
+    let rem = roundSizes[rIdx];
     while (rem > 0) {
       if (dayIdx > prelimDays) return prelimDays + 1;
       const cap = div.dayCapacity.get(dayIdx) ?? 0;
-      const maxR = Math.max(1, div.maxRoundsPerDay.get(dayIdx) ?? 1);
+      const maxR = cap > 0 ? Math.max(1, div.maxRoundsPerDay.get(dayIdx) ?? 1) : 0;
+      const ivs = div.dayIntervals.get(dayIdx) ?? [];
+      const daySpan = ivs.length > 0 ? ivs[ivs.length - 1].end - ivs[0].start : 0;
       const avail = cap - usedSlotsOnDay;
       if (avail <= 0 || usedRoundsOnDay >= maxR) {
         dayIdx++;
         usedSlotsOnDay = 0;
+        usedMinutesOnDay = 0;
         usedRoundsOnDay = 0;
         continue;
       }
       const take = Math.min(rem, avail);
+      const waves = Math.ceil(take / venueCount);
+      const waveSpan = waves * (div.duration + div.buffer) - div.buffer;
+      if (usedMinutesOnDay + waveSpan > daySpan && usedSlotsOnDay > 0) {
+        dayIdx++;
+        usedSlotsOnDay = 0;
+        usedMinutesOnDay = 0;
+        usedRoundsOnDay = 0;
+        continue;
+      }
       rem -= take;
       usedSlotsOnDay += take;
+      usedMinutesOnDay += waveSpan;
       if (rem === 0) {
-        // Round finished; next round needs rest + sequential round slot
         usedRoundsOnDay++;
+        const hasMoreRounds = rIdx < roundSizes.length - 1;
+        if (hasMoreRounds && usedMinutesOnDay + DEFAULT_TARGET_REST + div.duration > daySpan) {
+          usedRoundsOnDay = maxR;
+        } else {
+          usedMinutesOnDay += DEFAULT_TARGET_REST;
+        }
       } else {
         dayIdx++;
         usedSlotsOnDay = 0;
+        usedMinutesOnDay = 0;
         usedRoundsOnDay = 0;
       }
     }
@@ -951,12 +1021,12 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
   for (const div of parsed.divisions) {
     const n = div.teamIds.length;
     const ladder = getOrderedFormatLadder(n, prelimDays);
-    let picked: Schedule2Format = "single_elimination";
+    let picked: Schedule2Format = ladder[ladder.length - 1];
 
     for (const candidate of ladder) {
       const spec = getFormatSpec(n, candidate);
       const neededPrelimRounds = Math.max(0, spec.totalRounds - 1);
-      const fitsVenue = div.prelimCapacity >= Math.ceil(spec.prelimMatches * 1.05);
+      const fitsVenue = div.prelimCapacity >= spec.prelimMatches;
       const fitsSeq = div.totalSeqRoundCapacity >= neededPrelimRounds;
       const fitsDays = estimateMinPrelimDaysForFormat(div, candidate, prelimDays) <= prelimDays;
       if (fitsVenue && fitsSeq && fitsDays) {
@@ -1621,86 +1691,51 @@ function runPlacementAttempt(
     }
   }
 
-  // Compute per-division daily targets: aim for 5-6 matches/day when volume allows, front-loading Days 1-4 cleanly
+  // Give every playable division-day a five-match floor when fixture volume allows.
   const divDayTargets = new Map<string, Map<number, number>>();
   for (const div of parsed.divisions) {
     const divMatchesList = allMatches.filter(
       (m) => m.sportId === div.sport.sportId && m.gender === div.gender && m.round < m.rounds - 1
     );
     const divPrelimCount = divMatchesList.length;
-    const round0Count = divMatchesList.filter((m) => m.round === 0).length;
-    const openingCount = divMatchesList.filter((m) => openingMatchIds.has(m.id)).length;
     const dTargets = new Map<number, number>();
-    const rawWeights = Array.from({ length: prelimDays }, (_, idx) => {
-      const dayNum = idx + 1;
-      const cap = div.dayCapacity.get(dayNum) ?? 0;
-      if (cap <= 0) return 0;
-      const taper =
-        prelimDays <= 2 ? 1 : dayNum === prelimDays ? 0.85 : dayNum <= frontLoadDays ? 1.18 : 1.0;
-      return Math.min(cap, Math.max(1, Math.ceil((divPrelimCount / prelimDays) * 1.35))) * taper;
-    });
-    const rwSum = rawWeights.reduce((s, w) => s + w, 0) || 1;
-    let remaining = divPrelimCount;
+    const weights = new Map<number, number>();
+    const playableDays: number[] = [];
     for (let d = 1; d <= prelimDays; d++) {
       const cap = div.dayCapacity.get(d) ?? 0;
-      const share = Math.min(
-        cap,
-        d === prelimDays
-          ? Math.max(0, remaining)
-          : Math.max(cap > 0 && divPrelimCount >= prelimDays ? 1 : 0, Math.round((divPrelimCount * rawWeights[d - 1]) / rwSum))
-      );
-      dTargets.set(d, share);
-      remaining = Math.max(0, remaining - share);
-    }
-    if (remaining > 0) {
-      for (let d = 1; d <= prelimDays && remaining > 0; d++) {
-        const cap = div.dayCapacity.get(d) ?? 0;
-        const cur = dTargets.get(d) ?? 0;
-        if (cur < cap) {
-          const add = Math.min(remaining, cap - cur);
-          dTargets.set(d, cur + add);
-          remaining -= add;
-        }
+      if (cap <= 0) {
+        dTargets.set(d, 0);
+        continue;
       }
+      playableDays.push(d);
+      weights.set(
+        d,
+        prelimDays <= 2 ? 1 : d === prelimDays ? 0.85 : d <= frontLoadDays ? 1.18 : 1
+      );
     }
 
-    // Ensure Days 1..preferredOpeningDay (or Day 3 in tight cases) cover opening matches AND aim for 5-6 matches/day when volume allows
-    let earlySum = 0;
-    let earlyMaxCap = 0;
-    for (let d = 1; d <= earlyDeadlineDay; d++) {
-      earlySum += dTargets.get(d) ?? 0;
-      earlyMaxCap += div.dayCapacity.get(d) ?? 0;
+    const dailyMinimum = playableDays.length > 0
+      ? Math.min(5, Math.floor(divPrelimCount / playableDays.length))
+      : 0;
+    for (const day of playableDays) {
+      dTargets.set(day, Math.min(dailyMinimum, div.dayCapacity.get(day) ?? 0));
     }
-    const minEarlyPerDay = divPrelimCount >= 5 * prelimDays ? 5 : divPrelimCount >= 15 && prelimDays >= 3 ? 5 : 0;
-    const maxEarlyTarget = minEarlyPerDay > 0 ? Math.min(6, Math.ceil(divPrelimCount / prelimDays) + 1) * earlyDeadlineDay : earlyMaxCap;
-    let desiredEarly = Math.min(
-      earlyMaxCap,
-      Math.max(openingCount, round0Count, Math.min(maxEarlyTarget, minEarlyPerDay * earlyDeadlineDay))
+
+    let remaining = Math.max(
+      0,
+      divPrelimCount - [...dTargets.values()].reduce((sum, count) => sum + count, 0)
     );
-    desiredEarly = Math.min(desiredEarly, Math.max(0, divPrelimCount - (prelimDays - earlyDeadlineDay) * Math.min(2, Math.floor(divPrelimCount / prelimDays))));
-    let deficit = desiredEarly - earlySum;
-    while (deficit > 0) {
-      let moved = false;
-      const earlyDaysOrdered = Array.from({ length: earlyDeadlineDay }, (_, i) => i + 1).sort(
-        (a, b) => (dTargets.get(a) ?? 0) - (dTargets.get(b) ?? 0)
-      );
-      for (const d of earlyDaysOrdered) {
-        if (deficit <= 0) break;
-        const cap = div.dayCapacity.get(d) ?? 0;
-        const cur = dTargets.get(d) ?? 0;
-        if (cur >= cap) continue;
-        for (let src = prelimDays; src > earlyDeadlineDay; src--) {
-          const srcVal = dTargets.get(src) ?? 0;
-          if (srcVal > Math.max(1, Math.floor(divPrelimCount / prelimDays / 2))) {
-            dTargets.set(src, srcVal - 1);
-            dTargets.set(d, cur + 1);
-            deficit--;
-            moved = true;
-            break;
-          }
-        }
-      }
-      if (!moved) break;
+    while (remaining > 0) {
+      const nextDay = playableDays
+        .filter((day) => (dTargets.get(day) ?? 0) < (div.dayCapacity.get(day) ?? 0))
+        .sort((a, b) => {
+          const aRatio = (dTargets.get(a) ?? 0) / (weights.get(a) ?? 1);
+          const bRatio = (dTargets.get(b) ?? 0) / (weights.get(b) ?? 1);
+          return aRatio - bRatio || a - b;
+        })[0];
+      if (nextDay === undefined) break;
+      dTargets.set(nextDay, (dTargets.get(nextDay) ?? 0) + 1);
+      remaining--;
     }
 
     divDayTargets.set(div.key, dTargets);
@@ -1717,14 +1752,23 @@ function runPlacementAttempt(
     }
     const div = divMap.get(`${m.sportId}:${m.gender}`)!;
     const remPrelimRounds = Math.max(0, m.rounds - 2 - m.round);
+    let lastPlayableDay = 1;
+    for (let d = parsed.prelimEndDay; d >= 1; d--) {
+      if ((div.dayCapacity.get(d) ?? 0) > 0) {
+        lastPlayableDay = d;
+        break;
+      }
+    }
     if (remPrelimRounds === 0) {
-      latestDayByMatch.set(m.id, parsed.prelimEndDay);
+      latestDayByMatch.set(m.id, lastPlayableDay);
       continue;
     }
     let accum = 0;
     let latestDay = 1;
     for (let d = parsed.prelimEndDay; d >= 1; d--) {
-      const capD = Math.max(1, div.maxRoundsPerDay.get(d) ?? 1);
+      const hasSlots = (div.dayCapacity.get(d) ?? 0) > 0;
+      const capD = hasSlots ? Math.max(1, div.maxAdaptiveRoundsPerDay.get(d) ?? 1) : 0;
+      if (!hasSlots) continue;
       if (accum + (capD - 1) >= remPrelimRounds) {
         latestDay = d;
         break;
@@ -1732,7 +1776,7 @@ function runPlacementAttempt(
       accum += capD;
       latestDay = Math.max(1, d - 1);
     }
-    latestDayByMatch.set(m.id, latestDay);
+    latestDayByMatch.set(m.id, Math.min(latestDay, lastPlayableDay));
   }
 
   const finalsPlaced: Match[] = [];
@@ -1872,6 +1916,20 @@ function runPlacementAttempt(
   let minAchievedRest: number | null = null;
   let totalPenalty = 0;
 
+  const avgDailyMinutesByDiv = new Map<string, number>();
+  for (const div of parsed.divisions) {
+    let totalMin = 0;
+    let playableDays = 0;
+    for (let d = 1; d <= prelimDays; d++) {
+      const ivs = div.dayIntervals.get(d) ?? [];
+      if (ivs.length > 0 && (div.dayCapacity.get(d) ?? 0) > 0) {
+        playableDays++;
+        for (const iv of ivs) totalMin += iv.end - iv.start;
+      }
+    }
+    avgDailyMinutesByDiv.set(div.key, playableDays > 0 ? totalMin / playableDays : 0);
+  }
+
   // Build ordered queue: non-finals grouped strictly by round (0, 1, 2...), then all Finals
   const orderedMatches: Match[] = [];
   for (let r = 0; r <= maxRoundAcrossAll; r++) {
@@ -1884,7 +1942,11 @@ function runPlacementAttempt(
 
         const aDiv = divMap.get(`${a.sportId}:${a.gender}`)!;
         const bDiv = divMap.get(`${b.sportId}:${b.gender}`)!;
-        // Place narrow-window divisions (e.g. 2h Badminton) and longer matches (Cricket 40m, Football 30m) first
+        // Place narrow time-window divisions (e.g. 2h Badminton/Table Tennis) first so wide-window sports don't block their only slots
+        const aNarrow = (avgDailyMinutesByDiv.get(aDiv.key) ?? 999) <= 150 ? 0 : 1;
+        const bNarrow = (avgDailyMinutesByDiv.get(bDiv.key) ?? 999) <= 150 ? 0 : 1;
+        if (aNarrow !== bNarrow) return aNarrow - bNarrow;
+
         const aTight = aDiv.prelimCapacity <= 45 ? 0 : 1;
         const bTight = bDiv.prelimCapacity <= 45 ? 0 : 1;
         if (aTight !== bTight) return aTight - bTight;
@@ -1893,7 +1955,7 @@ function runPlacementAttempt(
           return bDiv.duration - aDiv.duration;
         }
 
-        // Among same-duration sports (e.g. 10m Table Tennis vs 10m Tug of War), place shared-venue division first
+        // Among same-duration sports (e.g. 10m Table Tennis vs 10m Tug of War), place tighter/shared-venue division first
         const aLatest = latestDayByMatch.get(a.id) ?? parsed.prelimEndDay;
         const bLatest = latestDayByMatch.get(b.id) ?? parsed.prelimEndDay;
         if (aLatest !== bLatest) return aLatest - bLatest;
@@ -2005,6 +2067,21 @@ function runPlacementAttempt(
             feederEnd > 0 ? feederEnd + restFloor : 0
           );
 
+          const remPrelimRounds = !isFinal ? Math.max(0, match.rounds - 2 - match.round) : 0;
+          let laterAdaptiveRounds = 0;
+          if (!isFinal && remPrelimRounds > 0) {
+            for (let ld = day + 1; ld <= parsed.prelimEndDay; ld++) {
+              laterAdaptiveRounds += div.maxAdaptiveRoundsPerDay.get(ld) ?? 0;
+            }
+          }
+          const neededSameDayAfter = Math.max(0, remPrelimRounds - laterAdaptiveRounds);
+          const minRestFloor = ADAPTIVE_REST_TIERS[ADAPTIVE_REST_TIERS.length - 1];
+          const dayLastEnd = intervals[intervals.length - 1].end;
+          const maxEndForRemainingRounds =
+            neededSameDayAfter > 0
+              ? dayLastEnd - neededSameDayAfter * (div.duration + minRestFloor)
+              : Infinity;
+
           for (const iv of intervals) {
             const minAbsDay = Math.floor(minAbsForMatch / 1440) + 1;
             if (minAbsForMatch > 0 && day < minAbsDay) continue;
@@ -2014,7 +2091,7 @@ function runPlacementAttempt(
                 : iv.start;
             for (
               let start = ivMinStart;
-              start + div.duration <= iv.end;
+              start + div.duration <= iv.end && start + div.duration <= maxEndForRemainingRounds;
               start += TIME_STEP
             ) {
               const timeBaseCost =
@@ -2408,8 +2485,27 @@ export function generateSchedule2(
     return { success: false, matches: [], error: parsed.errors.join(" ") };
   }
 
+  const prelimDays = Math.max(1, parsed.days - 1);
+  for (const div of parsed.divisions) {
+    const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays);
+    const minFormat = ladder[ladder.length - 1];
+    const minSpec = getFormatSpec(div.teamIds.length, minFormat);
+    const minPrelimRounds = Math.max(0, minSpec.totalRounds - 1);
+    if (div.prelimCapacity < minSpec.prelimMatches || div.totalAdaptiveSeqRoundCapacity < minPrelimRounds) {
+      return {
+        success: false,
+        matches: [],
+        error:
+          `${div.sport.name} (${div.gender}) has ${div.teamIds.length} teams, requiring at least ` +
+          `${minSpec.prelimMatches} preliminary matches across ${minPrelimRounds} round(s), ` +
+          `but only ${div.prelimCapacity} match slot(s) and ${div.totalAdaptiveSeqRoundCapacity} round window(s) ` +
+          `are available before Finals Day (Day ${parsed.days}). Increase tournament days, extend daily hours, add a venue, or reduce teams.`,
+      };
+    }
+  }
+
   const formats = chooseMaxFunFormats(parsed);
-  const maxStepDowns = parsed.divisions.length * 4 + 1;
+  const maxStepDowns = parsed.divisions.length * 6 + 1;
   let lastError = "";
 
   for (let step = 0; step <= maxStepDowns; step++) {
@@ -2480,23 +2576,20 @@ export function generateSchedule2(
       };
     }
 
-    // Step down failing division first if it has tight capacity or >1 round surplus; otherwise trim highest-match division
+    // Step down the failing division first if it still has a smaller format; otherwise trim the heaviest division
     let steppedDown = false;
     const candidates = [...parsed.divisions].sort((a, b) => {
-      const aTightFail = a.key === lastFailedDivKey && a.prelimCapacity <= 50 ? 0 : 1;
-      const bTightFail = b.key === lastFailedDivKey && b.prelimCapacity <= 50 ? 0 : 1;
-      if (aTightFail !== bTightFail) return aTightFail - bTightFail;
-      const aCount = getFormatSpec(a.teamIds.length, formats.get(a.key)!).totalMatches;
-      const bCount = getFormatSpec(b.teamIds.length, formats.get(b.key)!).totalMatches;
-      if (bCount !== aCount) return bCount - aCount;
       const aFailed = a.key === lastFailedDivKey ? 0 : 1;
       const bFailed = b.key === lastFailedDivKey ? 0 : 1;
       if (aFailed !== bFailed) return aFailed - bFailed;
+      const aCount = getFormatSpec(a.teamIds.length, formats.get(a.key)!).totalMatches;
+      const bCount = getFormatSpec(b.teamIds.length, formats.get(b.key)!).totalMatches;
+      if (bCount !== aCount) return bCount - aCount;
       return a.prelimCapacity - b.prelimCapacity;
     });
     for (const div of candidates) {
       const fmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length, Math.max(1, parsed.days - 1));
+      const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays);
       const idx = ladder.indexOf(fmt);
       if (idx !== -1 && idx < ladder.length - 1) {
         formats.set(div.key, ladder[idx + 1]);

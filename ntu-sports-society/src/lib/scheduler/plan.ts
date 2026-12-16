@@ -429,7 +429,9 @@ export class Schedule {
           const readyAt = this.feederEnd(match);
           const readyDay = readyAt ? Math.floor(readyAt / 1440) + 1 : 0;
           const readyTime = readyAt ? formatTime12Hour(readyAt % 1440) : "";
-          const genderWindow = sport?.genderDayWindows?.[match.gender]?.[0];
+          const genderWindow =
+            sport?.genderDayWindows?.[match.gender]?.find((w) => w.end > w.start) ??
+            sport?.genderDayWindows?.[match.gender]?.[0];
           const genderWindowDetails = genderWindow
             ? `configured ${match.gender} block ${formatTime12Hour(genderWindow.start)}-${formatTime12Hour(genderWindow.end)}; `
             : "";

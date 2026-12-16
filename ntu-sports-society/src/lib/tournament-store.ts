@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { Tournament, TournamentSport, TournamentStatus, DayTiming, Venue } from "./types";
+import { adaptSportScheduleForDays } from "./tournament-dates";
 import defaultSportsJson from "@/data/sports.json";
 
 const TOURNAMENTS_PATH = path.join(process.cwd(), "src", "data", "tournaments-store.json");
@@ -365,32 +366,9 @@ function applySyncTournamentFromConfig(
     startMinutes: toMinutes(timing.startTime),
     endMinutes: toMinutes(timing.endTime),
   }));
-  const resizeWindows = <T extends { day: number }>(windows: T[] | undefined): T[] | undefined => {
-    if (!windows?.length) return windows;
-    return Array.from({ length: config.days }, (_, index) => {
-      const day = index + 1;
-      const existingWindow =
-        windows.find((window) => window.day === day) ?? windows[windows.length - 1];
-      return { ...existingWindow, day };
-    });
-  };
-  const sports = existing?.sports?.map((sport) => ({
-    ...sport,
-    dayTimings: resizeWindows(sport.dayTimings),
-    genderScheduleMode: sport.genderScheduleMode,
-    genderDayTimings: sport.genderDayTimings
-      ? {
-        male: resizeWindows(sport.genderDayTimings.male),
-        female: resizeWindows(sport.genderDayTimings.female),
-      }
-      : undefined,
-    genderDayAssignments: sport.genderDayAssignments
-      ? {
-        male: sport.genderDayAssignments.male?.filter((d) => d >= 1 && d <= config.days),
-        female: sport.genderDayAssignments.female?.filter((d) => d >= 1 && d <= config.days),
-      }
-      : undefined,
-  })) ?? getDefaultSportsConfig(dayTimings);
+  const sports = existing?.sports?.map((sport) =>
+    adaptSportScheduleForDays(sport, config.days, existing.days, classIds.length)
+  ) ?? getDefaultSportsConfig(dayTimings);
   const details: Partial<Tournament> = {
     id: config.id,
     name: config.name,

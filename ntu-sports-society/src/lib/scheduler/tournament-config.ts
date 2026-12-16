@@ -98,14 +98,24 @@ export function buildTournamentScheduleConfig(
       };
     });
 
+    const usesSplitDays =
+      sport.genderScheduleMode === "split_days" &&
+      sport.maleEnabled &&
+      sport.femaleEnabled;
     const genderDayWindows: NonNullable<Sport["genderDayWindows"]> = {};
-    if (sport.genderScheduleMode === "split_days") {
+    if (usesSplitDays) {
       for (const gender of ["female", "male"] as const) {
         const assigned = sport.genderDayAssignments?.[gender];
-        if (!assigned?.length) continue;
+        const prelimAssigned = (assigned ?? []).filter((d) => d >= 1 && d < days);
+        if (prelimAssigned.length === 0) {
+          errors.push(
+            `${sport.name} (${gender}) has no dedicated preliminary days assigned before Finals Day (Day ${days}).`
+          );
+          continue;
+        }
         genderDayWindows[gender] = timings.map((tournamentTiming) => {
           const sportWindow = sportDayWindows.find((window) => window.day === tournamentTiming.day);
-          const isAllowed = tournamentTiming.day === days || assigned.includes(tournamentTiming.day);
+          const isAllowed = tournamentTiming.day === days || assigned!.includes(tournamentTiming.day);
           if (!isAllowed) {
             return { day: tournamentTiming.day, start: 0, end: 0 };
           }
@@ -160,7 +170,7 @@ export function buildTournamentScheduleConfig(
     }
 
     if (
-      sport.genderScheduleMode !== "split_days" &&
+      !usesSplitDays &&
       (sport.sportId === "badminton" ||
       sport.sportId === "tabletennis")
     ) {

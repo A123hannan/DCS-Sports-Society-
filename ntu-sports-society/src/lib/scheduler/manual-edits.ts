@@ -6,6 +6,51 @@ export type TeamSwapResult =
   | { success: true; matches: Match[]; affectedMatchId: string }
   | { success: false; error: string };
 
+export function exchangeFixtureSlots(
+  matches: Match[],
+  firstMatchId: string,
+  secondMatchId: string
+): Match[] | null {
+  const first = matches.find((match) => match.id === firstMatchId);
+  const second = matches.find((match) => match.id === secondMatchId);
+  if (
+    !first ||
+    !second ||
+    first.id === second.id ||
+    first.sportId !== second.sportId ||
+    first.gender !== second.gender ||
+    first.round !== 0 ||
+    second.round !== 0 ||
+    first.status !== "scheduled" ||
+    second.status !== "scheduled" ||
+    first.winner ||
+    second.winner
+  ) {
+    return null;
+  }
+
+  const firstSlot = {
+    day: first.day,
+    start: first.start,
+    end: first.end,
+    venueId: first.venueId,
+  };
+  const secondSlot = {
+    day: second.day,
+    start: second.start,
+    end: second.end,
+    venueId: second.venueId,
+  };
+
+  return matches.map((match) =>
+    match.id === first.id
+      ? { ...match, ...secondSlot }
+      : match.id === second.id
+        ? { ...match, ...firstSlot }
+        : match
+  );
+}
+
 export function swapBracketTeam(
   matches: Match[],
   matchId: string,
