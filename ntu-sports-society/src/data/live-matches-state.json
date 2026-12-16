@@ -1,49 +1,117 @@
 {
   "assignments": {},
-  "liveStates": {
-    "s2-basketball-m-q-r1-m03": {
-      "status": "finished",
-      "homeScore": 0,
-      "awayScore": 0,
-      "scoreNote": "",
-      "updatedAt": "2026-12-15T19:32:38.174Z",
-      "winner": "BSCS 1A"
-    }
-  },
-  "scoreHistory": {
-    "s2-basketball-m-q-r1-m03": [
-      {
-        "previousState": {
-          "status": "scheduled",
-          "homeScore": 0,
-          "awayScore": 0,
-          "scoreNote": "",
-          "updatedAt": "2026-12-15T19:32:38.174Z"
-        },
-        "timestamp": "2026-12-15T19:32:38.174Z"
-      }
-    ]
-  },
+  "liveStates": {},
+  "scoreHistory": {},
   "scoreAudit": [
     {
-      "matchId": "s2-basketball-m-q-r1-m03",
-      "action": "score_update",
-      "timestamp": "2026-12-15T19:32:38.174Z",
-      "before": {
-        "status": "scheduled",
-        "homeScore": 0,
+      "after": {
+        "status": "finished",
+        "winner": "BSCS 1A",
         "awayScore": 0,
+        "homeScore": 0,
         "scoreNote": "",
         "updatedAt": "2026-12-15T19:32:38.174Z"
       },
-      "after": {
-        "status": "finished",
-        "homeScore": 0,
+      "action": "score_update",
+      "before": {
+        "status": "scheduled",
         "awayScore": 0,
+        "homeScore": 0,
         "scoreNote": "",
-        "updatedAt": "2026-12-15T19:32:38.174Z",
-        "winner": "BSCS 1A"
-      }
+        "updatedAt": "2026-12-15T19:32:38.174Z"
+      },
+      "matchId": "s2-basketball-m-q-r1-m03",
+      "timestamp": "2026-12-15T19:32:38.174Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:38:24.324Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:38:58.489Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:39:09.508Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:39:34.512Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:39:40.090Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:43:01.067Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:43:09.197Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:44:20.276Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:44:40.574Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:44:47.101Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:47:03.021Z"
+    },
+    {
+      "action": "schedule_reset",
+      "matchId": "*",
+      "timestamp": "2026-12-16T15:47:08.007Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-16T15:49:27.935Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-16T15:49:37.277Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-16T15:49:42.906Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-16T15:59:32.280Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-16T16:00:00.637Z"
+    },
+    {
+      "matchId": "*",
+      "action": "schedule_reset",
+      "timestamp": "2026-12-16T16:00:08.243Z"
     }
   ]
 }

@@ -116,21 +116,63 @@ export function loadStore(): MatchStoreData {
   return inMemoryMatchStore;
 }
 
-export async function hydrateMatchStoreFromSupabase(): Promise<void> {
-  if (Date.now() - lastRemoteMatchHydrateAt < MATCH_HYDRATE_TTL_MS) {
+export async function hydrateMatchStoreFromSupabase(forceRefresh = false): Promise<void> {
+  if (!forceRefresh && Date.now() - lastRemoteMatchHydrateAt < MATCH_HYDRATE_TTL_MS) {
     return;
   }
-  if (inFlightMatchHydrate) {
+  if (!forceRefresh && inFlightMatchHydrate) {
     return inFlightMatchHydrate;
   }
 
-  inFlightMatchHydrate = (async () => {
+  const hydratePromise = (async () => {
     try {
       const remote = await fetchMatchesStoreFromSupabase();
       lastRemoteMatchHydrateAt = Date.now();
       if (!remote) return;
 
+      if (forceRefresh) {
+        inMemoryMatchStore = {
+          assignments: { ...(remote.assignments ?? {}) },
+          liveStates: { ...(remote.liveStates ?? {}) },
+          scoreHistory: { ...(remote.scoreHistory ?? {}) },
+          scoreAudit: (remote.scoreAudit ?? []).slice(-2000),
+        };
+        return;
+      }
+
       const store = loadStore();
+      let latestResetMs = 0;
+      let latestResetAction: ScoreAuditEntry["action"] | null = null;
+      for (const entry of remote.scoreAudit ?? []) {
+        if (entry.action !== "schedule_reset" && entry.action !== "tournament_reset") continue;
+        const ts = Date.parse(entry.timestamp);
+        if (Number.isFinite(ts) && ts >= latestResetMs) {
+          latestResetMs = ts;
+          latestResetAction = entry.action;
+        }
+      }
+      if (latestResetMs > 0) {
+        for (const [matchId, liveState] of Object.entries(store.liveStates)) {
+          const ts = Date.parse(liveState.updatedAt);
+          if (!Number.isFinite(ts) || ts <= latestResetMs) {
+            delete store.liveStates[matchId];
+          }
+        }
+        for (const [matchId, history] of Object.entries(store.scoreHistory)) {
+          const latestTs = Date.parse(history[history.length - 1]?.timestamp ?? "");
+          if (!Number.isFinite(latestTs) || latestTs <= latestResetMs) {
+            delete store.scoreHistory[matchId];
+          }
+        }
+        if (latestResetAction === "schedule_reset") {
+          for (const [matchId, assignment] of Object.entries(store.assignments)) {
+            const ts = Date.parse(assignment.updatedAt);
+            if (!Number.isFinite(ts) || ts <= latestResetMs) {
+              delete store.assignments[matchId];
+            }
+          }
+        }
+      }
       for (const [matchId, assignment] of Object.entries(remote.assignments ?? {})) {
         const existing = store.assignments[matchId];
         if (
@@ -160,11 +202,16 @@ export async function hydrateMatchStoreFromSupabase(): Promise<void> {
       }
       inMemoryMatchStore = store;
     } finally {
-      inFlightMatchHydrate = null;
+      if (!forceRefresh) {
+        inFlightMatchHydrate = null;
+      }
     }
   })();
 
-  return inFlightMatchHydrate;
+  if (!forceRefresh) {
+    inFlightMatchHydrate = hydratePromise;
+  }
+  return hydratePromise;
 }
 
 export function isMatchLocked(matchId: string): boolean {

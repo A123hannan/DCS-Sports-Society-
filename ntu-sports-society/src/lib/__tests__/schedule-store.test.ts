@@ -20,8 +20,11 @@ vi.mock("fs", () => ({ default: fsMock }));
 vi.mock("@/lib/content-store", () => ({ loadPortalContent }));
 
 import {
+  clearStoredMatches,
   getScheduleFingerprint,
   getStoredMatches,
+  getStoredMatchesRaw,
+  getStoredScheduleTournamentId,
   isScheduleGenerated,
   saveStoredMatches,
 } from "@/lib/schedule-store";
@@ -95,5 +98,25 @@ describe("tournament-bound schedule store", () => {
     saveStoredMatches([fixture], reorderedFingerprint);
 
     expect(isScheduleGenerated(getScheduleFingerprint(tournamentConfig))).toBe(true);
+  });
+
+  it("does not fall back to stale disk schedule after clearStoredMatches on a read-only filesystem", () => {
+    fileState.content = JSON.stringify({
+      matches: [{ ...fixture, status: "finished" }],
+      generatedFor: getScheduleFingerprint(tournamentConfig),
+    });
+    const originalWrite = fsMock.writeFileSync;
+    fsMock.writeFileSync = () => {
+      throw new Error("EROFS: read-only file system");
+    };
+    try {
+      clearStoredMatches();
+      expect(getStoredMatchesRaw()).toEqual([]);
+      expect(getStoredMatches()).toEqual([]);
+      expect(isScheduleGenerated()).toBe(false);
+      expect(getStoredScheduleTournamentId()).toBeNull();
+    } finally {
+      fsMock.writeFileSync = originalWrite;
+    }
   });
 });

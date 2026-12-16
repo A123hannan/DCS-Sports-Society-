@@ -1,14 +1,205 @@
 {
+  "rules": [
+    {
+      "id": "rule-1796475227676",
+      "title": "Punctaulity",
+      "content": "Schedule and timetable shoulde be repected. Any team Failed to report on time will be eliminated from tournament.",
+      "category": "General Rules",
+      "updatedAt": "2026-12-05T12:53:47.676Z"
+    },
+    {
+      "id": "rule-1796481204072",
+      "title": "Moral Rules",
+      "content": "Any immoral activity will not be tolerated.",
+      "category": "Code of Conduct",
+      "updatedAt": "2026-12-05T14:33:24.075Z"
+    }
+  ],
+  "contact": {
+    "email": "dcssportsntu@gmail.com",
+    "phone": "+92 3719334201",
+    "office": "DCS Sports Society Desk, Department of Computer Science, National Textile University, Faisalabad.",
+    "timings": "Monday – Friday: 9:00 AM – 5:00 PM",
+    "whatsapp": "+92 325 1098537",
+    "instagram": "https://www.instagram.com/dcs_sports_society?dmpr=ZHdnZ2FwM3Qybmk2",
+    "aboutDescription": "Run by students of the Department of Computer Science, National Textile University, Faisalabad. Dedicated to promoting athletic excellence, fair play, healthy competition, and departmental unity across all academic cohorts."
+  },
+  "gallery": [
+    {
+      "id": "gal-1792317966754",
+      "color": "#1A6FBF",
+      "label": "Basketball Championship Celebration BSCS 23 A",
+      "sport": "basketball",
+      "photoUrl": "/uploads/db262f15-49d2-4a08-90e8-6cb8ec19bf10.webp"
+    },
+    {
+      "id": "gal-1797067638417",
+      "color": "#1A6FBF",
+      "label": "E Gaming 2025",
+      "sport": "egaming",
+      "videoUrl": "/uploads/f498aa91-439d-4fce-be50-8e6d3db35588.mp4"
+    }
+  ],
+  "champions": [
+    {
+      "id": "champ-1796476484984",
+      "year": 2025,
+      "gender": "female",
+      "sportId": "tabletennis",
+      "updatedAt": "2026-12-05T13:14:44.984Z",
+      "scoreSummary": "",
+      "championClassId": "BSAI-25TH",
+      "runnerUpClassId": "BSAI-23RD"
+    },
+    {
+      "id": "champ-1796476391442",
+      "year": 2025,
+      "gender": "female",
+      "sportId": "tugofwar",
+      "updatedAt": "2026-12-05T13:13:49.766Z",
+      "scoreSummary": "",
+      "championClassId": "BSSE-23RD-A",
+      "runnerUpClassId": "BSAI-24TH"
+    },
+    {
+      "id": "champ-1796476329563",
+      "year": 2025,
+      "gender": "female",
+      "sportId": "badminton",
+      "updatedAt": "2026-12-05T13:12:09.563Z",
+      "scoreSummary": "",
+      "championClassId": "BSAI-23RD",
+      "runnerUpClassId": "BSCET-24TH"
+    },
+    {
+      "id": "champ-1796476271673",
+      "year": 2025,
+      "gender": "female",
+      "sportId": "cricket",
+      "updatedAt": "2026-12-05T13:11:11.673Z",
+      "scoreSummary": "",
+      "championClassId": "Department OF Applied Science",
+      "runnerUpClassId": "BSCS-24TH-B"
+    },
+    {
+      "id": "champ-1796476193922",
+      "year": 2025,
+      "gender": "male",
+      "sportId": "tabletennis",
+      "updatedAt": "2026-12-05T13:09:53.922Z",
+      "scoreSummary": "",
+      "championClassId": "BSCS-25TH-B",
+      "runnerUpClassId": "BSSE-22ND-A"
+    },
+    {
+      "id": "champ-1796476124916",
+      "year": 2025,
+      "gender": "male",
+      "sportId": "tugofwar",
+      "updatedAt": "2026-12-05T13:08:44.916Z",
+      "scoreSummary": "",
+      "championClassId": "BSSE-23RD-A",
+      "runnerUpClassId": "BSAI-23RD"
+    },
+    {
+      "id": "champ-1796476042488",
+      "year": 2025,
+      "gender": "male",
+      "sportId": "football",
+      "updatedAt": "2026-12-05T13:07:22.488Z",
+      "scoreSummary": "",
+      "championClassId": "BSCET-25th",
+      "runnerUpClassId": "BSCS-25th-B"
+    },
+    {
+      "id": "champ-1796475458807",
+      "year": 2025,
+      "gender": "male",
+      "sportId": "badminton",
+      "updatedAt": "2026-12-05T12:57:38.807Z",
+      "scoreSummary": "",
+      "championClassId": "BSSE-23rd-A",
+      "runnerUpClassId": "BSSE-24th-A"
+    },
+    {
+      "id": "champ-1796475381568",
+      "year": 2025,
+      "gender": "male",
+      "sportId": "cricket",
+      "updatedAt": "2026-12-05T12:56:21.568Z",
+      "scoreSummary": "",
+      "championClassId": "BSSE-23RD-A",
+      "runnerUpClassId": "CS-25TH-B"
+    },
+    {
+      "id": "champ-1792322358669",
+      "year": 2025,
+      "gender": "male",
+      "sportId": "basketball",
+      "photoUrl": "/uploads/a9ad0b95-d29f-4610-bcc9-659eb4dcfd40.jpg",
+      "updatedAt": "2026-10-18T11:19:18.669Z",
+      "scoreSummary": "Won by 4 points",
+      "championClassId": "BSCET-24",
+      "runnerUpClassId": "BSCS-23-A"
+    }
+  ],
+  "committee": [
+    {
+      "id": "comm-1792059858947",
+      "name": "Talha Mehmood",
+      "role": "President",
+      "image": "/Images/Team/President.jpg",
+      "department": "Department of Computer Science"
+    },
+    {
+      "id": "comm-1796479791982",
+      "name": "Mahad Abrar",
+      "role": "Vice President",
+      "email": "mahadjutt201@gmail.com",
+      "image": "/uploads/093f8c2d-9dd5-49f8-86e8-aa9396dad189.jpg",
+      "phone": "+923719334201",
+      "department": "Department of Computer Science"
+    },
+    {
+      "id": "comm-1796480072199",
+      "name": "Ahad Abrar",
+      "role": "CO-President",
+      "email": "Ahad@gmail.com",
+      "image": "/uploads/8248ad85-6bfa-4b55-a465-9e1dd3fd386c.jpg",
+      "phone": "+923137304469",
+      "department": "Department of Computer Science"
+    },
+    {
+      "id": "comm-1796749721662",
+      "name": "Shahzaman Dhillon",
+      "role": "Co-President",
+      "email": "dhillonshahzaman@gmail.com",
+      "image": "/uploads/adc345c9-2507-4d52-960b-542940a55e23.jpg",
+      "phone": "03150875186",
+      "department": "Department of Computer Science"
+    },
+    {
+      "id": "comm-1796749862657",
+      "name": "Hannan Sabir",
+      "role": "General Secretary",
+      "email": "hannan@gmail.com",
+      "image": "/uploads/7ef2a711-3d5c-4c9e-8c11-7fcdb4fb0c5e.jpg",
+      "phone": "+923057260571",
+      "department": "Department of Computer Science"
+    }
+  ],
   "tournament": {
     "id": "tourn-2026",
-    "name": "NTU DCS Annual Sports Gala 2026",
-    "session": "Fall 2026",
-    "edition": "Department of Computer Science Sports Gala",
-    "status": "upcoming",
-    "startDate": "2026-12-21",
-    "endDate": "2026-12-29",
     "days": 7,
-    "dayStartTime": "12:00",
+    "name": "NTU DCS Annual Sports Gala 2026",
+    "venue": "NTU Main Sports Complex & Grounds",
+    "status": "upcoming",
+    "timing": "7 individually configured tournament days",
+    "edition": "Department of Computer Science Sports Gala",
+    "endDate": "2026-12-29",
+    "session": "Fall 2026",
+    "startDate": "2026-12-21",
+    "updatedAt": "2026-12-16T16:00:08.835Z",
     "dayEndTime": "16:20",
     "dayTimings": [
       {
@@ -24,7 +215,7 @@
       {
         "day": 3,
         "startTime": "11:00",
-        "endTime": "15:00"
+        "endTime": "16:20"
       },
       {
         "day": 4,
@@ -47,219 +238,29 @@
         "endTime": "16:20"
       }
     ],
-    "timing": "12:00 PM – 4:20 PM daily",
-    "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
-    "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-12-13T18:27:40.488Z"
+    "dayStartTime": "12:00",
+    "scheduleLaunchAt": "",
+    "announcementNotice": "Tournament details and fixtures will be announced by the society."
   },
-  "rules": [
-    {
-      "category": "General Rules",
-      "title": "Punctaulity",
-      "content": "Schedule and timetable shoulde be repected. Any team Failed to report on time will be eliminated from tournament.",
-      "id": "rule-1796475227676",
-      "updatedAt": "2026-12-05T12:53:47.676Z"
-    },
-    {
-      "category": "Code of Conduct",
-      "title": "Moral Rules",
-      "content": "Any immoral activity will not be tolerated.",
-      "id": "rule-1796481204072",
-      "updatedAt": "2026-12-05T14:33:24.075Z"
-    }
-  ],
   "announcements": [
     {
+      "id": "ann-1796753855522",
+      "date": "Dec 8, 2026",
       "title": "Squads update ",
       "summary": "Every team has to register its squad before tournament via their Class representative (CR).",
       "category": "General",
       "priority": "normal",
-      "date": "Dec 8, 2026",
-      "id": "ann-1796753855522",
       "updatedAt": "2026-12-08T18:17:35.522Z"
     },
     {
+      "id": "ann-1796481530246",
+      "date": "Dec 5, 2026",
       "title": "Tounrament",
       "summary": "Sports Gala is going to start on 21 December 2026 till the 1st of January 2027.",
       "category": "General",
       "priority": "normal",
-      "date": "Dec 5, 2026",
-      "id": "ann-1796481530246",
       "updatedAt": "2026-12-05T14:38:50.246Z"
-    }
-  ],
-  "committee": [
-    {
-      "name": "Talha Mehmood",
-      "role": "President",
-      "image": "/Images/Team/President.jpg",
-      "department": "Department of Computer Science",
-      "id": "comm-1792059858947"
-    },
-    {
-      "name": "Mahad Abrar",
-      "role": "Vice President",
-      "image": "/uploads/093f8c2d-9dd5-49f8-86e8-aa9396dad189.jpg",
-      "department": "Department of Computer Science",
-      "email": "mahadjutt201@gmail.com",
-      "phone": "+923719334201",
-      "id": "comm-1796479791982"
-    },
-    {
-      "name": "Ahad Abrar",
-      "role": "CO-President",
-      "image": "/uploads/8248ad85-6bfa-4b55-a465-9e1dd3fd386c.jpg",
-      "department": "Department of Computer Science",
-      "email": "Ahad@gmail.com",
-      "phone": "+923137304469",
-      "id": "comm-1796480072199"
-    },
-    {
-      "name": "Shahzaman Dhillon",
-      "role": "Co-President",
-      "image": "/uploads/adc345c9-2507-4d52-960b-542940a55e23.jpg",
-      "department": "Department of Computer Science",
-      "email": "dhillonshahzaman@gmail.com",
-      "phone": "03150875186",
-      "id": "comm-1796749721662"
-    },
-    {
-      "name": "Hannan Sabir",
-      "role": "General Secretary",
-      "image": "/uploads/7ef2a711-3d5c-4c9e-8c11-7fcdb4fb0c5e.jpg",
-      "department": "Department of Computer Science",
-      "email": "hannan@gmail.com",
-      "phone": "+923057260571",
-      "id": "comm-1796749862657"
-    }
-  ],
-  "contact": {
-    "email": "dcssportsntu@gmail.com",
-    "instagram": "https://www.instagram.com/dcs_sports_society?dmpr=ZHdnZ2FwM3Qybmk2",
-    "whatsapp": "+92 325 1098537",
-    "phone": "+92 3719334201",
-    "office": "DCS Sports Society Desk, Department of Computer Science, National Textile University, Faisalabad.",
-    "timings": "Monday – Friday: 9:00 AM – 5:00 PM",
-    "aboutDescription": "Run by students of the Department of Computer Science, National Textile University, Faisalabad. Dedicated to promoting athletic excellence, fair play, healthy competition, and departmental unity across all academic cohorts."
-  },
-  "gallery": [
-    {
-      "label": "Basketball Championship Celebration BSCS 23 A",
-      "sport": "basketball",
-      "color": "#1A6FBF",
-      "photoUrl": "/uploads/db262f15-49d2-4a08-90e8-6cb8ec19bf10.webp",
-      "id": "gal-1792317966754"
-    },
-    {
-      "label": "E Gaming 2025",
-      "sport": "egaming",
-      "color": "#1A6FBF",
-      "videoUrl": "/uploads/f498aa91-439d-4fce-be50-8e6d3db35588.mp4",
-      "id": "gal-1797067638417"
-    }
-  ],
-  "champions": [
-    {
-      "year": 2025,
-      "sportId": "tabletennis",
-      "gender": "female",
-      "championClassId": "BSAI-25TH",
-      "runnerUpClassId": "BSAI-23RD",
-      "scoreSummary": "",
-      "id": "champ-1796476484984",
-      "updatedAt": "2026-12-05T13:14:44.984Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "tugofwar",
-      "gender": "female",
-      "championClassId": "BSSE-23RD-A",
-      "runnerUpClassId": "BSAI-24TH",
-      "scoreSummary": "",
-      "id": "champ-1796476391442",
-      "updatedAt": "2026-12-05T13:13:49.766Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "badminton",
-      "gender": "female",
-      "championClassId": "BSAI-23RD",
-      "runnerUpClassId": "BSCET-24TH",
-      "scoreSummary": "",
-      "id": "champ-1796476329563",
-      "updatedAt": "2026-12-05T13:12:09.563Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "cricket",
-      "gender": "female",
-      "championClassId": "Department OF Applied Science",
-      "runnerUpClassId": "BSCS-24TH-B",
-      "scoreSummary": "",
-      "id": "champ-1796476271673",
-      "updatedAt": "2026-12-05T13:11:11.673Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "tabletennis",
-      "gender": "male",
-      "championClassId": "BSCS-25TH-B",
-      "runnerUpClassId": "BSSE-22ND-A",
-      "scoreSummary": "",
-      "id": "champ-1796476193922",
-      "updatedAt": "2026-12-05T13:09:53.922Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "tugofwar",
-      "gender": "male",
-      "championClassId": "BSSE-23RD-A",
-      "runnerUpClassId": "BSAI-23RD",
-      "scoreSummary": "",
-      "id": "champ-1796476124916",
-      "updatedAt": "2026-12-05T13:08:44.916Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "football",
-      "gender": "male",
-      "championClassId": "BSCET-25th",
-      "runnerUpClassId": "BSCS-25th-B",
-      "scoreSummary": "",
-      "id": "champ-1796476042488",
-      "updatedAt": "2026-12-05T13:07:22.488Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "badminton",
-      "gender": "male",
-      "championClassId": "BSSE-23rd-A",
-      "runnerUpClassId": "BSSE-24th-A",
-      "scoreSummary": "",
-      "id": "champ-1796475458807",
-      "updatedAt": "2026-12-05T12:57:38.807Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "cricket",
-      "gender": "male",
-      "championClassId": "BSSE-23RD-A",
-      "runnerUpClassId": "CS-25TH-B",
-      "scoreSummary": "",
-      "id": "champ-1796475381568",
-      "updatedAt": "2026-12-05T12:56:21.568Z"
-    },
-    {
-      "year": 2025,
-      "sportId": "basketball",
-      "gender": "male",
-      "championClassId": "BSCET-24",
-      "runnerUpClassId": "BSCS-23-A",
-      "scoreSummary": "Won by 4 points",
-      "photoUrl": "/uploads/a9ad0b95-d29f-4610-bcc9-659eb4dcfd40.jpg",
-      "id": "champ-1792322358669",
-      "updatedAt": "2026-10-18T11:19:18.669Z"
     }
   ]
 }

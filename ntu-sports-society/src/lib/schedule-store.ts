@@ -66,8 +66,8 @@ export function getScheduleFingerprint(config: {
 }
 
 export function getStoredMatches(): Match[] {
-  if (inMemorySchedule && Array.isArray(inMemorySchedule.matches) && isScheduleGenerated()) {
-    return inMemorySchedule.matches;
+  if (inMemorySchedule !== null && Array.isArray(inMemorySchedule.matches)) {
+    return isScheduleGenerated() ? inMemorySchedule.matches : [];
   }
 
   try {
@@ -89,7 +89,7 @@ export function getStoredMatches(): Match[] {
 }
 
 export function getStoredMatchesRaw(): Match[] {
-  if (inMemorySchedule && Array.isArray(inMemorySchedule.matches) && inMemorySchedule.matches.length > 0) {
+  if (inMemorySchedule !== null && Array.isArray(inMemorySchedule.matches)) {
     return inMemorySchedule.matches;
   }
   try {
@@ -221,9 +221,10 @@ export function isScheduleGenerated(expectedFingerprint?: string): boolean {
   const expected = normalizeScheduleFingerprint(
     expectedFingerprint ?? getScheduleFingerprint(loadPortalContent().tournament)
   );
-  if (inMemorySchedule && inMemorySchedule.generatedFor) {
+  if (inMemorySchedule !== null) {
     return (
       inMemorySchedule.matches.length > 0 &&
+      Boolean(inMemorySchedule.generatedFor) &&
       normalizeScheduleFingerprint(inMemorySchedule.generatedFor) === expected
     );
   }
@@ -246,8 +247,7 @@ export function isScheduleGenerated(expectedFingerprint?: string): boolean {
 }
 
 export function getStoredScheduleTournamentId(): string | null {
-  const generatedFor = inMemorySchedule?.generatedFor;
-  if (!generatedFor) {
+  if (inMemorySchedule === null) {
     getStoredMatchesRaw();
   }
   const storedFingerprint = inMemorySchedule?.generatedFor;
@@ -268,34 +268,38 @@ export function getStoredScheduleTournamentId(): string | null {
   return null;
 }
 
-export async function getStoredMatchesAsync(): Promise<Match[]> {
+export async function getStoredMatchesAsync(forceRefresh = false): Promise<Match[]> {
   if (
+    !forceRefresh &&
     inMemorySchedule &&
     Date.now() - lastRemoteScheduleFetchAt < SCHEDULE_REMOTE_TTL_MS
   ) {
     return isScheduleGenerated() ? inMemorySchedule.matches : [];
   }
-  if (inFlightScheduleFetch) {
+  if (!forceRefresh && inFlightScheduleFetch) {
     return inFlightScheduleFetch;
   }
 
-  inFlightScheduleFetch = (async () => {
+  const fetchPromise = (async () => {
     try {
       const remote = await fetchScheduleFromSupabase();
       lastRemoteScheduleFetchAt = Date.now();
       if (remote) {
         inMemorySchedule = remote;
-        if (isScheduleGenerated()) {
-          return remote.matches;
-        }
+        return isScheduleGenerated() ? remote.matches : [];
       }
       return getStoredMatches();
     } finally {
-      inFlightScheduleFetch = null;
+      if (!forceRefresh) {
+        inFlightScheduleFetch = null;
+      }
     }
   })();
 
-  return inFlightScheduleFetch;
+  if (!forceRefresh) {
+    inFlightScheduleFetch = fetchPromise;
+  }
+  return fetchPromise;
 }
 
 export function updateStoredMatch(matchId: string, updates: Partial<Match>): Match | null {

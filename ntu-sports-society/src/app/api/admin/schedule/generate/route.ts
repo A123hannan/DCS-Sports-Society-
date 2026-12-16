@@ -6,7 +6,7 @@ import {
   generateSchedule2,
   generateTournamentSchedule,
 } from "@/lib/scheduler";
-import { getScheduleFingerprint, saveStoredMatchesAsync } from "@/lib/schedule-store";
+import { getScheduleFingerprint, getStoredMatchesAsync, saveStoredMatchesAsync } from "@/lib/schedule-store";
 import {
   hasAnyStartedMatch,
   hydrateMatchStoreFromSupabase,
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
 
     const [, portalContent] = await Promise.all([
       getAllTournamentsAsync(),
-      loadPortalContentAsync(),
+      loadPortalContentAsync(true),
     ]);
     const storedTournament = tournamentId
       ? getTournamentById(tournamentId)
@@ -44,8 +44,11 @@ export async function POST(req: NextRequest) {
         { status: 409 }
       );
     }
-    await hydrateMatchStoreFromSupabase();
-    if (hasAnyStartedMatch(config.id)) {
+    await Promise.all([
+      hydrateMatchStoreFromSupabase(true),
+      getStoredMatchesAsync(true),
+    ]);
+    if (config.status === "live" && hasAnyStartedMatch(config.id)) {
       return NextResponse.json(
         { error: "The schedule cannot be regenerated after a match has started. Create a new tournament to replace it." },
         { status: 409 }
