@@ -43,15 +43,19 @@ function makeTournament(days: number, startMinutes = 600, endMinutes = 980): Tou
 }
 
 describe("admin-configured tournament schedule", () => {
-  it("keeps all finals on the configured last day and every match within the daily time window", () => {
+  it("allows finals and other knockout matches on the last day for tournaments of five days or fewer", () => {
     const tournament = makeTournament(4, 660, 960);
     const result = generateTournamentSchedule(tournament);
 
     expect(result.success).toBe(true);
     expect(result.matches.length).toBeGreaterThan(0);
+    const lastDayMatches = result.matches.filter((match) => match.day === tournament.days);
+    expect(lastDayMatches.some((match) => match.round === match.rounds - 1)).toBe(true);
     for (const match of result.matches) {
       const isFinal = match.round === match.rounds - 1;
-      expect(match.day === tournament.days).toBe(isFinal);
+      if (isFinal) {
+        expect(match.day).toBe(tournament.days);
+      }
       expect(match.start).toBeGreaterThanOrEqual(660);
       expect(match.end).toBeLessThanOrEqual(960);
     }

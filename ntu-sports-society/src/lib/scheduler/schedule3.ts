@@ -1,4 +1,3 @@
-import { PDFParse } from "pdf-parse";
 import type {
   ClassPoolEntry,
   Gender,
@@ -104,6 +103,7 @@ export async function parseSchedule3Pdf(
   classPool: ClassPoolEntry[],
   sport: TournamentSport
 ): Promise<Schedule3ImportResult> {
+  const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: bytes });
   let text = "";
   try {
@@ -274,7 +274,42 @@ export function validateSchedule3(
         const inFirst = first.home === team || first.away === team;
         const inSecond = second.home === team || second.away === team;
         if (inFirst && inSecond) {
-          errors.push(`Team ${team} has overlapping matches ${first.id} and ${second.id}.`);
+          const gap =
+            abs(second) >= endAbs(first)
+              ? abs(second) - endAbs(first)
+              : abs(first) >= endAbs(second)
+                ? abs(first) - endAbs(second)
+                : -1;
+          if (gap < 60) {
+            errors.push(
+              gap < 0
+                ? `Team ${team} has overlapping matches ${first.id} and ${second.id}.`
+                : `Team ${team} has only ${gap}m rest between ${first.id} and ${second.id} (minimum 60m).`
+            );
+          }
+        }
+      }
+
+      const firstClasses = [
+        first.home,
+        first.away,
+      ].filter((team): team is string => Boolean(team)).map((team) => team.replace(/-[mf]$/, ""));
+      const secondClasses = [
+        second.home,
+        second.away,
+      ].filter((team): team is string => Boolean(team)).map((team) => team.replace(/-[mf]$/, ""));
+      for (const classId of firstClasses) {
+        if (!secondClasses.includes(classId) || first.gender === second.gender) continue;
+        const gap =
+          abs(second) >= endAbs(first)
+            ? abs(second) - endAbs(first)
+            : abs(first) >= endAbs(second)
+              ? abs(first) - endAbs(second)
+              : -1;
+        if (gap < 60) {
+          errors.push(
+            `Class ${classId} has conflicting male/female matches ${first.id} and ${second.id}.`
+          );
         }
       }
     }

@@ -89,6 +89,7 @@ export interface TournamentConfig {
   description: string;
   announcementNotice: string;
   scheduleLaunchAt?: string;
+  customScheduleTemplates?: unknown[];
   updatedAt: string;
 }
 
@@ -124,6 +125,7 @@ export const TournamentConfigUpdateSchema = z
     description: z.string().optional(),
     announcementNotice: z.string().optional(),
     scheduleLaunchAt: z.union([z.literal(""), DateTimeLocalSchema]).optional(),
+    customScheduleTemplates: z.array(z.unknown()).optional(),
     updatedAt: z.string().optional(),
   })
   .passthrough()

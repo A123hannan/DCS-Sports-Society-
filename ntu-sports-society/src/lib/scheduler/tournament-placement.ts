@@ -88,7 +88,9 @@ export function getLatestDayByMatch(
         sport.femaleEnabled;
 
       if (!isFinal) {
-        if (finalDay < 6 || usesSplitDays) {
+        if (finalDay < 6) {
+          targetMaxDay = finalDay;
+        } else if (usesSplitDays) {
           targetMaxDay = computeAdaptiveDeadline(match);
         } else {
           const isRacketSport =

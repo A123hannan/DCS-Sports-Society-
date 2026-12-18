@@ -417,9 +417,15 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(validateSchedule2(res.matches, short5d)).toEqual([]);
     assertStrictRoundByRound(res.matches);
 
-    // 5-day event (4 prelim days) should reduce to 1 qualification round (qual_1_top8 / qual_1_top4) or single_elimination
+    // A 5-day event may use one or two qualification rounds; later knockout rounds may share the final day.
     for (const div of res.summary?.divisions ?? []) {
-      expect(["qual_1_top8", "qual_1_top4", "single_elimination"]).toContain(div.format);
+      expect([
+        "qual_1_top8",
+        "qual_1_top4",
+        "qual_2_top8",
+        "qual_2_top4",
+        "single_elimination",
+      ]).toContain(div.format);
     }
 
     // Early days (Days 1..3) should schedule at least 5 matches per sport when volume allows

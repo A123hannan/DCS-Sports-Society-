@@ -194,54 +194,48 @@
     "session": "Fall 2026",
     "edition": "Department of Computer Science Sports Gala",
     "status": "upcoming",
-    "startDate": "2026-12-21",
-    "endDate": "2026-12-29",
-    "days": 7,
-    "dayStartTime": "12:00",
+    "startDate": "2026-10-20",
+    "endDate": "2026-10-27",
+    "days": 6,
+    "dayStartTime": "10:00",
     "dayEndTime": "16:20",
     "dayTimings": [
       {
         "day": 1,
-        "startTime": "12:00",
+        "startTime": "10:00",
         "endTime": "16:20"
       },
       {
         "day": 2,
-        "startTime": "11:00",
+        "startTime": "10:00",
         "endTime": "16:20"
       },
       {
         "day": 3,
-        "startTime": "11:00",
+        "startTime": "10:00",
         "endTime": "16:20"
       },
       {
         "day": 4,
-        "startTime": "11:00",
-        "endTime": "15:00"
+        "startTime": "10:00",
+        "endTime": "16:20"
       },
       {
         "day": 5,
-        "startTime": "11:00",
+        "startTime": "10:00",
         "endTime": "16:20"
       },
       {
         "day": 6,
-        "startTime": "11:00",
-        "endTime": "16:20"
-      },
-      {
-        "day": 7,
-        "startTime": "11:00",
+        "startTime": "10:00",
         "endTime": "16:20"
       }
     ],
-    "timing": "12:00 PM – 4:20 PM daily",
+    "timing": "10:00 AM – 4:20 PM daily",
     "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-12-17T10:14:32.330Z",
-    "scheduleLaunchAt": "2026-12-20T22:00"
+    "updatedAt": "2026-12-18T17:54:51.889Z"
   },
   "announcements": [
     {

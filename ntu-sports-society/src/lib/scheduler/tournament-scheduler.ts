@@ -25,7 +25,7 @@ function getDailyBalanceScore(
   latestDayByMatch: Map<string, number>,
   firstRoundTargets: Map<string, number>
 ): number {
-  const preliminaryDays = days - 1;
+  const preliminaryDays = days <= 5 ? days : days - 1;
   const counts = Array.from({ length: preliminaryDays }, (_, index) =>
     matches.filter((match) => match.day === index + 1).length
   );

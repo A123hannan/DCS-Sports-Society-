@@ -62,7 +62,7 @@ export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
     const startMinutes = d === 1 ? 690 : 540;
     const endMinutes = 980; // 4:20 PM
     const label = d === daysCount
-      ? `Day ${d} (Finals Day)`
+      ? `Day ${d}${daysCount <= 5 ? " (Final Day / Knockout Matches)" : " (Finals Day)"}`
       : d === 1
         ? `Day 1 (Opening & Day 1)`
         : `Day ${d}`;

@@ -2114,8 +2114,8 @@ export default function AdminDashboard() {
       strategy === "schedule3"
         ? `Generate Schedule 3 using ${customTemplates.length} uploaded custom sport schedule${customTemplates.length === 1 ? "" : "s"} and automatically place every remaining sport and gender around them? All matches must keep at least 60 minutes of team rest and no class clashes.`
         : strategy === "schedule2"
-        ? `Generate a ${tournament.days}-day Schedule 2 from the saved class pool, sport hours, and gender divisions? Schedule 2 finishes each round completely before starting the next (never mixed), maximizes total matches (e.g. 2–4 matches per team + Top 8/Top 4 playoffs, Round-Robin, or 2-Loss Double Elimination), avoids class clashes with ~45-minute rest gaps, and puts Finals on Day ${tournament.days}. ${dailyTargetNote}`
-        : `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day. ${dailyTargetNote}`;
+        ? `Generate a ${tournament.days}-day Schedule 2 from the saved class pool, sport hours, and gender divisions? Schedule 2 finishes each round completely before starting the next (never mixed), maximizes total matches (e.g. 2–4 matches per team + Top 8/Top 4 playoffs, Round-Robin, or 2-Loss Double Elimination), avoids class clashes with ~45-minute rest gaps, and schedules finals on Day ${tournament.days}.${tournament.days <= 5 ? " Semifinals and other knockout matches may also be placed on the final day." : " No other matches are placed on the final day."} ${dailyTargetNote}`
+        : `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings?${tournament.days <= 5 ? ` Finals and other knockout rounds may be scheduled on Day ${tournament.days}.` : ` All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day.`} ${dailyTargetNote}`;
     if (!(await requestConfirmation(confirmMessage))) return;
     setIsGeneratingSchedule(strategy);
     try {
@@ -4341,7 +4341,9 @@ export default function AdminDashboard() {
                         {tournament.days} weekdays
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
-                        Day {tournament.days} is reserved for finals.
+                        {tournament.days <= 5
+                          ? `Day ${tournament.days} may include finals and other knockout matches.`
+                          : `Day ${tournament.days} is reserved for finals.`}
                       </p>
                     </div>
                   </div>

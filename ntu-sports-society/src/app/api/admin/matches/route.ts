@@ -22,8 +22,8 @@ import {
   swapBracketTeam,
   validateSchedule,
   validateSchedule2,
-  validateSchedule3,
 } from "@/lib/scheduler";
+import { validateSchedule3 } from "@/lib/scheduler/schedule3";
 import { getScorerIdentityAsync } from "@/lib/auth/scorer-authorization";
 import { hasValidAdminSession } from "@/lib/admin-session";
 import { z } from "zod";
@@ -94,9 +94,10 @@ export async function GET(req: NextRequest) {
     }));
     return NextResponse.json({ matches: visibleMatches });
   } catch (err) {
+    console.error("Admin matches GET failed:", err);
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load matches" },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

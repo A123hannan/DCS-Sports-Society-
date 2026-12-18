@@ -270,7 +270,7 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
   }
 
   const blackouts = tournament.blackouts ?? [];
-  const prelimEndDay = Math.max(1, days - 1);
+  const prelimEndDay = days <= 5 ? days : Math.max(1, days - 1);
   const divisions: DivisionConfig[] = [];
 
   for (const sport of tournament.sports ?? []) {
@@ -392,7 +392,7 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
         maxRoundsPerDay.set(day, seqRounds);
         maxAdaptiveRoundsPerDay.set(day, adaptiveSeqRounds);
 
-        if (day <= prelimEndDay) {
+        if (day <= prelimEndDay || days <= 5) {
           prelimCapacity += slots;
           totalSeqRoundCapacity += seqRounds;
           totalAdaptiveSeqRoundCapacity += adaptiveSeqRounds;
@@ -456,7 +456,7 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
       return merged;
     };
 
-    for (let day = 1; day <= prelimEndDay; day++) {
+    for (let day = 1; day <= (days <= 5 ? days : prelimEndDay); day++) {
       const venueUsers = new Map<string, DivisionConfig[]>();
       for (const div of divisions) {
         if ((div.dayCapacity.get(day) ?? 0) <= 0) continue;
@@ -521,7 +521,7 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
 
     for (const div of divisions) {
       let sumPrelim = 0;
-      for (let day = 1; day <= prelimEndDay; day++) {
+      for (let day = 1; day <= (days <= 5 ? days : prelimEndDay); day++) {
         sumPrelim += div.dayCapacity.get(day) ?? 0;
       }
       div.prelimCapacity = sumPrelim;
@@ -1016,7 +1016,7 @@ function estimateMinPrelimDaysForFormat(
 
 function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule2Format> {
   const formats = new Map<string, Schedule2Format>();
-  const prelimDays = Math.max(1, parsed.days - 1);
+  const prelimDays = parsed.days <= 5 ? parsed.days : Math.max(1, parsed.days - 1);
 
   for (const div of parsed.divisions) {
     const n = div.teamIds.length;
@@ -1583,12 +1583,14 @@ interface PlacementAttemptResult {
 function runPlacementAttempt(
   parsed: ParsedSchedule2Input,
   formats: Map<string, Schedule2Format>,
-  seed: number
+  seed: number,
+  fixedMatches: Match[] = []
 ): PlacementAttemptResult {
   const rand = createRng(seed);
   const divMap = new Map(parsed.divisions.map((d) => [d.key, d]));
   const allMatches: Match[] = [];
   const openingMatchIds = new Set<string>();
+  const divDayCount = new Map<string, number>();
 
   for (const div of parsed.divisions) {
     const draw = buildDrawForDivision(div, formats.get(div.key)!, rand);
@@ -1611,7 +1613,7 @@ function runPlacementAttempt(
     }
   }
 
-  const prelimDays = Math.max(1, parsed.days - 1);
+  const prelimDays = parsed.days <= 5 ? parsed.days : Math.max(1, parsed.days - 1);
   const preferredOpeningDay = Math.min(2, prelimDays);
   const earlyDeadlineDay = Math.min(3, prelimDays);
   const frontLoadDays = Math.min(4, Math.max(1, prelimDays - 1));
@@ -1753,7 +1755,7 @@ function runPlacementAttempt(
     const div = divMap.get(`${m.sportId}:${m.gender}`)!;
     const remPrelimRounds = Math.max(0, m.rounds - 2 - m.round);
     let lastPlayableDay = 1;
-    for (let d = parsed.prelimEndDay; d >= 1; d--) {
+    for (let d = (parsed.days <= 5 ? parsed.days : parsed.prelimEndDay); d >= 1; d--) {
       if ((div.dayCapacity.get(d) ?? 0) > 0) {
         lastPlayableDay = d;
         break;
@@ -1765,7 +1767,7 @@ function runPlacementAttempt(
     }
     let accum = 0;
     let latestDay = 1;
-    for (let d = parsed.prelimEndDay; d >= 1; d--) {
+    for (let d = (parsed.days <= 5 ? parsed.days : parsed.prelimEndDay); d >= 1; d--) {
       const hasSlots = (div.dayCapacity.get(d) ?? 0) > 0;
       const capD = hasSlots ? Math.max(1, div.maxAdaptiveRoundsPerDay.get(d) ?? 1) : 0;
       if (!hasSlots) continue;
@@ -1780,7 +1782,6 @@ function runPlacementAttempt(
   }
 
   const finalsPlaced: Match[] = [];
-  const divDayCount = new Map<string, number>();
 
   const venuePlaced = new Map<string, Match[]>();
   const teamPlaced = new Map<string, Match[]>();
@@ -1789,6 +1790,38 @@ function runPlacementAttempt(
   const sportDayCount = new Map<string, number>();
   const dayCount = new Map<number, number>();
   const classDayCount = new Map<string, number>();
+
+  // Schedule 3 fixed matches occupy real slots before any remaining division
+  // is placed. They participate in venue, team, class, and daily-load checks.
+  for (const fixed of fixedMatches) {
+    if (!fixed.venueId) continue;
+    const fixedVenueMatches = venuePlaced.get(fixed.venueId) ?? [];
+    fixedVenueMatches.push(fixed);
+    venuePlaced.set(fixed.venueId, fixedVenueMatches);
+    for (const teamId of [fixed.home, fixed.away]) {
+      if (!teamId) continue;
+      const fixedTeamMatches = teamPlaced.get(teamId) ?? [];
+      fixedTeamMatches.push(fixed);
+      teamPlaced.set(teamId, fixedTeamMatches);
+      const classId = teamId.replace(/-[mf]$/, "");
+      const fixedClassMatches = classPlaced.get(classId) ?? [];
+      fixedClassMatches.push(fixed);
+      classPlaced.set(classId, fixedClassMatches);
+      classDayCount.set(
+        `${classId}:${fixed.day}`,
+        (classDayCount.get(`${classId}:${fixed.day}`) ?? 0) + 1
+      );
+    }
+    sportDayCount.set(
+      `${fixed.sportId}:${fixed.day}`,
+      (sportDayCount.get(`${fixed.sportId}:${fixed.day}`) ?? 0) + 1
+    );
+    divDayCount.set(
+      `${fixed.sportId}:${fixed.gender}:${fixed.day}`,
+      (divDayCount.get(`${fixed.sportId}:${fixed.gender}:${fixed.day}`) ?? 0) + 1
+    );
+    dayCount.set(fixed.day, (dayCount.get(fixed.day) ?? 0) + 1);
+  }
 
   const getKnownTeams = (m: Match): string[] => {
     const teams: string[] = [];
@@ -1847,27 +1880,30 @@ function runPlacementAttempt(
     const end = start + div.duration;
     const sAbs = absMin(day, start);
     const eAbs = absMin(day, end);
+    const effectiveRestFloor = fixedMatches.length > 0
+      ? Math.max(restFloor, 60)
+      : restFloor;
 
     // Strict Round-by-Round non-mixing rule: Round r starts only after Round r-1 of this division finishes
     if (m.round > 0 && prevRoundBoundary.maxEndAbs > 0) {
       if (day < prevRoundBoundary.maxDay) {
         return { ok: false, minGap: -1, crossGenderClash: false };
       }
-      if (sAbs < prevRoundBoundary.maxEndAbs + restFloor) {
+      if (sAbs < prevRoundBoundary.maxEndAbs + effectiveRestFloor) {
         return { ok: false, minGap: -1, crossGenderClash: false };
       }
     }
 
     const feederEnd = getFeedersMaxEnd(m);
-    if (feederEnd > 0 && sAbs < feederEnd + restFloor) {
+    if (feederEnd > 0 && sAbs < feederEnd + effectiveRestFloor) {
       return { ok: false, minGap: -1, crossGenderClash: false };
     }
 
     // Venue buffer check
     for (const o of venuePlaced.get(venueId) ?? []) {
       if (o.day !== day) continue;
-      const oDiv = divMap.get(`${o.sportId}:${o.gender}`)!;
-      const buf = Math.max(div.buffer, oDiv.buffer);
+      const oDiv = divMap.get(`${o.sportId}:${o.gender}`);
+      const buf = Math.max(div.buffer, oDiv?.buffer ?? 5);
       if (start < o.end + buf && o.start < end + buf) {
         return { ok: false, minGap: -1, crossGenderClash: false };
       }
@@ -1881,7 +1917,7 @@ function runPlacementAttempt(
         const os = absMin(o.day, o.start);
         const oe = absMin(o.day, o.end);
         const gap = sAbs >= oe ? sAbs - oe : os >= eAbs ? os - eAbs : -1;
-        if (gap < restFloor) {
+        if (gap < effectiveRestFloor) {
           return { ok: false, minGap: gap, crossGenderClash: false };
         }
         minGap = Math.min(minGap, gap);
@@ -1892,8 +1928,11 @@ function runPlacementAttempt(
     for (const teamId of knownTeams) {
       const classId = teamId.replace(/-[mf]$/, "");
       for (const o of classPlaced.get(classId) ?? []) {
-        if (o.day !== day || o.gender === m.gender) continue;
-        if (start < o.end && o.start < end) {
+        if (o.gender === m.gender) continue;
+        const os = absMin(o.day, o.start);
+        const oe = absMin(o.day, o.end);
+        const gap = sAbs >= oe ? sAbs - oe : os >= eAbs ? os - eAbs : -1;
+        if (gap < effectiveRestFloor) {
           crossGenderClash = true;
           break;
         }
@@ -1978,7 +2017,10 @@ function runPlacementAttempt(
     const isFinal = match.round === match.rounds - 1;
     const prevRoundBoundary = getPreviousRoundBoundary(match);
     const minDay = isFinal ? parsed.days : Math.max(1, prevRoundBoundary.maxDay);
-    const maxDay = isFinal ? parsed.days : parsed.prelimEndDay;
+    const maxDay =
+      isFinal || parsed.days <= 5
+        ? parsed.days
+        : parsed.prelimEndDay;
     const targetLatestDay = latestDayByMatch.get(match.id) ?? maxDay;
     const isOpening = openingMatchIds.has(match.id);
     const knownTeams = getKnownTeams(match);
@@ -2352,7 +2394,10 @@ export function validateSchedule2(
     const isFinal = m.round === m.rounds - 1;
     if (
       parsed.days >= 2 &&
-      ((isFinal && m.day !== parsed.days) || (!isFinal && m.day === parsed.days))
+      (
+        (isFinal && m.day !== parsed.days) ||
+        (parsed.days > 5 && !isFinal && m.day === parsed.days)
+      )
     ) {
       violations.push({
         rule: "FINALS_DAY",
@@ -2478,14 +2523,15 @@ export function validateSchedule2(
 
 export function generateSchedule2(
   tournament: Tournament,
-  seed?: number
+  seed?: number,
+  fixedMatches: Match[] = []
 ): Schedule2GenerationResult {
   const parsed = parseSchedule2Input(tournament);
   if (parsed.errors.length > 0) {
     return { success: false, matches: [], error: parsed.errors.join(" ") };
   }
 
-  const prelimDays = Math.max(1, parsed.days - 1);
+  const prelimDays = parsed.days <= 5 ? parsed.days : Math.max(1, parsed.days - 1);
   for (const div of parsed.divisions) {
     const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays);
     const minFormat = ladder[ladder.length - 1];
@@ -2520,7 +2566,12 @@ export function generateSchedule2(
           ? (seed + attempt * 104729 + step * 7919) % 2147483647
           : Math.floor(Math.random() * 2147483647);
 
-      const attemptRes = runPlacementAttempt(parsed, formats, currentSeed);
+      const attemptRes = runPlacementAttempt(
+        parsed,
+        formats,
+        currentSeed,
+        fixedMatches
+      );
       if (!attemptRes.success) {
         lastError = attemptRes.error ?? lastError;
         lastFailedDivKey = attemptRes.failedDivisionKey ?? lastFailedDivKey;

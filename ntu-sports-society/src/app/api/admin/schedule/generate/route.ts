@@ -5,8 +5,8 @@ import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/conte
 import {
   generateSchedule2,
   generateTournamentSchedule,
-  validateSchedule3,
 } from "@/lib/scheduler";
+import { validateSchedule3 } from "@/lib/scheduler/schedule3";
 import { getScheduleFingerprint, getStoredMatchesAsync, saveStoredMatchesAsync } from "@/lib/schedule-store";
 import {
   hasAnyStartedMatch,
@@ -66,7 +66,9 @@ export async function POST(req: NextRequest) {
       day: timing.day,
       startMinutes: timeToMinutes(timing.startTime),
       endMinutes: timeToMinutes(timing.endTime),
-      label: timing.day === config.days ? `Day ${timing.day} (Finals Day)` : `Day ${timing.day}`,
+      label: timing.day === config.days
+        ? `Day ${timing.day}${config.days <= 5 ? " (Final / Knockout Matches)" : " (Finals Day)"}`
+        : `Day ${timing.day}`,
     }));
     const tournament: Tournament = {
       id: storedTournament?.id ?? config.id,
@@ -113,7 +115,7 @@ export async function POST(req: NextRequest) {
       const remainingResult = remainingTournament.sports.some(
         (sport) => sport.maleEnabled || sport.femaleEnabled
       )
-        ? generateSchedule2(remainingTournament)
+        ? generateSchedule2(remainingTournament, undefined, fixedMatches)
         : { success: true, matches: [] as typeof fixedMatches };
       if (!remainingResult.success) {
         result = remainingResult;

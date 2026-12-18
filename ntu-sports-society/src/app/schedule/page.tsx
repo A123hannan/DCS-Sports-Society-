@@ -234,7 +234,9 @@ function ScheduleContent() {
           Tournament draw & schedule
         </h1>
         <p className="mt-2 text-base text-muted max-w-2xl leading-relaxed">
-          Official fixtures for {tournament.name}. Day {daysCount} is reserved exclusively for finals.
+          Official fixtures for {tournament.name}.{daysCount <= 5
+            ? ` Day ${daysCount} may include finals and other knockout matches.`
+            : ` Day ${daysCount} is reserved exclusively for finals.`}
         </p>
       </div>
 
@@ -438,10 +440,12 @@ function ScheduleContent() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-ink">
-              Finals Day · Day {daysCount}
+              {daysCount <= 5 ? "Final & Knockout Day" : "Finals Day"} · Day {daysCount}
             </h2>
             <p className="text-xs text-muted mt-0.5">
-              All championship finals are scheduled for the final tournament day.
+              {daysCount <= 5
+                ? "Finals and earlier knockout rounds may be scheduled on the final tournament day."
+                : "All championship finals are scheduled for the final tournament day."}
             </p>
           </div>
           <span className="rounded-full bg-[#FFF6E3] border border-[#E7CE97] px-3 py-1 text-xs font-bold text-[#6B4600]">

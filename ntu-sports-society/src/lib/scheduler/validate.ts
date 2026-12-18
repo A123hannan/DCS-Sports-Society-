@@ -33,7 +33,10 @@ export function validateSchedule(
     }
 
     const isFinal = m.round === m.rounds - 1;
-    if ((isFinal && m.day !== config.days) || (!isFinal && m.day === config.days)) {
+    if (
+      (isFinal && m.day !== config.days) ||
+      (config.days > 5 && !isFinal && m.day === config.days)
+    ) {
       violations.push({
         rule: "F2",
         ids: [m.id],

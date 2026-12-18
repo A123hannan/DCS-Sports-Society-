@@ -1,7 +1,11 @@
 import fs from "fs";
 import path from "path";
 import type { Match } from "./types";
-import { PersistenceUnavailableError } from "./content-store";
+import {
+  loadPortalContentAsync,
+  updateTournamentConfigAsync,
+  PersistenceUnavailableError,
+} from "./content-store";
 
 export interface CustomScheduleTemplate {
   id: string;
@@ -35,23 +39,44 @@ export function getCustomScheduleTemplates(): CustomScheduleTemplate[] {
 }
 
 export async function getCustomScheduleTemplatesAsync(): Promise<CustomScheduleTemplate[]> {
+  try {
+    const portal = await loadPortalContentAsync(true);
+    const stored = portal.tournament.customScheduleTemplates;
+    if (Array.isArray(stored)) {
+      inMemoryTemplates = stored as CustomScheduleTemplate[];
+      return inMemoryTemplates;
+    }
+  } catch (error) {
+    console.warn("Could not load custom templates from portal content:", error);
+  }
   return getCustomScheduleTemplates();
 }
 
 export function saveCustomScheduleTemplates(templates: CustomScheduleTemplate[]): void {
   inMemoryTemplates = templates;
-  fs.writeFileSync(TEMPLATE_PATH, JSON.stringify(templates, null, 2), "utf-8");
+  try {
+    fs.writeFileSync(TEMPLATE_PATH, JSON.stringify(templates, null, 2), "utf-8");
+  } catch (error) {
+    console.warn("Custom schedule templates are in memory only:", error);
+  }
 }
 
 export async function saveCustomScheduleTemplatesAsync(
   templates: CustomScheduleTemplate[]
 ): Promise<void> {
+  inMemoryTemplates = templates;
   try {
     saveCustomScheduleTemplates(templates);
+  } catch {
+    // Read-only serverless filesystem; continue with remote persistence.
+  }
+  try {
+    await updateTournamentConfigAsync({
+      customScheduleTemplates: templates,
+    });
   } catch (error) {
-    throw error instanceof PersistenceUnavailableError
-      ? error
-      : new PersistenceUnavailableError();
+    if (error instanceof PersistenceUnavailableError) throw error;
+    throw new PersistenceUnavailableError();
   }
 }
 
