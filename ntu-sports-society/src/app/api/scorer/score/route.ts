@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
   getAllEnrichedMatches,
-  updateMatchLiveScore,
+  hydrateMatchStoreFromSupabase,
+  updateMatchLiveScoreAsync,
   type LiveMatchState,
 } from "@/lib/match-store";
 import { getStoredMatchesAsync } from "@/lib/schedule-store";
-import * as contentStore from "@/lib/content-store";
-import { canScoreMatch, getScorerIdentity } from "@/lib/auth/scorer-authorization";
-import { hydrateMatchStoreFromSupabase } from "@/lib/match-store";
+import { loadPortalContentAsync } from "@/lib/content-store";
+import { canScoreMatch, getScorerIdentityAsync } from "@/lib/auth/scorer-authorization";
 
 const ScoreUpdateSchema = z.object({
   matchId: z.string().trim().min(1),
@@ -94,15 +94,12 @@ export async function POST(req: NextRequest) {
       matchSeconds,
     } = parsed.data;
 
-    const identity = getScorerIdentity(req);
+    const identity = await getScorerIdentityAsync(req);
     if (!identity) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
-    await hydrateMatchStoreFromSupabase();
-    const content = Object.prototype.hasOwnProperty.call(contentStore, "loadPortalContentAsync")
-      ? await contentStore.loadPortalContentAsync()
-      : contentStore.loadPortalContent();
-    if (content.tournament.status !== "live") {
+    await hydrateMatchStoreFromSupabase(true);
+    if ((await loadPortalContentAsync()).tournament.status !== "live") {
       return NextResponse.json({ error: "Scoring is available only while the tournament is live." }, { status: 409 });
     }
 
@@ -165,13 +162,14 @@ export async function POST(req: NextRequest) {
     if (basketballQuarter !== undefined) update.basketballQuarter = basketballQuarter;
     if (matchSeconds !== undefined) update.matchSeconds = matchSeconds;
 
-    const updated = updateMatchLiveScore(matchId, update);
+    const updated = await updateMatchLiveScoreAsync(matchId, update);
 
     return NextResponse.json({ ok: true, state: updated });
   } catch (err) {
+    const isPersistErr = err instanceof contentStore.PersistenceUnavailableError;
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Score update failed" },
-      { status: 500 }
+      { status: isPersistErr ? 503 : 500 }
     );
   }
 }

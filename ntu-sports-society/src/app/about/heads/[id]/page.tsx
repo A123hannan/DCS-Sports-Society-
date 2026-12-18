@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { LeadershipProfile } from "@/components/layout/LeadershipProfile";
 import { getSports } from "@/lib/data";
-import { getPublicHeads } from "@/lib/heads-store";
+import { getPublicHeadsAsync } from "@/lib/heads-store";
 
 export const revalidate = 300;
 
@@ -11,7 +11,7 @@ export default async function SportsHeadProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const head = getPublicHeads().find((entry) => entry.id === id);
+  const head = (await getPublicHeadsAsync()).find((entry) => entry.id === id);
   if (!head) notFound();
 
   const extraLabels: Record<string, string> = {

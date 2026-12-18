@@ -6,6 +6,7 @@ import {
   deleteClassPoolEntryAsync,
 } from "@/lib/class-pool-store";
 import { invalidateStoredScheduleAsync } from "@/lib/match-store";
+import { PersistenceUnavailableError } from "@/lib/content-store";
 
 export async function GET() {
   try {
@@ -39,7 +40,10 @@ export async function POST(req: NextRequest) {
     await invalidateStoredScheduleAsync(true);
     return NextResponse.json({ class: entry });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to add class to pool" }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to add class to pool" },
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
+    );
   }
 }
 
@@ -57,7 +61,10 @@ export async function PUT(req: NextRequest) {
     await invalidateStoredScheduleAsync(true);
     return NextResponse.json({ class: updated });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to update class in pool" }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update class in pool" },
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
+    );
   }
 }
 
@@ -74,6 +81,9 @@ export async function DELETE(req: NextRequest) {
     await invalidateStoredScheduleAsync(true);
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to delete class from pool" }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete class from pool" },
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
+    );
   }
 }

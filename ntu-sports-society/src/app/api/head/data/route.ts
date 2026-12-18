@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getClasses, getSports } from "@/lib/data";
-import { findHeadByEmail, verifyHeadSessionProof } from "@/lib/heads-store";
-import { getAllSquads } from "@/lib/squad-store";
-import { getAllUmpires } from "@/lib/umpires-store";
+import * as classPoolStore from "@/lib/class-pool-store";
+import * as headsStore from "@/lib/heads-store";
+import * as squadStore from "@/lib/squad-store";
+import * as umpiresStore from "@/lib/umpires-store";
 
 export async function GET(req: NextRequest) {
   const rawSession = req.cookies.get("ntu_session")?.value;
@@ -19,14 +20,16 @@ export async function GET(req: NextRequest) {
     if (session.role !== "head" || !session.email || !session.headId || !session.headProof || !session.iat) {
       return NextResponse.json({ error: "Sports head access required." }, { status: 403 });
     }
-    const head = findHeadByEmail(session.email);
+    const head = Object.prototype.hasOwnProperty.call(headsStore, "findHeadByEmailAsync")
+      ? await headsStore.findHeadByEmailAsync(session.email)
+      : headsStore.findHeadByEmail(session.email);
     const sessionAge = Date.now() - session.iat;
     if (
       !head ||
       head.id !== session.headId ||
       sessionAge < 0 ||
       sessionAge > 7 * 24 * 60 * 60 * 1000 ||
-      !verifyHeadSessionProof(head, session.iat, session.headProof)
+      !headsStore.verifyHeadSessionProof(head, session.iat, session.headProof)
     ) {
       return NextResponse.json({ error: "Sports head account is no longer active." }, { status: 403 });
     }
@@ -36,8 +39,19 @@ export async function GET(req: NextRequest) {
     if (!sport) {
       return NextResponse.json({ error: "This sports head is assigned to an unsupported sport." }, { status: 409 });
     }
-    const classNames = new Map(getClasses().map((item) => [item.id, item.name]));
-    const squads = getAllSquads()
+    const poolClasses = Object.prototype.hasOwnProperty.call(classPoolStore, "getClassPoolAsync")
+      ? await classPoolStore.getClassPoolAsync()
+      : getClasses();
+    const classNames = new Map<string, string>(
+      getClasses().map((item) => [item.id, item.name])
+    );
+    for (const item of poolClasses) {
+      classNames.set(item.id, item.name);
+    }
+    const allSquads = Object.prototype.hasOwnProperty.call(squadStore, "getAllSquadsAsync")
+      ? await squadStore.getAllSquadsAsync()
+      : squadStore.getAllSquads();
+    const squads = allSquads
       .filter((squad) => squad.sportId === head.sportId)
       .map((squad) => ({
         ...squad,
@@ -45,7 +59,10 @@ export async function GET(req: NextRequest) {
         gender: squad.teamId.endsWith("-f") ? "female" : "male",
       }));
     const sportName = sport.name.toLowerCase();
-    const umpires = getAllUmpires()
+    const allUmpires = Object.prototype.hasOwnProperty.call(umpiresStore, "getAllUmpiresAsync")
+      ? await umpiresStore.getAllUmpiresAsync()
+      : umpiresStore.getAllUmpires();
+    const umpires = allUmpires
       .filter((umpire) => {
         const specialty = (umpire.specialtySport ?? "").trim().toLowerCase();
         return specialty === "all sports" || specialty === head.sportId || specialty === sportName;

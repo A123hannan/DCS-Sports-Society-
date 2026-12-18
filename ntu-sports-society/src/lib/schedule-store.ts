@@ -285,7 +285,10 @@ export async function getStoredMatchesAsync(forceRefresh = false): Promise<Match
       const remote = await fetchScheduleFromSupabase();
       lastRemoteScheduleFetchAt = Date.now();
       if (remote) {
-        inMemorySchedule = remote;
+        inMemorySchedule = {
+          ...remote,
+          strategy: detectScheduleStrategy(remote.matches),
+        };
         return isScheduleGenerated() ? remote.matches : [];
       }
       return getStoredMatches();
@@ -313,6 +316,24 @@ export function updateStoredMatch(matchId: string, updates: Partial<Match>): Mat
     id: current.id,
   };
   matches[index] = updated;
-  saveStoredMatches(matches, inMemorySchedule?.generatedFor);
+  saveStoredMatches(matches, inMemorySchedule?.generatedFor, inMemorySchedule?.strategy);
+  return updated;
+}
+
+export async function updateStoredMatchAsync(
+  matchId: string,
+  updates: Partial<Match>
+): Promise<Match | null> {
+  const matches = getStoredMatchesRaw();
+  const index = matches.findIndex((m) => m.id === matchId);
+  if (index === -1) return null;
+  const current = matches[index];
+  const updated: Match = {
+    ...current,
+    ...updates,
+    id: current.id,
+  };
+  matches[index] = updated;
+  await saveStoredMatchesAsync(matches, inMemorySchedule?.generatedFor, inMemorySchedule?.strategy);
   return updated;
 }

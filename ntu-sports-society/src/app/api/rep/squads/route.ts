@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findClassRepByEmail } from "@/lib/class-reps-store";
-import { getAllSquads, addOrUpdateSquad } from "@/lib/squad-store";
-import { getActiveTournament } from "@/lib/tournament-store";
-import { getClassPool } from "@/lib/class-pool-store";
-import { isScheduleGenerated } from "@/lib/schedule-store";
+import * as classRepsStore from "@/lib/class-reps-store";
+import * as squadStore from "@/lib/squad-store";
+import * as tournamentStore from "@/lib/tournament-store";
+import * as classPoolStore from "@/lib/class-pool-store";
+import * as scheduleStore from "@/lib/schedule-store";
+import { PersistenceUnavailableError } from "@/lib/content-store";
 import { getSports } from "@/lib/data";
 import { z } from "zod";
 
@@ -51,7 +52,9 @@ export async function GET(req: NextRequest) {
       classId = req.nextUrl.searchParams.get("classId") || "";
       allowedSports = []; // admin can see all
     } else if (session.role === "class_rep") {
-      const rep = findClassRepByEmail(session.email);
+      const rep = Object.prototype.hasOwnProperty.call(classRepsStore, "findClassRepByEmailAsync")
+        ? await classRepsStore.findClassRepByEmailAsync(session.email)
+        : classRepsStore.findClassRepByEmail(session.email);
       if (!rep) {
         return NextResponse.json({ error: "Representative profile not found" }, { status: 404 });
       }
@@ -62,13 +65,23 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden: Class Rep access required" }, { status: 403 });
     }
 
-    const pool = getClassPool();
+    const pool = Object.prototype.hasOwnProperty.call(classPoolStore, "getClassPoolAsync")
+      ? await classPoolStore.getClassPoolAsync()
+      : classPoolStore.getClassPool();
     const classInfo = pool.find((c) => c.id === classId) || { id: classId, name: classId };
-    const tournament = getActiveTournament();
-    const isLocked = isScheduleGenerated() || tournament?.status === "live" || tournament?.status === "completed";
+    if (Object.prototype.hasOwnProperty.call(tournamentStore, "getAllTournamentsAsync")) {
+      await tournamentStore.getAllTournamentsAsync();
+    }
+    const tournament = tournamentStore.getActiveTournament();
+    if (Object.prototype.hasOwnProperty.call(scheduleStore, "getStoredMatchesAsync")) {
+      await scheduleStore.getStoredMatchesAsync();
+    }
+    const isLocked = scheduleStore.isScheduleGenerated() || tournament?.status === "live" || tournament?.status === "completed";
 
     // Filter squads belonging to this class (men and women)
-    const allSquads = getAllSquads();
+    const allSquads = Object.prototype.hasOwnProperty.call(squadStore, "getAllSquadsAsync")
+      ? await squadStore.getAllSquadsAsync()
+      : squadStore.getAllSquads();
     const classSquads = allSquads.filter(
       (s) => s.teamId === `${classId}-m` || s.teamId === `${classId}-f`
     );
@@ -110,7 +123,10 @@ export async function POST(req: NextRequest) {
     }
 
     // Check lock
-    const tournament = getActiveTournament();
+    if (Object.prototype.hasOwnProperty.call(tournamentStore, "getAllTournamentsAsync")) {
+      await tournamentStore.getAllTournamentsAsync();
+    }
+    const tournament = tournamentStore.getActiveTournament();
     if (tournament && (tournament.status === "live" || tournament.status === "completed")) {
       return NextResponse.json(
         { error: "Roster editing is locked because the tournament is live or completed." },
@@ -120,7 +136,9 @@ export async function POST(req: NextRequest) {
 
     // Role check
     if (session.role === "class_rep") {
-      const rep = findClassRepByEmail(session.email);
+      const rep = Object.prototype.hasOwnProperty.call(classRepsStore, "findClassRepByEmailAsync")
+        ? await classRepsStore.findClassRepByEmailAsync(session.email)
+        : classRepsStore.findClassRepByEmail(session.email);
       if (!rep) {
         return NextResponse.json({ error: "Representative profile not found" }, { status: 404 });
       }
@@ -141,7 +159,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const squad = addOrUpdateSquad({
+    const squadInput = {
       teamId,
       sportId,
       captain,
@@ -150,10 +168,16 @@ export async function POST(req: NextRequest) {
       viceCaptainPhone,
       manager,
       players,
-    });
+    };
+    const squad = Object.prototype.hasOwnProperty.call(squadStore, "addOrUpdateSquadAsync")
+      ? await squadStore.addOrUpdateSquadAsync(squadInput)
+      : squadStore.addOrUpdateSquad(squadInput);
 
     return NextResponse.json({ success: true, squad });
   } catch (err: unknown) {
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to update squad" }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to update squad" },
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
+    );
   }
 }

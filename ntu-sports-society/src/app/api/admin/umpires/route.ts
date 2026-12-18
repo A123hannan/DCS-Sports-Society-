@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAllUmpires, addUmpire, deleteUmpire } from "@/lib/umpires-store";
+import { getAllUmpiresAsync, addUmpire, deleteUmpireAsync } from "@/lib/umpires-store";
+import { PersistenceUnavailableError } from "@/lib/content-store";
 
 export async function GET() {
   try {
-    const umpires = getAllUmpires();
-    return NextResponse.json({ ok: true, umpires });
+    const umpires = await getAllUmpiresAsync(true);
+    return NextResponse.json(
+      { ok: true, umpires },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load umpires" },
@@ -44,7 +48,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to create umpire" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }
@@ -57,12 +61,12 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Missing umpire id" }, { status: 400 });
     }
 
-    const success = deleteUmpire(id);
+    const success = await deleteUmpireAsync(id);
     return NextResponse.json({ ok: success });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to delete umpire" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }

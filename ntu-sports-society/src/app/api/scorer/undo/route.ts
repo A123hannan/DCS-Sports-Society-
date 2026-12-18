@@ -4,19 +4,19 @@ import {
   getAllEnrichedMatches,
   hydrateMatchStoreFromSupabase,
   loadStore,
-  undoLastMatchUpdate,
-  resetMatchScore,
+  undoLastMatchUpdateAsync,
+  resetMatchScoreAsync,
 } from "@/lib/match-store";
-import { loadPortalContentAsync } from "@/lib/content-store";
-import { canScoreMatch, getScorerIdentity } from "@/lib/auth/scorer-authorization";
+import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/content-store";
+import { canScoreMatch, getScorerIdentityAsync } from "@/lib/auth/scorer-authorization";
 
 export async function POST(req: NextRequest) {
   try {
-    const identity = getScorerIdentity(req);
+    const identity = await getScorerIdentityAsync(req);
     if (!identity) {
       return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     }
-    await hydrateMatchStoreFromSupabase();
+    await hydrateMatchStoreFromSupabase(true);
     if ((await loadPortalContentAsync()).tournament.status !== "live") {
       return NextResponse.json({ error: "Score corrections are available only while the tournament is live." }, { status: 409 });
     }
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
           { status: 409 }
         );
       }
-      const state = resetMatchScore(matchId);
+      const state = await resetMatchScoreAsync(matchId);
       return NextResponse.json({ ok: true, state, reset: true });
     }
 
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const state = undoLastMatchUpdate(matchId);
+    const state = await undoLastMatchUpdateAsync(matchId);
     if (!state) {
       return NextResponse.json({ error: "There is no score action to undo for this match." }, { status: 409 });
     }
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
   } catch (error: unknown) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not undo the latest score action." },
-      { status: 500 }
+      { status: error instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }

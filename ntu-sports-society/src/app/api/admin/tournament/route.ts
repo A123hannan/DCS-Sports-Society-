@@ -17,7 +17,7 @@ import {
 } from "@/lib/tournament-store";
 import * as contentStore from "@/lib/content-store";
 import { getClassPool, getClassPoolAsync } from "@/lib/class-pool-store";
-import { deleteClassRepsForClasses, getClassReps } from "@/lib/class-reps-store";
+import * as classRepsStore from "@/lib/class-reps-store";
 import * as matchStore from "@/lib/match-store";
 import { invalidateStoredScheduleAsync, resetMatchProgressForLaunch } from "@/lib/match-store";
 import * as scheduleStore from "@/lib/schedule-store";
@@ -461,7 +461,9 @@ export async function DELETE(req: NextRequest) {
     const orphanedClasses = new Set(
       target.classes.filter((classId) => !participatingElsewhere.has(classId))
     );
-    const repsDeleted = deleteClassRepsForClasses(orphanedClasses);
+    const repsDeleted = Object.prototype.hasOwnProperty.call(classRepsStore, "deleteClassRepsForClassesAsync")
+      ? await classRepsStore.deleteClassRepsForClassesAsync(orphanedClasses)
+      : classRepsStore.deleteClassRepsForClasses(orphanedClasses);
 
     let config = currentConfig;
     if (removesCurrent) {
@@ -479,7 +481,11 @@ export async function DELETE(req: NextRequest) {
       safeRevalidatePortal();
     }
 
-    const remainingReps = getClassReps().length;
+    const remainingReps = (
+      Object.prototype.hasOwnProperty.call(classRepsStore, "getClassRepsAsync")
+        ? await classRepsStore.getClassRepsAsync(true)
+        : classRepsStore.getClassReps()
+    ).length;
     return NextResponse.json({
       success: true,
       deletedTournamentId: id,

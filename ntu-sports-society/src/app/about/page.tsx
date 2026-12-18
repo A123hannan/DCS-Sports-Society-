@@ -1,6 +1,6 @@
 import React from "react";
 import { getCommitteeAsync, getContactDetailsAsync } from "@/lib/portal-data";
-import { getPublicHeads } from "@/lib/heads-store";
+import { getPublicHeadsAsync } from "@/lib/heads-store";
 import { getSports } from "@/lib/data";
 import { Card } from "@/components/ui/Card";
 import { AboutLeadership } from "@/components/layout/AboutLeadership";
@@ -9,11 +9,11 @@ import AboutContactForm from "./AboutContactForm";
 export const revalidate = 300;
 
 export default async function AboutPage() {
-  const [committee, contact] = await Promise.all([
+  const [committee, contact, heads] = await Promise.all([
     getCommitteeAsync(),
     getContactDetailsAsync(),
+    getPublicHeadsAsync(),
   ]);
-  const heads = getPublicHeads();
   const sportsById: Record<string, string> = {
     egaming: "E-Gaming",
     ludo: "Ludo",

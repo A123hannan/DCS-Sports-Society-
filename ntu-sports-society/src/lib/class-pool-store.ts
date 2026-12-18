@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { ClassPoolEntry } from "./types";
 import defaultClassesJson from "@/data/classes.json";
+import { PersistenceUnavailableError } from "./content-store";
 import {
   fetchClassPoolFromSupabase,
   syncClassPoolToSupabase,
@@ -96,12 +97,17 @@ export function saveClassPool(pool: ClassPoolEntry[]): void {
 
 export async function saveClassPoolAsync(pool: ClassPoolEntry[]): Promise<void> {
   inMemoryClassPool = pool;
+  let localSaved = false;
   try {
     fs.writeFileSync(POOL_PATH, JSON.stringify(pool, null, 2), "utf-8");
+    localSaved = true;
   } catch (err) {
     console.warn("Could not save class pool to disk (read-only filesystem):", err);
   }
-  await syncClassPoolToSupabase(pool);
+  const remoteSaved = await syncClassPoolToSupabase(pool);
+  if (!localSaved && !remoteSaved) {
+    throw new PersistenceUnavailableError();
+  }
 }
 
 export async function addClassPoolEntryAsync(item: Omit<ClassPoolEntry, "addedAt">): Promise<ClassPoolEntry> {

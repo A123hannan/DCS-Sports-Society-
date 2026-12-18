@@ -3,8 +3,8 @@ import {
   getAllEnrichedMatches,
   hydrateMatchStoreFromSupabase,
   isMatchLocked,
-  recordScheduleEdit,
-  editMatchFixture,
+  recordScheduleEditAsync,
+  editMatchFixtureAsync,
 } from "@/lib/match-store";
 import {
   getScheduleFingerprint,
@@ -23,21 +23,21 @@ import {
   validateSchedule,
   validateSchedule2,
 } from "@/lib/scheduler";
-import { getScorerIdentity } from "@/lib/auth/scorer-authorization";
+import { getScorerIdentityAsync } from "@/lib/auth/scorer-authorization";
 import { hasValidAdminSession } from "@/lib/admin-session";
 import { z } from "zod";
 
 // Hydrate the in-memory match store from Supabase then return enriched matches.
 // This is critical for the scorer panel: if the server restarted after an
 // assignment was saved, the local JSON / in-memory cache may be stale.
-async function getHydratedMatches(forceIncludeAll: boolean) {
+async function getHydratedMatches(forceIncludeAll: boolean, forceRefresh = false) {
   // 1. Pull latest schedule from Supabase or local raw file
-  let scheduleMatches = await getStoredMatchesAsync();
+  let scheduleMatches = await getStoredMatchesAsync(forceRefresh);
   if (!scheduleMatches || scheduleMatches.length === 0) {
     scheduleMatches = getStoredMatchesRaw();
   }
 
-  await hydrateMatchStoreFromSupabase();
+  await hydrateMatchStoreFromSupabase(forceRefresh);
 
   return getAllEnrichedMatches(forceIncludeAll, scheduleMatches.length > 0 ? scheduleMatches : undefined);
 }
@@ -46,16 +46,16 @@ export async function GET(req: NextRequest) {
   try {
     const showAll = req.nextUrl.searchParams.get("all") === "true";
     if (showAll) {
-      const identity = getScorerIdentity(req);
+      const identity = await getScorerIdentityAsync(req);
       if (!identity) {
         return NextResponse.json({ error: "Scorer or administrator access required." }, { status: 401 });
       }
-      const portalContent = await loadPortalContentAsync();
+      const portalContent = await loadPortalContentAsync(true);
       const tournamentStatus = portalContent.tournament.status;
       if (identity.role !== "admin" && tournamentStatus !== "live") {
         return NextResponse.json({ matches: [], tournamentStatus });
       }
-      const matches = await getHydratedMatches(true);
+      const matches = await getHydratedMatches(true, true);
       const visibleMatches = identity.role === "admin"
         ? matches
         : matches
@@ -126,7 +126,7 @@ export async function PUT(req: NextRequest) {
     if (!hasValidAdminSession(req)) {
       return NextResponse.json({ error: "Administrator access required." }, { status: 401 });
     }
-    await hydrateMatchStoreFromSupabase();
+    await hydrateMatchStoreFromSupabase(true);
     const body: unknown = await req.json();
     const parsed = MatchEditSchema.safeParse(body);
     if (!parsed.success) {
@@ -136,7 +136,7 @@ export async function PUT(req: NextRequest) {
       );
     }
     const data = parsed.data;
-    const storedSchedule = await getStoredMatchesAsync();
+    const storedSchedule = await getStoredMatchesAsync(true);
     const currentMatches = storedSchedule?.length ? storedSchedule : getStoredMatchesRaw();
     const activeMatch = getAllEnrichedMatches(true, currentMatches).find((match) => match.id === data.matchId);
     if (!activeMatch) {
@@ -309,11 +309,11 @@ export async function PUT(req: NextRequest) {
 
       await saveStoredMatchesAsync(candidateMatches, fingerprint, scheduleStrategy);
       if (auditDetails.length > 0) {
-        recordScheduleEdit(data.matchId, auditDetails.join(" "));
+        await recordScheduleEditAsync(data.matchId, auditDetails.join(" "));
       }
     }
 
-    const updated = editMatchFixture(data.matchId, {
+    const updated = await editMatchFixtureAsync(data.matchId, {
       status: data.status,
       winner: data.winner,
       score: data.score,

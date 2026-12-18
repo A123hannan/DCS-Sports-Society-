@@ -4,11 +4,12 @@ import {
   getAllEnrichedMatches,
   hydrateMatchStoreFromSupabase,
   isMatchLocked,
-  setMatchAssignments,
-  unassignMatch,
+  setMatchAssignmentsAsync,
+  unassignMatchAsync,
 } from "@/lib/match-store";
 import { hasValidAdminSession } from "@/lib/admin-session";
-import { getAllUmpires } from "@/lib/umpires-store";
+import { PersistenceUnavailableError } from "@/lib/content-store";
+import { getAllUmpiresAsync } from "@/lib/umpires-store";
 import { getStoredMatchesAsync } from "@/lib/schedule-store";
 
 const AssignmentSchema = z.object({
@@ -23,7 +24,7 @@ const AssignmentSchema = z.object({
 });
 
 async function getScheduledMatchIds(matchIds: string[]) {
-  const schedule = await getStoredMatchesAsync();
+  const schedule = await getStoredMatchesAsync(true);
   const matches = getAllEnrichedMatches(true, schedule?.length ? schedule : undefined);
   const byId = new Map(matches.map((match) => [match.id, match]));
   const missing = matchIds.find((matchId) => !byId.has(matchId));
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
     if (!hasValidAdminSession(req)) {
       return NextResponse.json({ error: "Administrator access required." }, { status: 401 });
     }
-    await hydrateMatchStoreFromSupabase();
+    await hydrateMatchStoreFromSupabase(true);
     const parsed = AssignmentSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json(
@@ -63,14 +64,17 @@ export async function POST(req: NextRequest) {
     }
 
     if (data.action === "unassign") {
-      const results = matchIds.map((matchId) => unassignMatch(matchId));
-      return NextResponse.json({ ok: true, unassigned: results.filter(Boolean).length });
+      let unassigned = 0;
+      for (const matchId of matchIds) {
+        if (await unassignMatchAsync(matchId)) unassigned++;
+      }
+      return NextResponse.json({ ok: true, unassigned });
     }
 
     if (!data.umpireId) {
       return NextResponse.json({ error: "Select an umpire." }, { status: 400 });
     }
-    const umpire = getAllUmpires().find((item) => item.id === data.umpireId);
+    const umpire = (await getAllUmpiresAsync(true)).find((item) => item.id === data.umpireId);
     if (!umpire) {
       return NextResponse.json({ error: "The selected umpire could not be found." }, { status: 404 });
     }
@@ -86,7 +90,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const assignments = setMatchAssignments(matchIds, {
+    const assignments = await setMatchAssignmentsAsync(matchIds, {
       umpireId: umpire.id,
       umpireName: umpire.name,
       umpireEmail: umpire.email,
@@ -98,7 +102,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Assignment failed" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }
@@ -108,7 +112,7 @@ export async function DELETE(req: NextRequest) {
     if (!hasValidAdminSession(req)) {
       return NextResponse.json({ error: "Administrator access required." }, { status: 401 });
     }
-    await hydrateMatchStoreFromSupabase();
+    await hydrateMatchStoreFromSupabase(true);
     const { searchParams } = new URL(req.url);
     const matchId = searchParams.get("matchId");
 
@@ -120,12 +124,12 @@ export async function DELETE(req: NextRequest) {
     if ("error" in scheduled) {
       return NextResponse.json({ error: scheduled.error }, { status: scheduled.status });
     }
-    const removed = unassignMatch(matchId);
+    const removed = await unassignMatchAsync(matchId);
     return NextResponse.json({ ok: true, unassigned: removed });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Unassign failed" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }

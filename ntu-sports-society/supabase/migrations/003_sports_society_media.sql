@@ -3,8 +3,8 @@ values (
   'sports-society-media',
   'sports-society-media',
   true,
-  8388608,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+  52428800,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']
 )
 on conflict (id) do update
 set

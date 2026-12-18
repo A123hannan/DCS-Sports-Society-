@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
-import { findHeadByEmail, verifyHeadSessionProof } from "@/lib/heads-store";
+import * as headsStore from "@/lib/heads-store";
 import { getAllEnrichedMatches } from "@/lib/match-store";
 import { hasValidAdminSession } from "@/lib/admin-session";
 
@@ -68,11 +68,70 @@ export function getScorerIdentity(req: NextRequest): ScorerIdentity | null {
       typeof session.headId === "string" &&
       typeof session.headProof === "string"
     ) {
-      const head = findHeadByEmail(email);
+      const head = headsStore.findHeadByEmail(email);
       if (
         head &&
         head.id === session.headId &&
-        verifyHeadSessionProof(head, session.iat, session.headProof)
+        headsStore.verifyHeadSessionProof(head, session.iat, session.headProof)
+      ) {
+        return { role: "head", email, sportId: head.sportId };
+      }
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getScorerIdentityAsync(req: NextRequest): Promise<ScorerIdentity | null> {
+  const raw = req.cookies.get("ntu_session")?.value;
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(raw, "base64").toString("utf-8"));
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !("role" in parsed) ||
+      !("email" in parsed)
+    ) {
+      return null;
+    }
+    const session = parsed as Record<string, unknown>;
+    if (typeof session.email !== "string") return null;
+    const email = session.email.toLowerCase().trim();
+    if (session.role === "admin") {
+      return hasValidAdminSession(req) ? { role: "admin", email } : null;
+    }
+
+    if (
+      typeof session.iat !== "number" ||
+      Date.now() - session.iat < 0 ||
+      Date.now() - session.iat > SESSION_MAX_AGE
+    ) {
+      return null;
+    }
+
+    if (
+      session.role === "scorer" &&
+      typeof session.scorerProof === "string" &&
+      hasValidScorerProof(email, session.iat, session.scorerProof)
+    ) {
+      return { role: "scorer", email };
+    }
+
+    if (
+      session.role === "head" &&
+      typeof session.headId === "string" &&
+      typeof session.headProof === "string"
+    ) {
+      const head = Object.prototype.hasOwnProperty.call(headsStore, "findHeadByEmailAsync")
+        ? await headsStore.findHeadByEmailAsync(email)
+        : headsStore.findHeadByEmail(email);
+      if (
+        head &&
+        head.id === session.headId &&
+        headsStore.verifyHeadSessionProof(head, session.iat, session.headProof)
       ) {
         return { role: "head", email, sportId: head.sportId };
       }

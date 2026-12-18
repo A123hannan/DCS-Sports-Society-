@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getTeams, getSports, getVenues } from "@/lib/data";
-import { loadPortalContent } from "@/lib/content-store";
+import { loadPortalContent, PersistenceUnavailableError } from "@/lib/content-store";
 import {
   clearStoredMatches,
   clearStoredMatchesAsync,
@@ -9,6 +9,7 @@ import {
   getStoredMatchesRaw,
   getStoredScheduleTournamentId,
   updateStoredMatch,
+  updateStoredMatchAsync,
 } from "@/lib/schedule-store";
 import type { Match } from "@/lib/types";
 
@@ -242,22 +243,38 @@ export function hasAnyStartedMatch(tournamentId: string): boolean {
   });
 }
 
-function saveStore(data: MatchStoreData) {
-  inMemoryMatchStore = data;
-  lastRemoteMatchHydrateAt = Date.now();
+function writeStoreToDisk(data: MatchStoreData): boolean {
   try {
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
     const stat = fs.statSync(STORE_PATH);
     lastStoreMtime = stat.mtimeMs;
+    return true;
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : String(err);
     if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
       console.warn("Could not write to local matches-store.json:", errorMsg);
     }
+    return false;
   }
+}
+
+function saveStore(data: MatchStoreData) {
+  inMemoryMatchStore = data;
+  lastRemoteMatchHydrateAt = Date.now();
+  writeStoreToDisk(data);
   syncMatchesStoreToSupabase(data).catch((err) => {
     console.warn("Could not sync match store to Supabase:", err);
   });
+}
+
+async function saveStoreAsync(data: MatchStoreData): Promise<void> {
+  inMemoryMatchStore = data;
+  lastRemoteMatchHydrateAt = Date.now();
+  const localSaved = writeStoreToDisk(data);
+  const remoteSaved = await syncMatchesStoreToSupabase(data);
+  if (!localSaved && !remoteSaved) {
+    throw new PersistenceUnavailableError();
+  }
 }
 
 export function clearMatchOperationalData(purgeAudit = false) {
@@ -627,6 +644,24 @@ export function setMatchAssignments(
   return assignments;
 }
 
+export async function setMatchAssignmentsAsync(
+  matchIds: string[],
+  assignment: Omit<MatchAssignment, "matchId" | "updatedAt">
+): Promise<MatchAssignment[]> {
+  const store = loadStore();
+  const updatedAt = new Date().toISOString();
+  const assignments = matchIds.map((matchId) => ({
+    ...assignment,
+    matchId,
+    updatedAt,
+  }));
+  for (const assigned of assignments) {
+    store.assignments[assigned.matchId] = assigned;
+  }
+  await saveStoreAsync(store);
+  return assignments;
+}
+
 export function unassignMatch(matchId: string): boolean {
   const store = loadStore();
   if (store.assignments[matchId]) {
@@ -637,11 +672,21 @@ export function unassignMatch(matchId: string): boolean {
   return false;
 }
 
-export function updateMatchLiveScore(
+export async function unassignMatchAsync(matchId: string): Promise<boolean> {
+  const store = loadStore();
+  if (store.assignments[matchId]) {
+    delete store.assignments[matchId];
+    await saveStoreAsync(store);
+    return true;
+  }
+  return false;
+}
+
+function applyLiveScoreUpdate(
+  store: MatchStoreData,
   matchId: string,
   update: Partial<LiveMatchState>
-) {
-  const store = loadStore();
+): LiveMatchState {
   const current = store.liveStates[matchId] || {
     status: "scheduled",
     homeScore: 0,
@@ -679,12 +724,33 @@ export function updateMatchLiveScore(
   }
 
   store.liveStates[matchId] = updated;
+  return updated;
+}
+
+export function updateMatchLiveScore(
+  matchId: string,
+  update: Partial<LiveMatchState>
+) {
+  const store = loadStore();
+  const updated = applyLiveScoreUpdate(store, matchId, update);
   saveStore(store);
   return updated;
 }
 
-export function undoLastMatchUpdate(matchId: string): LiveMatchState | null {
+export async function updateMatchLiveScoreAsync(
+  matchId: string,
+  update: Partial<LiveMatchState>
+): Promise<LiveMatchState> {
   const store = loadStore();
+  const updated = applyLiveScoreUpdate(store, matchId, update);
+  await saveStoreAsync(store);
+  return updated;
+}
+
+function applyUndoLastMatchUpdate(
+  store: MatchStoreData,
+  matchId: string
+): LiveMatchState | null {
   const history = store.scoreHistory[matchId];
   const revision = history?.pop();
   if (!revision) return null;
@@ -699,13 +765,14 @@ export function undoLastMatchUpdate(matchId: string): LiveMatchState | null {
   if (current?.winner && current.winner !== revision.previousState.winner) {
     const dependentMatchIds = getDependentMatchIds(getStoredMatches(), matchId);
     for (const dependentId of dependentMatchIds) {
+      const before = store.liveStates[dependentId];
       delete store.liveStates[dependentId];
       delete store.scoreHistory[dependentId];
       store.scoreAudit.push({
         matchId: dependentId,
         action: "downstream_reset",
         timestamp: new Date().toISOString(),
-        before: store.liveStates[dependentId],
+        before,
       });
     }
   }
@@ -717,25 +784,40 @@ export function undoLastMatchUpdate(matchId: string): LiveMatchState | null {
     after: store.liveStates[matchId],
   });
   store.scoreAudit = store.scoreAudit.slice(-2000);
-  saveStore(store);
   return store.liveStates[matchId];
 }
 
-export function resetMatchScore(matchId: string): LiveMatchState {
+export function undoLastMatchUpdate(matchId: string): LiveMatchState | null {
   const store = loadStore();
+  const result = applyUndoLastMatchUpdate(store, matchId);
+  if (!result) return null;
+  saveStore(store);
+  return result;
+}
+
+export async function undoLastMatchUpdateAsync(matchId: string): Promise<LiveMatchState | null> {
+  const store = loadStore();
+  const result = applyUndoLastMatchUpdate(store, matchId);
+  if (!result) return null;
+  await saveStoreAsync(store);
+  return result;
+}
+
+function applyResetMatchScore(store: MatchStoreData, matchId: string): LiveMatchState {
   const current = store.liveStates[matchId];
   delete store.scoreHistory[matchId];
 
   if (current?.winner) {
     const dependentMatchIds = getDependentMatchIds(getStoredMatches(), matchId);
     for (const dependentId of dependentMatchIds) {
+      const before = store.liveStates[dependentId];
       delete store.liveStates[dependentId];
       delete store.scoreHistory[dependentId];
       store.scoreAudit.push({
         matchId: dependentId,
         action: "downstream_reset",
         timestamp: new Date().toISOString(),
-        before: store.liveStates[dependentId],
+        before,
       });
     }
   }
@@ -775,7 +857,20 @@ export function resetMatchScore(matchId: string): LiveMatchState {
     after: resetState,
   });
   store.scoreAudit = store.scoreAudit.slice(-2000);
+  return resetState;
+}
+
+export function resetMatchScore(matchId: string): LiveMatchState {
+  const store = loadStore();
+  const resetState = applyResetMatchScore(store, matchId);
   saveStore(store);
+  return resetState;
+}
+
+export async function resetMatchScoreAsync(matchId: string): Promise<LiveMatchState> {
+  const store = loadStore();
+  const resetState = applyResetMatchScore(store, matchId);
+  await saveStoreAsync(store);
   return resetState;
 }
 
@@ -810,20 +905,29 @@ export function recordScheduleEdit(matchId: string, details: string): void {
   saveStore(store);
 }
 
-export function editMatchFixture(
-  matchId: string,
-  updates: {
-    day?: number;
-    start?: number;
-    end?: number;
-    venueId?: string;
-    home?: string | null;
-    away?: string | null;
-    status?: "scheduled" | "live" | "finished" | "postponed";
-    winner?: string | null;
-    score?: { home: number; away: number; note?: string };
-  }
-) {
+export async function recordScheduleEditAsync(matchId: string, details: string): Promise<void> {
+  const store = loadStore();
+  store.scoreAudit.push({
+    matchId,
+    action: "schedule_edit",
+    timestamp: new Date().toISOString(),
+    details,
+  });
+  store.scoreAudit = store.scoreAudit.slice(-2000);
+  await saveStoreAsync(store);
+}
+
+function buildFixtureUpdates(updates: {
+  day?: number;
+  start?: number;
+  end?: number;
+  venueId?: string;
+  home?: string | null;
+  away?: string | null;
+  status?: "scheduled" | "live" | "finished" | "postponed";
+  winner?: string | null;
+  score?: { home: number; away: number; note?: string };
+}) {
   const matchUpdates: Partial<Match> = {};
   if (updates.day !== undefined) matchUpdates.day = updates.day;
   if (updates.start !== undefined) matchUpdates.start = updates.start;
@@ -839,16 +943,13 @@ export function editMatchFixture(
   if (updates.winner !== undefined) matchUpdates.winner = updates.winner;
   if (updates.score !== undefined) matchUpdates.score = updates.score;
 
-  if (Object.keys(matchUpdates).length > 0) {
-    updateStoredMatch(matchId, matchUpdates);
-  }
-
+  let liveUpdate: Partial<LiveMatchState> | null = null;
   if (
     updates.status !== undefined ||
     updates.winner !== undefined ||
     updates.score !== undefined
   ) {
-    const liveUpdate: Partial<LiveMatchState> = {};
+    liveUpdate = {};
     if (updates.status) {
       liveUpdate.status = updates.status === "postponed" ? "scheduled" : updates.status;
     } else if (updates.winner) {
@@ -865,8 +966,54 @@ export function editMatchFixture(
       liveUpdate.awayScore = updates.score.away;
       liveUpdate.scoreNote = updates.score.note || "";
     }
+  }
+  return { matchUpdates, liveUpdate };
+}
+
+export function editMatchFixture(
+  matchId: string,
+  updates: {
+    day?: number;
+    start?: number;
+    end?: number;
+    venueId?: string;
+    home?: string | null;
+    away?: string | null;
+    status?: "scheduled" | "live" | "finished" | "postponed";
+    winner?: string | null;
+    score?: { home: number; away: number; note?: string };
+  }
+) {
+  const { matchUpdates, liveUpdate } = buildFixtureUpdates(updates);
+  if (Object.keys(matchUpdates).length > 0) {
+    updateStoredMatch(matchId, matchUpdates);
+  }
+  if (liveUpdate) {
     updateMatchLiveScore(matchId, liveUpdate);
   }
+  return getAllEnrichedMatches(true).find((m) => m.id === matchId) || null;
+}
 
+export async function editMatchFixtureAsync(
+  matchId: string,
+  updates: {
+    day?: number;
+    start?: number;
+    end?: number;
+    venueId?: string;
+    home?: string | null;
+    away?: string | null;
+    status?: "scheduled" | "live" | "finished" | "postponed";
+    winner?: string | null;
+    score?: { home: number; away: number; note?: string };
+  }
+) {
+  const { matchUpdates, liveUpdate } = buildFixtureUpdates(updates);
+  if (Object.keys(matchUpdates).length > 0) {
+    await updateStoredMatchAsync(matchId, matchUpdates);
+  }
+  if (liveUpdate) {
+    await updateMatchLiveScoreAsync(matchId, liveUpdate);
+  }
   return getAllEnrichedMatches(true).find((m) => m.id === matchId) || null;
 }

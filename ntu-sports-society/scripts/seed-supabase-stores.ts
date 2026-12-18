@@ -97,8 +97,8 @@ async function seed() {
     }
   }
 
-  // 4. Matches Store
-  const matchesPath = path.join(process.cwd(), "src", "data", "matches-store.json");
+  // 4. Live Matches Store
+  const matchesPath = path.join(process.cwd(), "src", "data", "live-matches-state.json");
   if (fs.existsSync(matchesPath)) {
     try {
       const data = JSON.parse(fs.readFileSync(matchesPath, "utf-8"));
@@ -113,8 +113,53 @@ async function seed() {
         console.log("✅ matches_store seeded successfully!");
       }
     } catch (e) {
-      console.error("Error reading matches-store.json:", e);
+      console.error("Error reading live-matches-state.json:", e);
     }
+  }
+
+  // 5. Additional portal_content JSON stores (class_pool, class_reps, heads, umpires, squads_overrides)
+  const portalStoreFiles: Array<{ id: string; file: string }> = [
+    { id: "class_pool", file: "class-pool-store.json" },
+    { id: "class_reps", file: "class-reps-store.json" },
+    { id: "heads", file: "heads-store.json" },
+    { id: "umpires", file: "umpires-store.json" },
+    { id: "squads_overrides", file: "squads-override.json" },
+  ];
+  for (const entry of portalStoreFiles) {
+    const filePath = path.join(process.cwd(), "src", "data", entry.file);
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+      const { error } = await supabase.from("portal_content").upsert({
+        id: entry.id,
+        data,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) {
+        console.warn(`⚠️  Could not seed ${entry.id}:`, error.message);
+      } else {
+        console.log(`✅ ${entry.id} seeded successfully!`);
+      }
+    } catch (e) {
+      console.error(`Error reading ${entry.file}:`, e);
+    }
+  }
+
+  // 6. Ensure public media storage bucket exists
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET || "sports-society-media";
+  const { data: existingBuckets } = await supabase.storage.listBuckets();
+  if (!existingBuckets?.some((b) => b.id === bucket)) {
+    const { error: bucketError } = await supabase.storage.createBucket(bucket, {
+      public: true,
+      fileSizeLimit: 50 * 1024 * 1024,
+    });
+    if (bucketError) {
+      console.warn(`⚠️  Could not create bucket ${bucket}:`, bucketError.message);
+    } else {
+      console.log(`✅ Storage bucket ${bucket} created!`);
+    }
+  } else {
+    console.log(`✅ Storage bucket ${bucket} already exists.`);
   }
 
   console.log("🎉 Seeding finished!");

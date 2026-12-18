@@ -1306,7 +1306,7 @@ export default function AdminDashboard() {
         setEditingMatch(null);
         await loadData();
       } else {
-        showAdminNotice("Failed to save assignment.");
+        showAdminNotice(await getApiErrorMessage(res, "Failed to save assignment."));
       }
     } catch {
       showAdminNotice("Error saving assignment.");
@@ -1374,7 +1374,7 @@ export default function AdminDashboard() {
         if (editingMatch?.id === matchId) setEditingMatch(null);
         await loadData();
       } else {
-        showAdminNotice("Failed to unassign umpire.");
+        showAdminNotice(await getApiErrorMessage(res, "Failed to unassign umpire."));
       }
     } catch {
       showAdminNotice("Error unassigning umpire.");
@@ -1409,7 +1409,7 @@ export default function AdminDashboard() {
         setNewUmpirePhone("");
         await loadData();
       } else {
-        showAdminNotice("Failed to create umpire.");
+        showAdminNotice(await getApiErrorMessage(res, "Failed to create umpire."));
       }
     } catch {
       showAdminNotice("Error creating umpire.");
@@ -1434,6 +1434,8 @@ export default function AdminDashboard() {
         setSuccessToast(`Umpire ${name} removed.`);
         setTimeout(() => setSuccessToast(null), 3000);
         await loadData();
+      } else {
+        showAdminNotice(await getApiErrorMessage(res, "Failed to delete umpire."));
       }
     } catch {
       showAdminNotice("Failed to delete umpire.");
@@ -1475,6 +1477,8 @@ export default function AdminDashboard() {
       setIsRuleModalOpen(false);
       setEditingRule(null);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to save rule."));
     }
   };
 
@@ -1496,6 +1500,8 @@ export default function AdminDashboard() {
       setSuccessToast("Rule removed.");
       setTimeout(() => setSuccessToast(null), 3000);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to delete rule."));
     }
   };
 
@@ -1528,6 +1534,8 @@ export default function AdminDashboard() {
       setIsAnnModalOpen(false);
       setEditingAnn(null);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to save announcement."));
     }
   };
 
@@ -1546,6 +1554,8 @@ export default function AdminDashboard() {
       setSuccessToast("Announcement deleted.");
       setTimeout(() => setSuccessToast(null), 3000);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to delete announcement."));
     }
   };
 
@@ -1608,6 +1618,8 @@ export default function AdminDashboard() {
       setSuccessToast("Member removed.");
       setTimeout(() => setSuccessToast(null), 3000);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to remove committee member."));
     }
   };
 
@@ -1626,6 +1638,8 @@ export default function AdminDashboard() {
         "Contact information & society details saved successfully!"
       );
       setTimeout(() => setSuccessToast(null), 3000);
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to save contact details."));
     }
   };
 
@@ -1786,6 +1800,8 @@ export default function AdminDashboard() {
         setSuccessToast("Moment removed from gallery.");
         setTimeout(() => setSuccessToast(null), 3000);
         await loadData();
+      } else {
+        showAdminNotice(await getApiErrorMessage(res, "Error removing gallery item."));
       }
     } catch {
       showAdminNotice("Error removing gallery item.");
@@ -2128,6 +2144,8 @@ export default function AdminDashboard() {
         setSuccessToast(`Representative account revoked.`);
         setTimeout(() => setSuccessToast(null), 3000);
         await loadData();
+      } else {
+        showAdminNotice(await getApiErrorMessage(res, "Failed to revoke representative."));
       }
     } catch (e: unknown) {
       showAdminNotice(e instanceof Error ? e.message : String(e));
@@ -2184,6 +2202,8 @@ export default function AdminDashboard() {
       setNewSquadViceCaptain("");
       setNewSquadManager("");
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to create squad."));
     }
   };
 
@@ -2206,6 +2226,8 @@ export default function AdminDashboard() {
       setSuccessToast("Squad deleted.");
       setTimeout(() => setSuccessToast(null), 3000);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to delete squad."));
     }
   };
 
@@ -2235,6 +2257,8 @@ export default function AdminDashboard() {
       setNewPlayerName("");
       setNewPlayerRollNo("");
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to add player."));
     }
   };
 
@@ -2266,6 +2290,8 @@ export default function AdminDashboard() {
       setSuccessToast(`Player ${playerName} removed.`);
       setTimeout(() => setSuccessToast(null), 3000);
       await loadData();
+    } else {
+      showAdminNotice(await getApiErrorMessage(res, "Failed to remove player."));
     }
   };
 

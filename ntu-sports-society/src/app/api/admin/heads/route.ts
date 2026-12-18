@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSports } from "@/lib/data";
 import { hasValidAdminSession } from "@/lib/admin-session";
-import { createHead, deleteHead, getAllHeads, updateHead } from "@/lib/heads-store";
+import { PersistenceUnavailableError } from "@/lib/content-store";
+import * as headsStore from "@/lib/heads-store";
 
 const HeadInputSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -16,7 +17,7 @@ const HeadInputSchema = z.object({
 
 const HeadUpdateSchema = HeadInputSchema.extend({ id: z.string().min(1) });
 
-function adminHead(head: ReturnType<typeof getAllHeads>[number], includePassword = false) {
+function adminHead(head: ReturnType<typeof headsStore.getAllHeads>[number], includePassword = false) {
   return {
     id: head.id,
     name: head.name,
@@ -36,8 +37,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Valid administrator authentication required." }, { status: 403 });
   }
   try {
+    const heads = Object.prototype.hasOwnProperty.call(headsStore, "getAllHeadsAsync")
+      ? await headsStore.getAllHeadsAsync(true)
+      : headsStore.getAllHeads();
     return NextResponse.json(
-      { ok: true, heads: getAllHeads().map((head) => adminHead(head, true)) },
+      { ok: true, heads: heads.map((head) => adminHead(head, true)) },
       { headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
@@ -62,8 +66,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Choose a supported sport." }, { status: 400 });
     }
 
-    const { head, credentials } = createHead(parsed.data);
-    try { revalidatePath("/", "layout"); } catch {}
+    const { head, credentials } = Object.prototype.hasOwnProperty.call(headsStore, "createHeadAsync")
+      ? await headsStore.createHeadAsync(parsed.data)
+      : headsStore.createHead(parsed.data);
+    try { revalidatePath("/", "layout"); revalidatePath("/about"); } catch {}
     return NextResponse.json({
       ok: true,
       head: adminHead(head),
@@ -73,7 +79,7 @@ export async function POST(req: NextRequest) {
     console.error("Could not create sports head:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not create sports head." },
-      { status: 500 },
+      { status: error instanceof PersistenceUnavailableError ? 503 : 500 },
     );
   }
 }
@@ -94,15 +100,17 @@ export async function PUT(req: NextRequest) {
     if (!getSports().some((sport) => sport.id === updates.sportId)) {
       return NextResponse.json({ error: "Choose a supported sport." }, { status: 400 });
     }
-    const head = updateHead(id, updates);
+    const head = Object.prototype.hasOwnProperty.call(headsStore, "updateHeadAsync")
+      ? await headsStore.updateHeadAsync(id, updates)
+      : headsStore.updateHead(id, updates);
     if (!head) return NextResponse.json({ error: "Sports head not found." }, { status: 404 });
-    try { revalidatePath("/", "layout"); } catch {}
+    try { revalidatePath("/", "layout"); revalidatePath("/about"); } catch {}
     return NextResponse.json({ ok: true, head: adminHead(head) });
   } catch (error) {
     console.error("Could not update sports head:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not update sports head." },
-      { status: 500 },
+      { status: error instanceof PersistenceUnavailableError ? 503 : 500 },
     );
   }
 }
@@ -114,14 +122,17 @@ export async function DELETE(req: NextRequest) {
   try {
     const id = req.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Sports head ID is required." }, { status: 400 });
-    if (!deleteHead(id)) return NextResponse.json({ error: "Sports head not found." }, { status: 404 });
-    try { revalidatePath("/", "layout"); } catch {}
+    const deleted = Object.prototype.hasOwnProperty.call(headsStore, "deleteHeadAsync")
+      ? await headsStore.deleteHeadAsync(id)
+      : headsStore.deleteHead(id);
+    if (!deleted) return NextResponse.json({ error: "Sports head not found." }, { status: 404 });
+    try { revalidatePath("/", "layout"); revalidatePath("/about"); } catch {}
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Could not delete sports head:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not delete sports head." },
-      { status: 500 },
+      { status: error instanceof PersistenceUnavailableError ? 503 : 500 },
     );
   }
 }

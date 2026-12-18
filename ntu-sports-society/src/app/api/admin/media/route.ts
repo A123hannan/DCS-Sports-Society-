@@ -65,10 +65,20 @@ export async function POST(req: NextRequest) {
         auth: { autoRefreshToken: false, persistSession: false },
       });
       const bucket = process.env.SUPABASE_STORAGE_BUCKET || "sports-society-media";
-      const { error } = await supabase.storage.from(bucket).upload(fileName, bytes, {
+      let { error } = await supabase.storage.from(bucket).upload(fileName, bytes, {
         contentType: file.type,
         upsert: false,
       });
+      if (error && /bucket.*not found|not found/i.test(error.message)) {
+        await supabase.storage.createBucket(bucket, {
+          public: true,
+          fileSizeLimit: MAX_VIDEO_SIZE,
+        });
+        ({ error } = await supabase.storage.from(bucket).upload(fileName, bytes, {
+          contentType: file.type,
+          upsert: false,
+        }));
+      }
       if (error) {
         throw new Error(`Could not save media to Supabase Storage: ${error.message}`);
       }

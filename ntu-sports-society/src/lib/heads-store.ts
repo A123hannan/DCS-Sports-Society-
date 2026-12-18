@@ -3,10 +3,17 @@ import fs from "fs";
 import path from "path";
 import type { PublicHead, StoredHead } from "@/lib/types";
 import { sortHeadsByCategory } from "@/lib/head-ordering";
+import { PersistenceUnavailableError } from "./content-store";
+import { fetchHeadsFromSupabase, syncHeadsToSupabase } from "./supabase-store";
 
 const HEADS_PATH = path.join(process.cwd(), "src", "data", "heads-store.json");
+const HEADS_REMOTE_TTL_MS = 3000;
 
-function loadHeads(): StoredHead[] {
+let inMemoryHeads: StoredHead[] | null = null;
+let lastRemoteHeadsFetchAt = 0;
+let inFlightHeadsFetch: Promise<StoredHead[]> | null = null;
+
+function readHeadsFromDisk(): StoredHead[] {
   if (!fs.existsSync(HEADS_PATH)) return [];
 
   const data: unknown = JSON.parse(fs.readFileSync(HEADS_PATH, "utf-8"));
@@ -16,8 +23,82 @@ function loadHeads(): StoredHead[] {
   return data as StoredHead[];
 }
 
+function loadHeads(): StoredHead[] {
+  if (inMemoryHeads) return inMemoryHeads;
+  const local = readHeadsFromDisk();
+  inMemoryHeads = local;
+  return local;
+}
+
+function writeHeadsToDisk(heads: StoredHead[]): boolean {
+  try {
+    fs.writeFileSync(HEADS_PATH, JSON.stringify(heads, null, 2), "utf-8");
+    return true;
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    if (!errorMsg.includes("EROFS") && !errorMsg.includes("read-only")) {
+      console.warn("Could not write to local heads-store.json:", errorMsg);
+    }
+    return false;
+  }
+}
+
 function saveHeads(heads: StoredHead[]): void {
-  fs.writeFileSync(HEADS_PATH, JSON.stringify(heads, null, 2), "utf-8");
+  inMemoryHeads = heads;
+  lastRemoteHeadsFetchAt = Date.now();
+  writeHeadsToDisk(heads);
+  syncHeadsToSupabase(heads).catch((err) => {
+    console.warn("Could not sync heads to Supabase:", err);
+  });
+}
+
+async function saveHeadsAsync(heads: StoredHead[]): Promise<void> {
+  inMemoryHeads = heads;
+  lastRemoteHeadsFetchAt = Date.now();
+  const localSaved = writeHeadsToDisk(heads);
+  const remoteSaved = await syncHeadsToSupabase(heads);
+  if (!localSaved && !remoteSaved) {
+    throw new PersistenceUnavailableError();
+  }
+}
+
+async function loadHeadsAsync(forceRefresh = false): Promise<StoredHead[]> {
+  if (
+    !forceRefresh &&
+    inMemoryHeads &&
+    Date.now() - lastRemoteHeadsFetchAt < HEADS_REMOTE_TTL_MS
+  ) {
+    return inMemoryHeads;
+  }
+  if (!forceRefresh && inFlightHeadsFetch) {
+    return inFlightHeadsFetch;
+  }
+
+  const fetchPromise = (async () => {
+    try {
+      const remote = await fetchHeadsFromSupabase();
+      lastRemoteHeadsFetchAt = Date.now();
+      if (remote) {
+        inMemoryHeads = remote;
+        return remote;
+      }
+      const local = readHeadsFromDisk();
+      inMemoryHeads = local;
+      if (local.length > 0) {
+        syncHeadsToSupabase(local).catch(() => {});
+      }
+      return local;
+    } finally {
+      if (!forceRefresh) {
+        inFlightHeadsFetch = null;
+      }
+    }
+  })();
+
+  if (!forceRefresh) {
+    inFlightHeadsFetch = fetchPromise;
+  }
+  return fetchPromise;
 }
 
 function toPublicHead(head: StoredHead): PublicHead {
@@ -58,8 +139,16 @@ export function getAllHeads(): StoredHead[] {
   return sortHeadsByCategory(loadHeads());
 }
 
+export async function getAllHeadsAsync(forceRefresh = false): Promise<StoredHead[]> {
+  return sortHeadsByCategory(await loadHeadsAsync(forceRefresh));
+}
+
 export function getPublicHeads(): PublicHead[] {
   return sortHeadsByCategory(loadHeads()).map(toPublicHead);
+}
+
+export async function getPublicHeadsAsync(): Promise<PublicHead[]> {
+  return sortHeadsByCategory(await loadHeadsAsync()).map(toPublicHead);
 }
 
 export function findHeadByEmail(email: string): StoredHead | null {
@@ -67,8 +156,24 @@ export function findHeadByEmail(email: string): StoredHead | null {
   return loadHeads().find((head) => head.email.toLowerCase() === normalizedEmail) ?? null;
 }
 
+export async function findHeadByEmailAsync(email: string): Promise<StoredHead | null> {
+  const normalizedEmail = email.toLowerCase().trim();
+  return (await loadHeadsAsync()).find((head) => head.email.toLowerCase() === normalizedEmail) ?? null;
+}
+
 export function findHeadByCredentials(email: string, password: string): StoredHead | null {
   const head = findHeadByEmail(email);
+  return head?.password === password ? head : null;
+}
+
+export async function findHeadByCredentialsAsync(
+  email: string,
+  password: string
+): Promise<StoredHead | null> {
+  const normalizedEmail = email.toLowerCase().trim();
+  const head = (await loadHeadsAsync(true)).find(
+    (entry) => entry.email.toLowerCase() === normalizedEmail
+  );
   return head?.password === password ? head : null;
 }
 
@@ -86,15 +191,17 @@ export function verifyHeadSessionProof(head: StoredHead, issuedAt: number, proof
   return provided.length === expected.length && crypto.timingSafeEqual(provided, expected);
 }
 
-export function createHead(input: {
-  name: string;
-  sportId: string;
-  designation: string;
-  image: string;
-  phone: string;
-  contactEmail: string;
-}): { head: StoredHead; credentials: { email: string; password: string } } {
-  const heads = loadHeads();
+function buildHeadRecord(
+  heads: StoredHead[],
+  input: {
+    name: string;
+    sportId: string;
+    designation: string;
+    image: string;
+    phone: string;
+    contactEmail: string;
+  }
+): { head: StoredHead; credentials: { email: string; password: string }; updatedHeads: StoredHead[] } {
   const nameSlug = cleanSlug(input.name);
   const sportSlug = cleanSlug(input.sportId);
   let email = "";
@@ -116,15 +223,42 @@ export function createHead(input: {
     createdAt: new Date().toISOString(),
   };
   const updatedHeads = insertNearCategory(heads, head);
-  saveHeads(updatedHeads);
-  return { head, credentials: { email, password } };
+  return { head, credentials: { email, password }, updatedHeads };
 }
 
-export function updateHead(
-  id: string,
-  updates: Partial<Pick<StoredHead, "name" | "sportId" | "designation" | "image" | "phone" | "contactEmail">>,
-): StoredHead | null {
+export function createHead(input: {
+  name: string;
+  sportId: string;
+  designation: string;
+  image: string;
+  phone: string;
+  contactEmail: string;
+}): { head: StoredHead; credentials: { email: string; password: string } } {
   const heads = loadHeads();
+  const { head, credentials, updatedHeads } = buildHeadRecord(heads, input);
+  saveHeads(updatedHeads);
+  return { head, credentials };
+}
+
+export async function createHeadAsync(input: {
+  name: string;
+  sportId: string;
+  designation: string;
+  image: string;
+  phone: string;
+  contactEmail: string;
+}): Promise<{ head: StoredHead; credentials: { email: string; password: string } }> {
+  const heads = await loadHeadsAsync(true);
+  const { head, credentials, updatedHeads } = buildHeadRecord(heads, input);
+  await saveHeadsAsync(updatedHeads);
+  return { head, credentials };
+}
+
+function applyHeadUpdate(
+  heads: StoredHead[],
+  id: string,
+  updates: Partial<Pick<StoredHead, "name" | "sportId" | "designation" | "image" | "phone" | "contactEmail">>
+): { updated: StoredHead; nextHeads: StoredHead[] } | null {
   const index = heads.findIndex((head) => head.id === id);
   if (index < 0) return null;
 
@@ -145,8 +279,27 @@ export function updateHead(
     nextHeads = [...heads];
     nextHeads[index] = updated;
   }
-  saveHeads(nextHeads);
-  return updated;
+  return { updated, nextHeads };
+}
+
+export function updateHead(
+  id: string,
+  updates: Partial<Pick<StoredHead, "name" | "sportId" | "designation" | "image" | "phone" | "contactEmail">>
+): StoredHead | null {
+  const res = applyHeadUpdate(loadHeads(), id, updates);
+  if (!res) return null;
+  saveHeads(res.nextHeads);
+  return res.updated;
+}
+
+export async function updateHeadAsync(
+  id: string,
+  updates: Partial<Pick<StoredHead, "name" | "sportId" | "designation" | "image" | "phone" | "contactEmail">>
+): Promise<StoredHead | null> {
+  const res = applyHeadUpdate(await loadHeadsAsync(true), id, updates);
+  if (!res) return null;
+  await saveHeadsAsync(res.nextHeads);
+  return res.updated;
 }
 
 export function deleteHead(id: string): boolean {
@@ -154,5 +307,13 @@ export function deleteHead(id: string): boolean {
   const remaining = heads.filter((head) => head.id !== id);
   if (remaining.length === heads.length) return false;
   saveHeads(remaining);
+  return true;
+}
+
+export async function deleteHeadAsync(id: string): Promise<boolean> {
+  const heads = await loadHeadsAsync(true);
+  const remaining = heads.filter((head) => head.id !== id);
+  if (remaining.length === heads.length) return false;
+  await saveHeadsAsync(remaining);
   return true;
 }

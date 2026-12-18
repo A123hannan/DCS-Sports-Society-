@@ -1,7 +1,8 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import type { Match, Tournament, ClassPoolEntry } from "./types";
+import type { Match, Tournament, ClassPoolEntry, ClassRep, StoredHead, Squad } from "./types";
 import type { PortalContentData } from "./content-store";
 import type { MatchStoreData } from "./match-store";
+import type { StoredUmpire } from "./umpires-store";
 
 const SUPABASE_REQUEST_TIMEOUT_MS = 8000;
 const SUPABASE_UNAVAILABLE_COOLDOWN_MS = 60_000;
@@ -337,8 +338,11 @@ export async function syncMatchesStoreToSupabase(data: MatchStoreData): Promise<
   }
 }
 
-// ── 5. Class Pool Store ────────────────────────────────────────
-export async function fetchClassPoolFromSupabase(): Promise<ClassPoolEntry[] | null> {
+// ── 5. Shared portal_content JSON Row Helpers ──────────────────
+async function fetchPortalRowFromSupabase<T>(
+  rowId: string,
+  validate?: (value: unknown) => value is T
+): Promise<T | null> {
   if (isSupabaseTemporarilyUnavailable()) return null;
   const client = getSupabaseStoreClient();
   if (!client) return null;
@@ -347,40 +351,107 @@ export async function fetchClassPoolFromSupabase(): Promise<ClassPoolEntry[] | n
       client
         .from("portal_content")
         .select("data")
-        .eq("id", "class_pool")
+        .eq("id", rowId)
         .maybeSingle()
     );
 
     checkSupabaseResultError(error);
-    if (error || !data || !Array.isArray(data.data)) return null;
-    return data.data as ClassPoolEntry[];
+    if (error || !data || data.data === undefined || data.data === null) return null;
+    if (validate && !validate(data.data)) return null;
+    return data.data as T;
   } catch (err) {
     if (isNetworkOrTimeoutFailure(err)) markSupabaseUnavailable();
-    console.warn("Could not fetch class_pool from Supabase:", err);
+    console.warn(`Could not fetch ${rowId} from Supabase:`, err);
     return null;
   }
 }
 
-export async function syncClassPoolToSupabase(pool: ClassPoolEntry[]): Promise<boolean> {
+async function syncPortalRowToSupabase<T>(rowId: string, payload: T): Promise<boolean> {
   const client = getSupabaseStoreClient();
   if (!client) return false;
   try {
     const { error } = await withSupabaseTimeout(
       client.from("portal_content").upsert({
-        id: "class_pool",
-        data: pool,
+        id: rowId,
+        data: payload,
         updated_at: new Date().toISOString(),
       })
     );
     checkSupabaseResultError(error);
     if (error) {
-      console.warn("Error syncing class_pool to Supabase:", error.message);
+      console.warn(`Error syncing ${rowId} to Supabase:`, error.message);
       return false;
     }
     return true;
   } catch (err) {
     if (isNetworkOrTimeoutFailure(err)) markSupabaseUnavailable();
-    console.warn("Failed to sync class_pool to Supabase:", err);
+    console.warn(`Failed to sync ${rowId} to Supabase:`, err);
     return false;
   }
+}
+
+// ── 6. Class Pool Store ────────────────────────────────────────
+export async function fetchClassPoolFromSupabase(): Promise<ClassPoolEntry[] | null> {
+  return fetchPortalRowFromSupabase<ClassPoolEntry[]>("class_pool", Array.isArray);
+}
+
+export async function syncClassPoolToSupabase(pool: ClassPoolEntry[]): Promise<boolean> {
+  return syncPortalRowToSupabase("class_pool", pool);
+}
+
+// ── 7. Class Representatives Store ─────────────────────────────
+export async function fetchClassRepsFromSupabase(): Promise<ClassRep[] | null> {
+  return fetchPortalRowFromSupabase<ClassRep[]>("class_reps", Array.isArray);
+}
+
+export async function syncClassRepsToSupabase(reps: ClassRep[]): Promise<boolean> {
+  return syncPortalRowToSupabase("class_reps", reps);
+}
+
+// ── 8. Sports Heads Store ──────────────────────────────────────
+export async function fetchHeadsFromSupabase(): Promise<StoredHead[] | null> {
+  return fetchPortalRowFromSupabase<StoredHead[]>("heads", Array.isArray);
+}
+
+export async function syncHeadsToSupabase(heads: StoredHead[]): Promise<boolean> {
+  return syncPortalRowToSupabase("heads", heads);
+}
+
+// ── 9. Umpires Store ───────────────────────────────────────────
+export async function fetchUmpiresFromSupabase(): Promise<StoredUmpire[] | null> {
+  return fetchPortalRowFromSupabase<StoredUmpire[]>("umpires", Array.isArray);
+}
+
+export async function syncUmpiresToSupabase(umpires: StoredUmpire[]): Promise<boolean> {
+  return syncPortalRowToSupabase("umpires", umpires);
+}
+
+// ── 10. Squad Overrides Store ──────────────────────────────────
+export interface SquadOverridesPayload {
+  squads: Record<string, Squad>;
+  deletedSquadKeys: string[];
+}
+
+function isSquadOverridesPayload(value: unknown): value is SquadOverridesPayload {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "squads" in value &&
+    typeof (value as SquadOverridesPayload).squads === "object" &&
+    (value as SquadOverridesPayload).squads !== null &&
+    Array.isArray((value as SquadOverridesPayload).deletedSquadKeys)
+  );
+}
+
+export async function fetchSquadOverridesFromSupabase(): Promise<SquadOverridesPayload | null> {
+  return fetchPortalRowFromSupabase<SquadOverridesPayload>(
+    "squads_overrides",
+    isSquadOverridesPayload
+  );
+}
+
+export async function syncSquadOverridesToSupabase(
+  overrides: SquadOverridesPayload
+): Promise<boolean> {
+  return syncPortalRowToSupabase("squads_overrides", overrides);
 }

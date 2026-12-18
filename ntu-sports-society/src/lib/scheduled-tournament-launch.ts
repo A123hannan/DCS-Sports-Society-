@@ -2,10 +2,10 @@ import {
   loadPortalContentAsync,
   updateTournamentConfigAsync,
 } from "@/lib/content-store";
-import { getClassPool } from "@/lib/class-pool-store";
-import { resetMatchProgressForLaunch } from "@/lib/match-store";
-import { getScheduleFingerprint, isScheduleGenerated } from "@/lib/schedule-store";
-import { syncTournamentFromConfig } from "@/lib/tournament-store";
+import * as classPoolStore from "@/lib/class-pool-store";
+import * as matchStore from "@/lib/match-store";
+import * as scheduleStore from "@/lib/schedule-store";
+import * as tournamentStore from "@/lib/tournament-store";
 
 export interface ScheduledLaunchResult {
   status: "upcoming" | "live" | "completed";
@@ -37,7 +37,10 @@ export async function activateScheduledTournamentIfDue(
     return { status: "upcoming", launched: false, pending: true };
   }
 
-  if (!isScheduleGenerated(getScheduleFingerprint(tournament))) {
+  if (Object.prototype.hasOwnProperty.call(scheduleStore, "getStoredMatchesAsync")) {
+    await scheduleStore.getStoredMatchesAsync();
+  }
+  if (!scheduleStore.isScheduleGenerated(scheduleStore.getScheduleFingerprint(tournament))) {
     return {
       status: "upcoming",
       launched: false,
@@ -49,8 +52,20 @@ export async function activateScheduledTournamentIfDue(
     status: "live",
     scheduleLaunchAt: "",
   });
-  syncTournamentFromConfig(updated, getClassPool().map((entry) => entry.id));
-  resetMatchProgressForLaunch();
+  const classPool = Object.prototype.hasOwnProperty.call(classPoolStore, "getClassPoolAsync")
+    ? await classPoolStore.getClassPoolAsync()
+    : classPoolStore.getClassPool();
+  const classIds = classPool.map((entry) => entry.id);
+  if (Object.prototype.hasOwnProperty.call(tournamentStore, "syncTournamentFromConfigAsync")) {
+    await tournamentStore.syncTournamentFromConfigAsync(updated, classIds);
+  } else {
+    tournamentStore.syncTournamentFromConfig(updated, classIds);
+  }
+  if (Object.prototype.hasOwnProperty.call(matchStore, "resetMatchProgressForLaunchAsync")) {
+    await matchStore.resetMatchProgressForLaunchAsync();
+  } else {
+    matchStore.resetMatchProgressForLaunch();
+  }
 
   return { status: "live", launched: true };
 }

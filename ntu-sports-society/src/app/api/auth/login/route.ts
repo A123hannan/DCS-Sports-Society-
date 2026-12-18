@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createFastSupabaseClient, isSupabaseTemporarilyUnavailable } from "@/lib/supabase-store";
-import { findUmpireByCredentials } from "@/lib/umpires-store";
-import { findClassRepByCredentials } from "@/lib/class-reps-store";
-import { createHeadSessionProof, findHeadByCredentials } from "@/lib/heads-store";
+import * as umpiresStore from "@/lib/umpires-store";
+import * as classRepsStore from "@/lib/class-reps-store";
+import * as headsStore from "@/lib/heads-store";
 import { createAdminSessionProof } from "@/lib/admin-session";
 import { createScorerSessionProof } from "@/lib/auth/scorer-authorization";
 
@@ -55,13 +55,15 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const head = findHeadByCredentials(normalizedEmail, password);
+    const head = Object.prototype.hasOwnProperty.call(headsStore, "findHeadByCredentialsAsync")
+      ? await headsStore.findHeadByCredentialsAsync(normalizedEmail, password)
+      : headsStore.findHeadByCredentials(normalizedEmail, password);
     if (head) {
       const iat = Date.now();
       const cookie = makeSession(head.email, "head", head.name, {
         headId: head.id,
         sportId: head.sportId,
-        headProof: createHeadSessionProof(head, iat),
+        headProof: headsStore.createHeadSessionProof(head, iat),
       }, iat);
       return setCookieResponse({ ok: true, role: "head" }, cookie);
     }
@@ -70,9 +72,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Could not verify account credentials." }, { status: 500 });
   }
 
-  // ── 2. Check local umpires store (ensures generated umpire credentials always work immediately) ──
+  // ── 2. Check umpires store (ensures generated umpire credentials always work immediately) ──
   try {
-    const localUmpire = findUmpireByCredentials(normalizedEmail, password);
+    const localUmpire = Object.prototype.hasOwnProperty.call(umpiresStore, "findUmpireByCredentialsAsync")
+      ? await umpiresStore.findUmpireByCredentialsAsync(normalizedEmail, password)
+      : umpiresStore.findUmpireByCredentials(normalizedEmail, password);
     if (localUmpire) {
       const cookie = makeSession(localUmpire.email, "scorer", localUmpire.name);
       return setCookieResponse({ ok: true, role: "scorer" }, cookie);
@@ -81,9 +85,11 @@ export async function POST(req: NextRequest) {
     console.error("Local umpire check error:", err);
   }
 
-  // ── 3. Check local class reps store ──
+  // ── 3. Check class reps store ──
   try {
-    const localRep = findClassRepByCredentials(normalizedEmail, password);
+    const localRep = Object.prototype.hasOwnProperty.call(classRepsStore, "findClassRepByCredentialsAsync")
+      ? await classRepsStore.findClassRepByCredentialsAsync(normalizedEmail, password)
+      : classRepsStore.findClassRepByCredentials(normalizedEmail, password);
     if (localRep) {
       const cookie = makeSession(localRep.email, "class_rep", localRep.name);
       return setCookieResponse({ ok: true, role: "class_rep" }, cookie);

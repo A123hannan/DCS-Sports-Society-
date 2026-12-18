@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getClassPool } from "@/lib/class-pool-store";
-import { getSquad } from "@/lib/squad-store";
+import * as classPoolStore from "@/lib/class-pool-store";
+import * as squadStore from "@/lib/squad-store";
 
 export async function GET(req: NextRequest) {
   const teamId = req.nextUrl.searchParams.get("teamId");
@@ -12,9 +12,14 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const squad = getSquad(teamId, sportId);
+  const squad = Object.prototype.hasOwnProperty.call(squadStore, "getSquadAsync")
+    ? await squadStore.getSquadAsync(teamId, sportId)
+    : squadStore.getSquad(teamId, sportId);
   const classId = teamId.replace(/-[mf]$/, "");
-  const className = getClassPool().find((item) => item.id === classId)?.name ?? classId;
+  const pool = Object.prototype.hasOwnProperty.call(classPoolStore, "getClassPoolAsync")
+    ? await classPoolStore.getClassPoolAsync()
+    : classPoolStore.getClassPool();
+  const className = pool.find((item) => item.id === classId)?.name ?? classId;
 
   return NextResponse.json(
     {

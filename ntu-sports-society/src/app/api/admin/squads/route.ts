@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  getAllSquads,
-  getSquad,
-  addOrUpdateSquad,
-  deleteSquad,
-  addPlayerToSquad,
-  removePlayerFromSquad,
+  getAllSquadsAsync,
+  getSquadAsync,
+  addOrUpdateSquadAsync,
+  deleteSquadAsync,
+  addPlayerToSquadAsync,
+  removePlayerFromSquadAsync,
 } from "@/lib/squad-store";
 import { getClasses, getSports } from "@/lib/data";
 import { getClassPoolAsync } from "@/lib/class-pool-store";
+import { PersistenceUnavailableError } from "@/lib/content-store";
 
 export async function GET(req: NextRequest) {
   try {
@@ -17,13 +18,15 @@ export async function GET(req: NextRequest) {
     const sportId = searchParams.get("sportId");
 
     if (teamId && sportId) {
-      const squad = getSquad(teamId, sportId);
+      const squad = await getSquadAsync(teamId, sportId);
       return NextResponse.json({ ok: true, squad });
     }
 
-    const squads = getAllSquads();
+    const [squads, poolClasses] = await Promise.all([
+      getAllSquadsAsync(true),
+      getClassPoolAsync(),
+    ]);
     const staticClasses = getClasses();
-    const poolClasses = await getClassPoolAsync();
     const classMap = new Map<string, { id: string; name: string }>();
     for (const c of staticClasses) {
       classMap.set(c.id, { id: c.id, name: c.name });
@@ -34,7 +37,10 @@ export async function GET(req: NextRequest) {
     const classes = Array.from(classMap.values());
     const sports = getSports();
 
-    return NextResponse.json({ ok: true, squads, classes, sports });
+    return NextResponse.json(
+      { ok: true, squads, classes, sports },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load squads" },
@@ -52,13 +58,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing teamId or sportId" }, { status: 400 });
     }
 
-    // 1. Create or update entire squad
     if (action === "create_squad" || action === "update_squad") {
       if (!squad) {
         return NextResponse.json({ error: "Missing squad data" }, { status: 400 });
       }
-      const existing = getSquad(teamId, sportId);
-      const saved = addOrUpdateSquad({
+      const existing = await getSquadAsync(teamId, sportId);
+      const saved = await addOrUpdateSquadAsync({
         teamId,
         sportId,
         captain: squad.captain || "Captain TBD",
@@ -71,12 +76,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, squad: saved });
     }
 
-    // 2. Add individual player to squad
     if (action === "add_player") {
       if (!player || !player.name || !player.rollNo) {
         return NextResponse.json({ error: "Player name and roll number are required" }, { status: 400 });
       }
-      const updated = addPlayerToSquad(teamId, sportId, {
+      const updated = await addPlayerToSquadAsync(teamId, sportId, {
         name: player.name.trim(),
         rollNo: player.rollNo.trim(),
         position: player.position?.trim() || "Player",
@@ -84,18 +88,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, squad: updated });
     }
 
-    // 3. Remove individual player from squad
     if (action === "remove_player") {
       if (!playerRollNo) {
         return NextResponse.json({ error: "Missing playerRollNo" }, { status: 400 });
       }
-      const updated = removePlayerFromSquad(teamId, sportId, playerRollNo);
+      const updated = await removePlayerFromSquadAsync(teamId, sportId, playerRollNo);
       return NextResponse.json({ ok: true, squad: updated });
     }
 
-    // 4. Delete whole squad
     if (action === "delete_squad") {
-      const deleted = deleteSquad(teamId, sportId);
+      const deleted = await deleteSquadAsync(teamId, sportId);
       return NextResponse.json({ ok: true, deleted });
     }
 
@@ -103,7 +105,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Squad operation failed" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }
@@ -118,12 +120,12 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Missing teamId or sportId" }, { status: 400 });
     }
 
-    const deleted = deleteSquad(teamId, sportId);
+    const deleted = await deleteSquadAsync(teamId, sportId);
     return NextResponse.json({ ok: true, deleted });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to delete squad" },
-      { status: 500 }
+      { status: err instanceof PersistenceUnavailableError ? 503 : 500 }
     );
   }
 }
