@@ -831,6 +831,52 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleCancelScheduledTournamentLaunch = async () => {
+    if (
+      !(await requestConfirmation(
+        "Cancel the scheduled tournament launch? The countdown and automatic publishing will stop."
+      ))
+    ) {
+      return;
+    }
+
+    setSavingTournament(true);
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section: "tournament",
+          action: "update",
+          data: {
+            status: "upcoming",
+            scheduleLaunchAt: "",
+          },
+        }),
+      });
+      const data = await readApiJson<{
+        ok?: boolean;
+        tournament?: TournamentConfig;
+        error?: string;
+      }>(res, "Failed to cancel scheduled tournament launch.");
+      if (!res.ok || !data.ok) {
+        showAdminNotice(data.error || "Failed to cancel the scheduled tournament launch.");
+        return;
+      }
+
+      setTournament(data.tournament ?? { ...tournament, scheduleLaunchAt: "" });
+      setScheduledLaunchAt("");
+      router.refresh();
+      window.dispatchEvent(new Event("tournament-status-changed"));
+      setSuccessToast("Scheduled tournament launch cancelled.");
+      setTimeout(() => setSuccessToast(null), 3500);
+    } catch {
+      showAdminNotice("Error cancelling the scheduled tournament launch.");
+    } finally {
+      setSavingTournament(false);
+    }
+  };
+
   const handleCreateTournament = async () => {
     try {
       const res = await fetch("/api/admin/tournament", {
@@ -2654,7 +2700,11 @@ export default function AdminDashboard() {
                     className="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2 text-center"
                   >
                     <span>🚀</span>
-                    <span>Launch Tournament</span>
+                    <span>
+                      {tournament.scheduleLaunchAt
+                        ? "Reschedule / Cancel Launch"
+                        : "Launch Tournament"}
+                    </span>
                   </button>
                 )}
 
@@ -2726,6 +2776,25 @@ export default function AdminDashboard() {
                   for an immediate launch.
                 </p>
 
+                {tournament.scheduleLaunchAt && (
+                  <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3">
+                    <p className="text-xs font-bold text-amber-200">
+                      Current countdown:{" "}
+                      {new Date(`${tournament.scheduleLaunchAt}:00+05:00`).toLocaleString(
+                        "en-PK",
+                        {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                          timeZone: "Asia/Karachi",
+                        }
+                      )}
+                    </p>
+                    <p className="mt-1 text-[11px] text-amber-100/70">
+                      Cancel this launch to stop automatic publishing.
+                    </p>
+                  </div>
+                )}
+
                 {matches.length === 0 && (
                   <p className="mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200">
                     Generate and validate the tournament schedule before
@@ -2741,6 +2810,16 @@ export default function AdminDashboard() {
                   >
                     Cancel
                   </button>
+                  {tournament.scheduleLaunchAt && (
+                    <button
+                      type="button"
+                      disabled={savingTournament}
+                      onClick={handleCancelScheduledTournamentLaunch}
+                      className="min-h-10 rounded-xl border border-red-400/40 bg-red-400/10 px-4 py-2 text-xs font-bold text-red-200 hover:bg-red-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Cancel Scheduled Launch
+                    </button>
+                  )}
                   <button
                     type="button"
                     disabled={savingTournament || !scheduledLaunchAt || matches.length === 0}

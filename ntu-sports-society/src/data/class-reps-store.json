@@ -3,8 +3,8 @@
     "id": "rep-1797603995365-133",
     "name": "Abdullah Ali",
     "email": "rep.bscs3c981@sports.ntu.edu.pk",
-    "password": "Rep@F2EE54",
     "classId": "bscs-3c",
+    "password": "Rep@F2EE54",
     "sportIds": [
       "cricket",
       "football",
@@ -14,5 +14,21 @@
       "tabletennis"
     ],
     "createdAt": "2026-12-18T14:26:35.365Z"
+  },
+  {
+    "id": "rep-1797606158230-911",
+    "name": "Husnain Nadeem",
+    "email": "rep.bscs7a279@sports.ntu.edu.pk",
+    "password": "Rep@8B208E",
+    "classId": "bscs-7a",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-18T15:02:38.230Z"
   }
 ]
