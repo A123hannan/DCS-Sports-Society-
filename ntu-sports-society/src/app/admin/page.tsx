@@ -436,7 +436,7 @@ export default function AdminDashboard() {
   const [classPool, setClassPool] = useState<ClassPoolEntry[]>([]);
   const [classReps, setClassReps] = useState<ClassRepItem[]>([]);
   const [isGeneratingSchedule, setIsGeneratingSchedule] = useState<
-    "schedule1" | "schedule2" | null
+    "schedule1" | "schedule2" | "schedule3" | null
   >(null);
 
   // Sport Gender Divisions & Daily Hours State
@@ -656,6 +656,19 @@ export default function AdminDashboard() {
   const [showTournamentLaunchModal, setShowTournamentLaunchModal] =
     useState(false);
   const [scheduledLaunchAt, setScheduledLaunchAt] = useState("");
+  const [customScheduleFile, setCustomScheduleFile] = useState<File | null>(null);
+  const [customScheduleSportId, setCustomScheduleSportId] = useState("");
+  const [customScheduleGender, setCustomScheduleGender] = useState<"male" | "female">("male");
+  const [customTemplates, setCustomTemplates] = useState<Array<{
+    id: string;
+    sportId: string;
+    gender: "male" | "female";
+    fileName: string;
+    matchDurationMinutes: number;
+    slotMinutes: number;
+    tournamentDays: number;
+    matches: unknown[];
+  }>>([]);
 
   type TabType =
     | "tournament"
@@ -1069,6 +1082,7 @@ export default function AdminDashboard() {
         poolRes,
         repsRes,
         squadsRes,
+        customTemplatesRes,
       ] = await Promise.all([
         fetch("/api/admin/matches?all=true", { cache: "no-store" }),
         fetch("/api/admin/umpires", { cache: "no-store" }),
@@ -1077,6 +1091,7 @@ export default function AdminDashboard() {
         fetch("/api/admin/classes", { cache: "no-store" }),
         fetch("/api/admin/reps", { cache: "no-store" }),
         fetch("/api/admin/squads", { cache: "no-store" }),
+        fetch("/api/admin/schedule/custom-import", { cache: "no-store" }),
       ]);
       const responses = [
         matchesRes,
@@ -1086,6 +1101,7 @@ export default function AdminDashboard() {
         poolRes,
         repsRes,
         squadsRes,
+        customTemplatesRes,
       ];
       const failedResponse = responses.find((response) => !response.ok);
       if (failedResponse) {
@@ -2013,15 +2029,91 @@ export default function AdminDashboard() {
   };
 
   // ── Tournament Schedule & Pool Actions ──
+  const handleImportCustomSchedule = async () => {
+    if (!customScheduleFile || !customScheduleSportId) {
+      showAdminNotice("Choose a sport and PDF file for the custom schedule.");
+      return;
+    }
+    setIsGeneratingSchedule("schedule3");
+    try {
+      const formData = new FormData();
+      formData.set("file", customScheduleFile);
+      formData.set("sportId", customScheduleSportId);
+      formData.set("gender", customScheduleGender);
+      const res = await fetch("/api/admin/schedule/custom-import", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await readApiJson<{
+        ok?: boolean;
+        template?: (typeof customTemplates)[number];
+        matchCount?: number;
+        tournamentDays?: number;
+        error?: string;
+      }>(res, "Failed to import custom schedule.");
+      if (!res.ok || !data.ok) {
+        showAdminNotice(data.error || "Failed to import the custom schedule.");
+        return;
+      }
+      if (data.template) {
+        const importedTemplate = data.template;
+        setCustomTemplates((current) => [
+          ...current.filter((template) => template.id !== importedTemplate.id),
+          importedTemplate,
+        ]);
+      }
+      setCustomScheduleFile(null);
+      setSuccessToast(
+        `Custom schedule imported: ${data.matchCount ?? 0} matches across ${data.tournamentDays ?? 1} day(s).`
+      );
+      setTimeout(() => setSuccessToast(null), 5000);
+    } catch (error) {
+      showAdminNotice(error instanceof Error ? error.message : "Failed to import custom schedule.");
+    } finally {
+      setIsGeneratingSchedule(null);
+    }
+  };
+
+  const handleRemoveCustomSchedule = async (templateId: string) => {
+    if (!(await requestConfirmation("Remove this uploaded custom schedule template?"))) return;
+    try {
+      const res = await fetch(
+        `/api/admin/schedule/custom-import?id=${encodeURIComponent(templateId)}`,
+        { method: "DELETE" }
+      );
+      const data = await readApiJson<{ ok?: boolean; error?: string }>(
+        res,
+        "Failed to remove custom schedule."
+      );
+      if (!res.ok || !data.ok) {
+        showAdminNotice(data.error || "Failed to remove custom schedule.");
+        return;
+      }
+      setCustomTemplates((current) =>
+        current.filter((template) => template.id !== templateId)
+      );
+      setSuccessToast("Custom schedule removed.");
+      setTimeout(() => setSuccessToast(null), 3000);
+    } catch (error) {
+      showAdminNotice(error instanceof Error ? error.message : "Failed to remove custom schedule.");
+    }
+  };
+
   const handleGenerateSchedule = async (
-    strategy: "schedule1" | "schedule2"
+    strategy: "schedule1" | "schedule2" | "schedule3"
   ) => {
     const strategyLabel =
-      strategy === "schedule1" ? "Schedule 1" : "Schedule 2";
+      strategy === "schedule1"
+        ? "Schedule 1"
+        : strategy === "schedule2"
+          ? "Schedule 2"
+          : "Schedule 3";
     const dailyTargetNote =
       "Both schedulers target at least 5 matches per sport and gender division on each preliminary day when fixture volume and capacity allow, with no daily maximum.";
     const confirmMessage =
-      strategy === "schedule2"
+      strategy === "schedule3"
+        ? `Generate Schedule 3 using ${customTemplates.length} uploaded custom sport schedule${customTemplates.length === 1 ? "" : "s"} and automatically place every remaining sport and gender around them? All matches must keep at least 60 minutes of team rest and no class clashes.`
+        : strategy === "schedule2"
         ? `Generate a ${tournament.days}-day Schedule 2 from the saved class pool, sport hours, and gender divisions? Schedule 2 finishes each round completely before starting the next (never mixed), maximizes total matches (e.g. 2–4 matches per team + Top 8/Top 4 playoffs, Round-Robin, or 2-Loss Double Elimination), avoids class clashes with ~45-minute rest gaps, and puts Finals on Day ${tournament.days}. ${dailyTargetNote}`
         : `Generate a ${tournament.days}-day ${strategyLabel} from the saved tournament settings? All finals will be scheduled on Day ${tournament.days}, and no other matches will be placed on that day. ${dailyTargetNote}`;
     if (!(await requestConfirmation(confirmMessage))) return;
@@ -3204,6 +3296,15 @@ export default function AdminDashboard() {
                           ? "Generating Schedule 2..."
                           : "Schedule 2 — Adaptive Multi-Format"}
                       </button>
+                      <button
+                        disabled={Boolean(isGeneratingSchedule)}
+                        onClick={() => handleGenerateSchedule("schedule3")}
+                        className="w-full justify-center rounded-xl border border-fuchsia-300/50 bg-fuchsia-400/10 px-5 py-3 text-center text-xs font-black text-fuchsia-100 transition-all hover:bg-fuchsia-400/20 active:scale-95 disabled:opacity-50"
+                      >
+                        {isGeneratingSchedule === "schedule3"
+                          ? "Generating Schedule 3..."
+                          : "Schedule 3 — Uploaded PDF + Auto Fill"}
+                      </button>
                     </div>
                   </div>
                   <p className="mt-3 text-[11px] leading-relaxed text-slate-400">
@@ -3215,6 +3316,98 @@ export default function AdminDashboard() {
                     playoffs, Round-Robin, or Double Elimination), and prevents
                     class clashes with ~45-minute rest gaps.
                   </p>
+                </div>
+
+                <div className="mb-6 rounded-2xl border border-fuchsia-400/30 bg-fuchsia-400/5 p-4 sm:p-5">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-black text-fuchsia-100">
+                        Schedule 3 — Upload custom sport PDFs
+                      </h4>
+                      <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-slate-400">
+                        Upload a PDF for a sport that has already been manually scheduled.
+                        Schedule 3 keeps those exact fixtures and automatically schedules
+                        every other sport/division around them.
+                      </p>
+                    </div>
+                    <div className="grid w-full gap-2 md:grid-cols-[minmax(150px,1fr)_120px_minmax(220px,1.4fr)_auto] lg:w-auto lg:min-w-[720px]">
+                      <label className="text-[11px] font-bold text-slate-300">
+                        Sport
+                        <select
+                          value={customScheduleSportId}
+                          onChange={(event) => setCustomScheduleSportId(event.target.value)}
+                          className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                        >
+                          <option value="">Select sport</option>
+                          {tournamentSports.map((sport) => (
+                            <option key={sport.sportId} value={sport.sportId}>
+                              {sport.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="text-[11px] font-bold text-slate-300">
+                        Division
+                        <select
+                          value={customScheduleGender}
+                          onChange={(event) =>
+                            setCustomScheduleGender(event.target.value as "male" | "female")
+                          }
+                          className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                        >
+                          <option value="male">Male</option>
+                          <option value="female">Female</option>
+                        </select>
+                      </label>
+                      <label className="text-[11px] font-bold text-slate-300">
+                        Schedule PDF
+                        <input
+                          type="file"
+                          accept="application/pdf,.pdf"
+                          onChange={(event) => setCustomScheduleFile(event.target.files?.[0] ?? null)}
+                          className="mt-1 block w-full rounded-xl border border-slate-700 bg-slate-950 px-2 py-1.5 text-[11px] text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-fuchsia-400 file:px-2 file:py-1 file:text-[10px] file:font-black file:text-slate-950"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        disabled={Boolean(isGeneratingSchedule) || !customScheduleFile || !customScheduleSportId}
+                        onClick={handleImportCustomSchedule}
+                        className="h-10 self-end rounded-xl bg-fuchsia-400 px-4 text-xs font-black text-slate-950 hover:bg-fuchsia-300 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isGeneratingSchedule === "schedule3" ? "Importing..." : "Import PDF"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {customTemplates.length > 0 && (
+                    <div className="mt-4 space-y-2">
+                      {customTemplates.map((template) => (
+                        <div
+                          key={template.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2"
+                        >
+                          <div className="min-w-0 text-xs">
+                            <span className="font-bold text-slate-200">
+                              {tournamentSports.find((sport) => sport.sportId === template.sportId)?.name ??
+                                template.sportId}
+                              {" · "}
+                              {template.gender === "male" ? "Male" : "Female"}
+                            </span>
+                            <span className="ml-2 text-slate-400">
+                              {template.fileName} · {template.matches.length} matches
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCustomSchedule(template.id)}
+                            className="rounded-lg border border-red-400/30 px-2.5 py-1 text-[10px] font-bold text-red-300 hover:bg-red-400/10"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Sport Categories, Gender Divisions & Daily Operating Hours Card */}

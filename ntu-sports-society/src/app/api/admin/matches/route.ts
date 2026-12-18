@@ -22,6 +22,7 @@ import {
   swapBracketTeam,
   validateSchedule,
   validateSchedule2,
+  validateSchedule3,
 } from "@/lib/scheduler";
 import { getScorerIdentityAsync } from "@/lib/auth/scorer-authorization";
 import { hasValidAdminSession } from "@/lib/admin-session";
@@ -267,7 +268,13 @@ export async function PUT(req: NextRequest) {
       const findViolations = (matches: typeof candidateMatches) =>
         scheduleStrategy === "schedule2"
           ? validateSchedule2(matches, currentTournament)
-          : validateSchedule(matches, sports, settings);
+          : scheduleStrategy === "schedule3"
+            ? validateSchedule3(matches, currentTournament, currentTournament.sports).map((message) => ({
+              rule: "TEAM_OVERLAP" as const,
+              ids: [],
+              message,
+            }))
+            : validateSchedule(matches, sports, settings);
       let violations = findViolations(candidateMatches);
 
       const hasExplicitSlotEdit =

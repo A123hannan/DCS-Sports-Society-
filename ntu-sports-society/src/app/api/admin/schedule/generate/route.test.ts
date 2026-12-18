@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   loadPortalContentAsync: vi.fn(),
   generateTournamentSchedule: vi.fn(),
   generateSchedule2: vi.fn(),
+  validateSchedule3: vi.fn(() => []),
+  getCustomScheduleTemplatesAsync: vi.fn(async () => []),
   getScheduleFingerprint: vi.fn(() => "fp-1"),
   getStoredMatchesAsync: vi.fn(async () => []),
   saveStoredMatchesAsync: vi.fn(async () => {}),
@@ -38,6 +40,10 @@ vi.mock("@/lib/content-store", () => ({
 vi.mock("@/lib/scheduler", () => ({
   generateTournamentSchedule: mocks.generateTournamentSchedule,
   generateSchedule2: mocks.generateSchedule2,
+  validateSchedule3: mocks.validateSchedule3,
+}));
+vi.mock("@/lib/custom-schedule-store", () => ({
+  getCustomScheduleTemplatesAsync: mocks.getCustomScheduleTemplatesAsync,
 }));
 vi.mock("@/lib/schedule-store", () => ({
   getScheduleFingerprint: mocks.getScheduleFingerprint,

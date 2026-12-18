@@ -6,7 +6,8 @@ import { Match } from "./types";
 
 const SCHEDULE_PATH = path.join(process.cwd(), "src", "data", "schedule-store.json");
 
-let inMemorySchedule: { matches: Match[]; generatedFor?: string; strategy?: "schedule1" | "schedule2" } | null = null;
+export type StoredScheduleStrategy = "schedule1" | "schedule2" | "schedule3";
+let inMemorySchedule: { matches: Match[]; generatedFor?: string; strategy?: StoredScheduleStrategy } | null = null;
 let lastRemoteScheduleFetchAt = 0;
 let inFlightScheduleFetch: Promise<Match[]> | null = null;
 const SCHEDULE_REMOTE_TTL_MS = 3000;
@@ -116,17 +117,18 @@ export function getStoredMatchesRaw(): Match[] {
 function writeStoredMatchesToDisk(
   matches: Match[],
   generatedFor?: string,
-  strategy?: "schedule1" | "schedule2"
+  strategy?: StoredScheduleStrategy
 ): boolean {
   const resolvedStrategy =
     strategy ??
     (matches.some(
       (m) =>
         m.id.startsWith("s2-") ||
+        m.id.startsWith("custom-") ||
         Boolean(m.groupId) ||
         m.feeders?.some((f) => ("outcome" in f && f.outcome === "loser") || "group" in f)
     )
-      ? "schedule2"
+      ? matches.some((m) => m.id.startsWith("custom-")) ? "schedule3" : "schedule2"
       : "schedule1");
   inMemorySchedule = { matches, generatedFor, strategy: resolvedStrategy };
   lastRemoteScheduleFetchAt = Date.now();
@@ -146,7 +148,7 @@ function writeStoredMatchesToDisk(
 export function saveStoredMatches(
   matches: Match[],
   generatedFor?: string,
-  strategy?: "schedule1" | "schedule2"
+  strategy?: StoredScheduleStrategy
 ): void {
   writeStoredMatchesToDisk(matches, generatedFor, strategy);
   syncScheduleToSupabase(matches, generatedFor).catch((err) => {
@@ -157,7 +159,7 @@ export function saveStoredMatches(
 export async function saveStoredMatchesAsync(
   matches: Match[],
   generatedFor?: string,
-  strategy?: "schedule1" | "schedule2"
+  strategy?: StoredScheduleStrategy
 ): Promise<void> {
   const localSaved = writeStoredMatchesToDisk(matches, generatedFor, strategy);
   const remoteSaved = await syncScheduleToSupabase(matches, generatedFor);
@@ -166,7 +168,8 @@ export async function saveStoredMatchesAsync(
   }
 }
 
-function detectScheduleStrategy(list: Match[]): "schedule1" | "schedule2" {
+function detectScheduleStrategy(list: Match[]): StoredScheduleStrategy {
+  if (list.some((m) => m.id.startsWith("custom-"))) return "schedule3";
   return list.some(
     (m) =>
       m.id.startsWith("s2-") ||
@@ -177,7 +180,7 @@ function detectScheduleStrategy(list: Match[]): "schedule1" | "schedule2" {
     : "schedule1";
 }
 
-export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {
+export function getStoredScheduleStrategy(): StoredScheduleStrategy {
   if (inMemorySchedule?.strategy) return inMemorySchedule.strategy;
   if (inMemorySchedule?.matches?.length) {
     return detectScheduleStrategy(inMemorySchedule.matches);
@@ -185,7 +188,11 @@ export function getStoredScheduleStrategy(): "schedule1" | "schedule2" {
   try {
     if (fs.existsSync(SCHEDULE_PATH)) {
       const parsed = JSON.parse(fs.readFileSync(SCHEDULE_PATH, "utf-8"));
-      if (parsed && (parsed.strategy === "schedule1" || parsed.strategy === "schedule2")) {
+      if (parsed && (
+        parsed.strategy === "schedule1" ||
+        parsed.strategy === "schedule2" ||
+        parsed.strategy === "schedule3"
+      )) {
         return parsed.strategy;
       }
       const list: Match[] = Array.isArray(parsed) ? parsed : (parsed?.matches ?? []);

@@ -5,6 +5,7 @@ import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/conte
 import {
   generateSchedule2,
   generateTournamentSchedule,
+  validateSchedule3,
 } from "@/lib/scheduler";
 import { getScheduleFingerprint, getStoredMatchesAsync, saveStoredMatchesAsync } from "@/lib/schedule-store";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@/lib/match-store";
 import { hasValidAdminSession } from "@/lib/admin-session";
 import type { DayTiming, Tournament } from "@/lib/types";
+import { getCustomScheduleTemplatesAsync } from "@/lib/custom-schedule-store";
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,9 +24,9 @@ export async function POST(req: NextRequest) {
     }
     const body = await req.json().catch(() => ({}));
     const strategy = body.strategy ?? "schedule1";
-    if (strategy !== "schedule1" && strategy !== "schedule2") {
+    if (strategy !== "schedule1" && strategy !== "schedule2" && strategy !== "schedule3") {
       return NextResponse.json(
-        { error: "Choose Schedule 1 or Schedule 2 before generating the schedule." },
+        { error: "Choose Schedule 1, Schedule 2, or Schedule 3 before generating the schedule." },
         { status: 400 }
       );
     }
@@ -95,9 +97,48 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = strategy === "schedule2"
-      ? generateSchedule2(tournament)
-      : generateTournamentSchedule(tournament);
+    let result;
+    if (strategy === "schedule3") {
+      const templates = await getCustomScheduleTemplatesAsync();
+      const fixedKeys = new Set(templates.map((template) => `${template.sportId}:${template.gender}`));
+      const remainingTournament: Tournament = {
+        ...tournament,
+        sports: tournament.sports.map((sport) => ({
+          ...sport,
+          maleEnabled: sport.maleEnabled && !fixedKeys.has(`${sport.sportId}:male`),
+          femaleEnabled: sport.femaleEnabled && !fixedKeys.has(`${sport.sportId}:female`),
+        })),
+      };
+      const fixedMatches = templates.flatMap((template) => template.matches);
+      const remainingResult = remainingTournament.sports.some(
+        (sport) => sport.maleEnabled || sport.femaleEnabled
+      )
+        ? generateSchedule2(remainingTournament)
+        : { success: true, matches: [] as typeof fixedMatches };
+      if (!remainingResult.success) {
+        result = remainingResult;
+      } else {
+        const combined = [...fixedMatches, ...remainingResult.matches];
+        const customErrors = validateSchedule3(combined, tournament, tournament.sports);
+        if (customErrors.length > 0) {
+          result = {
+            success: false,
+            matches: [],
+            error: `The uploaded custom fixtures clash with the generated schedule: ${customErrors.slice(0, 5).join(" ")}`,
+          };
+        } else {
+          result = {
+            success: true,
+            matches: combined,
+            summary: "summary" in remainingResult ? remainingResult.summary : undefined,
+          };
+        }
+      }
+    } else {
+      result = strategy === "schedule2"
+        ? generateSchedule2(tournament)
+        : generateTournamentSchedule(tournament);
+    }
 
     if (!result.success) {
       return NextResponse.json(

@@ -7,7 +7,10 @@ import {
   type LiveMatchState,
 } from "@/lib/match-store";
 import { getStoredMatchesAsync } from "@/lib/schedule-store";
-import { loadPortalContentAsync } from "@/lib/content-store";
+import {
+  loadPortalContentAsync,
+  PersistenceUnavailableError,
+} from "@/lib/content-store";
 import { canScoreMatch, getScorerIdentityAsync } from "@/lib/auth/scorer-authorization";
 
 const ScoreUpdateSchema = z.object({
@@ -166,7 +169,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ ok: true, state: updated });
   } catch (err) {
-    const isPersistErr = err instanceof contentStore.PersistenceUnavailableError;
+    const isPersistErr = err instanceof PersistenceUnavailableError;
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Score update failed" },
       { status: isPersistErr ? 503 : 500 }
