@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "rep-1797688043049-54",
+    "name": "Abdullah Ali",
+    "email": "rep.bscs3c664@sports.ntu.edu.pk",
+    "password": "Rep@AA2BDF",
+    "classId": "bscs-3c",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T13:47:23.050Z"
+  }
+]

@@ -95,6 +95,11 @@ const tournamentUpdateSchema = z.object({
       male: z.array(z.string()).optional(),
       female: z.array(z.string()).optional(),
     }).optional(),
+    usePreliminaryGroups: z.boolean().optional(),
+    preliminaryGroups: z.object({
+      male: z.array(z.array(z.string())).optional(),
+      female: z.array(z.array(z.string())).optional(),
+    }).optional(),
   })).optional(),
   announcementText: z.string().optional(),
 }).strict();

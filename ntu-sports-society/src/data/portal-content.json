@@ -190,52 +190,949 @@
   ],
   "tournament": {
     "id": "tourn-2026",
+    "days": 4,
     "name": "NTU DCS Annual Sports Gala 2026",
-    "session": "Fall 2026",
-    "edition": "Department of Computer Science Sports Gala",
+    "venue": "NTU Main Sports Complex & Grounds",
     "status": "upcoming",
-    "startDate": "2026-10-20",
-    "endDate": "2026-10-27",
-    "days": 6,
-    "dayStartTime": "10:00",
-    "dayEndTime": "16:20",
+    "timing": "4 individually configured tournament days",
+    "edition": "Department of Computer Science Sports Gala",
+    "endDate": "2026-12-24",
+    "session": "Fall 2026",
+    "startDate": "2026-12-21",
+    "updatedAt": "2026-12-18T19:03:39.658Z",
+    "dayEndTime": "16:30",
     "dayTimings": [
       {
         "day": 1,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "startTime": "12:00",
+        "endTime": "16:30"
       },
       {
         "day": 2,
         "startTime": "10:00",
-        "endTime": "16:20"
+        "endTime": "16:30"
       },
       {
         "day": 3,
         "startTime": "10:00",
-        "endTime": "16:20"
+        "endTime": "15:20"
       },
       {
         "day": 4,
         "startTime": "10:00",
-        "endTime": "16:20"
-      },
-      {
-        "day": 5,
-        "startTime": "10:00",
-        "endTime": "16:20"
-      },
-      {
-        "day": 6,
-        "startTime": "10:00",
-        "endTime": "16:20"
+        "endTime": "16:30"
       }
     ],
-    "timing": "10:00 AM – 4:20 PM daily",
-    "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
+    "dayStartTime": "12:00",
+    "scheduleLaunchAt": "",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
-    "updatedAt": "2026-12-18T17:54:51.889Z"
+    "customScheduleTemplates": [
+      {
+        "id": "football-male",
+        "gender": "male",
+        "matches": [
+          {
+            "id": "custom-football-male-m1",
+            "day": 1,
+            "end": 685,
+            "away": "bscs-3b-m",
+            "home": "bscs-1a-m",
+            "index": 0,
+            "round": 0,
+            "start": 660,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "bscs-1a-m"
+              },
+              {
+                "team": "bscs-3b-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group A QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m2",
+            "day": 1,
+            "end": 720,
+            "away": null,
+            "home": "cet-3b-m",
+            "index": 1,
+            "round": 0,
+            "start": 695,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "cet-3b-m"
+              },
+              {
+                "team": ""
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group A QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m3",
+            "day": 1,
+            "end": 755,
+            "away": "bscs-5a-m",
+            "home": "bscs-3c-m",
+            "index": 2,
+            "round": 0,
+            "start": 730,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "bscs-3c-m"
+              },
+              {
+                "team": "bscs-5a-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group A QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m4",
+            "day": 1,
+            "end": 790,
+            "away": "CET-m",
+            "home": "se-1a-m",
+            "index": 3,
+            "round": 0,
+            "start": 765,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "se-1a-m"
+              },
+              {
+                "team": "CET-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group B QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m5",
+            "day": 1,
+            "end": 945,
+            "away": "bscs-3a-m",
+            "home": "bscs-1b-m",
+            "index": 4,
+            "round": 0,
+            "start": 920,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "bscs-1b-m"
+              },
+              {
+                "team": "bscs-3a-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group B QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m6",
+            "day": 1,
+            "end": 860,
+            "away": "se-3b-m",
+            "home": "ai-3a-m",
+            "index": 5,
+            "round": 0,
+            "start": 835,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "ai-3a-m"
+              },
+              {
+                "team": "se-3b-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group B QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m7",
+            "day": 1,
+            "end": 775,
+            "away": "ai-1b-m",
+            "home": "bscs-1c-m",
+            "index": 6,
+            "round": 0,
+            "start": 750,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "bscs-1c-m"
+              },
+              {
+                "team": "ai-1b-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group C QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m8",
+            "day": 1,
+            "end": 1410,
+            "away": "cet-3a-m",
+            "home": "se-1b-m",
+            "index": 7,
+            "round": 0,
+            "start": 1385,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "se-1b-m"
+              },
+              {
+                "team": "cet-3a-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group C QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m9",
+            "day": 1,
+            "end": 1325,
+            "away": "bscs-5b-m",
+            "home": "ai-3b-m",
+            "index": 8,
+            "round": 0,
+            "start": 1300,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "ai-3b-m"
+              },
+              {
+                "team": "bscs-5b-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group C QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m10",
+            "day": 2,
+            "end": 625,
+            "away": null,
+            "home": "bscs-1e-m",
+            "index": 9,
+            "round": 0,
+            "start": 600,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "bscs-1e-m"
+              },
+              {
+                "team": ""
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group D QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m11",
+            "day": 2,
+            "end": 660,
+            "away": "bscs-1d-m",
+            "home": "ai-1a-m",
+            "index": 10,
+            "round": 0,
+            "start": 635,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "ai-1a-m"
+              },
+              {
+                "team": "bscs-1d-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group D QF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m12",
+            "day": 2,
+            "end": 695,
+            "away": null,
+            "home": "ai-7-m",
+            "index": 11,
+            "round": 0,
+            "start": 670,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "ai-7-m"
+              },
+              {
+                "match": "custom-football-male-m1",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group A SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m13",
+            "day": 2,
+            "end": 730,
+            "away": null,
+            "home": null,
+            "index": 12,
+            "round": 0,
+            "start": 705,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m2",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m3",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group A SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m14",
+            "day": 2,
+            "end": 765,
+            "away": null,
+            "home": "bscs-7a-m",
+            "index": 13,
+            "round": 0,
+            "start": 740,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "bscs-7a-m"
+              },
+              {
+                "match": "custom-football-male-m4",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group B SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m15",
+            "day": 2,
+            "end": 800,
+            "away": null,
+            "home": null,
+            "index": 14,
+            "round": 0,
+            "start": 775,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m5",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m6",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group B SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m16",
+            "day": 2,
+            "end": 835,
+            "away": null,
+            "home": "se-7a-m",
+            "index": 15,
+            "round": 0,
+            "start": 810,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "se-7a-m"
+              },
+              {
+                "match": "custom-football-male-m7",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group C SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m17",
+            "day": 2,
+            "end": 750,
+            "away": null,
+            "home": null,
+            "index": 16,
+            "round": 0,
+            "start": 725,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m8",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m9",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group C SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m18",
+            "day": 2,
+            "end": 1385,
+            "away": null,
+            "home": "ai-5-m",
+            "index": 17,
+            "round": 0,
+            "start": 1360,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": "ai-5-m"
+              },
+              {
+                "match": "custom-football-male-m10",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group D SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m19",
+            "day": 2,
+            "end": 1300,
+            "away": "se-7b-m",
+            "home": null,
+            "index": 18,
+            "round": 0,
+            "start": 1275,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m11",
+                "outcome": "winner"
+              },
+              {
+                "team": "se-7b-m"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group D SF",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m20",
+            "day": 3,
+            "end": 625,
+            "away": null,
+            "home": null,
+            "index": 19,
+            "round": 0,
+            "start": 600,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m12",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m13",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group A Final",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m21",
+            "day": 3,
+            "end": 660,
+            "away": null,
+            "home": null,
+            "index": 20,
+            "round": 0,
+            "start": 635,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m18",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m19",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group D Final",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m22",
+            "day": 3,
+            "end": 695,
+            "away": null,
+            "home": null,
+            "index": 21,
+            "round": 0,
+            "start": 670,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m14",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m15",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group B Final",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m23",
+            "day": 3,
+            "end": 730,
+            "away": null,
+            "home": null,
+            "index": 22,
+            "round": 0,
+            "start": 705,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m16",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m17",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Group C Final",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m24",
+            "day": 3,
+            "end": 765,
+            "away": null,
+            "home": null,
+            "index": 23,
+            "round": 0,
+            "start": 740,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": ""
+              },
+              {
+                "match": "custom-football-male-m20",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Match 24",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m25",
+            "day": 3,
+            "end": 800,
+            "away": null,
+            "home": null,
+            "index": 24,
+            "round": 0,
+            "start": 775,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": ""
+              },
+              {
+                "match": "custom-football-male-m20",
+                "outcome": "loser"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Match 25",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m26",
+            "day": 3,
+            "end": 835,
+            "away": null,
+            "home": null,
+            "index": 25,
+            "round": 0,
+            "start": 810,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": ""
+              },
+              {
+                "match": "custom-football-male-m22",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Match 26",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m27",
+            "day": 3,
+            "end": 750,
+            "away": null,
+            "home": null,
+            "index": 26,
+            "round": 0,
+            "start": 725,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": ""
+              },
+              {
+                "match": "custom-football-male-m22",
+                "outcome": "loser"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Match 27",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m28",
+            "day": 3,
+            "end": 1385,
+            "away": null,
+            "home": null,
+            "index": 27,
+            "round": 0,
+            "start": 1360,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m25",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m26",
+                "outcome": "loser"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Losers R2",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m29",
+            "day": 3,
+            "end": 1300,
+            "away": null,
+            "home": null,
+            "index": 28,
+            "round": 0,
+            "start": 1275,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m27",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m24",
+                "outcome": "loser"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Losers R2",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m30",
+            "day": 4,
+            "end": 730,
+            "away": null,
+            "home": null,
+            "index": 29,
+            "round": 0,
+            "start": 705,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m24",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m26",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Winners R2 (SF type)",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m31",
+            "day": 4,
+            "end": 765,
+            "away": null,
+            "home": null,
+            "index": 30,
+            "round": 0,
+            "start": 740,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m28",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m29",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Losers R3",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m32",
+            "day": 4,
+            "end": 1340,
+            "away": null,
+            "home": null,
+            "index": 31,
+            "round": 0,
+            "start": 1315,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "match": "custom-football-male-m31",
+                "outcome": "winner"
+              },
+              {
+                "match": "custom-football-male-m30",
+                "outcome": "loser"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "Losers R4 (loser = 3rd)",
+            "provisional": false
+          },
+          {
+            "id": "custom-football-male-m33",
+            "day": 4,
+            "end": 1315,
+            "away": null,
+            "home": null,
+            "index": 32,
+            "round": 0,
+            "start": 1290,
+            "gender": "male",
+            "rounds": 1,
+            "status": "scheduled",
+            "winner": null,
+            "feeders": [
+              {
+                "team": ""
+              },
+              {
+                "match": "custom-football-male-m32",
+                "outcome": "winner"
+              }
+            ],
+            "sportId": "football",
+            "venueId": "football-1",
+            "roundName": "GRAND FINAL (winner 1st, lo",
+            "provisional": false
+          }
+        ],
+        "sportId": "football",
+        "fileName": "Futsal_Schedule_4Days_27Teams.pdf",
+        "uploadedAt": "2026-12-18T18:56:33.903Z",
+        "slotMinutes": 35,
+        "tournamentDays": 4,
+        "matchDurationMinutes": 25
+      }
+    ]
   },
   "announcements": [
     {

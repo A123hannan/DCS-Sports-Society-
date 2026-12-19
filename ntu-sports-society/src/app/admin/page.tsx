@@ -152,6 +152,8 @@ interface TournamentSport {
     female?: number[];
   };
   classIds?: { male?: string[]; female?: string[] };
+  usePreliminaryGroups?: boolean;
+  preliminaryGroups?: Partial<Record<"male" | "female", string[][]>>;
 }
 
 interface TournamentRule {
@@ -2102,6 +2104,12 @@ export default function AdminDashboard() {
   const handleGenerateSchedule = async (
     strategy: "schedule1" | "schedule2" | "schedule3"
   ) => {
+    if (strategy === "schedule3" && customTemplates.length === 0) {
+      showAdminNotice(
+        "Schedule 3 needs at least one uploaded custom PDF before it can generate. Select the sport and upload the PDF first."
+      );
+      return;
+    }
     const strategyLabel =
       strategy === "schedule1"
         ? "Schedule 1"
@@ -2109,7 +2117,7 @@ export default function AdminDashboard() {
           ? "Schedule 2"
           : "Schedule 3";
     const dailyTargetNote =
-      "Both schedulers target at least 5 matches per sport and gender division on each preliminary day when fixture volume and capacity allow, with no daily maximum.";
+      "Schedule 2 targets at least 5 and no more than 8 matches per sport per preliminary day (male and female combined), when fixture volume and capacity allow.";
     const confirmMessage =
       strategy === "schedule3"
         ? `Generate Schedule 3 using ${customTemplates.length} uploaded custom sport schedule${customTemplates.length === 1 ? "" : "s"} and automatically place every remaining sport and gender around them? All matches must keep at least 60 minutes of team rest and no class clashes.`
@@ -2121,11 +2129,18 @@ export default function AdminDashboard() {
     try {
       if (!(await handleSaveTournament())) return;
       if (!(await handleSaveSports())) return;
-      const res = await fetch("/api/admin/schedule/generate", {
+      let res = await fetch("/api/admin/schedule/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ strategy }),
       });
+      if (res.status === 404 && strategy === "schedule3") {
+        res = await fetch("/api/admin/schedule3", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ strategy }),
+        });
+      }
       const d = await readApiJson<{
         count?: number;
         summary?: {
@@ -3741,6 +3756,134 @@ export default function AdminDashboard() {
                                 division. Selections are separate for each sport
                                 and gender.
                               </p>
+                              <div className="mt-3 rounded-lg border border-violet-500/30 bg-violet-500/5 p-2.5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div>
+                                    <p className="text-[11px] font-bold text-violet-200">
+                                      Preliminary group mode
+                                    </p>
+                                    <p className="text-[10px] text-slate-400">
+                                      When enabled, Round 1 and later preliminary rounds only pair teams inside the same group.
+                                    </p>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const enabled = !sport.usePreliminaryGroups;
+                                      const preliminaryGroups: Partial<Record<"male" | "female", string[][]>> =
+                                        sport.preliminaryGroups ?? {};
+                                      if (enabled) {
+                                        for (const gender of ["male", "female"] as const) {
+                                          const selected = sport.classIds?.[gender] ?? classPool.map((entry) => entry.id);
+                                          if ((preliminaryGroups[gender]?.length ?? 0) === 0 && selected.length > 0) {
+                                            const groups: string[][] = [[], [], [], []];
+                                            selected.forEach((classId, index) => {
+                                              groups[index % 4].push(classId);
+                                            });
+                                            preliminaryGroups[gender] = groups;
+                                          }
+                                        }
+                                      }
+                                      const updated = [...tournamentSports];
+                                      updated[idx] = {
+                                        ...sport,
+                                        usePreliminaryGroups: enabled,
+                                        preliminaryGroups,
+                                      };
+                                      setTournamentSports(updated);
+                                    }}
+                                    className={`rounded-lg border px-3 py-1.5 text-[10px] font-bold transition ${
+                                      sport.usePreliminaryGroups
+                                        ? "border-violet-400 bg-violet-400 text-slate-950"
+                                        : "border-slate-700 bg-slate-950 text-slate-300 hover:border-violet-400"
+                                    }`}
+                                  >
+                                    {sport.usePreliminaryGroups ? "✓ Fixed Groups ON" : "Use Fixed Groups"}
+                                  </button>
+                                </div>
+
+                                {sport.usePreliminaryGroups && (
+                                  <div className="mt-3 space-y-3">
+                                    {(["male", "female"] as const).map((gender) => {
+                                      const selected = sport.classIds?.[gender] ?? classPool.map((entry) => entry.id);
+                                      const groups = sport.preliminaryGroups?.[gender] ?? [[], [], [], []];
+                                      return (
+                                        <div key={gender} className="rounded-lg border border-slate-800 bg-slate-950/50 p-2">
+                                          <div className="mb-2 flex items-center justify-between gap-2">
+                                            <span className="text-[10px] font-bold text-slate-300">
+                                              {gender === "male" ? "Men" : "Women"} groups
+                                            </span>
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const balanced: string[][] = [[], [], [], []];
+                                                selected.forEach((classId, index) => balanced[index % 4].push(classId));
+                                                const updated = [...tournamentSports];
+                                                updated[idx] = {
+                                                  ...sport,
+                                                  preliminaryGroups: {
+                                                    ...sport.preliminaryGroups,
+                                                    [gender]: balanced,
+                                                  },
+                                                };
+                                                setTournamentSports(updated);
+                                              }}
+                                              className="text-[10px] font-bold text-violet-300 hover:text-violet-200"
+                                            >
+                                              Rebalance 4 groups
+                                            </button>
+                                          </div>
+                                          <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
+                                            {groups.map((group, groupIndex) => (
+                                              <div key={groupIndex} className="rounded-md border border-slate-800 p-2">
+                                                <p className="mb-1.5 text-[10px] font-black text-slate-300">
+                                                  Group {String.fromCharCode(65 + groupIndex)}
+                                                </p>
+                                                <div className="max-h-32 space-y-1 overflow-y-auto">
+                                                  {selected.map((classId) => {
+                                                    const entry = classPool.find((item) => item.id === classId);
+                                                    if (!entry) return null;
+                                                    const checked = group.includes(classId);
+                                                    return (
+                                                      <label key={classId} className="flex items-center gap-1.5 text-[9px] text-slate-300">
+                                                        <input
+                                                          type="checkbox"
+                                                          checked={checked}
+                                                          onChange={() => {
+                                                            const nextGroups = (sport.preliminaryGroups?.[gender] ?? [[], [], [], []]).map(
+                                                              (items, index) =>
+                                                                index === groupIndex
+                                                                  ? checked
+                                                                    ? items.filter((id) => id !== classId)
+                                                                    : [...items, classId]
+                                                                  : items.filter((id) => id !== classId)
+                                                            );
+                                                            const updated = [...tournamentSports];
+                                                            updated[idx] = {
+                                                              ...sport,
+                                                              preliminaryGroups: {
+                                                                ...sport.preliminaryGroups,
+                                                                [gender]: nextGroups,
+                                                              },
+                                                            };
+                                                            setTournamentSports(updated);
+                                                          }}
+                                                          className="h-3 w-3 accent-violet-400"
+                                                        />
+                                                        <span className="truncate">{entry.name}</span>
+                                                      </label>
+                                                    );
+                                                  })}
+                                                </div>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
                             </div>
 
                             {/* Expanded Daily Hours for this sport */}

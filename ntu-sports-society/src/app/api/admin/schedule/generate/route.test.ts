@@ -42,6 +42,9 @@ vi.mock("@/lib/scheduler", () => ({
   generateSchedule2: mocks.generateSchedule2,
   validateSchedule3: mocks.validateSchedule3,
 }));
+vi.mock("@/lib/scheduler/schedule3", () => ({
+  validateSchedule3: mocks.validateSchedule3,
+}));
 vi.mock("@/lib/custom-schedule-store", () => ({
   getCustomScheduleTemplatesAsync: mocks.getCustomScheduleTemplatesAsync,
 }));

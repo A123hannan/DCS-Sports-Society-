@@ -109,6 +109,87 @@ function assertStrictRoundByRound(matches: Match[]) {
 }
 
 describe("Schedule 2 round-by-round max-fun engine", () => {
+  it("paces each sport at 5-8 preliminary matches per day", () => {
+    const tournament = makeSchedule2Tournament(6, 16, 540, 980);
+    for (const sport of tournament.sports) {
+      const enabled = sport.sportId === "football" || sport.sportId === "basketball";
+      sport.maleEnabled = enabled;
+      sport.femaleEnabled = false;
+      if (enabled) {
+        sport.venues.male = [
+          { id: `${sport.sportId}-1`, name: `${sport.name} 1` },
+          { id: `${sport.sportId}-2`, name: `${sport.name} 2` },
+        ];
+      }
+    }
+
+    const result = generateSchedule2(tournament, 20261219);
+    expect(result.success, result.error).toBe(true);
+
+    for (const sportId of ["football", "basketball"]) {
+      const sportMatches = result.matches.filter(
+        (match) =>
+          match.sportId === sportId &&
+          match.round < match.rounds - 1
+      );
+      if (sportMatches.length < 5 * (tournament.days - 1)) continue;
+      for (let day = 1; day < tournament.days; day++) {
+        const count = sportMatches.filter((match) => match.day === day).length;
+        expect(count, `${sportId} Day ${day} match count`).toBeGreaterThanOrEqual(5);
+        expect(count, `${sportId} Day ${day} match count`).toBeLessThanOrEqual(8);
+      }
+    }
+  });
+
+  it("uses fixed preliminary groups when enabled for a sport", () => {
+    const tournament = makeSchedule2Tournament(6, 28, 540, 980);
+    for (const sport of tournament.sports) {
+      const enabled = sport.sportId === "football";
+      sport.maleEnabled = enabled;
+      sport.femaleEnabled = false;
+      if (enabled) {
+        sport.usePreliminaryGroups = true;
+        const groups: string[][] = [[], [], [], []];
+        tournament.classes.forEach((classId, index) => {
+          groups[index % 4].push(classId);
+        });
+        sport.preliminaryGroups = { male: groups };
+        sport.venues.male = [
+          { id: "football-group-1", name: "Group Pitch 1" },
+          { id: "football-group-2", name: "Group Pitch 2" },
+        ];
+      }
+    }
+
+    const result = generateSchedule2(tournament, 20261219);
+    expect(result.success, result.error).toBe(true);
+
+    const footballPreliminaries = result.matches.filter(
+      (match) =>
+        match.sportId === "football" &&
+        match.gender === "male" &&
+        match.roundName.startsWith("Round")
+    );
+    expect(footballPreliminaries.length).toBeGreaterThan(0);
+    const groups = tournament.sports
+      .find((sport) => sport.sportId === "football")!
+      .preliminaryGroups!.male!;
+    for (const match of footballPreliminaries) {
+      const homeClass = match.home?.replace(/-m$/, "");
+      const awayClass = match.away?.replace(/-m$/, "");
+      expect(
+        groups.some(
+          (group) =>
+            Boolean(homeClass && group.includes(homeClass)) &&
+            Boolean(awayClass && group.includes(awayClass)) &&
+            group.includes(homeClass!) &&
+            group.includes(awayClass!)
+        ),
+        `${match.id} pairs teams outside one fixed group`
+      ).toBe(true);
+    }
+  });
+
   it("completes every round before starting the next round (never mixed)", () => {
     const tournament = makeSchedule2Tournament(6, 12, 540, 980);
     const result = generateSchedule2(tournament, 202710);
@@ -215,6 +296,13 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(shortRes.success, shortRes.error).toBe(true);
     expect(longRes.success, longRes.error).toBe(true);
     expect(longRes.matches.length).toBeGreaterThan(shortRes.matches.length);
+    const shortMaxRound = Math.max(...shortRes.matches.map((match) => match.round));
+    const longMaxRound = Math.max(...longRes.matches.map((match) => match.round));
+    expect(longMaxRound).toBeGreaterThan(shortMaxRound);
+    for (let day = 1; day <= 4; day++) {
+      const matchCount = longRes.matches.filter((match) => match.day === day).length;
+      expect(matchCount).toBeGreaterThan(0);
+    }
     assertStrictRoundByRound(shortRes.matches);
     assertStrictRoundByRound(longRes.matches);
   });

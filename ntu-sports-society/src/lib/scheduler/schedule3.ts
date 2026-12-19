@@ -6,6 +6,7 @@ import type {
   TournamentSport,
   Venue,
 } from "../types";
+import pdfParse from "pdf-parse/lib/pdf-parse.js";
 
 export interface Schedule3ImportResult {
   matches: Match[];
@@ -103,14 +104,14 @@ export async function parseSchedule3Pdf(
   classPool: ClassPoolEntry[],
   sport: TournamentSport
 ): Promise<Schedule3ImportResult> {
-  const { PDFParse } = await import("pdf-parse");
-  const parser = new PDFParse({ data: bytes });
   let text = "";
   try {
-    const result = await parser.getText();
+    const result = await pdfParse(bytes);
     text = result.text;
-  } finally {
-    await parser.destroy();
+  } catch (error) {
+    throw new Error(
+      `PDF parser runtime error: ${error instanceof Error ? error.message : String(error)}`
+    );
   }
 
   const durationMatch = text.match(/Match\s*=\s*(\d+)\s*min/i);
@@ -122,8 +123,6 @@ export async function parseSchedule3Pdf(
     ? Math.max(...dayMatchCount.map((match) => Number(match[1])))
     : 1;
 
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  let currentDay = 1;
   const rawMatches: Array<{
     pdfMatchNumber: number;
     day: number;
@@ -134,6 +133,8 @@ export async function parseSchedule3Pdf(
     leftReferenceText: string;
   }> = [];
 
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  let currentDay = 1;
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
     const day = line.match(/^Day\s+(\d+)/i);
@@ -141,14 +142,24 @@ export async function parseSchedule3Pdf(
       currentDay = Number(day[1]);
       continue;
     }
-    const row = line.match(/^(\d{1,3})\s+(\d{1,2}:\d{2}\s*(?:AM|PM))\s+(.+)$/i);
-    if (!row) continue;
-    const start = parseClock(row[2]);
-    if (start === null) continue;
-    let remainder = row[3];
+    const clockMatch = line.match(/(\d{1,2}:\d{2}\s*(?:AM|PM))/i);
+    if (!clockMatch || clockMatch.index === undefined) continue;
+    const pdfMatchNumber = rawMatches.length + 1;
+    const start = parseClock(clockMatch[1].replace(/\s+/g, " ").trim());
+    if (!Number.isInteger(pdfMatchNumber) || pdfMatchNumber < 1 || start === null) continue;
+
+    let remainder = line.slice(clockMatch.index + clockMatch[0].length).replace(/\s+/g, " ").trim();
     if (!remainder.includes(" vs ") && lineIndex + 1 < lines.length) {
-      remainder = `${remainder} ${lines[lineIndex + 1]}`;
-      lineIndex++;
+      for (
+        let nextIndex = lineIndex + 1;
+        nextIndex < lines.length &&
+          !/^Day\s+\d/i.test(lines[nextIndex]) &&
+          !/^(\d{1,3}?)(\d{1,2}:\d{2}\s*(?:AM|PM))/i.test(lines[nextIndex]);
+        nextIndex++
+      ) {
+        remainder = `${remainder} ${lines[nextIndex].trim()}`.trim();
+        lineIndex = nextIndex;
+      }
     }
     const versus = remainder.match(/\s+vs\s+/i);
     if (!versus || versus.index === undefined) continue;
@@ -157,13 +168,17 @@ export async function parseSchedule3Pdf(
     const rightLabel = remainder.slice(versus.index + versus[0].length).trim();
     let stage = "";
 
-    const directTeamMatch = leftLabel.match(/((?:BSCS|CS|SE|AI|CET|BSCET)(?:[- ]*[A-Z])?\s*\d+(?:st|nd|rd|th)?)/i);
+    const directTeamMatch = leftLabel.match(
+      /((?:BSCS|CS|SE|AI|CET|BSCET)(?:[- ]*[A-Z])?\s*\d+(?:st|nd|rd|th)?)/i
+    );
     if (directTeamMatch) {
       const teamStart = directTeamMatch.index ?? 0;
       stage = leftLabel.slice(0, teamStart).trim();
       leftLabel = directTeamMatch[0].trim();
     } else {
-      const winnerLoserMatch = leftLabel.match(/(Winner|Loser)\s+of\s+Match\s*\d+/i);
+      const winnerLoserMatch = leftLabel.match(
+        /(Winner|Loser)\s+of\s+Match\s*\d+/i
+      );
       if (winnerLoserMatch) {
         const refStart = winnerLoserMatch.index ?? 0;
         stage = leftLabel.slice(0, refStart).trim();
@@ -172,7 +187,7 @@ export async function parseSchedule3Pdf(
     }
 
     rawMatches.push({
-      pdfMatchNumber: Number(row[1]),
+      pdfMatchNumber,
       day: currentDay,
       start,
       stage,
@@ -183,7 +198,33 @@ export async function parseSchedule3Pdf(
   }
 
   if (rawMatches.length === 0) {
-    throw new Error("No match rows could be read from the uploaded PDF.");
+    const genericRowPattern =
+      /(\d{1,2}:\d{2}\s*(?:AM|PM))\s*(.+?)\s+(?:vs\.?|versus)\s+(.+?)(?=\n|$)/gi;
+    let genericMatch: RegExpExecArray | null;
+    while ((genericMatch = genericRowPattern.exec(text)) !== null) {
+      const start = parseClock(genericMatch[1].replace(/\s+/g, " ").trim());
+      if (start === null) continue;
+      const beforeMatch = text.slice(0, genericMatch.index);
+      const dayMatches = [...beforeMatch.matchAll(/(?:^|\r?\n)Day\s+(\d+)/gi)];
+      const day = dayMatches.length > 0
+        ? Number(dayMatches[dayMatches.length - 1][1])
+        : 1;
+      rawMatches.push({
+        pdfMatchNumber: rawMatches.length + 1,
+        day,
+        start,
+        stage: "Imported fixture",
+        leftLabel: genericMatch[2].trim(),
+        rightLabel: genericMatch[3].trim(),
+        leftReferenceText: genericMatch[2].trim(),
+      });
+    }
+  }
+
+  if (rawMatches.length === 0) {
+    throw new Error(
+      "No match rows could be read from the uploaded PDF. Use a text-based PDF containing match time and team 1 vs team 2 rows."
+    );
   }
 
   const venue: Venue = sport.venues[gender][0];

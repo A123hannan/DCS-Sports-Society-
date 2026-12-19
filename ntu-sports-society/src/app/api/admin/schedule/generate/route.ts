@@ -102,6 +102,12 @@ export async function POST(req: NextRequest) {
     let result;
     if (strategy === "schedule3") {
       const templates = await getCustomScheduleTemplatesAsync();
+      if (templates.length === 0) {
+        return NextResponse.json(
+          { error: "Upload at least one custom sport PDF before generating Schedule 3." },
+          { status: 400 }
+        );
+      }
       const fixedKeys = new Set(templates.map((template) => `${template.sportId}:${template.gender}`));
       const remainingTournament: Tournament = {
         ...tournament,

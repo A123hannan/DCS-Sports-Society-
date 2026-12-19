@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("pdf-parse", () => ({
+  default: vi.fn(async () => ({ text: "" })),
+}));
 import type { ClassPoolEntry } from "../../types";
 import { resolveTeamId, validateSchedule3 } from "../schedule3";
 

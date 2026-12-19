@@ -203,6 +203,8 @@ export interface TournamentSport {
   genderDayTimings?: Partial<Record<Gender, DayTiming[]>>;
   genderDayAssignments?: Partial<Record<Gender, number[]>>;
   classIds?: { male?: string[]; female?: string[] };
+  usePreliminaryGroups?: boolean;
+  preliminaryGroups?: Partial<Record<Gender, string[][]>>;
 }
 
 export type TournamentStatus = "draft" | "registration" | "live" | "completed";

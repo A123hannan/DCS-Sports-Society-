@@ -108,8 +108,13 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Custom schedule PDF import failed:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    const parserError =
+      /Object\.defineProperty|pdf-parse|PDF parser runtime error/i.test(message)
+        ? `The PDF could not be parsed by the server. Try re-exporting the PDF or use a text-based PDF. Details: ${message}`
+        : message;
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Could not import the PDF schedule." },
+      { error: parserError || "Could not import the PDF schedule." },
       { status: 500 }
     );
   }
