@@ -205,6 +205,7 @@ describe("/api/admin/tournament CRUD", () => {
       name: "Spring Sports Gala",
       session: "Spring 2027",
       startDate: "2027-03-01",
+      endDate: "2027-03-04",
       days: 4,
     }));
     const data = await response.json();

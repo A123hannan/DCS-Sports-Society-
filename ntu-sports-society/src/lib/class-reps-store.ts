@@ -238,7 +238,7 @@ export function findClassRepByEmail(email: string): ClassRep | null {
 }
 
 export async function findClassRepByEmailAsync(email: string): Promise<ClassRep | null> {
-  const reps = await getClassRepsAsync();
+  const reps = await getClassRepsAsync(true);
   const normalized = email.toLowerCase().trim();
   return reps.find((r) => r.email.toLowerCase().trim() === normalized) ?? null;
 }

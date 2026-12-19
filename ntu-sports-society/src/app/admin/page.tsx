@@ -1253,7 +1253,8 @@ export default function AdminDashboard() {
     const target = matches.find((match) => match.id === editingFixture.matchId);
     if (
       !target ||
-      target.round !== 0 ||
+      typeof target.homeTeamId !== "string" ||
+      typeof target.awayTeamId !== "string" ||
       target.status !== "scheduled" ||
       target.winner
     ) {
@@ -1268,7 +1269,9 @@ export default function AdminDashboard() {
             match.id !== target.id &&
             match.sportId === target.sportId &&
             match.gender === target.gender &&
-            match.round === 0 &&
+            match.round === target.round &&
+            typeof match.homeTeamId === "string" &&
+            typeof match.awayTeamId === "string" &&
             match.status === "scheduled" &&
             !match.winner
         )
@@ -5532,7 +5535,7 @@ export default function AdminDashboard() {
                   {editableTeamOptions.length > 0 && (
                     <fieldset className="rounded-xl border border-slate-700 p-3">
                       <legend className="px-2 text-xs font-semibold text-slate-300">
-                        First-round teams
+                        Fixture teams
                       </legend>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {(["homeTeamId", "awayTeamId"] as const).map(
@@ -5568,11 +5571,11 @@ export default function AdminDashboard() {
                         )}
                       </div>
                       <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-                        Select a class already scheduled in this sport and
-                        division. Its existing opponent will exchange places
-                        with the replaced team. If needed, their fixtures also
-                        exchange time slots to preserve team rest. Only one team
-                        can be changed per save.
+                        Select a class already scheduled in this sport,
+                        division, and round. Its existing opponent will
+                        exchange places with the replaced team, and any team
+                        overlap or rest conflicts are adjusted automatically.
+                        Only one team can be changed per save.
                       </p>
                     </fieldset>
                   )}

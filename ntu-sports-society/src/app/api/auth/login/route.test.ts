@@ -59,6 +59,8 @@ describe("sports head sign in", () => {
 
   it("signs admin sessions authenticated through the app_users table", async () => {
     vi.stubEnv("ADMIN_PASSWORD", "test-admin-session-secret");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "test-anon-key");
     mocks.findHeadByCredentials.mockReturnValue(null);
     mocks.findUmpireByCredentials.mockReturnValue(null);
     mocks.findClassRepByCredentials.mockReturnValue(null);

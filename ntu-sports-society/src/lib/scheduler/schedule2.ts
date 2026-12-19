@@ -1100,6 +1100,38 @@ function estimateMinPrelimDaysForFormat(
   return dayIdx;
 }
 
+function getUpgradeFormatPool(n: number): Schedule2Format[] {
+  if (n <= 2) return ["single_elimination"];
+  if (n <= 5) {
+    return [
+      "double_round_robin_top4",
+      "round_robin_top4",
+      "double_elimination",
+      "round_robin_top2",
+      "single_elimination",
+    ];
+  }
+  if (n <= 8) {
+    return [
+      "double_round_robin_top4",
+      "round_robin_top4",
+      "qual_2_top4",
+      "double_elimination",
+      "qual_1_top4",
+      "single_elimination",
+    ];
+  }
+  return [
+    "qual_4_top8",
+    "qual_3_top8",
+    "qual_2_top8",
+    "qual_2_top4",
+    "qual_1_top8",
+    "qual_1_top4",
+    "single_elimination",
+  ];
+}
+
 function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule2Format> {
   const formats = new Map<string, Schedule2Format>();
   const prelimDays = parsed.days <= 5 ? parsed.days : Math.max(1, parsed.days - 1);
@@ -1121,6 +1153,114 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
       }
     }
     formats.set(div.key, picked);
+  }
+
+  // Ensure every enabled sport hits >= 5 preliminary matches per playable day whenever capacity permits.
+  const sportIds = [...new Set(parsed.divisions.map((d) => d.sport.sportId))];
+  const sportDesiredPrelim = new Map<string, number>();
+  for (const sId of sportIds) {
+    const sDivs = parsed.divisions.filter((d) => d.sport.sportId === sId);
+    let desired = 0;
+    for (let d = 1; d <= prelimDays; d++) {
+      const capSum = sDivs.reduce((sum, div) => sum + (div.dayCapacity.get(d) ?? 0), 0);
+      desired += Math.min(5, capSum);
+    }
+    sportDesiredPrelim.set(sId, desired);
+  }
+
+  // Compute global match budget upfront so upgrades never force other divisions to step down from max-fun formats
+  const preUniqueTeams = new Set(parsed.divisions.flatMap((d) => d.teamIds));
+  let preTotalDaySpan = 0;
+  for (let d = 1; d <= prelimDays; d++) {
+    const win = parsed.dayWindows.get(d);
+    if (win) preTotalDaySpan += win.end - win.start;
+  }
+  const preAvgSpan = preTotalDaySpan / prelimDays;
+  const preMaxPerTeam = Math.max(prelimDays, Math.floor((preAvgSpan / 70) * prelimDays * 0.88));
+  const preGlobalBudget = Math.max(
+    parsed.divisions.reduce((sum, d) => sum + d.teamIds.length - 1, 0),
+    Math.floor((preUniqueTeams.size * preMaxPerTeam) / 2)
+  );
+
+  const tryUpgradeSportDivisions = (
+    sId: string,
+    desiredCount: number,
+    marginFactor: number,
+    daySlack = 0
+  ) => {
+    const sDivs = parsed.divisions.filter((d) => d.sport.sportId === sId);
+    const getSportPrelim = () =>
+      sDivs.reduce(
+        (sum, div) => sum + getFormatSpec(div.teamIds.length, formats.get(div.key)!).prelimMatches,
+        0
+      );
+
+    while (getSportPrelim() < desiredCount) {
+      const deficit = desiredCount - getSportPrelim();
+      let bestUpgrade: { div: DivisionConfig; fmt: Schedule2Format; score: number } | null = null;
+
+      for (const div of sDivs) {
+        const n = div.teamIds.length;
+        const currFmt = formats.get(div.key)!;
+        const currSpec = getFormatSpec(n, currFmt);
+        for (const candidate of getUpgradeFormatPool(n)) {
+          if (candidate === currFmt) continue;
+          const spec = getFormatSpec(n, candidate);
+          const gain = spec.prelimMatches - currSpec.prelimMatches;
+          if (gain <= 0) continue;
+          const neededPrelimRounds = Math.max(0, spec.totalRounds - 1);
+          const fitsVenue = div.prelimCapacity >= spec.prelimMatches * marginFactor;
+          const fitsSeq = div.totalSeqRoundCapacity >= neededPrelimRounds + daySlack;
+          const fitsDays =
+            estimateMinPrelimDaysForFormat(div, candidate, prelimDays) <=
+            Math.max(1, prelimDays - daySlack);
+          // Respect day-count format ceilings so upgrades never introduce Round 3+/4+ bottlenecks
+          if (prelimDays <= 5 && (candidate === "qual_3_top8" || candidate === "qual_4_top8")) continue;
+          if (prelimDays < 8 && candidate === "qual_4_top8") continue;
+          if (!fitsVenue || !fitsSeq || !fitsDays) continue;
+
+          const meetsNeed = gain >= deficit ? 10_000 : 0;
+          const overshootPenalty = Math.max(0, gain - deficit);
+          const playoffBonus = candidate.endsWith("top8") ? 500 : candidate.endsWith("top4") ? 200 : 0;
+          const rank = meetsNeed + playoffBonus + Math.min(gain, deficit) * 50 - overshootPenalty * 10;
+          if (!bestUpgrade || rank > bestUpgrade.score) {
+            bestUpgrade = { div, fmt: candidate, score: rank };
+          }
+        }
+      }
+
+      if (!bestUpgrade) break;
+      const currTotal = parsed.divisions.reduce(
+        (sum, d) => sum + getFormatSpec(d.teamIds.length, formats.get(d.key)!).totalMatches,
+        0
+      );
+      const prevSpec = getFormatSpec(bestUpgrade.div.teamIds.length, formats.get(bestUpgrade.div.key)!);
+      const nextSpec = getFormatSpec(bestUpgrade.div.teamIds.length, bestUpgrade.fmt);
+      if (currTotal + (nextSpec.totalMatches - prevSpec.totalMatches) > preGlobalBudget) break;
+      formats.set(bestUpgrade.div.key, bestUpgrade.fmt);
+    }
+  };
+
+  for (const sId of sportIds) {
+    if (prelimDays <= 4) break;
+    tryUpgradeSportDivisions(
+      sId,
+      sportDesiredPrelim.get(sId) ?? 0,
+      prelimDays >= 6 ? 1.15 : 1.0,
+      prelimDays >= 6 ? 1 : 0
+    );
+  }
+  // On 7+ day events (prelimDays >= 6), give wide-capacity sports a 6/day buffer so early round front-loading doesn't starve Day 5-6 below 5
+  if (prelimDays >= 6) {
+    for (const sId of sportIds) {
+      const sDivs = parsed.divisions.filter((d) => d.sport.sportId === sId);
+      let comfortableTarget = 0;
+      for (let d = 1; d <= prelimDays; d++) {
+        const capSum = sDivs.reduce((sum, div) => sum + (div.dayCapacity.get(d) ?? 0), 0);
+        comfortableTarget += Math.min(capSum >= 6 ? 6 : 5, capSum);
+      }
+      tryUpgradeSportDivisions(sId, comfortableTarget, 1.35, 1);
+    }
   }
 
   // Global cross-sport team bandwidth guard (step down heaviest if teams cannot physically play all matches)
@@ -1160,7 +1300,15 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
       const currTotal = getFormatSpec(div.teamIds.length, currFmt).totalMatches;
       const nextTotal = getFormatSpec(div.teamIds.length, nextFmt).totalMatches;
       const saving = currTotal - nextTotal;
-      // Prefer trimming 4-match/3-match leagues down before stripping Top-8 / Top-4 Semi-finals from other divisions
+      // Prefer trimming 4-match/3-match leagues down before stripping Top-8 / Top-4 Semi-finals or dropping a sport below 5/day
+      const sDivs = parsed.divisions.filter((d) => d.sport.sportId === div.sport.sportId);
+      const currSportPrelim = sDivs.reduce(
+        (sum, d) => sum + getFormatSpec(d.teamIds.length, formats.get(d.key)!).prelimMatches,
+        0
+      );
+      const nextSportPrelim = currSportPrelim - saving;
+      const floorNeeded = sportDesiredPrelim.get(div.sport.sportId) ?? 0;
+      const dropsBelowFloor = currSportPrelim >= floorNeeded && nextSportPrelim < floorNeeded ? -50_000 : 0;
       const keepsPlayoffsBonus =
         currFmt === "qual_4_top8"
           ? 20_000
@@ -1169,7 +1317,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
             : currFmt === "qual_2_top8"
               ? 2_000
               : 0;
-      const priority = keepsPlayoffsBonus + saving;
+      const priority = keepsPlayoffsBonus + saving + dropsBelowFloor;
       if (priority > bestPriority) {
         bestPriority = priority;
         bestStepDiv = div;
@@ -1732,7 +1880,7 @@ function runPlacementAttempt(
     }
   }
 
-  // Compute per-sport daily targets: aim for >=5 and <=8 preliminary matches/day.
+  // Compute per-sport daily targets: enforce a >=5 preliminary matches/day floor first whenever volume & capacity allow.
   const sportDayTargets = new Map<string, Map<number, number>>();
   {
     const sportIds = [...new Set(parsed.divisions.map((d) => d.sport.sportId))];
@@ -1740,54 +1888,57 @@ function runPlacementAttempt(
       const sDivs = parsed.divisions.filter((d) => d.sport.sportId === sId);
       const sportTotal = sportPrelimCounts.get(sId) ?? 0;
       const sTargets = new Map<number, number>();
-      const avgPerDay = sportTotal / prelimDays;
-      const desiredCap = Math.min(8, Math.max(5, Math.ceil(avgPerDay)));
-      const earlyFrontDays = Math.min(5, Math.max(1, prelimDays - 1));
-      const rawWeights = Array.from({ length: prelimDays }, (_, idx) => {
-        const dayNum = idx + 1;
-        const capSum = sDivs.reduce((acc, d) => acc + (d.dayCapacity.get(dayNum) ?? 0), 0);
-        if (capSum <= 0) return 0;
-        const taper =
-          prelimDays <= 2
-            ? 1
-            : dayNum === prelimDays
-              ? (prelimDays > 6 ? 0.7 : 0.85)
-              : dayNum <= 4 && prelimDays > 6
-                ? 1.35
-                : dayNum <= earlyFrontDays
-                  ? 1.15
-                  : 1.0;
-        return Math.min(capSum, desiredCap) * taper;
-      });
-      const rwSum = rawWeights.reduce((s, w) => s + w, 0) || 1;
-      let rem = sportTotal;
+      const capByDay = new Map<number, number>();
+      const playableSportDays: number[] = [];
+
       for (let d = 1; d <= prelimDays; d++) {
         const capSum = sDivs.reduce((acc, div) => acc + (div.dayCapacity.get(d) ?? 0), 0);
-        const baseShare =
-          d === prelimDays
-            ? Math.max(0, rem)
-            : Math.round((sportTotal * rawWeights[d - 1]) / rwSum);
-        const target = Math.min(
-          capSum,
-          Math.max(
-            capSum >= 5 && sportTotal >= 5 * prelimDays ? 5 : capSum > 0 && sportTotal >= prelimDays ? 1 : 0,
-            Math.min(desiredCap, baseShare)
-          )
-        );
-        sTargets.set(d, target);
-        rem = Math.max(0, rem - target);
+        capByDay.set(d, capSum);
+        sTargets.set(d, 0);
+        if (capSum > 0) playableSportDays.push(d);
       }
-      if (rem > 0) {
-        for (let d = 1; d <= prelimDays && rem > 0; d++) {
-          const capSum = sDivs.reduce((acc, div) => acc + (div.dayCapacity.get(d) ?? 0), 0);
+
+      let rem = sportTotal;
+      // Pass 1: Lift every playable day evenly toward the daily floor (up to min(5, capSum))
+      const evenFloor = playableSportDays.length > 0
+        ? Math.min(5, Math.floor(sportTotal / playableSportDays.length))
+        : 0;
+      for (const d of playableSportDays) {
+        const capSum = capByDay.get(d) ?? 0;
+        const take = Math.min(evenFloor, capSum, rem);
+        sTargets.set(d, take);
+        rem -= take;
+      }
+      // Fill remaining playable days up to 5 (early days first so partial floors concentrate cleanly)
+      for (let lvl = evenFloor + 1; lvl <= 5 && rem > 0; lvl++) {
+        for (const d of playableSportDays) {
+          if (rem <= 0) break;
+          const capSum = capByDay.get(d) ?? 0;
           const cur = sTargets.get(d) ?? 0;
-          const room = Math.min(8 - cur, capSum - cur);
-          if (cur < 8 && room > 0) {
-            const add = Math.min(rem, room);
-            sTargets.set(d, cur + add);
-            rem -= add;
+          if (cur < lvl && cur < capSum) {
+            sTargets.set(d, cur + 1);
+            rem--;
           }
         }
+      }
+      // Pass 2: Distribute remaining volume across playable days up to 8/day
+      const desiredCeiling = Math.min(8, Math.max(5, Math.ceil(sportTotal / Math.max(1, playableSportDays.length))));
+      while (rem > 0) {
+        const nextDay = playableSportDays
+          .filter((d) => (sTargets.get(d) ?? 0) < Math.min(desiredCeiling, capByDay.get(d) ?? 0))
+          .sort((a, b) => (sTargets.get(a) ?? 0) - (sTargets.get(b) ?? 0) || a - b)[0];
+        if (nextDay === undefined) break;
+        sTargets.set(nextDay, (sTargets.get(nextDay) ?? 0) + 1);
+        rem--;
+      }
+      // Pass 3: Overflow > 8 only if fixture volume exceeds 8 * playableDays
+      while (rem > 0) {
+        const nextDay = playableSportDays
+          .filter((d) => (sTargets.get(d) ?? 0) < (capByDay.get(d) ?? 0))
+          .sort((a, b) => (sTargets.get(a) ?? 0) - (sTargets.get(b) ?? 0) || a - b)[0];
+        if (nextDay === undefined) break;
+        sTargets.set(nextDay, (sTargets.get(nextDay) ?? 0) + 1);
+        rem--;
       }
       sportDayTargets.set(sId, sTargets);
     }
@@ -2172,15 +2323,14 @@ function runPlacementAttempt(
           }
 
           if (!isFinal) {
-            // Gently prefer earlier days (especially Days 1-4), while respecting per-division daily targets (5-6 matches/day)
+            // Gently prefer earlier days while respecting per-sport/division daily targets (5-8 matches/day)
             dayBaseCost += day <= frontLoadDays ? day * 2_200 : day * 3_500;
 
-            // Per-division (sport + gender) daily quota keeps every day active (~5-6 matches/day) without starving later days
+            // Per-division (sport + gender) daily quota keeps every day active without starving later days
             if (divOnDay >= divDayTarget) {
               dayBaseCost += (divOnDay - divDayTarget + 1) * 24_000;
             }
 
-            // Per-sport daily pacing: prefer 5-8 matches/day for each sport.
             const sportOnDay = sportDayCount.get(`${match.sportId}:${day}`) ?? 0;
             const sportTarget = sportDayTargets.get(match.sportId)?.get(day) ?? 6;
             if (sportOnDay >= sportTarget) {
@@ -2417,7 +2567,7 @@ function runPlacementAttempt(
     (minAchievedRest !== null && minAchievedRest < DEFAULT_TARGET_REST
       ? (DEFAULT_TARGET_REST - minAchievedRest) * 50_000
       : 0) +
-    sportShortfall * 8_000 +
+    sportShortfall * 40_000 +
     sportOverage * 80_000 +
     divShortfall * 4_000 +
     variance * 500 +

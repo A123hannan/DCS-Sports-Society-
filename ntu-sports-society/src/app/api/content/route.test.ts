@@ -1,12 +1,23 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { loadPortalContent, getAllEnrichedMatches } = vi.hoisted(() => ({
+const { loadPortalContent, getAllEnrichedMatches, hydrateMatchStoreFromSupabase, getStoredMatchesAsync } = vi.hoisted(() => ({
   loadPortalContent: vi.fn(),
   getAllEnrichedMatches: vi.fn(),
+  hydrateMatchStoreFromSupabase: vi.fn(async () => {}),
+  getStoredMatchesAsync: vi.fn(async () => null),
 }));
 
-vi.mock("@/lib/content-store", () => ({ loadPortalContent }));
-vi.mock("@/lib/match-store", () => ({ getAllEnrichedMatches }));
+vi.mock("@/lib/content-store", () => ({
+  loadPortalContent,
+  loadPortalContentAsync: vi.fn(async () => loadPortalContent()),
+}));
+vi.mock("@/lib/match-store", () => ({
+  getAllEnrichedMatches,
+  hydrateMatchStoreFromSupabase,
+}));
+vi.mock("@/lib/schedule-store", () => ({
+  getStoredMatchesAsync,
+}));
 
 import { GET } from "./route";
 

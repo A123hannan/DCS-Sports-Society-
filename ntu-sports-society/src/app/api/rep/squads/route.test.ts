@@ -20,7 +20,7 @@ vi.mock("@/lib/class-pool-store", () => ({ getClassPool: mocks.getClassPool }));
 vi.mock("@/lib/schedule-store", () => ({ isScheduleGenerated: mocks.isScheduleGenerated }));
 vi.mock("@/lib/data", () => ({ getSports: mocks.getSports }));
 
-import { POST } from "./route";
+import { GET, POST } from "./route";
 
 function request(body: unknown) {
   const cookie = Buffer.from(JSON.stringify({
@@ -100,6 +100,45 @@ describe("class representative squad contacts", () => {
     }));
 
     expect(response.status).toBe(400);
+    expect(mocks.addOrUpdateSquad).not.toHaveBeenCalled();
+  });
+
+  it("allows editing squads after schedule generation and while tournament is live", async () => {
+    mocks.getActiveTournament.mockReturnValue({ id: "t-1", status: "live" });
+    mocks.isScheduleGenerated.mockReturnValue(true);
+
+    const getRes = await GET(new NextRequest("http://localhost/api/rep/squads", {
+      headers: {
+        cookie: `ntu_session=${Buffer.from(JSON.stringify({ role: "class_rep", email: "rep@example.com", name: "Class Rep" })).toString("base64")}`,
+      },
+    }));
+    const getData = await getRes.json();
+    expect(getRes.status).toBe(200);
+    expect(getData.isLocked).toBe(false);
+
+    const postRes = await POST(request({
+      teamId: "bscs-3a-m",
+      sportId: "cricket",
+      captain: "Captain",
+      captainPhone: "+92 300 1234567",
+      players: [{ name: "New Player", rollNo: "BCS-2" }],
+    }));
+    expect(postRes.status).toBe(200);
+    expect(mocks.addOrUpdateSquad).toHaveBeenCalledOnce();
+  });
+
+  it("locks squad editing only after the tournament is completed", async () => {
+    mocks.getActiveTournament.mockReturnValue({ id: "t-1", status: "completed" });
+    mocks.isScheduleGenerated.mockReturnValue(true);
+
+    const postRes = await POST(request({
+      teamId: "bscs-3a-m",
+      sportId: "cricket",
+      captain: "Captain",
+      captainPhone: "+92 300 1234567",
+      players: [{ name: "Player", rollNo: "BCS-1" }],
+    }));
+    expect(postRes.status).toBe(403);
     expect(mocks.addOrUpdateSquad).not.toHaveBeenCalled();
   });
 });

@@ -18,7 +18,7 @@ import { getAllTournamentsAsync, getTournamentById } from "@/lib/tournament-stor
 import { loadPortalContentAsync, PersistenceUnavailableError } from "@/lib/content-store";
 import {
   buildTournamentScheduleConfig,
-  exchangeFixtureSlots,
+  resolveSwappedFixtureConflicts,
   swapBracketTeam,
   validateSchedule,
   validateSchedule2,
@@ -200,12 +200,31 @@ export async function PUT(req: NextRequest) {
       const awayChanged = data.away !== undefined && data.away !== currentMatch.away;
       let swappedOpponentMatchId: string | null = null;
       if (homeChanged && awayChanged) {
-        return NextResponse.json(
-          { error: "Change one team at a time so its opponent can be exchanged safely." },
-          { status: 400 }
-        );
-      }
-      if (homeChanged || awayChanged) {
+        const isHostSwapOnSameFixture =
+          data.home === currentMatch.away &&
+          data.away === currentMatch.home &&
+          currentMatch.status === "scheduled" &&
+          !currentMatch.winner &&
+          currentMatch.feeders.length === 2 &&
+          currentMatch.feeders.every((feeder) => "team" in feeder);
+        if (!isHostSwapOnSameFixture) {
+          return NextResponse.json(
+            { error: "Change one team at a time so its opponent can be exchanged safely." },
+            { status: 400 }
+          );
+        }
+        const matchIdx = candidateMatches.findIndex((entry) => entry.id === data.matchId);
+        candidateMatches[matchIdx] = {
+          ...candidateMatches[matchIdx],
+          home: data.home ?? candidateMatches[matchIdx].home,
+          away: data.away ?? candidateMatches[matchIdx].away,
+          feeders: [
+            candidateMatches[matchIdx].feeders[1],
+            candidateMatches[matchIdx].feeders[0],
+          ],
+        };
+        auditDetails.push(`Swapped host and opponent order in ${data.matchId}.`);
+      } else if (homeChanged || awayChanged) {
         const side = homeChanged ? "home" : "away";
         const previousTeamId = currentMatch[side];
         const replacementTeamId = (homeChanged ? data.home : data.away) ?? "";
@@ -285,20 +304,20 @@ export async function PUT(req: NextRequest) {
         (data.venueId !== undefined && data.venueId !== currentMatch.venueId);
       if (
         violations.length > 0 &&
-        swappedOpponentMatchId &&
-        !hasExplicitSlotEdit
+        swappedOpponentMatchId
       ) {
-        const slotExchangeCandidates = exchangeFixtureSlots(
-          candidateMatches,
-          data.matchId,
-          swappedOpponentMatchId
-        );
-        if (slotExchangeCandidates && findViolations(slotExchangeCandidates).length === 0) {
-          candidateMatches = slotExchangeCandidates;
+        const resolved = resolveSwappedFixtureConflicts({
+          matches: candidateMatches,
+          primaryMatchId: data.matchId,
+          secondaryMatchId: swappedOpponentMatchId,
+          tournament: currentTournament,
+          keepPrimarySlot: hasExplicitSlotEdit,
+          isValid: (matchesToCheck) => findViolations(matchesToCheck).length === 0,
+        });
+        if (resolved) {
+          candidateMatches = resolved.matches;
           violations = [];
-          auditDetails.push(
-            `Exchanged the schedule slots of ${data.matchId} and ${swappedOpponentMatchId} to preserve team rest.`
-          );
+          auditDetails.push(resolved.note);
         }
       }
 

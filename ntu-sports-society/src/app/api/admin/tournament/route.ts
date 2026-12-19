@@ -462,9 +462,13 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Tournament not found." }, { status: 404 });
     }
 
+    const classPool = await getClassPoolAsync();
+    const activePoolClasses = new Set(classPool.map((entry) => entry.id));
     const participatingElsewhere = new Set(remaining.flatMap((tournament) => tournament.classes));
     const orphanedClasses = new Set(
-      target.classes.filter((classId) => !participatingElsewhere.has(classId))
+      target.classes.filter(
+        (classId) => !participatingElsewhere.has(classId) && !activePoolClasses.has(classId)
+      )
     );
     const repsDeleted = Object.prototype.hasOwnProperty.call(classRepsStore, "deleteClassRepsForClassesAsync")
       ? await classRepsStore.deleteClassRepsForClassesAsync(orphanedClasses)

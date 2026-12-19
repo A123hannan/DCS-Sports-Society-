@@ -856,7 +856,7 @@ describe("admin-configured tournament schedule", () => {
 
     expect(swapBracketTeam(matches, target.id, "away", replacement)).toMatchObject({
       success: false,
-      error: "Only unplayed first-round matches can have teams changed.",
+      error: "Only unplayed direct-team matches can have teams changed.",
     });
   });
 

@@ -259,7 +259,7 @@ export default function ClassRepPage() {
       {/* Lock Status Alert */}
       {data.isLocked && (
         <div style={styles.lockNotice}>
-          🔒 <strong>Rosters Locked:</strong> The tournament schedule has been published or matches are currently underway. Roster modifications are disabled.
+          🔒 <strong>Rosters Locked:</strong> This tournament has been completed. Roster modifications are disabled.
         </div>
       )}
 

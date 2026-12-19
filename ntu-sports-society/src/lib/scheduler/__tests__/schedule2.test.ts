@@ -265,8 +265,10 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     const counts = [...qualCounts.values()];
     const expectedQualPerTeam =
       fbSummary?.format === "qual_4_top8" ? 4 : fbSummary?.format === "qual_3_top8" ? 3 : 2;
+    const maxExpected = expectedQualPerTeam + ((15 * expectedQualPerTeam) % 2);
     for (const c of counts) {
-      expect(c).toBe(expectedQualPerTeam);
+      expect(c).toBeGreaterThanOrEqual(expectedQualPerTeam);
+      expect(c).toBeLessThanOrEqual(maxExpected);
     }
 
     // Must have 4 Quarter-finals, 2 Semi-finals, and 1 Final referencing Top 8

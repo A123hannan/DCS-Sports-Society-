@@ -76,7 +76,7 @@ export async function GET(req: NextRequest) {
     if (Object.prototype.hasOwnProperty.call(scheduleStore, "getStoredMatchesAsync")) {
       await scheduleStore.getStoredMatchesAsync();
     }
-    const isLocked = scheduleStore.isScheduleGenerated() || tournament?.status === "live" || tournament?.status === "completed";
+    const isLocked = tournament?.status === "completed";
 
     // Filter squads belonging to this class (men and women)
     const allSquads = Object.prototype.hasOwnProperty.call(squadStore, "getAllSquadsAsync")
@@ -127,9 +127,9 @@ export async function POST(req: NextRequest) {
       await tournamentStore.getAllTournamentsAsync();
     }
     const tournament = tournamentStore.getActiveTournament();
-    if (tournament && (tournament.status === "live" || tournament.status === "completed")) {
+    if (tournament && tournament.status === "completed") {
       return NextResponse.json(
-        { error: "Roster editing is locked because the tournament is live or completed." },
+        { error: "Roster editing is locked because the tournament is completed." },
         { status: 403 }
       );
     }

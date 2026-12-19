@@ -190,16 +190,14 @@
   ],
   "tournament": {
     "id": "tourn-2026",
-    "days": 4,
     "name": "NTU DCS Annual Sports Gala 2026",
-    "venue": "NTU Main Sports Complex & Grounds",
-    "status": "upcoming",
-    "timing": "4 individually configured tournament days",
-    "edition": "Department of Computer Science Sports Gala",
-    "endDate": "2026-12-24",
     "session": "Fall 2026",
+    "edition": "Department of Computer Science Sports Gala",
+    "status": "upcoming",
     "startDate": "2026-12-21",
-    "updatedAt": "2026-12-18T19:03:39.658Z",
+    "endDate": "2026-12-24",
+    "days": 4,
+    "dayStartTime": "12:00",
     "dayEndTime": "16:30",
     "dayTimings": [
       {
@@ -223,10 +221,12 @@
         "endTime": "16:30"
       }
     ],
+    "timing": "12:00 PM – 4:30 PM daily",
+    "venue": "NTU Main Sports Complex & Grounds",
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
-    "dayStartTime": "12:00",
-    "scheduleLaunchAt": "",
     "announcementNotice": "Tournament details and fixtures will be announced by the society.",
+    "updatedAt": "2026-12-18T19:03:39.658Z",
+    "scheduleLaunchAt": "",
     "customScheduleTemplates": [
       {
         "id": "football-male",
