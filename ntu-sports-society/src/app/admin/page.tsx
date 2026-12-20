@@ -810,6 +810,48 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleLaunchNow = async () => {
+    if (savingTournament || isGeneratingSchedule) return;
+    setIsGeneratingSchedule("schedule2");
+    try {
+      // Persist the latest calendar and sport divisions before generating.
+      // A calendar edit intentionally invalidates the previous fixtures.
+      if (!(await handleSaveTournament())) return;
+      if (!(await handleSaveSports())) return;
+
+      const generateRes = await fetch("/api/admin/schedule/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ strategy: "schedule2" }),
+      });
+      const generated = await readApiJson<{
+        success?: boolean;
+        count?: number;
+        error?: string;
+      }>(generateRes, "Failed to generate the tournament schedule.");
+
+      if (!generateRes.ok || !generated.success || !generated.count) {
+        showAdminNotice(
+          generated.error ||
+            "The schedule could not be generated. Your tournament remains saved as a private draft."
+        );
+        return;
+      }
+
+      // The API verifies the persisted fingerprint and only then changes the
+      // tournament to Live. The existing draft remains intact if this fails.
+      await handleSaveTournament("live");
+    } catch (error) {
+      showAdminNotice(
+        error instanceof Error
+          ? error.message
+          : "Could not generate and publish the tournament schedule."
+      );
+    } finally {
+      setIsGeneratingSchedule(null);
+    }
+  };
+
   const handleScheduleTournamentLaunch = async () => {
     const launchTime = Date.parse(`${scheduledLaunchAt}:00+05:00`);
     if (!scheduledLaunchAt || !Number.isFinite(launchTime)) {
@@ -2805,9 +2847,9 @@ export default function AdminDashboard() {
                   </button>
                 ) : (
                   <button
-                    disabled={savingTournament}
-                    title="Launch publishes the currently saved and validated tournament schedule."
-                    onClick={() => handleSaveTournament("live")}
+                    disabled={savingTournament || isGeneratingSchedule !== null}
+                    title="Generate the latest Schedule 2 fixtures, validate them, and publish the tournament."
+                    onClick={handleLaunchNow}
                     className="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2 text-center"
                   >
                     <span>🚀</span>
