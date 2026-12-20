@@ -612,4 +612,93 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       assertStrictRoundByRound(res.matches);
     }
   }, 30000);
+  it("keeps four configured football groups isolated, balances odd groups, and maps quarter-finals exactly", () => {
+    const tournament = makeSchedule2Tournament(7, 26, 540, 980);
+    for (const sport of tournament.sports) {
+      sport.maleEnabled = sport.sportId === "football";
+      sport.femaleEnabled = false;
+      if (sport.sportId === "football") {
+        sport.usePreliminaryGroups = true;
+        const groupSizes = [6, 7, 7, 6];
+        const groups: string[][] = [];
+        let cursor = 0;
+        for (const size of groupSizes) {
+          groups.push(tournament.classes.slice(cursor, cursor + size));
+          cursor += size;
+        }
+        sport.preliminaryGroups = { male: groups };
+        sport.venues.male = [
+          { id: "football-pitch-a", name: "Pitch A" },
+          { id: "football-pitch-b", name: "Pitch B" },
+        ];
+      }
+    }
+
+    const result = generateSchedule2(tournament, 20261220);
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+
+    const football = result.matches.filter((match) => match.sportId === "football");
+    const groupMatches = football.filter((match) => match.roundName.startsWith("Round "));
+    const configuredGroups = tournament.sports.find((sport) => sport.sportId === "football")!
+      .preliminaryGroups!.male!;
+
+    for (const match of groupMatches) {
+      expect(match.home).toBeTruthy();
+      expect(match.away).toBeTruthy();
+      const homeClass = match.home!.replace(/-m$/, "");
+      const awayClass = match.away!.replace(/-m$/, "");
+      expect(configuredGroups.some((group) => group.includes(homeClass) && group.includes(awayClass))).toBe(true);
+      expect(match.groupId).not.toBe("football-m-qual");
+    }
+
+    const gamesPerTeam = new Map<string, number>();
+    for (const match of groupMatches) {
+      gamesPerTeam.set(match.home!, (gamesPerTeam.get(match.home!) ?? 0) + 1);
+      gamesPerTeam.set(match.away!, (gamesPerTeam.get(match.away!) ?? 0) + 1);
+    }
+    expect(gamesPerTeam.size).toBe(26);
+    for (const group of configuredGroups) {
+      const groupGameCounts = group.map((classId) => gamesPerTeam.get(`${classId}-m`) ?? 0);
+      expect(new Set(groupGameCounts).size).toBe(1);
+    }
+
+    const qfs = football.filter((match) => match.roundName === "Quarter-final")
+      .sort((a, b) => a.index - b.index);
+    expect(qfs).toHaveLength(4);
+    expect(qfs.map((match) => match.feeders)).toEqual([
+      [{ group: "football-m-ga", rank: 1 }, { group: "football-m-gb", rank: 2 }],
+      [{ group: "football-m-gb", rank: 1 }, { group: "football-m-ga", rank: 2 }],
+      [{ group: "football-m-gc", rank: 1 }, { group: "football-m-gd", rank: 2 }],
+      [{ group: "football-m-gd", rank: 1 }, { group: "football-m-gc", rank: 2 }],
+    ]);
+  });
+
+  it("uses at least two qualification rounds and Top 8 playoffs for cricket from six tournament days", () => {
+    const tournament = makeSchedule2Tournament(6, 16, 540, 980);
+    for (const sport of tournament.sports) {
+      sport.maleEnabled = sport.sportId === "cricket";
+      sport.femaleEnabled = false;
+      if (sport.sportId === "cricket") {
+        sport.venues.male = [
+          { id: "cricket-ground-a", name: "Cricket Ground A" },
+          { id: "cricket-ground-b", name: "Cricket Ground B" },
+        ];
+      }
+    }
+
+    const result = generateSchedule2(tournament, 20261221);
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+
+    const cricket = result.matches.filter((match) => match.sportId === "cricket");
+    const summary = result.summary?.divisions.find((division) => division.sportId === "cricket");
+    expect(summary?.format).toBe("qual_2_top8");
+    expect(cricket.some((match) => match.roundName === "Round 1")).toBe(true);
+    expect(cricket.some((match) => match.roundName === "Round 2")).toBe(true);
+    expect(cricket.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+    expect(cricket.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
+    expect(cricket.filter((match) => match.roundName === "Final")).toHaveLength(1);
+  });
+
 });
