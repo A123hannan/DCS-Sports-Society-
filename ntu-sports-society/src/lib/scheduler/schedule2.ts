@@ -1085,7 +1085,10 @@ function getDivisionFormatLadder(
     div.teamIds.length >= 8 &&
     (div.sport.sportId === "cricket" || div.sport.sportId === "badminton")
   ) {
-    return ["qual_2_top8", "qual_1_top8", "qual_1_top4"];
+    // These two divisions are the main tournament draws: do not silently
+    // downgrade them to a single qualification round when the seven-day
+    // optimizer is balancing the shared class calendar.
+    return ["qual_2_top8"];
   }
   if (
     tournamentDays === 7 &&
