@@ -849,6 +849,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(mensBadminton.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
     expect(mensBadminton.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
     expect(mensBadminton.filter((match) => match.roundName === "Final")).toHaveLength(1);
+    expect(new Set(mensBadminton.map((match) => match.end - match.start))).toEqual(new Set([15]));
 
     const mensCricket = result.matches.filter(
       (match) => match.sportId === "cricket" && match.gender === "male"
