@@ -840,6 +840,21 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(result.matches.filter((match) => match.round === match.rounds - 1).every((match) => match.day === 7)).toBe(true);
     expect(result.matches.filter((match) => match.round < match.rounds - 1).every((match) => match.day < 7)).toBe(true);
 
+    const mensBadminton = result.matches.filter(
+      (match) => match.sportId === "badminton" && match.gender === "male"
+    );
+    expect(mensBadminton.filter((match) => match.roundName === "Round 1")).toHaveLength(12);
+    expect(mensBadminton.filter((match) => match.roundName === "Round 2")).toHaveLength(12);
+    expect(mensBadminton.some((match) => match.roundName === "Round 3")).toBe(false);
+    expect(mensBadminton.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+    expect(mensBadminton.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
+    expect(mensBadminton.filter((match) => match.roundName === "Final")).toHaveLength(1);
+
+    const mensCricket = result.matches.filter(
+      (match) => match.sportId === "cricket" && match.gender === "male"
+    );
+    expect(mensCricket.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+
     const classMatches = new Map<string, Match[]>();
     for (const match of result.matches) {
       for (const teamId of [match.home, match.away]) {
