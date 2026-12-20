@@ -1078,7 +1078,7 @@ function getDivisionFormatLadder(
   // Six- and seven-day tournaments retain two qualification rounds before QF/SF/Final.
   if (div.sport.sportId !== "cricket" || div.teamIds.length < 8) return base;
   if (tournamentDays >= 6) return ["qual_2_top8"];
-  if (tournamentDays >= 4) return ["qual_1_top8", "single_elimination"];
+  if (tournamentDays >= 4) return ["qual_1_top8"];
   return base;
 }
 
