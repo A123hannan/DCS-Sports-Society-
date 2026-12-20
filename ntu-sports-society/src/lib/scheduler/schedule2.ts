@@ -1064,6 +1064,12 @@ function getDivisionFormatLadder(
     return ["qual_2_top8", "qual_1_top8", "qual_1_top4"];
   }
 
+  // Retain the established compact women's badminton format outside the
+  // dedicated seven-day DCS policy as well.
+  if (tournamentDays !== 7 && div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
+    return ["qual_1_top4"];
+  }
+
   if (hasFourFootballGroups) {
     // Football's four configured groups always send their top two teams to
     // the Top 8. Never step this division down to a generic Top 4 or knockout.
