@@ -329,6 +329,11 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
               `${sport.name} (${gender}) fixed preliminary groups must include every selected class exactly once.`
             );
           }
+          if (groups.some((group) => group.length < 2)) {
+            errors.push(
+              `${sport.name} (${gender}) every preliminary group must contain at least two teams.`
+            );
+          }
         }
       }
       const dayIntervals = new Map<number, TimeInterval[]>();
@@ -775,118 +780,27 @@ function buildGroupedQualificationRounds(
   const covered = new Set(normalizedGroups.flat());
   const extraTeams = teams.filter((teamId) => !covered.has(teamId));
   if (extraTeams.length > 0) {
-    const target = normalizedGroups.find((group) => group.length < Math.ceil(teams.length / normalizedGroups.length));
+    const target = normalizedGroups.find(
+      (group) => group.length < Math.ceil(teams.length / normalizedGroups.length)
+    );
     if (target) target.push(...extraTeams);
     else normalizedGroups.push(extraTeams);
   }
 
-  // Generate circle-method slots per group so every round pairs within groups first,
-  // then immediately pairs any leftover teams from odd-sized groups against each other
-  // inside the SAME round so every team plays 1 match per round (no dropped byes).
-  const groupSlots: Array<Array<string | null>> = normalizedGroups.map((group) => {
-    const list: Array<string | null> = [...group];
-    if (list.length % 2 === 1) list.push(null);
-    return list;
-  });
+  // Build each group independently. In particular, do not pair odd-group byes
+  // against teams from another group: those results cannot be ranked fairly in
+  // either group's standings. The local catch-up round gives every team a
+  // comparable number of group matches while keeping all opponents in-group.
+  const roundsByGroup = normalizedGroups.map((group) =>
+    buildQualificationRounds(group, matchesPerTeam)
+  );
+  const roundCount = Math.max(0, ...roundsByGroup.map((rounds) => rounds.length));
 
-  const played = new Map<string, Set<string>>(teams.map((t) => [t, new Set()]));
-  const combined: Array<Array<[string, string]>> = [];
-  const divisionByes: string[] = [];
-
-  for (let r = 0; r < matchesPerTeam; r++) {
-    const roundPairs: Array<[string, string]> = [];
-    const roundLeftovers: string[] = [];
-
-    for (const slots of groupSlots) {
-      const total = slots.length;
-      for (let i = 0; i < total / 2; i++) {
-        const a = slots[i];
-        const b = slots[total - 1 - i];
-        if (a && b) {
-          roundPairs.push(r % 2 === 0 ? [a, b] : [b, a]);
-          played.get(a)!.add(b);
-          played.get(b)!.add(a);
-        } else if (a || b) {
-          roundLeftovers.push((a ?? b)!);
-        }
-      }
-      // Rotate circle method for next round
-      const fixed = slots[0];
-      const last = slots.pop()!;
-      slots.splice(1, 0, last);
-      slots[0] = fixed;
-    }
-
-    // Cross-group pair leftovers within the same round so odd-sized groups never leave teams idle
-    const usedLeftovers = new Set<string>();
-    while (roundLeftovers.length >= 2) {
-      const a = roundLeftovers.shift()!;
-      if (usedLeftovers.has(a)) continue;
-      let bIdx = roundLeftovers.findIndex(
-        (cand) => !usedLeftovers.has(cand) && !played.get(a)!.has(cand)
-      );
-      if (bIdx === -1) {
-        bIdx = roundLeftovers.findIndex((cand) => !usedLeftovers.has(cand) && cand !== a);
-      }
-      if (bIdx >= 0) {
-        const b = roundLeftovers.splice(bIdx, 1)[0];
-        roundPairs.push(r % 2 === 0 ? [a, b] : [b, a]);
-        played.get(a)!.add(b);
-        played.get(b)!.add(a);
-        usedLeftovers.add(a);
-        usedLeftovers.add(b);
-      }
-    }
-    if (roundLeftovers.length === 1) {
-      divisionByes.push(roundLeftovers[0]);
-    }
-
-    if (roundPairs.length > 0) combined.push(roundPairs);
-  }
-
-  // Only needed when the total division team count itself is odd
-  if (divisionByes.length > 0) {
-    const catchUp: Array<[string, string]> = [];
-    const usedInCatchUp = new Set<string>();
-    const needCatchUp = [...divisionByes];
-    while (needCatchUp.length >= 2) {
-      const a = needCatchUp.shift()!;
-      if (usedInCatchUp.has(a)) continue;
-      let bIdx = needCatchUp.findIndex(
-        (cand) => !usedInCatchUp.has(cand) && !played.get(a)!.has(cand)
-      );
-      if (bIdx === -1) {
-        bIdx = needCatchUp.findIndex((cand) => !usedInCatchUp.has(cand) && cand !== a);
-      }
-      if (bIdx >= 0) {
-        const b = needCatchUp.splice(bIdx, 1)[0];
-        catchUp.push([a, b]);
-        played.get(a)!.add(b);
-        played.get(b)!.add(a);
-        usedInCatchUp.add(a);
-        usedInCatchUp.add(b);
-      }
-    }
-    for (const u of needCatchUp) {
-      if (usedInCatchUp.has(u)) continue;
-      const partner =
-        teams.find((v) => v !== u && !usedInCatchUp.has(v) && !played.get(u)!.has(v)) ??
-        teams.find((v) => v !== u && !usedInCatchUp.has(v));
-      if (partner) {
-        catchUp.push([u, partner]);
-        played.get(u)!.add(partner);
-        played.get(partner)!.add(u);
-        usedInCatchUp.add(u);
-        usedInCatchUp.add(partner);
-      }
-    }
-    if (catchUp.length > 0) combined.push(catchUp);
-  }
-
-  return combined;
+  return Array.from({ length: roundCount }, (_, roundIndex) =>
+    roundsByGroup.flatMap((rounds) => rounds[roundIndex] ?? [])
+  ).filter((round) => round.length > 0);
 }
-
-function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
+function getFormatSpec(n: number, format: Schedule2Format, groupSizes: number[] = []): FormatSpec {
   if (format === "best_of_5") {
     return { format, totalMatches: 5, prelimMatches: 4, totalRounds: 5 };
   }
@@ -949,11 +863,27 @@ function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
           ? 1
           : 2;
   const topK = format.endsWith("top8") ? 8 : format.endsWith("top4") ? 4 : 2;
-  const qualMatches =
-    n % 2 === 1
+  const groupedStats = groupSizes.map((groupSize, groupIndex) => {
+    const groupTeams = Array.from(
+      { length: groupSize },
+      (_, teamIndex) => `group-${groupIndex}-team-${teamIndex}`
+    );
+    const rounds = buildQualificationRounds(groupTeams, mMatches);
+    return {
+      matches: rounds.reduce((total, round) => total + round.length, 0),
+      rounds: rounds.length,
+    };
+  });
+  const qualMatches = groupedStats.length > 0
+    ? groupedStats.reduce((total, group) => total + group.matches, 0)
+    : n % 2 === 1
       ? ((n - 1) / 2) * mMatches + Math.ceil(mMatches / 2)
       : Math.round((n * mMatches) / 2);
-  const qualRounds = n % 2 === 0 ? mMatches : mMatches + 1;
+  const qualRounds = groupedStats.length > 0
+    ? Math.max(...groupedStats.map((group) => group.rounds))
+    : n % 2 === 0
+      ? mMatches
+      : mMatches + 1;
   const playoffMatches = topK === 8 ? 7 : topK === 4 ? 3 : 1;
   const playoffRounds = topK === 8 ? 3 : topK === 4 ? 2 : 1;
 
@@ -963,6 +893,14 @@ function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
     prelimMatches: qualMatches + playoffMatches - 1,
     totalRounds: qualRounds + playoffRounds,
   };
+}
+
+function getDivisionFormatSpec(
+  div: DivisionConfig,
+  format: Schedule2Format
+): FormatSpec {
+  const groupSizes = (div.preliminaryGroups[div.gender] ?? []).map((group) => group.length);
+  return getFormatSpec(div.teamIds.length, format, groupSizes);
 }
 
 function getOrderedFormatLadder(n: number, prelimDays = 6, tournamentDays = prelimDays): Schedule2Format[] {
@@ -1067,13 +1005,40 @@ function getOrderedFormatLadder(n: number, prelimDays = 6, tournamentDays = prel
   return list;
 }
 
+function getDivisionFormatLadder(
+  div: DivisionConfig,
+  prelimDays: number,
+  tournamentDays: number
+): Schedule2Format[] {
+  const base = getOrderedFormatLadder(div.teamIds.length, prelimDays, tournamentDays);
+  if (div.sport.sportId !== "cricket" || tournamentDays < 6 || div.teamIds.length < 8) {
+    return base;
+  }
+
+  // Cricket tournaments lasting six or more days must retain at least two
+  // qualification rounds and a Top 8 playoff whenever eight teams are entered.
+  const preferred: Schedule2Format =
+    prelimDays <= 5
+      ? "qual_2_top8"
+      : prelimDays >= 8 && div.teamIds.length >= 10
+        ? "qual_4_top8"
+        : "qual_3_top8";
+  const cricketLadder: Schedule2Format[] =
+    preferred === "qual_4_top8"
+      ? ["qual_4_top8", "qual_3_top8", "qual_2_top8"]
+      : preferred === "qual_3_top8"
+        ? ["qual_3_top8", "qual_2_top8"]
+        : ["qual_2_top8"];
+  return cricketLadder;
+}
+
 function estimateMinPrelimDaysForFormat(
   div: DivisionConfig,
   format: Schedule2Format,
   prelimDays: number
 ): number {
   const n = div.teamIds.length;
-  const spec = getFormatSpec(n, format);
+  const spec = getDivisionFormatSpec(div, format);
   const prelimRounds = Math.max(0, spec.totalRounds - 1);
   if (prelimRounds === 0) return 0;
 
@@ -1103,10 +1068,16 @@ function estimateMinPrelimDaysForFormat(
               : format === "qual_1_top8" || format === "qual_1_top4"
                 ? 1
                 : 2;
-    const dummyRounds = buildQualificationRounds(
-      Array.from({ length: n }, (_, i) => String(i)),
-      mPerTeam
+    const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
+    const dummyGroups = configuredGroups.map((group, groupIndex) =>
+      group.map((_, teamIndex) => `group-${groupIndex}-team-${teamIndex}`)
     );
+    const dummyTeams = dummyGroups.length > 0
+      ? dummyGroups.flat()
+      : Array.from({ length: n }, (_, i) => String(i));
+    const dummyRounds = dummyGroups.length > 0
+      ? buildGroupedQualificationRounds(dummyTeams, dummyGroups, mPerTeam)
+      : buildQualificationRounds(dummyTeams, mPerTeam);
     for (const r of dummyRounds) roundSizes.push(r.length);
     if (format.endsWith("top8")) roundSizes.push(4, 2);
     else if (format.endsWith("top4")) roundSizes.push(2);
@@ -1230,11 +1201,11 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
   for (const div of parsed.divisions) {
     const n = div.teamIds.length;
-    const ladder = getOrderedFormatLadder(n, prelimDays, parsed.days);
+    const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
     let picked: Schedule2Format = ladder[ladder.length - 1];
 
     for (const candidate of ladder) {
-      const spec = getFormatSpec(n, candidate);
+      const spec = getDivisionFormatSpec(div, candidate);
       const neededPrelimRounds = Math.max(0, spec.totalRounds - 1);
       const fitsVenue = div.prelimCapacity >= spec.prelimMatches;
       const fitsSeq = div.totalSeqRoundCapacity >= neededPrelimRounds;
@@ -1292,17 +1263,17 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
     daySlack = 0
   ) => {
     const n = div.teamIds.length;
-    const getDivPrelim = () => getFormatSpec(n, formats.get(div.key)!).prelimMatches;
+    const getDivPrelim = () => getDivisionFormatSpec(div, formats.get(div.key)!).prelimMatches;
 
     while (getDivPrelim() < desiredCount) {
       const currFmt = formats.get(div.key)!;
-      const currSpec = getFormatSpec(n, currFmt);
+      const currSpec = getDivisionFormatSpec(div, currFmt);
       const deficit = desiredCount - currSpec.prelimMatches;
       let bestUpgrade: { fmt: Schedule2Format; score: number } | null = null;
 
       for (const candidate of getUpgradeFormatPool(n)) {
         if (candidate === currFmt) continue;
-        const spec = getFormatSpec(n, candidate);
+        const spec = getDivisionFormatSpec(div, candidate);
         const gain = spec.prelimMatches - currSpec.prelimMatches;
         if (gain <= 0) continue;
         const neededPrelimRounds = Math.max(0, spec.totalRounds - 1);
@@ -1327,10 +1298,10 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
       if (!bestUpgrade) break;
       const currTotal = parsed.divisions.reduce(
-        (sum, d) => sum + getFormatSpec(d.teamIds.length, formats.get(d.key)!).totalMatches,
+        (sum, d) => sum + getDivisionFormatSpec(d, formats.get(d.key)!).totalMatches,
         0
       );
-      const nextSpec = getFormatSpec(n, bestUpgrade.fmt);
+      const nextSpec = getDivisionFormatSpec(div, bestUpgrade.fmt);
       if (currTotal + (nextSpec.totalMatches - currSpec.totalMatches) > preGlobalBudget) break;
       formats.set(div.key, bestUpgrade.fmt);
     }
@@ -1376,7 +1347,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
   );
 
   let totalPlannedMatches = parsed.divisions.reduce(
-    (sum, d) => sum + getFormatSpec(d.teamIds.length, formats.get(d.key)!).totalMatches,
+    (sum, d) => sum + getDivisionFormatSpec(d, formats.get(d.key)!).totalMatches,
     0
   );
 
@@ -1387,18 +1358,18 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
     for (const div of parsed.divisions) {
       const currFmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays, parsed.days);
+      const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
       const currIdx = ladder.indexOf(currFmt);
       if (currIdx === -1 || currIdx >= ladder.length - 1) continue;
 
       const nextFmt = ladder[currIdx + 1];
-      const currTotal = getFormatSpec(div.teamIds.length, currFmt).totalMatches;
-      const nextTotal = getFormatSpec(div.teamIds.length, nextFmt).totalMatches;
+      const currTotal = getDivisionFormatSpec(div, currFmt).totalMatches;
+      const nextTotal = getDivisionFormatSpec(div, nextFmt).totalMatches;
       const saving = currTotal - nextTotal;
       // Prefer trimming 4-match/3-match leagues down before stripping Top-8 / Top-4 Semi-finals or dropping a sport below 5/day
       const sDivs = parsed.divisions.filter((d) => d.sport.sportId === div.sport.sportId);
       const currSportPrelim = sDivs.reduce(
-        (sum, d) => sum + getFormatSpec(d.teamIds.length, formats.get(d.key)!).prelimMatches,
+        (sum, d) => sum + getDivisionFormatSpec(d, formats.get(d.key)!).prelimMatches,
         0
       );
       const nextSportPrelim = currSportPrelim - saving;
@@ -1425,7 +1396,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
     if (!bestStepDiv || !bestNextFmt) break;
     formats.set(bestStepDiv.key, bestNextFmt);
     totalPlannedMatches = parsed.divisions.reduce(
-      (sum, d) => sum + getFormatSpec(d.teamIds.length, formats.get(d.key)!).totalMatches,
+      (sum, d) => sum + getDivisionFormatSpec(d, formats.get(d.key)!).totalMatches,
       0
     );
   }
@@ -1836,12 +1807,12 @@ function buildQualificationPlayoffDraw(
           { group: `${div.sport.sportId}-${gTag}-gb`, rank: 2 },
         ],
         [
-          { group: `${div.sport.sportId}-${gTag}-gc`, rank: 1 },
-          { group: `${div.sport.sportId}-${gTag}-gd`, rank: 2 },
-        ],
-        [
           { group: `${div.sport.sportId}-${gTag}-gb`, rank: 1 },
           { group: `${div.sport.sportId}-${gTag}-ga`, rank: 2 },
+        ],
+        [
+          { group: `${div.sport.sportId}-${gTag}-gc`, rank: 1 },
+          { group: `${div.sport.sportId}-${gTag}-gd`, rank: 2 },
         ],
         [
           { group: `${div.sport.sportId}-${gTag}-gd`, rank: 1 },
@@ -3060,14 +3031,14 @@ function solveGenderSchedule2(
       const aFailed = a.key === lastFailedDivKey ? 0 : 1;
       const bFailed = b.key === lastFailedDivKey ? 0 : 1;
       if (aFailed !== bFailed) return aFailed - bFailed;
-      const aCount = getFormatSpec(a.teamIds.length, aFmt).totalMatches;
-      const bCount = getFormatSpec(b.teamIds.length, bFmt).totalMatches;
+      const aCount = getDivisionFormatSpec(a, aFmt).totalMatches;
+      const bCount = getDivisionFormatSpec(b, bFmt).totalMatches;
       if (bCount !== aCount) return bCount - aCount;
       return a.prelimCapacity - b.prelimCapacity;
     });
     for (const div of candidates) {
       const fmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays, parsed.days);
+      const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
       const idx = ladder.indexOf(fmt);
       if (idx !== -1 && idx < ladder.length - 1) {
         formats.set(div.key, ladder[idx + 1]);
@@ -3099,9 +3070,9 @@ export function generateSchedule2(
 
   const prelimDays = parsed.prelimEndDay;
   for (const div of parsed.divisions) {
-    const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays, parsed.days);
+    const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
     const minFormat = ladder[ladder.length - 1];
-    const minSpec = getFormatSpec(div.teamIds.length, minFormat);
+    const minSpec = getDivisionFormatSpec(div, minFormat);
     const minPrelimRounds = Math.max(0, minSpec.totalRounds - 1);
     if (div.prelimCapacity < minSpec.prelimMatches || div.totalAdaptiveSeqRoundCapacity < minPrelimRounds) {
       return {
