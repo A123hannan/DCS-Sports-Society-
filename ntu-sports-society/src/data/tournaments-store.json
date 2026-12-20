@@ -1,18 +1,12 @@
 [
   {
     "id": "tourn-2026",
-    "days": 4,
+    "days": 7,
     "name": "NTU DCS Annual Sports Gala 2026",
     "venue": "NTU Main Sports Complex & Grounds",
     "sports": [
       {
-        "sportId": "cricket",
         "name": "Cricket",
-        "maleEnabled": true,
-        "femaleEnabled": true,
-        "matchDurationMinutes": 40,
-        "bufferMinutes": 5,
-        "maxOvers": 6,
         "venues": {
           "male": [
             {
@@ -27,29 +21,7 @@
             }
           ]
         },
-        "dayTimings": [
-          {
-            "day": 1,
-            "startMinutes": 720,
-            "endMinutes": 980
-          },
-          {
-            "day": 2,
-            "startMinutes": 600,
-            "endMinutes": 980
-          },
-          {
-            "day": 3,
-            "startMinutes": 600,
-            "endMinutes": 920
-          },
-          {
-            "day": 4,
-            "startMinutes": 600,
-            "endMinutes": 980
-          }
-        ],
-        "genderScheduleMode": "time_blocks",
+        "sportId": "cricket",
         "classIds": {
           "male": [
             "bscs-1a",
@@ -91,16 +63,53 @@
             "se-7b",
             "ai-7"
           ]
-        }
+        },
+        "maxOvers": 6,
+        "dayTimings": [
+          {
+            "day": 1,
+            "endMinutes": 990,
+            "startMinutes": 750
+          },
+          {
+            "day": 2,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 3,
+            "endMinutes": 900,
+            "startMinutes": 630
+          },
+          {
+            "day": 4,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 5,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 6,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 7,
+            "endMinutes": 990,
+            "startMinutes": 630
+          }
+        ],
+        "maleEnabled": true,
+        "bufferMinutes": 5,
+        "femaleEnabled": true,
+        "genderScheduleMode": "time_blocks",
+        "matchDurationMinutes": 40
       },
       {
-        "sportId": "football",
         "name": "Football",
-        "maleEnabled": true,
-        "femaleEnabled": false,
-        "matchDurationMinutes": 30,
-        "bufferMinutes": 5,
-        "halvesMinutes": 15,
         "venues": {
           "male": [
             {
@@ -115,29 +124,7 @@
             }
           ]
         },
-        "dayTimings": [
-          {
-            "day": 1,
-            "startMinutes": 720,
-            "endMinutes": 980
-          },
-          {
-            "day": 2,
-            "startMinutes": 600,
-            "endMinutes": 980
-          },
-          {
-            "day": 3,
-            "startMinutes": 600,
-            "endMinutes": 920
-          },
-          {
-            "day": 4,
-            "startMinutes": 600,
-            "endMinutes": 980
-          }
-        ],
-        "genderScheduleMode": "time_blocks",
+        "sportId": "football",
         "classIds": {
           "male": [
             "bscs-1a",
@@ -178,6 +165,7 @@
             "bscs-3a",
             "bscs-3b",
             "bscs-3c",
+            "se-3a",
             "se-3b",
             "ai-3a",
             "ai-3b",
@@ -192,15 +180,128 @@
             "se-7b",
             "ai-7"
           ]
-        }
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "endMinutes": 990,
+            "startMinutes": 750
+          },
+          {
+            "day": 2,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 3,
+            "endMinutes": 900,
+            "startMinutes": 630
+          },
+          {
+            "day": 4,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 5,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 6,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 7,
+            "endMinutes": 990,
+            "startMinutes": 630
+          }
+        ],
+        "maleEnabled": true,
+        "bufferMinutes": 5,
+        "femaleEnabled": false,
+        "halvesMinutes": 15,
+        "preliminaryGroups": {
+          "male": [
+            [
+              "bscs-1a",
+              "ai-7",
+              "bscs-3b",
+              "cet-3b",
+              "bscs-3c",
+              "bscs-5a"
+            ],
+            [
+              "CET",
+              "bscs-1b",
+              "se-1a",
+              "bscs-3a",
+              "ai-3a",
+              "bscs-7a",
+              "se-3b"
+            ],
+            [
+              "bscs-1c",
+              "se-1b",
+              "se-7a",
+              "ai-1b",
+              "cet-3a",
+              "ai-3b",
+              "bscs-5b"
+            ],
+            [
+              "bscs-1d",
+              "bscs-1e",
+              "ai-1a",
+              "cet-1a",
+              "se-7b",
+              "ai-5"
+            ]
+          ],
+          "female": [
+            [
+              "bscs-1a",
+              "bscs-1e",
+              "ai-1b",
+              "bscs-3c",
+              "cet-3a",
+              "ai-5",
+              "se-7b"
+            ],
+            [
+              "bscs-1b",
+              "se-1a",
+              "cet-1a",
+              "se-3b",
+              "cet-3b",
+              "CET",
+              "ai-7"
+            ],
+            [
+              "bscs-1c",
+              "se-1b",
+              "bscs-3a",
+              "ai-3a",
+              "bscs-5a",
+              "bscs-7a"
+            ],
+            [
+              "bscs-1d",
+              "ai-1a",
+              "bscs-3b",
+              "ai-3b",
+              "bscs-5b",
+              "se-7a"
+            ]
+          ]
+        },
+        "genderScheduleMode": "time_blocks",
+        "matchDurationMinutes": 30,
+        "usePreliminaryGroups": true
       },
       {
-        "sportId": "basketball",
         "name": "Basketball",
-        "maleEnabled": true,
-        "femaleEnabled": false,
-        "matchDurationMinutes": 25,
-        "bufferMinutes": 5,
         "venues": {
           "male": [
             {
@@ -215,37 +316,13 @@
             }
           ]
         },
-        "dayTimings": [
-          {
-            "day": 1,
-            "startMinutes": 720,
-            "endMinutes": 980
-          },
-          {
-            "day": 2,
-            "startMinutes": 600,
-            "endMinutes": 980
-          },
-          {
-            "day": 3,
-            "startMinutes": 600,
-            "endMinutes": 920
-          },
-          {
-            "day": 4,
-            "startMinutes": 600,
-            "endMinutes": 980
-          }
-        ],
-        "genderScheduleMode": "time_blocks",
+        "sportId": "basketball",
         "classIds": {
           "male": [
             "bscs-1a",
-            "bscs-1c",
             "ai-1b",
             "bscs-3b",
             "bscs-3c",
-            "ai-3a",
             "bscs-5a",
             "bscs-5b",
             "ai-5",
@@ -253,7 +330,9 @@
             "bscs-7a",
             "se-7a",
             "se-7b",
-            "ai-7"
+            "ai-7",
+            "bscs-1c",
+            "ai-3a"
           ],
           "female": [
             "bscs-1a",
@@ -283,15 +362,52 @@
             "se-7b",
             "ai-7"
           ]
-        }
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "endMinutes": 990,
+            "startMinutes": 750
+          },
+          {
+            "day": 2,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 3,
+            "endMinutes": 900,
+            "startMinutes": 630
+          },
+          {
+            "day": 4,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 5,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 6,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 7,
+            "endMinutes": 990,
+            "startMinutes": 630
+          }
+        ],
+        "maleEnabled": true,
+        "bufferMinutes": 5,
+        "femaleEnabled": false,
+        "genderScheduleMode": "time_blocks",
+        "matchDurationMinutes": 25
       },
       {
-        "sportId": "badminton",
         "name": "Badminton",
-        "maleEnabled": true,
-        "femaleEnabled": false,
-        "matchDurationMinutes": 20,
-        "bufferMinutes": 5,
         "venues": {
           "male": [
             {
@@ -314,86 +430,7 @@
             }
           ]
         },
-        "dayTimings": [
-          {
-            "day": 1,
-            "startMinutes": 840,
-            "endMinutes": 990
-          },
-          {
-            "day": 2,
-            "startMinutes": 840,
-            "endMinutes": 990
-          },
-          {
-            "day": 3,
-            "startMinutes": 840,
-            "endMinutes": 960
-          },
-          {
-            "day": 4,
-            "startMinutes": 840,
-            "endMinutes": 990
-          }
-        ],
-        "genderScheduleMode": "time_blocks",
-        "genderDayTimings": {
-          "male": [
-            {
-              "day": 1,
-              "startMinutes": 900,
-              "endMinutes": 960
-            },
-            {
-              "day": 2,
-              "startMinutes": 900,
-              "endMinutes": 960
-            },
-            {
-              "day": 3,
-              "startMinutes": 900,
-              "endMinutes": 960
-            },
-            {
-              "day": 4,
-              "startMinutes": 900,
-              "endMinutes": 960
-            }
-          ],
-          "female": [
-            {
-              "day": 1,
-              "startMinutes": 840,
-              "endMinutes": 900
-            },
-            {
-              "day": 2,
-              "startMinutes": 840,
-              "endMinutes": 900
-            },
-            {
-              "day": 3,
-              "startMinutes": 840,
-              "endMinutes": 900
-            },
-            {
-              "day": 4,
-              "startMinutes": 840,
-              "endMinutes": 900
-            }
-          ]
-        },
-        "genderDayAssignments": {
-          "male": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "female": [
-            4
-          ]
-        },
+        "sportId": "badminton",
         "classIds": {
           "male": [
             "bscs-1a",
@@ -403,14 +440,11 @@
             "bscs-1e",
             "se-1a",
             "se-1b",
-            "ai-1a",
-            "ai-1b",
             "cet-1a",
             "bscs-3a",
             "bscs-3b",
             "bscs-3c",
             "se-3b",
-            "ai-3a",
             "ai-3b",
             "cet-3b",
             "bscs-5a",
@@ -420,7 +454,10 @@
             "bscs-7a",
             "se-7a",
             "se-7b",
-            "ai-7"
+            "ai-7",
+            "ai-3a",
+            "ai-1a",
+            "ai-1b"
           ],
           "female": [
             "bscs-1a",
@@ -442,17 +479,145 @@
             "CET",
             "bscs-7a",
             "se-7a",
+            "se-7b",
             "ai-7"
           ]
-        }
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 2,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 3,
+            "endMinutes": 900,
+            "startMinutes": 860
+          },
+          {
+            "day": 4,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 5,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 6,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 7,
+            "endMinutes": 990,
+            "startMinutes": 860
+          }
+        ],
+        "maleEnabled": true,
+        "bufferMinutes": 5,
+        "femaleEnabled": true,
+        "genderDayTimings": {
+          "male": [
+            {
+              "day": 1,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 2,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 3,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 4,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 5,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 6,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 7,
+              "endMinutes": 960,
+              "startMinutes": 900
+            }
+          ],
+          "female": [
+            {
+              "day": 1,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 2,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 3,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 4,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 5,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 6,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 7,
+              "endMinutes": 900,
+              "startMinutes": 840
+            }
+          ]
+        },
+        "genderScheduleMode": "split_days",
+        "genderDayAssignments": {
+          "male": [
+            1,
+            3,
+            5,
+            6,
+            7
+          ],
+          "female": [
+            2,
+            4,
+            7
+          ]
+        },
+        "matchDurationMinutes": 20
       },
       {
-        "sportId": "tugofwar",
         "name": "Tug of War",
-        "maleEnabled": true,
-        "femaleEnabled": true,
-        "matchDurationMinutes": 10,
-        "bufferMinutes": 5,
         "venues": {
           "male": [
             {
@@ -467,29 +632,7 @@
             }
           ]
         },
-        "dayTimings": [
-          {
-            "day": 1,
-            "startMinutes": 720,
-            "endMinutes": 980
-          },
-          {
-            "day": 2,
-            "startMinutes": 600,
-            "endMinutes": 980
-          },
-          {
-            "day": 3,
-            "startMinutes": 600,
-            "endMinutes": 920
-          },
-          {
-            "day": 4,
-            "startMinutes": 600,
-            "endMinutes": 980
-          }
-        ],
-        "genderScheduleMode": "time_blocks",
+        "sportId": "tugofwar",
         "classIds": {
           "male": [
             "bscs-1a",
@@ -498,12 +641,13 @@
             "bscs-1d",
             "bscs-1e",
             "se-1a",
-            "ai-1b",
+            "se-1b",
+            "ai-1a",
             "bscs-3b",
             "bscs-3c",
             "se-3b",
-            "ai-3a",
             "ai-3b",
+            "cet-3a",
             "cet-3b",
             "bscs-5a",
             "bscs-5b",
@@ -512,7 +656,7 @@
             "se-7a",
             "se-7b",
             "ai-7",
-            "bscs-3a"
+            "ai-3a"
           ],
           "female": [
             "bscs-1a",
@@ -525,17 +669,55 @@
             "bscs-5a",
             "bscs-7a",
             "se-7a",
+            "se-7b",
             "ai-7"
           ]
-        }
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "endMinutes": 990,
+            "startMinutes": 750
+          },
+          {
+            "day": 2,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 3,
+            "endMinutes": 900,
+            "startMinutes": 630
+          },
+          {
+            "day": 4,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 5,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 6,
+            "endMinutes": 990,
+            "startMinutes": 630
+          },
+          {
+            "day": 7,
+            "endMinutes": 990,
+            "startMinutes": 630
+          }
+        ],
+        "maleEnabled": true,
+        "bufferMinutes": 5,
+        "femaleEnabled": true,
+        "genderScheduleMode": "time_blocks",
+        "matchDurationMinutes": 10
       },
       {
-        "sportId": "tabletennis",
         "name": "Table Tennis",
-        "maleEnabled": true,
-        "femaleEnabled": false,
-        "matchDurationMinutes": 10,
-        "bufferMinutes": 5,
         "venues": {
           "male": [
             {
@@ -558,86 +740,7 @@
             }
           ]
         },
-        "dayTimings": [
-          {
-            "day": 1,
-            "startMinutes": 840,
-            "endMinutes": 990
-          },
-          {
-            "day": 2,
-            "startMinutes": 840,
-            "endMinutes": 990
-          },
-          {
-            "day": 3,
-            "startMinutes": 840,
-            "endMinutes": 920
-          },
-          {
-            "day": 4,
-            "startMinutes": 840,
-            "endMinutes": 990
-          }
-        ],
-        "genderScheduleMode": "time_blocks",
-        "genderDayTimings": {
-          "male": [
-            {
-              "day": 1,
-              "startMinutes": 900,
-              "endMinutes": 960
-            },
-            {
-              "day": 2,
-              "startMinutes": 900,
-              "endMinutes": 960
-            },
-            {
-              "day": 3,
-              "startMinutes": 900,
-              "endMinutes": 960
-            },
-            {
-              "day": 4,
-              "startMinutes": 900,
-              "endMinutes": 960
-            }
-          ],
-          "female": [
-            {
-              "day": 1,
-              "startMinutes": 840,
-              "endMinutes": 900
-            },
-            {
-              "day": 2,
-              "startMinutes": 840,
-              "endMinutes": 900
-            },
-            {
-              "day": 3,
-              "startMinutes": 840,
-              "endMinutes": 900
-            },
-            {
-              "day": 4,
-              "startMinutes": 840,
-              "endMinutes": 900
-            }
-          ]
-        },
-        "genderDayAssignments": {
-          "male": [
-            1,
-            2,
-            3,
-            4
-          ],
-          "female": [
-            4
-          ]
-        },
+        "sportId": "tabletennis",
         "classIds": {
           "male": [
             "bscs-1a",
@@ -646,14 +749,13 @@
             "bscs-1d",
             "bscs-1e",
             "se-1a",
-            "ai-1a",
             "ai-1b",
+            "bscs-3a",
             "bscs-3b",
             "bscs-3c",
             "se-3b",
             "ai-3a",
             "ai-3b",
-            "cet-3a",
             "cet-3b",
             "bscs-5a",
             "bscs-5b",
@@ -664,15 +766,148 @@
             "ai-7"
           ],
           "female": [
-            "bscs-1a",
-            "bscs-1e",
             "ai-3a",
             "ai-3b",
+            "ai-7",
+            "se-7b",
+            "bscs-1a",
+            "bscs-1e",
             "bscs-5a",
-            "bscs-7a",
-            "ai-7"
+            "bscs-7a"
           ]
-        }
+        },
+        "dayTimings": [
+          {
+            "day": 1,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 2,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 3,
+            "endMinutes": 900,
+            "startMinutes": 860
+          },
+          {
+            "day": 4,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 5,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 6,
+            "endMinutes": 990,
+            "startMinutes": 860
+          },
+          {
+            "day": 7,
+            "endMinutes": 990,
+            "startMinutes": 860
+          }
+        ],
+        "maleEnabled": true,
+        "bufferMinutes": 5,
+        "femaleEnabled": true,
+        "genderDayTimings": {
+          "male": [
+            {
+              "day": 1,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 2,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 3,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 4,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 5,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 6,
+              "endMinutes": 960,
+              "startMinutes": 900
+            },
+            {
+              "day": 7,
+              "endMinutes": 960,
+              "startMinutes": 900
+            }
+          ],
+          "female": [
+            {
+              "day": 1,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 2,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 3,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 4,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 5,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 6,
+              "endMinutes": 900,
+              "startMinutes": 840
+            },
+            {
+              "day": 7,
+              "endMinutes": 900,
+              "startMinutes": 840
+            }
+          ]
+        },
+        "genderScheduleMode": "split_days",
+        "genderDayAssignments": {
+          "male": [
+            1,
+            3,
+            5,
+            6,
+            7
+          ],
+          "female": [
+            2,
+            4,
+            7
+          ]
+        },
+        "matchDurationMinutes": 10
       }
     ],
     "status": "registration",
@@ -690,6 +925,7 @@
       "bscs-3a",
       "bscs-3b",
       "bscs-3c",
+      "se-3a",
       "se-3b",
       "ai-3a",
       "ai-3b",
@@ -705,36 +941,51 @@
       "ai-7"
     ],
     "edition": "Department of Computer Science Sports Gala",
-    "endDate": "2026-12-24",
+    "endDate": "2026-12-29",
     "session": "Fall 2026",
-    "createdAt": "2026-12-18T18:16:56.575Z",
+    "createdAt": "2026-12-20T10:32:18.630Z",
     "startDate": "2026-12-21",
-    "updatedAt": "2026-12-18T19:03:40.248Z",
+    "updatedAt": "2026-12-20T10:50:19.510Z",
     "dayEndTime": "16:30",
     "dayTimings": [
       {
         "day": 1,
-        "startMinutes": 720,
+        "startMinutes": 750,
         "endMinutes": 990
       },
       {
         "day": 2,
-        "startMinutes": 600,
+        "startMinutes": 630,
         "endMinutes": 990
       },
       {
         "day": 3,
-        "startMinutes": 600,
-        "endMinutes": 920
+        "startMinutes": 630,
+        "endMinutes": 900
       },
       {
         "day": 4,
-        "startMinutes": 600,
+        "startMinutes": 630,
+        "endMinutes": 990
+      },
+      {
+        "day": 5,
+        "startMinutes": 630,
+        "endMinutes": 990
+      },
+      {
+        "day": 6,
+        "startMinutes": 630,
+        "endMinutes": 990
+      },
+      {
+        "day": 7,
+        "startMinutes": 630,
         "endMinutes": 990
       }
     ],
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
-    "dayStartTime": "12:00",
+    "dayStartTime": "12:30",
     "announcementText": "Tournament details and fixtures will be announced by the society."
   }
 ]

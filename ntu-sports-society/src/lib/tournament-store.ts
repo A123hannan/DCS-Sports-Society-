@@ -3,23 +3,59 @@ import path from "path";
 import { Tournament, TournamentSport, TournamentStatus, DayTiming, Venue } from "./types";
 import { adaptSportScheduleForDays } from "./tournament-dates";
 import defaultSportsJson from "@/data/sports.json";
+import defaultTournamentPresetJson from "@/data/default-tournament-preset.json";
 
 const TOURNAMENTS_PATH = path.join(process.cwd(), "src", "data", "tournaments-store.json");
+const DEFAULT_TOURNAMENT_PRESET = defaultTournamentPresetJson as Tournament;
 
-export function getDefaultSportsConfig(defaultTimings?: DayTiming[]): TournamentSport[] {
-  const sharedCourtTimings = (defaultTimings ?? getDefaultDayTimings()).map((timing) => ({
-    day: timing.day,
-    startMinutes: 840,
-    endMinutes: 960,
-  }));
-  const femaleCourtTimings = sharedCourtTimings.map((timing) => ({
-    ...timing,
-    endMinutes: 900,
-  }));
-  const maleCourtTimings = sharedCourtTimings.map((timing) => ({
-    ...timing,
-    startMinutes: 900,
-  }));
+export function getDefaultSportsConfig(
+  defaultTimings?: DayTiming[],
+  classPoolIds?: string[]
+): TournamentSport[] {
+  const targetDays = defaultTimings?.length ?? DEFAULT_TOURNAMENT_PRESET.days;
+  const presetSports = DEFAULT_TOURNAMENT_PRESET.sports;
+  const allowedClassSet = classPoolIds && classPoolIds.length > 0 ? new Set(classPoolIds) : null;
+  if (Array.isArray(presetSports) && presetSports.length > 0) {
+    return presetSports.map((sport) => {
+      const cloned: TournamentSport = JSON.parse(JSON.stringify(sport)) as TournamentSport;
+      if (!allowedClassSet) {
+        delete cloned.classIds;
+        delete cloned.preliminaryGroups;
+        delete cloned.usePreliminaryGroups;
+      } else {
+        if (cloned.classIds) {
+          const nextClassIds: { male?: string[]; female?: string[] } = {};
+          if (cloned.classIds.male) {
+            nextClassIds.male = cloned.classIds.male.filter((id) => allowedClassSet.has(id));
+          }
+          if (cloned.classIds.female) {
+            nextClassIds.female = cloned.classIds.female.filter((id) => allowedClassSet.has(id));
+          }
+          cloned.classIds = nextClassIds;
+        }
+        if (cloned.preliminaryGroups) {
+          const maleValid =
+            cloned.preliminaryGroups.male?.flat().every((id) => allowedClassSet.has(id)) ?? false;
+          const femaleValid =
+            cloned.preliminaryGroups.female?.flat().every((id) => allowedClassSet.has(id)) ?? false;
+          if (!maleValid && !femaleValid) {
+            delete cloned.preliminaryGroups;
+            delete cloned.usePreliminaryGroups;
+          } else {
+            cloned.preliminaryGroups = {
+              ...(maleValid ? { male: cloned.preliminaryGroups.male } : {}),
+              ...(femaleValid ? { female: cloned.preliminaryGroups.female } : {}),
+            };
+          }
+        }
+      }
+      if (targetDays !== DEFAULT_TOURNAMENT_PRESET.days) {
+        return adaptSportScheduleForDays(cloned, targetDays, DEFAULT_TOURNAMENT_PRESET.days);
+      }
+      return cloned;
+    });
+  }
+
   const sports = defaultSportsJson as Array<{
     id: string;
     name: string;
@@ -27,45 +63,36 @@ export function getDefaultSportsConfig(defaultTimings?: DayTiming[]): Tournament
     buffer?: number;
     venues?: { male: Venue[]; female: Venue[] };
   }>;
-  return sports.map((s) => {
-    const usesGenderCourtBlocks = s.id === "badminton" || s.id === "tabletennis";
-    return {
-      sportId: s.id,
-      name: s.name,
-      maleEnabled: true,
-      femaleEnabled: s.id !== "football" && s.id !== "basketball",
-      matchDurationMinutes: s.minutes || 30,
-      bufferMinutes: s.buffer || 5,
-      maxOvers: s.id === "cricket" ? 6 : undefined,
-      halvesMinutes: s.id === "football" ? 15 : undefined,
-      venues: s.venues
-        ? { male: [...s.venues.male], female: [...s.venues.female] }
-        : { male: [], female: [] },
-      dayTimings: usesGenderCourtBlocks
-        ? sharedCourtTimings.map((timing) => ({ ...timing }))
-        : defaultTimings ? defaultTimings.map((timing) => ({ ...timing })) : undefined,
-      genderDayTimings: usesGenderCourtBlocks
-        ? {
-          female: femaleCourtTimings.map((timing) => ({ ...timing })),
-          male: maleCourtTimings.map((timing) => ({ ...timing })),
-        }
-        : undefined,
-    };
-  });
+  return sports.map((s) => ({
+    sportId: s.id,
+    name: s.name,
+    maleEnabled: true,
+    femaleEnabled: s.id !== "football" && s.id !== "basketball",
+    matchDurationMinutes: s.minutes || 30,
+    bufferMinutes: s.buffer || 5,
+    maxOvers: s.id === "cricket" ? 6 : undefined,
+    halvesMinutes: s.id === "football" ? 15 : undefined,
+    venues: s.venues
+      ? { male: [...s.venues.male], female: [...s.venues.female] }
+      : { male: [], female: [] },
+    dayTimings: defaultTimings ? defaultTimings.map((timing) => ({ ...timing })) : undefined,
+  }));
 }
 
-export function getDefaultDayTimings(daysCount = 5): DayTiming[] {
+export function getDefaultDayTimings(daysCount = DEFAULT_TOURNAMENT_PRESET.days || 7): DayTiming[] {
+  const presetTimings = DEFAULT_TOURNAMENT_PRESET.dayTimings ?? [];
   const timings: DayTiming[] = [];
   for (let d = 1; d <= daysCount; d++) {
-    // Day 1 starts at 11:30 AM (690 min) after inauguration
-    // Other days start at 9:00 AM (540 min)
-    const startMinutes = d === 1 ? 690 : 540;
-    const endMinutes = 980; // 4:20 PM
-    const label = d === daysCount
-      ? `Day ${d}${daysCount <= 5 ? " (Final Day / Knockout Matches)" : " (Finals Day)"}`
-      : d === 1
-        ? `Day 1 (Opening & Day 1)`
-        : `Day ${d}`;
+    const presetMatch = presetTimings.find((entry) => entry.day === d);
+    const startMinutes = presetMatch ? presetMatch.startMinutes : d === 1 ? 750 : 630;
+    const endMinutes = presetMatch ? presetMatch.endMinutes : 980;
+    const label = presetMatch?.label ?? (
+      d === daysCount
+        ? `Day ${d}${daysCount <= 5 ? " (Final Day / Knockout Matches)" : " (Finals Day)"}`
+        : d === 1
+          ? `Day 1 (Opening & Day 1)`
+          : `Day ${d}`
+    );
     timings.push({ day: d, startMinutes, endMinutes, label });
   }
   return timings;
@@ -185,9 +212,12 @@ function applyCreateTournament(data: Partial<Tournament>): { list: Tournament[];
   if (list.some((tournament) => tournament.id === id)) {
     throw new Error(`Tournament ${id} already exists.`);
   }
-  const days = data.days || 5;
+  const days = data.days || DEFAULT_TOURNAMENT_PRESET.days || 7;
   const dayTimings = data.dayTimings && data.dayTimings.length > 0 ? data.dayTimings : getDefaultDayTimings(days);
-  const rawSports = data.sports && data.sports.length > 0 ? data.sports : getDefaultSportsConfig(dayTimings);
+  const rawSports =
+    data.sports && data.sports.length > 0
+      ? data.sports
+      : getDefaultSportsConfig(dayTimings, data.classes);
   const sports = rawSports.map((s) => ({
     ...s,
     dayTimings: s.dayTimings && s.dayTimings.length > 0 ? s.dayTimings : dayTimings.map((t) => ({ ...t })),

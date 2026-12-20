@@ -1,10 +1,10 @@
 [
   {
-    "id": "rep-1797688043049-54",
-    "name": "Abdullah Ali",
-    "email": "rep.bscs3c664@sports.ntu.edu.pk",
-    "password": "Rep@AA2BDF",
-    "classId": "bscs-3c",
+    "id": "rep-1797694082901-276",
+    "name": "Muhammad Ahmed",
+    "email": "rep.bscs1e387@sports.ntu.edu.pk",
+    "classId": "bscs-1e",
+    "password": "Rep@916DB8",
     "sportIds": [
       "cricket",
       "football",
@@ -13,6 +13,118 @@
       "tugofwar",
       "tabletennis"
     ],
-    "createdAt": "2026-12-19T13:47:23.050Z"
+    "createdAt": "2026-12-19T15:28:02.901Z"
+  },
+  {
+    "id": "rep-1797694127184-250",
+    "name": "Haid Atif",
+    "email": "rep.bscs1b349@sports.ntu.edu.pk",
+    "classId": "bscs-1b",
+    "password": "Rep@3B8CC4",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T15:28:47.184Z"
+  },
+  {
+    "id": "rep-1797694176269-633",
+    "name": "Abu Turab",
+    "email": "rep.bscs1a792@sports.ntu.edu.pk",
+    "classId": "bscs-1a",
+    "password": "Rep@F8CA5D",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T15:29:36.269Z"
+  },
+  {
+    "id": "rep-1797694243055-960",
+    "name": "Hassaan Bin Khalil",
+    "email": "rep.cet3b686@sports.ntu.edu.pk",
+    "classId": "cet-3b",
+    "password": "Rep@7A9658",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T15:30:43.055Z"
+  },
+  {
+    "id": "rep-1797694308342-455",
+    "name": "Shahiryar Sumdani",
+    "email": "rep.ai1b415@sports.ntu.edu.pk",
+    "classId": "ai-1b",
+    "password": "Rep@B223D3",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T15:31:48.342Z"
+  },
+  {
+    "id": "rep-1797694357196-429",
+    "name": "Muhammad Aman Rehman",
+    "email": "rep.cet3a516@sports.ntu.edu.pk",
+    "classId": "cet-3a",
+    "password": "Rep@D9B68C",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T15:32:37.196Z"
+  },
+  {
+    "id": "rep-1797694429960-321",
+    "name": "Muhammad Musa",
+    "email": "rep.bscs1d800@sports.ntu.edu.pk",
+    "classId": "bscs-1d",
+    "password": "Rep@82C4A2",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-19T15:33:49.960Z"
+  },
+  {
+    "id": "rep-1797761618983-439",
+    "name": "Mahad Nisar Khan",
+    "email": "rep.bscs3a788@sports.ntu.edu.pk",
+    "password": "Rep@CA3D03",
+    "classId": "bscs-3a",
+    "sportIds": [
+      "cricket",
+      "football",
+      "basketball",
+      "badminton",
+      "tugofwar",
+      "tabletennis"
+    ],
+    "createdAt": "2026-12-20T10:13:38.984Z"
   }
 ]
