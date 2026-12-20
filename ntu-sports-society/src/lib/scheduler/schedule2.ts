@@ -1071,6 +1071,9 @@ function getDivisionFormatLadder(
   const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
   const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
 
+  // The 25-team men's division is locked to two qualification rounds + Top 8.
+  if (isCompactMensBadmintonDivision(div)) return ["qual_2_top8"];
+
   // Women's badminton uses one preliminary wave, then a Top 4 playoff.
   // This avoids quarter-finals and keeps the division independent from men.
   if (div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
