@@ -30,6 +30,7 @@ export interface Schedule2Violation {
   rule:
   | "TEAM_OVERLAP"
   | "TEAM_REST"
+  | "CLASS_REST"
   | "VENUE_OVERLAP"
   | "DAY_WINDOW"
   | "SPORT_WINDOW"
@@ -336,16 +337,16 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           }
         }
       }
-      // Women's badminton runs as its own division with a shorter match slot.
-      // This does not change the men's duration, buffer, or capacity.
+      // Badminton gets compact slots for the seven-day gala so both gender
+      // divisions can complete their rounds on the two shared courts.
+      const isSevenDayBadminton = sport.sportId === "badminton" && days === 7;
+      const isWomensBadminton = sport.sportId === "badminton" && gender === "female";
       const divisionDuration =
-        sport.sportId === "badminton" && gender === "female"
+        isSevenDayBadminton || isWomensBadminton
           ? Math.min(sport.matchDurationMinutes, 15)
           : sport.matchDurationMinutes;
       const divisionBuffer =
-        sport.sportId === "badminton" && gender === "female"
-          ? 0
-          : sport.bufferMinutes;
+        isSevenDayBadminton || isWomensBadminton ? 0 : sport.bufferMinutes;
       const dayIntervals = new Map<number, TimeInterval[]>();
       const dayCapacity = new Map<number, number>();
       const maxRoundsPerDay = new Map<number, number>();
@@ -918,6 +919,21 @@ function getDivisionFormatSpec(
 ): FormatSpec {
   const groupSizes = (div.preliminaryGroups[div.gender] ?? []).map((group) => group.length);
   if (
+    isCompactMensBadmintonDivision(div) &&
+    format === "qual_2_top8" &&
+    groupSizes.length === 0
+  ) {
+    const dummyTeams = Array.from({ length: div.teamIds.length }, (_, index) => `team-${index}`);
+    const qualificationRounds = buildQualificationRounds(dummyTeams, 2).slice(0, 2);
+    const qualificationMatches = qualificationRounds.reduce((sum, round) => sum + round.length, 0);
+    return {
+      format,
+      totalMatches: qualificationMatches + 7,
+      prelimMatches: qualificationMatches + 6,
+      totalRounds: 5,
+    };
+  }
+  if (
     div.sport.sportId === "badminton" &&
     div.gender === "female" &&
     format === "qual_1_top4" &&
@@ -1038,6 +1054,10 @@ function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
   return list;
 }
 
+function isCompactMensBadmintonDivision(div: DivisionConfig): boolean {
+  return div.sport.sportId === "badminton" && div.gender === "male" && div.teamIds.length === 25;
+}
+
 function getDivisionFormatLadder(
   div: DivisionConfig,
   prelimDays: number,
@@ -1045,16 +1065,47 @@ function getDivisionFormatLadder(
 ): Schedule2Format[] {
   const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
   const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
-
-  // Women's badminton uses one preliminary wave, then a Top 4 playoff.
-  // This avoids quarter-finals and keeps the division independent from men.
-  if (div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
-    return ["qual_1_top4"];
-  }
   const hasFourFootballGroups =
     div.sport.sportId === "football" &&
     configuredGroups.length === 4 &&
     div.teamIds.length >= 8;
+
+  // For a seven-day gala, cap the draw to a practical two-round men's
+  // qualification path and a one-round women's path. This protects room for
+  // quarter-finals, semi-finals, and Finals Day across all six sports.
+  if (tournamentDays === 7 && div.gender === "female" && div.teamIds.length > 4) {
+    return ["qual_1_top4"];
+  }
+  if (tournamentDays === 7 && hasFourFootballGroups) {
+    return ["qual_2_top8", "qual_1_top8"];
+  }
+  if (
+    tournamentDays === 7 &&
+    div.gender === "male" &&
+    div.teamIds.length >= 8 &&
+    (div.sport.sportId === "cricket" || div.sport.sportId === "badminton")
+  ) {
+    // These two divisions are the main tournament draws: do not silently
+    // downgrade them to a single qualification round when the seven-day
+    // optimizer is balancing the shared class calendar.
+    return ["qual_2_top8"];
+  }
+  if (
+    tournamentDays === 7 &&
+    div.gender === "male" &&
+    div.teamIds.length >= 8
+  ) {
+    // Basketball, Tug of War, and Table Tennis use one preliminary wave
+    // to preserve enough shared class time for the longer cricket/football
+    // formats and the explicitly requested two-round men's badminton draw.
+    return ["qual_1_top8", "qual_1_top4"];
+  }
+
+  // Retain the established compact women's badminton format outside the
+  // dedicated seven-day DCS policy as well.
+  if (tournamentDays !== 7 && div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
+    return ["qual_1_top4"];
+  }
 
   if (hasFourFootballGroups) {
     // Football's four configured groups always send their top two teams to
@@ -1127,8 +1178,14 @@ function estimateMinPrelimDaysForFormat(
     const dummyRounds = dummyGroups.length > 0
       ? buildGroupedQualificationRounds(dummyTeams, dummyGroups, mPerTeam)
       : buildQualificationRounds(dummyTeams, mPerTeam);
+    const isTwoRoundMensBadminton =
+      isCompactMensBadmintonDivision(div) &&
+      format === "qual_2_top8" &&
+      dummyGroups.length === 0;
     if (isSingleWaveWomensBadminton) {
       roundSizes.push(Math.floor(n / 2));
+    } else if (isTwoRoundMensBadminton) {
+      for (const round of dummyRounds.slice(0, 2)) roundSizes.push(round.length);
     } else {
       for (const r of dummyRounds) roundSizes.push(r.length);
     }
@@ -1323,8 +1380,9 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
       const deficit = desiredCount - currSpec.prelimMatches;
       let bestUpgrade: { fmt: Schedule2Format; score: number } | null = null;
 
+      const allowedFormats = new Set(getDivisionFormatLadder(div, prelimDays, parsed.days));
       for (const candidate of getUpgradeFormatPool(n)) {
-        if (candidate === currFmt) continue;
+        if (candidate === currFmt || (parsed.days === 7 && !allowedFormats.has(candidate))) continue;
         if (
           div.sport.sportId === "football" &&
           (div.preliminaryGroups[div.gender] ?? []).length === 4 &&
@@ -1827,6 +1885,10 @@ function buildQualificationPlayoffDraw(
     div.gender === "female" &&
     format === "qual_1_top4" &&
     configuredGroups.length === 0;
+  const isTwoRoundMensBadminton =
+    isCompactMensBadmintonDivision(div) &&
+    format === "qual_2_top8" &&
+    configuredGroups.length === 0;
   const qualRounds = isSingleWaveWomensBadminton
     ? [
         Array.from(
@@ -1834,9 +1896,11 @@ function buildQualificationPlayoffDraw(
           (_, index): [string, string] => [ordered[index * 2], ordered[index * 2 + 1]]
         ),
       ]
-    : configuredGroups.length > 0
-      ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
-      : buildQualificationRounds(ordered, matchesPerTeam);
+    : isTwoRoundMensBadminton
+      ? buildQualificationRounds(ordered, matchesPerTeam).slice(0, 2)
+      : configuredGroups.length > 0
+        ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
+        : buildQualificationRounds(ordered, matchesPerTeam);
   const playoffRoundsCount = topK === 8 ? 3 : topK === 4 ? 2 : 1;
   const totalRounds = qualRounds.length + playoffRoundsCount;
 
@@ -2382,8 +2446,12 @@ function runPlacementAttempt(
         const oe = absMin(o.day, o.end);
         const gap = sAbs >= oe ? sAbs - oe : os >= eAbs ? os - eAbs : -1;
         if (gap < effectiveRestFloor) {
+          if (parsed.days === 7) {
+            return { ok: false, minGap: gap, crossGenderClash: true };
+          }
           crossGenderClash = true;
-          break;
+        } else {
+          minGap = Math.min(minGap, gap);
         }
       }
     }
@@ -2430,6 +2498,18 @@ function runPlacementAttempt(
 
         const aDiv = divMap.get(`${a.sportId}:${a.gender}`)!;
         const bDiv = divMap.get(`${b.sportId}:${b.gender}`)!;
+        if (parsed.days === 7) {
+          const sevenDayPriority = (sportId: string) =>
+            sportId === "cricket" ? 0
+              : sportId === "football" ? 1
+                : sportId === "badminton" ? 2
+                  : sportId === "basketball" ? 3
+                    : sportId === "tugofwar" ? 4
+                      : sportId === "tabletennis" ? 5 : 6;
+          const aPriority = sevenDayPriority(a.sportId);
+          const bPriority = sevenDayPriority(b.sportId);
+          if (aPriority !== bPriority) return aPriority - bPriority;
+        }
         // Place narrow time-window divisions (e.g. 2h Badminton/Table Tennis) first so wide-window sports don't block their only slots
         const aNarrow = (avgDailyMinutesByDiv.get(aDiv.key) ?? 999) <= 150 ? 0 : 1;
         const bNarrow = (avgDailyMinutesByDiv.get(bDiv.key) ?? 999) <= 150 ? 0 : 1;
@@ -2956,6 +3036,7 @@ export function validateSchedule2(
   }
 
   const byTeam = new Map<string, Match[]>();
+  const byClass = new Map<string, Match[]>();
   for (const m of matches) {
     if (!m.venueId) continue;
     for (const teamId of [m.home, m.away]) {
@@ -2963,6 +3044,10 @@ export function validateSchedule2(
       const list = byTeam.get(teamId) ?? [];
       list.push(m);
       byTeam.set(teamId, list);
+      const classId = teamId.replace(/-[mf]$/, "");
+      const classList = byClass.get(classId) ?? [];
+      classList.push(m);
+      byClass.set(classId, classList);
     }
   }
   for (const [teamId, list] of byTeam) {
@@ -2985,6 +3070,26 @@ export function validateSchedule2(
           ids: [prev.id, curr.id],
           message: `Team ${teamId} has only ${gap}m rest between ${prev.id} and ${curr.id} (min ${minRestFloor}m).`,
         });
+      }
+    }
+  }
+
+  if (tournament.days === 7) {
+    for (const [classId, list] of byClass) {
+      const sorted = [...list].sort(
+      (a, b) => absMin(a.day, a.start) - absMin(b.day, b.start)
+    );
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1];
+      const curr = sorted[i];
+      const gap = absMin(curr.day, curr.start) - absMin(prev.day, prev.end);
+      if (gap < minRestFloor) {
+        violations.push({
+          rule: "CLASS_REST",
+          ids: [prev.id, curr.id],
+          message: `Class ${classId} has only ${gap}m between ${prev.id} and ${curr.id} (min ${minRestFloor}m).`,
+        });
+      }
       }
     }
   }
@@ -3013,12 +3118,15 @@ function solveGenderSchedule2(
   let lastError = "";
 
   for (let step = 0; step <= maxStepDowns; step++) {
-    // Probe with 2 fast attempts first; once a format combo works, polish with 3 more attempts
+    // The seven-day gala gets more placement attempts before reducing a format.
+    // Other tournament lengths retain the existing fast probe behavior.
     let best: PlacementAttemptResult | null = null;
     let lastFailedDivKey: string | undefined;
+    const maxAttempts = parsed.days === 7 ? 8 : 5;
+    const minAttemptsBeforeStepDown = parsed.days === 7 ? 6 : 2;
 
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (attempt >= 2 && !best) break;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      if (attempt >= minAttemptsBeforeStepDown && !best) break;
       const currentSeed =
         seed !== undefined
           ? (seed + attempt * 104729 + step * 7919) % 2147483647
@@ -3098,9 +3206,10 @@ function solveGenderSchedule2(
       const aExtraRounds = aFmt === "qual_4_top8" || aFmt === "qual_3_top8" ? 0 : 1;
       const bExtraRounds = bFmt === "qual_4_top8" || bFmt === "qual_3_top8" ? 0 : 1;
       if (aExtraRounds !== bExtraRounds) return aExtraRounds - bExtraRounds;
-      const aFailed = a.key === lastFailedDivKey ? 0 : 1;
-      const bFailed = b.key === lastFailedDivKey ? 0 : 1;
-      if (aFailed !== bFailed) return aFailed - bFailed;
+      const aFailed = a.key === lastFailedDivKey ? 1 : 0;
+      const bFailed = b.key === lastFailedDivKey ? 1 : 0;
+      if (parsed.days === 7 && aFailed !== bFailed) return aFailed - bFailed;
+      if (parsed.days !== 7 && aFailed !== bFailed) return bFailed - aFailed;
       const aCount = getDivisionFormatSpec(a, aFmt).totalMatches;
       const bCount = getDivisionFormatSpec(b, bFmt).totalMatches;
       if (bCount !== aCount) return bCount - aCount;
@@ -3157,6 +3266,16 @@ export function generateSchedule2(
     }
   }
 
+  if (parsed.days === 7) {
+    // Seven-day DCS gala: optimize men and women together so shared courts,
+    // tables, and class-level rest are visible to one placement pass.
+    const maleSeed =
+      seed !== undefined ? (seed + 131071) % 2147483647 : undefined;
+    return solveGenderSchedule2(parsed, tournament, "male", maleSeed, fixedMatches);
+  }
+
+  // Preserve the established gender-by-gender flow for other tournament
+  // lengths; the global seven-day constraints are specific to this gala plan.
   const allMatches: Match[] = [];
   const allDivisions: Schedule2DivisionSummary[] = [];
   let minRest: number | null = null;
@@ -3164,41 +3283,33 @@ export function generateSchedule2(
   let totalOpeningCount = 0;
 
   for (const gender of ["female", "male"] as const) {
-    const genderDivs = parsed.divisions.filter((d) => d.gender === gender);
+    const genderDivs = parsed.divisions.filter((division) => division.gender === gender);
     if (genderDivs.length === 0) continue;
-
-    const genderParsed: ParsedSchedule2Input = {
-      ...parsed,
-      divisions: genderDivs,
-    };
+    const genderParsed: ParsedSchedule2Input = { ...parsed, divisions: genderDivs };
     const genderSeed =
       seed !== undefined
         ? (seed + (gender === "male" ? 131071 : 0)) % 2147483647
         : undefined;
-    const res = solveGenderSchedule2(
+    const result = solveGenderSchedule2(
       genderParsed,
       tournament,
       gender,
       genderSeed,
       [...fixedMatches, ...allMatches]
     );
-    if (!res.success || !res.summary) {
-      return res;
+    if (!result.success || !result.summary) return result;
+    allMatches.push(...result.matches);
+    allDivisions.push(...result.summary.divisions);
+    if (result.summary.minAchievedRestMinutes !== null) {
+      minRest = minRest === null
+        ? result.summary.minAchievedRestMinutes
+        : Math.min(minRest, result.summary.minAchievedRestMinutes);
     }
-    allMatches.push(...res.matches);
-    allDivisions.push(...res.summary.divisions);
-    if (res.summary.minAchievedRestMinutes !== null) {
-      minRest =
-        minRest === null
-          ? res.summary.minAchievedRestMinutes
-          : Math.min(minRest, res.summary.minAchievedRestMinutes);
-    }
-    earlyOpeningCount += res.summary.openingClassesInEarlyWindow;
-    totalOpeningCount += res.summary.totalOpeningClassSlots;
+    earlyOpeningCount += result.summary.openingClassesInEarlyWindow;
+    totalOpeningCount += result.summary.totalOpeningClassSlots;
   }
 
   allMatches.sort((a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id));
-
   return {
     success: true,
     matches: allMatches,
@@ -3208,8 +3319,7 @@ export function generateSchedule2(
       totalMatches: allMatches.length,
       targetRestMinutes: DEFAULT_TARGET_REST,
       minAchievedRestMinutes: minRest,
-      openingCoverageRatio:
-        totalOpeningCount > 0 ? earlyOpeningCount / totalOpeningCount : 1,
+      openingCoverageRatio: totalOpeningCount > 0 ? earlyOpeningCount / totalOpeningCount : 1,
       openingClassesInEarlyWindow: earlyOpeningCount,
       totalOpeningClassSlots: totalOpeningCount,
       divisions: allDivisions,

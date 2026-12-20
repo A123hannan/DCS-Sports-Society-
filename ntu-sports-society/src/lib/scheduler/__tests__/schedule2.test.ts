@@ -108,6 +108,67 @@ function assertStrictRoundByRound(matches: Match[]) {
   }
 }
 
+
+function makeSevenDayDcsGala(): Tournament {
+  const classes = Array.from({ length: 31 }, (_, index) => `dcs-class-${index + 1}`);
+  const dayTimings = Array.from({ length: 7 }, (_, index) => ({
+    day: index + 1,
+    startMinutes: index === 0 ? 735 : 630,
+    endMinutes: 990,
+  }));
+  const sports = getDefaultSportsConfig(dayTimings, classes).map((sport) => {
+    const counts: Record<string, { male: number; female: number }> = {
+      cricket: { male: 26, female: 10 },
+      football: { male: 24, female: 0 },
+      basketball: { male: 14, female: 0 },
+      badminton: { male: 25, female: 21 },
+      tugofwar: { male: 22, female: 12 },
+      tabletennis: { male: 21, female: 8 },
+    };
+    const count = counts[sport.sportId];
+    sport.maleEnabled = count.male > 0;
+    sport.femaleEnabled = count.female > 0;
+    sport.matchDurationMinutes = ({
+      cricket: 40,
+      football: 30,
+      basketball: 25,
+      badminton: 20,
+      tugofwar: 10,
+      tabletennis: 10,
+    } as Record<string, number>)[sport.sportId];
+    sport.bufferMinutes = 5;
+    sport.classIds = {
+      male: classes.slice(0, count.male),
+      female: classes.slice(0, count.female),
+    };
+    sport.dayTimings = dayTimings.map((timing) => ({ ...timing }));
+    if (sport.sportId === "football") {
+      sport.usePreliminaryGroups = true;
+      const selected = classes.slice(0, 24);
+      sport.preliminaryGroups = {
+        male: [selected.slice(0, 6), selected.slice(6, 12), selected.slice(12, 18), selected.slice(18, 24)],
+      };
+    }
+    return sport;
+  });
+
+  return {
+    id: "dcs-seven-day-capacity-test",
+    name: "NTU DCS Annual Sports Gala 2026",
+    session: "Fall 2026",
+    status: "draft",
+    days: 7,
+    startDate: "2026-12-21",
+    endDate: "2026-12-29",
+    dayTimings,
+    sports,
+    classes,
+    announcementText: "",
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+  };
+}
+
 describe("Schedule 2 round-by-round max-fun engine", () => {
   it("paces each sport at 5-8 preliminary matches per day", () => {
     const tournament = makeSchedule2Tournament(6, 16, 540, 980);
@@ -740,6 +801,78 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(menMatches.length).toBeGreaterThan(0);
     expect(new Set(womenMatches.map((match) => match.end - match.start))).toEqual(new Set([15]));
     expect(new Set(menMatches.map((match) => match.end - match.start))).toEqual(new Set([20]));
+  });
+
+  it("creates a clash-free seven-day DCS gala with all six sports and real venue counts", () => {
+    const tournament = makeSevenDayDcsGala();
+    const result = generateSchedule2(tournament, 20261221);
+    expect(result.success, result.error).toBe(true);
+    expect(result.matches.length).toBeGreaterThan(100);
+    expect(validateSchedule2(result.matches, tournament, { minRestFloor: 45 })).toEqual([]);
+    expect(result.summary?.minAchievedRestMinutes ?? 0).toBeGreaterThanOrEqual(45);
+
+    const expectedFormats: Array<[string, "male" | "female", string]> = [
+      ["cricket", "male", "qual_2_top8"], ["cricket", "female", "qual_1_top4"],
+      ["football", "male", "qual_2_top8"], ["basketball", "male", "qual_1_top8"],
+      ["badminton", "male", "qual_2_top8"], ["badminton", "female", "qual_1_top4"],
+      ["tugofwar", "male", "qual_1_top8"], ["tugofwar", "female", "qual_1_top4"],
+      ["tabletennis", "male", "qual_1_top8"], ["tabletennis", "female", "qual_1_top4"],
+    ];
+    for (const [sportId, gender, format] of expectedFormats) {
+      expect(
+        result.summary?.divisions.find((division) => division.sportId === sportId && division.gender === gender)?.format,
+        `${sportId} ${gender} format`
+      ).toBe(format);
+    }
+    const expectedDivisions = [
+      ["cricket", "male"], ["cricket", "female"],
+      ["football", "male"], ["basketball", "male"],
+      ["badminton", "male"], ["badminton", "female"],
+      ["tugofwar", "male"], ["tugofwar", "female"],
+      ["tabletennis", "male"], ["tabletennis", "female"],
+    ];
+    for (const [sportId, gender] of expectedDivisions) {
+      expect(
+        result.matches.some((match) => match.sportId === sportId && match.gender === gender),
+        `missing ${sportId} ${gender} fixtures`
+      ).toBe(true);
+    }
+    expect(result.matches.filter((match) => match.round === match.rounds - 1).every((match) => match.day === 7)).toBe(true);
+    expect(result.matches.filter((match) => match.round < match.rounds - 1).every((match) => match.day < 7)).toBe(true);
+
+    const mensBadminton = result.matches.filter(
+      (match) => match.sportId === "badminton" && match.gender === "male"
+    );
+    expect(mensBadminton.filter((match) => match.roundName === "Round 1")).toHaveLength(12);
+    expect(mensBadminton.filter((match) => match.roundName === "Round 2")).toHaveLength(12);
+    expect(mensBadminton.some((match) => match.roundName === "Round 3")).toBe(false);
+    expect(mensBadminton.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+    expect(mensBadminton.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
+    expect(mensBadminton.filter((match) => match.roundName === "Final")).toHaveLength(1);
+    expect(new Set(mensBadminton.map((match) => match.end - match.start))).toEqual(new Set([15]));
+
+    const mensCricket = result.matches.filter(
+      (match) => match.sportId === "cricket" && match.gender === "male"
+    );
+    expect(mensCricket.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+
+    const classMatches = new Map<string, Match[]>();
+    for (const match of result.matches) {
+      for (const teamId of [match.home, match.away]) {
+        if (!teamId) continue;
+        const classId = teamId.replace(/-[mf]$/, "");
+        const list = classMatches.get(classId) ?? [];
+        list.push(match);
+        classMatches.set(classId, list);
+      }
+    }
+    for (const [classId, matches] of classMatches) {
+      const ordered = [...matches].sort((a, b) => absMin(a.day, a.start) - absMin(b.day, b.start));
+      for (let index = 1; index < ordered.length; index++) {
+        const gap = absMin(ordered[index].day, ordered[index].start) - absMin(ordered[index - 1].day, ordered[index - 1].end);
+        expect(gap, `${classId} class-level rest gap`).toBeGreaterThanOrEqual(45);
+      }
+    }
   });
 
 });
