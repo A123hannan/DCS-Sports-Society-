@@ -179,9 +179,9 @@ async function resetMatchProgressPersisted() {
     : resetMatchProgressForLaunch();
 }
 
-async function hydrateStoredMatches() {
+async function hydrateStoredMatches(forceRefresh = false) {
   if (Object.prototype.hasOwnProperty.call(scheduleStore, "getStoredMatchesAsync")) {
-    await scheduleStore.getStoredMatchesAsync();
+    await scheduleStore.getStoredMatchesAsync(forceRefresh);
   }
 }
 
@@ -370,7 +370,8 @@ export async function PUT(req: NextRequest) {
       }
       const tournamentStatus = parsedStatus.data;
       if (tournamentStatus === "live") {
-        await hydrateStoredMatches();
+        // Bypass the short-lived in-memory cache before checking the publish gate.
+        await hydrateStoredMatches(true);
       }
       if (
         tournamentStatus === "live" &&
