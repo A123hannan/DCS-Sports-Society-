@@ -2554,7 +2554,7 @@ function runPlacementAttempt(
             ? Math.max(0, match.rounds - 3 - match.round)
             : 0;
           let laterAdaptiveRounds = 0;
-          if (!isFinal && remPrelimRounds > 0) {
+          if (!isFinalStage && remPrelimRounds > 0) {
             for (let ld = day + 1; ld <= parsed.prelimEndDay; ld++) {
               laterAdaptiveRounds += div.maxAdaptiveRoundsPerDay.get(ld) ?? 0;
             }
@@ -2603,7 +2603,7 @@ function runPlacementAttempt(
                 let cost = timeBaseCost + vIdx * 5;
                 if (check.crossGenderClash) cost += 2_500;
 
-                // On Finals Day, stagger Finals cleanly so different sports don't all clash at the same minute
+                // On Finals Day, stagger semi-finals and finals across available slots
                 if (isFinalStage) {
                   const end = start + div.duration;
                   let concurrentFinals = 0;
