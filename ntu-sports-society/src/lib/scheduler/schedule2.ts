@@ -336,16 +336,22 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           }
         }
       }
-      // Women's badminton runs as its own division with a shorter match slot.
-      // This does not change the men's duration, buffer, or capacity.
+      // Badminton uses independent compact slots for the current 25-team men's
+      // and women's divisions so each can fit its dedicated court windows.
+      const isCompactMensBadminton =
+        sport.sportId === "badminton" && gender === "male" && teamIds.length === 25;
       const divisionDuration =
         sport.sportId === "badminton" && gender === "female"
           ? Math.min(sport.matchDurationMinutes, 15)
-          : sport.matchDurationMinutes;
+          : isCompactMensBadminton
+            ? Math.min(sport.matchDurationMinutes, 10)
+            : sport.matchDurationMinutes;
       const divisionBuffer =
         sport.sportId === "badminton" && gender === "female"
           ? 0
-          : sport.bufferMinutes;
+          : isCompactMensBadminton
+            ? 0
+            : sport.bufferMinutes;
       const dayIntervals = new Map<number, TimeInterval[]>();
       const dayCapacity = new Map<number, number>();
       const maxRoundsPerDay = new Map<number, number>();
@@ -912,11 +918,30 @@ function getFormatSpec(
   };
 }
 
+function isCompactMensBadmintonDivision(div: DivisionConfig): boolean {
+  return div.sport.sportId === "badminton" && div.gender === "male" && div.teamIds.length === 25;
+}
+
 function getDivisionFormatSpec(
   div: DivisionConfig,
   format: Schedule2Format
 ): FormatSpec {
   const groupSizes = (div.preliminaryGroups[div.gender] ?? []).map((group) => group.length);
+  if (
+    isCompactMensBadmintonDivision(div) &&
+    format === "qual_2_top8" &&
+    groupSizes.length === 0
+  ) {
+    const dummyTeams = Array.from({ length: div.teamIds.length }, (_, index) => `team-${index}`);
+    const qualificationRounds = buildQualificationRounds(dummyTeams, 2).slice(0, 2);
+    const qualificationMatches = qualificationRounds.reduce((sum, round) => sum + round.length, 0);
+    return {
+      format,
+      totalMatches: qualificationMatches + 7,
+      prelimMatches: qualificationMatches + 6,
+      totalRounds: 5,
+    };
+  }
   if (
     div.sport.sportId === "badminton" &&
     div.gender === "female" &&
@@ -1124,13 +1149,19 @@ function estimateMinPrelimDaysForFormat(
       div.gender === "female" &&
       format === "qual_1_top4" &&
       dummyGroups.length === 0;
+    const isTwoRoundMensBadminton =
+      isCompactMensBadmintonDivision(div) &&
+      format === "qual_2_top8" &&
+      dummyGroups.length === 0;
     const dummyRounds = dummyGroups.length > 0
       ? buildGroupedQualificationRounds(dummyTeams, dummyGroups, mPerTeam)
       : buildQualificationRounds(dummyTeams, mPerTeam);
     if (isSingleWaveWomensBadminton) {
       roundSizes.push(Math.floor(n / 2));
+    } else if (isTwoRoundMensBadminton) {
+      for (const round of dummyRounds.slice(0, 2)) roundSizes.push(round.length);
     } else {
-      for (const r of dummyRounds) roundSizes.push(r.length);
+      for (const round of dummyRounds) roundSizes.push(round.length);
     }
     if (format.endsWith("top8")) roundSizes.push(4, 2);
     else if (format.endsWith("top4")) roundSizes.push(2);
@@ -1827,6 +1858,10 @@ function buildQualificationPlayoffDraw(
     div.gender === "female" &&
     format === "qual_1_top4" &&
     configuredGroups.length === 0;
+  const isTwoRoundMensBadminton =
+    isCompactMensBadmintonDivision(div) &&
+    format === "qual_2_top8" &&
+    configuredGroups.length === 0;
   const qualRounds = isSingleWaveWomensBadminton
     ? [
         Array.from(
@@ -1834,9 +1869,11 @@ function buildQualificationPlayoffDraw(
           (_, index): [string, string] => [ordered[index * 2], ordered[index * 2 + 1]]
         ),
       ]
-    : configuredGroups.length > 0
-      ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
-      : buildQualificationRounds(ordered, matchesPerTeam);
+    : isTwoRoundMensBadminton
+      ? buildQualificationRounds(ordered, matchesPerTeam).slice(0, 2)
+      : configuredGroups.length > 0
+        ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
+        : buildQualificationRounds(ordered, matchesPerTeam);
   const playoffRoundsCount = topK === 8 ? 3 : topK === 4 ? 2 : 1;
   const totalRounds = qualRounds.length + playoffRoundsCount;
 
@@ -2464,6 +2501,13 @@ function runPlacementAttempt(
   for (const match of orderedMatches) {
     const div = divMap.get(`${match.sportId}:${match.gender}`)!;
     const isFinal = match.round === match.rounds - 1;
+    const isTwoRoundMensBadminton =
+      isCompactMensBadmintonDivision(div) && formats.get(div.key) === "qual_2_top8";
+    const mensBadmintonRoundDays = isTwoRoundMensBadminton
+      ? Array.from({ length: parsed.prelimEndDay }, (_, index) => index + 1).filter(
+          (day) => (div.dayCapacity.get(day) ?? 0) > 0
+        )
+      : [];
     const prevRoundBoundary = getPreviousRoundBoundary(match);
     const minDay = isFinal ? parsed.days : Math.max(1, prevRoundBoundary.maxDay);
     const maxDay =
@@ -2483,6 +2527,13 @@ function runPlacementAttempt(
           restFloor >= 45 ? 0 : restFloor >= 40 ? 60_000 : restFloor >= 35 ? 250_000 : 1_000_000;
 
         for (let day = minDay; day <= maxDay; day++) {
+          if (
+            isTwoRoundMensBadminton &&
+            !isFinal &&
+            mensBadmintonRoundDays[match.round] !== day
+          ) {
+            continue;
+          }
           const intervals = div.dayIntervals.get(day) ?? [];
           if (intervals.length === 0) continue;
 
