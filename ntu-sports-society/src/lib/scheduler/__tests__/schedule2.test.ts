@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { adaptSportScheduleForDays, resizeDayTimingList } from "@/lib/tournament-dates";
 import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import type { Match, Tournament } from "@/lib/types";
-import { generateSchedule2, validateSchedule2 } from "../schedule2";
+import { generateSchedule2, parseSchedule2Input, validateSchedule2 } from "../schedule2";
 
 function makeSchedule2Tournament(
   days: number,
@@ -733,6 +733,9 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       male: tournament.classes.slice(0, 25),
       female: [],
     };
+
+    const parsed = parseSchedule2Input(tournament);
+    expect(parsed.divisions.find((division) => division.sport.sportId === "badminton" && division.gender === "male")?.teamIds).toHaveLength(25);
 
     const result = generateSchedule2(tournament, 20261222);
     expect(result.success, result.error).toBe(true);
