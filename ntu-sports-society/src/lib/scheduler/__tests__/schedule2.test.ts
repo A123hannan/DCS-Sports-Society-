@@ -442,10 +442,11 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     // Spread across preliminary days should be balanced (max <= 2.5x min)
     expect(Math.max(...dailyTotals)).toBeLessThanOrEqual(Math.min(...dailyTotals) * 2.5);
 
-    // Finals on Day 6 should not all start at the exact same minute
-    const finals = res.matches.filter((m) => m.day === 6);
-    expect(finals).toHaveLength(3);
-    expect(new Set(finals.map((f) => f.start)).size).toBeGreaterThan(1);
+    // Semi-finals and finals share Finals Day and are staggered across available slots.
+    const finalsDayMatches = res.matches.filter((m) => m.day === 6);
+    expect(finalsDayMatches.filter((m) => m.roundName === "Semi-final")).toHaveLength(6);
+    expect(finalsDayMatches.filter((m) => m.roundName === "Final")).toHaveLength(3);
+    expect(new Set(finalsDayMatches.map((m) => m.start)).size).toBeGreaterThan(1);
 
     // Every round within a division has a distinct, transparent stage name (Round 1, Round 2, ..., Quarter-final, Semi-final, Final)
     for (const sportId of ["football", "basketball", "cricket"]) {
@@ -632,8 +633,14 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(cricket.filter((match) => match.roundName === "Round 1")).toHaveLength(4);
     expect(cricket.filter((match) => match.roundName === "Round 2")).toHaveLength(4);
     expect(cricket.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
-    expect(cricket.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
-    expect(cricket.filter((match) => match.roundName === "Final")).toHaveLength(1);
+    const semiFinals = cricket.filter((match) => match.roundName === "Semi-final");
+    const final = cricket.filter((match) => match.roundName === "Final");
+    const quarterFinals = cricket.filter((match) => match.roundName === "Quarter-final");
+    expect(semiFinals).toHaveLength(2);
+    expect(final).toHaveLength(1);
+    expect(semiFinals.every((match) => match.day === tournament.days)).toBe(true);
+    expect(final[0].day).toBe(tournament.days);
+    expect(quarterFinals.every((match) => match.day < tournament.days)).toBe(true);
     assertStrictRoundByRound(cricket);
   });
 
