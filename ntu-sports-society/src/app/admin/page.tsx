@@ -749,12 +749,14 @@ export default function AdminDashboard() {
     }
     setSavingTournament(true);
     try {
-      const payload = {
-        ...tournament,
-        ...(newStatus
-          ? { status: newStatus, scheduleLaunchAt: "" }
-          : {}),
-      };
+      // A launch request must not resend possibly stale calendar fields from
+      // the browser. Publish only the status; keep the persisted generated draft.
+      const payload = newStatus === "live"
+        ? { status: "live" as const, scheduleLaunchAt: "" }
+        : {
+            ...tournament,
+            ...(newStatus ? { status: newStatus, scheduleLaunchAt: "" } : {}),
+          };
       const res = await fetch("/api/admin/content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
