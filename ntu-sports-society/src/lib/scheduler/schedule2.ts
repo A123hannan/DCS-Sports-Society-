@@ -338,12 +338,20 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
       }
       // Badminton divisions have independent compact match slots so the
       // configured split-day court windows can fit their qualification rounds.
+      const isCompactMensBadminton =
+        sport.sportId === "badminton" && gender === "male" && teamIds.length === 25;
       const divisionDuration =
-        sport.sportId === "badminton"
-          ? Math.min(sport.matchDurationMinutes, gender === "female" ? 15 : 10)
-          : sport.matchDurationMinutes;
+        sport.sportId === "badminton" && gender === "female"
+          ? Math.min(sport.matchDurationMinutes, 15)
+          : isCompactMensBadminton
+            ? Math.min(sport.matchDurationMinutes, 10)
+            : sport.matchDurationMinutes;
       const divisionBuffer =
-        sport.sportId === "badminton" ? 0 : sport.bufferMinutes;
+        sport.sportId === "badminton" && gender === "female"
+          ? 0
+          : isCompactMensBadminton
+            ? 0
+            : sport.bufferMinutes;
       const dayIntervals = new Map<number, TimeInterval[]>();
       const dayCapacity = new Map<number, number>();
       const maxRoundsPerDay = new Map<number, number>();
@@ -918,6 +926,7 @@ function getDivisionFormatSpec(
   if (
     div.sport.sportId === "badminton" &&
     div.gender === "male" &&
+    div.teamIds.length === 25 &&
     format === "qual_2_top8" &&
     groupSizes.length === 0
   ) {
@@ -1062,7 +1071,7 @@ function getDivisionFormatLadder(
 
   // Men's badminton uses exactly two qualification rounds, then Top 8.
   // Women's badminton uses one preliminary wave, then a Top 4 playoff.
-  if (div.sport.sportId === "badminton" && div.gender === "male" && div.teamIds.length > 8) {
+  if (div.sport.sportId === "badminton" && div.gender === "male" && div.teamIds.length === 25) {
     return ["qual_2_top8"];
   }
   if (div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
@@ -1144,6 +1153,7 @@ function estimateMinPrelimDaysForFormat(
     const isTwoRoundMensBadminton =
       div.sport.sportId === "badminton" &&
       div.gender === "male" &&
+      div.teamIds.length === 25 &&
       format === "qual_2_top8" &&
       dummyGroups.length === 0;
     const dummyRounds = dummyGroups.length > 0
@@ -1854,6 +1864,7 @@ function buildQualificationPlayoffDraw(
   const isTwoRoundMensBadminton =
     div.sport.sportId === "badminton" &&
     div.gender === "male" &&
+    div.teamIds.length === 25 &&
     format === "qual_2_top8" &&
     configuredGroups.length === 0;
   const qualRounds = isSingleWaveWomensBadminton
@@ -2498,6 +2509,7 @@ function runPlacementAttempt(
     const isTwoRoundMensBadminton =
       div.sport.sportId === "badminton" &&
       div.gender === "male" &&
+      div.teamIds.length === 25 &&
       formats.get(div.key) === "qual_2_top8";
     const mensBadmintonRoundDays = isTwoRoundMensBadminton
       ? Array.from({ length: parsed.prelimEndDay }, (_, index) => index + 1).filter(
