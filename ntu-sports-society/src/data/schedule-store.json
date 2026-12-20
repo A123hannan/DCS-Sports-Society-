@@ -1,24 +1,24 @@
 {
   "matches": [
     {
-      "id": "s2-basketball-m-q-r1-m01",
+      "id": "s2-basketball-m-q-r1-m03",
       "sportId": "basketball",
       "gender": "male",
       "round": 0,
       "rounds": 6,
       "roundName": "Round 1",
-      "index": 0,
+      "index": 2,
       "feeders": [
         {
-          "team": "se-7a-m"
+          "team": "CET-m"
         },
         {
-          "team": "bscs-5b-m"
+          "team": "bscs-1c-m"
         }
       ],
       "groupId": "basketball-m-qual",
-      "home": "se-7a-m",
-      "away": "bscs-5b-m",
+      "home": "CET-m",
+      "away": "bscs-1c-m",
       "venueId": "basketball-1",
       "day": 1,
       "start": 750,
@@ -32,20 +32,20 @@
       "sportId": "cricket",
       "gender": "female",
       "round": 0,
-      "rounds": 6,
+      "rounds": 4,
       "roundName": "Round 1",
       "index": 0,
       "feeders": [
         {
-          "team": "bscs-1a-f"
+          "team": "ai-1a-f"
         },
         {
-          "team": "ai-1b-f"
+          "team": "bscs-5a-f"
         }
       ],
       "groupId": "cricket-f-qual",
-      "home": "bscs-1a-f",
-      "away": "ai-1b-f",
+      "home": "ai-1a-f",
+      "away": "bscs-5a-f",
       "venueId": "cricket-b",
       "day": 1,
       "start": 750,
@@ -59,20 +59,20 @@
       "sportId": "cricket",
       "gender": "male",
       "round": 0,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 1",
       "index": 0,
       "feeders": [
         {
-          "team": "se-1a-m"
+          "team": "ai-3b-m"
         },
         {
-          "team": "CET-m"
+          "team": "bscs-1d-m"
         }
       ],
       "groupId": "cricket-m-qual",
-      "home": "se-1a-m",
-      "away": "CET-m",
+      "home": "ai-3b-m",
+      "away": "bscs-1d-m",
       "venueId": "cricket-a",
       "day": 1,
       "start": 750,
@@ -82,24 +82,24 @@
       "provisional": false
     },
     {
-      "id": "s2-football-m-q-r1-m01",
+      "id": "s2-football-m-q-r1-m02",
       "sportId": "football",
       "gender": "male",
       "round": 0,
       "rounds": 5,
       "roundName": "Round 1",
-      "index": 0,
+      "index": 1,
       "feeders": [
         {
-          "team": "bscs-1a-m"
+          "team": "ai-7-m"
         },
         {
-          "team": "bscs-5a-m"
+          "team": "bscs-3c-m"
         }
       ],
       "groupId": "football-m-qual",
-      "home": "bscs-1a-m",
-      "away": "bscs-5a-m",
+      "home": "ai-7-m",
+      "away": "bscs-3c-m",
       "venueId": "football-1",
       "day": 1,
       "start": 750,
@@ -109,24 +109,24 @@
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-f-q-r1-m03",
+      "id": "s2-tugofwar-f-q-r1-m01",
       "sportId": "tugofwar",
       "gender": "female",
       "round": 0,
       "rounds": 6,
       "roundName": "Round 1",
-      "index": 2,
+      "index": 0,
       "feeders": [
         {
-          "team": "se-7a-f"
+          "team": "ai-3a-f"
         },
         {
-          "team": "se-1b-f"
+          "team": "ai-7-f"
         }
       ],
       "groupId": "tugofwar-f-qual",
-      "home": "se-7a-f",
-      "away": "se-1b-f",
+      "home": "ai-3a-f",
+      "away": "ai-7-f",
       "venueId": "tugofwar-2",
       "day": 1,
       "start": 750,
@@ -136,89 +136,8 @@
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r1-m07",
+      "id": "s2-tugofwar-m-q-r1-m06",
       "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "bscs-7a-m"
-        },
-        {
-          "team": "ai-3a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-7a-m",
-      "away": "ai-3a-m",
-      "venueId": "tugofwar-1",
-      "day": 1,
-      "start": 750,
-      "end": 760,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r1-m04",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "bscs-1b-f"
-        },
-        {
-          "team": "bscs-5a-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-1b-f",
-      "away": "bscs-5a-f",
-      "venueId": "tugofwar-2",
-      "day": 1,
-      "start": 765,
-      "end": 775,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r1-m10",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 9,
-      "feeders": [
-        {
-          "team": "ai-7-m"
-        },
-        {
-          "team": "bscs-1d-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "ai-7-m",
-      "away": "bscs-1d-m",
-      "venueId": "tugofwar-1",
-      "day": 1,
-      "start": 765,
-      "end": 775,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r1-m06",
-      "sportId": "basketball",
       "gender": "male",
       "round": 0,
       "rounds": 6,
@@ -226,15 +145,96 @@
       "index": 5,
       "feeders": [
         {
-          "team": "bscs-1c-m"
+          "team": "bscs-1b-m"
         },
         {
-          "team": "bscs-3c-m"
+          "team": "se-7b-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-1b-m",
+      "away": "se-7b-m",
+      "venueId": "tugofwar-1",
+      "day": 1,
+      "start": 750,
+      "end": 760,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r1-m02",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "bscs-1e-f"
+        },
+        {
+          "team": "bscs-7a-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-1e-f",
+      "away": "bscs-7a-f",
+      "venueId": "tugofwar-2",
+      "day": 1,
+      "start": 765,
+      "end": 775,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r1-m09",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 8,
+      "feeders": [
+        {
+          "team": "bscs-7a-m"
+        },
+        {
+          "team": "bscs-1e-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-7a-m",
+      "away": "bscs-1e-m",
+      "venueId": "tugofwar-1",
+      "day": 1,
+      "start": 765,
+      "end": 775,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r1-m04",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-5b-m"
+        },
+        {
+          "team": "bscs-1a-m"
         }
       ],
       "groupId": "basketball-m-qual",
-      "home": "bscs-1c-m",
-      "away": "bscs-3c-m",
+      "home": "bscs-5b-m",
+      "away": "bscs-1a-m",
       "venueId": "basketball-1",
       "day": 1,
       "start": 780,
@@ -275,888 +275,51 @@
       "sportId": "cricket",
       "gender": "female",
       "round": 0,
-      "rounds": 6,
+      "rounds": 4,
       "roundName": "Round 1",
       "index": 1,
       "feeders": [
         {
-          "team": "ai-7-f"
-        },
-        {
-          "team": "bscs-7a-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "ai-7-f",
-      "away": "bscs-7a-f",
-      "venueId": "cricket-b",
-      "day": 1,
-      "start": 795,
-      "end": 835,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m09",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "ai-1a-m"
-        },
-        {
-          "team": "bscs-1e-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "ai-1a-m",
-      "away": "bscs-1e-m",
-      "venueId": "cricket-a",
-      "day": 1,
-      "start": 795,
-      "end": 835,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r1-m07",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "bscs-5a-m"
-        },
-        {
-          "team": "ai-5-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-5a-m",
-      "away": "ai-5-m",
-      "venueId": "basketball-1",
-      "day": 1,
-      "start": 825,
-      "end": 850,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r1-m09",
-      "sportId": "football",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "ai-1b-m"
-        },
-        {
-          "team": "cet-3a-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "ai-1b-m",
-      "away": "cet-3a-m",
-      "venueId": "football-1",
-      "day": 1,
-      "start": 835,
-      "end": 865,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r1-m03",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "ai-3a-f"
-        },
-        {
-          "team": "bscs-5a-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "ai-3a-f",
-      "away": "bscs-5a-f",
-      "venueId": "cricket-b",
-      "day": 1,
-      "start": 840,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m11",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 10,
-      "feeders": [
-        {
-          "team": "bscs-1b-m"
-        },
-        {
-          "team": "se-7a-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-1b-m",
-      "away": "se-7a-m",
-      "venueId": "cricket-a",
-      "day": 1,
-      "start": 840,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m01",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "se-3b-m"
-        },
-        {
-          "team": "bscs-3b-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "se-3b-m",
-      "away": "bscs-3b-m",
-      "venueId": "badminton-1",
-      "day": 1,
-      "start": 860,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m02",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "se-7b-m"
-        },
-        {
-          "team": "bscs-3a-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "se-7b-m",
-      "away": "bscs-3a-m",
-      "venueId": "badminton-2",
-      "day": 1,
-      "start": 860,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m01",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "cet-3b-m"
-        },
-        {
-          "team": "CET-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "cet-3b-m",
-      "away": "CET-m",
-      "venueId": "tt-1",
-      "day": 1,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m09",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "bscs-7a-m"
-        },
-        {
-          "team": "bscs-5b-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-7a-m",
-      "away": "bscs-5b-m",
-      "venueId": "tt-2",
-      "day": 1,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m05",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "ai-7-m"
-        },
-        {
-          "team": "bscs-1d-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "ai-7-m",
-      "away": "bscs-1d-m",
-      "venueId": "tt-1",
-      "day": 1,
-      "start": 875,
-      "end": 885,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m03",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "ai-3a-m"
-        },
-        {
-          "team": "bscs-1e-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "ai-3a-m",
-      "away": "bscs-1e-m",
-      "venueId": "badminton-1",
-      "day": 1,
-      "start": 885,
-      "end": 905,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m04",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "se-1a-m"
-        },
-        {
-          "team": "se-1b-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "se-1a-m",
-      "away": "se-1b-m",
-      "venueId": "badminton-2",
-      "day": 1,
-      "start": 885,
-      "end": 905,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r1-m05",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "bscs-1c-f"
+          "team": "bscs-1a-f"
         },
         {
           "team": "se-7b-f"
         }
       ],
       "groupId": "cricket-f-qual",
-      "home": "bscs-1c-f",
+      "home": "bscs-1a-f",
       "away": "se-7b-f",
       "venueId": "cricket-b",
       "day": 1,
-      "start": 885,
-      "end": 925,
+      "start": 795,
+      "end": 835,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-badminton-m-q-r1-m05",
-      "sportId": "badminton",
+      "id": "s2-cricket-m-q-r1-m08",
+      "sportId": "cricket",
       "gender": "male",
       "round": 0,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 1",
-      "index": 4,
+      "index": 7,
       "feeders": [
         {
           "team": "ai-5-m"
         },
         {
-          "team": "bscs-5a-m"
+          "team": "se-3b-m"
         }
       ],
-      "groupId": "badminton-m-qual",
+      "groupId": "cricket-m-qual",
       "home": "ai-5-m",
-      "away": "bscs-5a-m",
-      "venueId": "badminton-1",
-      "day": 1,
-      "start": 910,
-      "end": 930,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m06",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-1c-m"
-        },
-        {
-          "team": "ai-3b-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "bscs-1c-m",
-      "away": "ai-3b-m",
-      "venueId": "badminton-2",
-      "day": 1,
-      "start": 910,
-      "end": 930,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r1-m01",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "ai-1a-m"
-        },
-        {
-          "team": "cet-3b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "ai-1a-m",
-      "away": "cet-3b-m",
-      "venueId": "tugofwar-1",
-      "day": 1,
-      "start": 915,
-      "end": 925,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m07",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "se-7b-m"
-        },
-        {
-          "team": "se-3b-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "se-7b-m",
       "away": "se-3b-m",
-      "venueId": "tt-1",
-      "day": 1,
-      "start": 925,
-      "end": 935,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m08",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 7,
-      "feeders": [
-        {
-          "team": "bscs-3b-m"
-        },
-        {
-          "team": "bscs-1a-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-3b-m",
-      "away": "bscs-1a-m",
-      "venueId": "tt-2",
-      "day": 1,
-      "start": 925,
-      "end": 935,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r1-m05",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "ai-3a-f"
-        },
-        {
-          "team": "bscs-7a-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "ai-3a-f",
-      "away": "bscs-7a-f",
-      "venueId": "tugofwar-2",
-      "day": 1,
-      "start": 925,
-      "end": 935,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m07",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "CET-m"
-        },
-        {
-          "team": "ai-1b-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "CET-m",
-      "away": "ai-1b-m",
-      "venueId": "badminton-1",
-      "day": 1,
-      "start": 935,
-      "end": 955,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m08",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 7,
-      "feeders": [
-        {
-          "team": "ai-7-m"
-        },
-        {
-          "team": "se-7a-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "ai-7-m",
-      "away": "se-7a-m",
-      "venueId": "badminton-2",
-      "day": 1,
-      "start": 935,
-      "end": 955,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m10",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 9,
-      "feeders": [
-        {
-          "team": "bscs-3a-m"
-        },
-        {
-          "team": "se-1b-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-3a-m",
-      "away": "se-1b-m",
       "venueId": "cricket-a",
       "day": 1,
-      "start": 950,
-      "end": 990,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m03",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-1e-m"
-        },
-        {
-          "team": "ai-3a-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-1e-m",
-      "away": "ai-3a-m",
-      "venueId": "tt-1",
-      "day": 1,
-      "start": 950,
-      "end": 960,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r1-m08",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 7,
-      "feeders": [
-        {
-          "team": "se-1a-m"
-        },
-        {
-          "team": "cet-3a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "se-1a-m",
-      "away": "cet-3a-m",
-      "venueId": "tugofwar-1",
-      "day": 1,
-      "start": 950,
-      "end": 960,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m09",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "cet-1a-m"
-        },
-        {
-          "team": "bscs-1d-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "cet-1a-m",
-      "away": "bscs-1d-m",
-      "venueId": "badminton-1",
-      "day": 1,
-      "start": 960,
-      "end": 980,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-m-q-r1-m12",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 11,
-      "feeders": [
-        {
-          "team": "bscs-7a-m"
-        },
-        {
-          "team": "bscs-1b-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "bscs-7a-m",
-      "away": "bscs-1b-m",
-      "venueId": "badminton-2",
-      "day": 1,
-      "start": 960,
-      "end": 980,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m04",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "ai-3b-m"
-        },
-        {
-          "team": "bscs-3c-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "ai-3b-m",
-      "away": "bscs-3c-m",
-      "venueId": "tt-1",
-      "day": 1,
-      "start": 975,
-      "end": 985,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r1-m01",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "bscs-1c-f"
-        },
-        {
-          "team": "se-7b-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-1c-f",
-      "away": "se-7b-f",
-      "venueId": "tugofwar-2",
-      "day": 1,
-      "start": 980,
-      "end": 990,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r1-m04",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "se-3b-m"
-        },
-        {
-          "team": "bscs-3b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "se-3b-m",
-      "away": "bscs-3b-m",
-      "venueId": "tugofwar-1",
-      "day": 1,
-      "start": 980,
-      "end": 990,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r1-m05",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "bscs-7a-m"
-        },
-        {
-          "team": "ai-3a-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-7a-m",
-      "away": "ai-3a-m",
-      "venueId": "basketball-1",
-      "day": 2,
-      "start": 630,
-      "end": 655,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m02",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "bscs-5a-m"
-        },
-        {
-          "team": "bscs-5b-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-5a-m",
-      "away": "bscs-5b-m",
-      "venueId": "cricket-a",
-      "day": 2,
-      "start": 630,
-      "end": 670,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r1-m02",
-      "sportId": "football",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "ai-7-m"
-        },
-        {
-          "team": "bscs-3c-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "ai-7-m",
-      "away": "bscs-3c-m",
-      "venueId": "football-1",
-      "day": 2,
-      "start": 630,
-      "end": 660,
+      "start": 795,
+      "end": 835,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -1171,100 +334,19 @@
       "index": 4,
       "feeders": [
         {
-          "team": "ai-3b-m"
+          "team": "ai-3a-m"
         },
         {
-          "team": "se-7a-m"
+          "team": "cet-3a-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "ai-3b-m",
-      "away": "se-7a-m",
+      "home": "ai-3a-m",
+      "away": "cet-3a-m",
       "venueId": "tugofwar-1",
-      "day": 2,
-      "start": 630,
-      "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r1-m04",
-      "sportId": "football",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "bscs-1b-m"
-        },
-        {
-          "team": "se-3b-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "bscs-1b-m",
-      "away": "se-3b-m",
-      "venueId": "football-1",
-      "day": 2,
-      "start": 665,
-      "end": 695,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r1-m02",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "ai-1b-f"
-        },
-        {
-          "team": "bscs-1a-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "ai-1b-f",
-      "away": "bscs-1a-f",
-      "venueId": "tugofwar-2",
-      "day": 2,
-      "start": 670,
-      "end": 680,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m03",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "cet-3a-m"
-        },
-        {
-          "team": "se-7b-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "cet-3a-m",
-      "away": "se-7b-m",
-      "venueId": "cricket-a",
-      "day": 2,
-      "start": 675,
-      "end": 715,
+      "day": 1,
+      "start": 805,
+      "end": 815,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -1289,43 +371,367 @@
       "home": "se-1a-m",
       "away": "bscs-7a-m",
       "venueId": "football-1",
-      "day": 2,
-      "start": 700,
-      "end": 730,
+      "day": 1,
+      "start": 820,
+      "end": 850,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-f-q-r1-m06",
+      "id": "s2-cricket-f-q-r1-m05",
+      "sportId": "cricket",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "se-7a-f"
+        },
+        {
+          "team": "bscs-1c-f"
+        }
+      ],
+      "groupId": "cricket-f-qual",
+      "home": "se-7a-f",
+      "away": "bscs-1c-f",
+      "venueId": "cricket-b",
+      "day": 1,
+      "start": 840,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m01",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "se-1b-m"
+        },
+        {
+          "team": "cet-1a-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "se-1b-m",
+      "away": "cet-1a-m",
+      "venueId": "badminton-1",
+      "day": 1,
+      "start": 860,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m02",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "bscs-1e-m"
+        },
+        {
+          "team": "ai-3b-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "bscs-1e-m",
+      "away": "ai-3b-m",
+      "venueId": "badminton-2",
+      "day": 1,
+      "start": 860,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m01",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-5a-m"
+        },
+        {
+          "team": "bscs-5b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-5a-m",
+      "away": "bscs-5b-m",
+      "venueId": "tt-1",
+      "day": 1,
+      "start": 860,
+      "end": 870,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m05",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "bscs-3c-m"
+        },
+        {
+          "team": "CET-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-3c-m",
+      "away": "CET-m",
+      "venueId": "tt-2",
+      "day": 1,
+      "start": 860,
+      "end": 870,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m04",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-1b-m"
+        },
+        {
+          "team": "bscs-1d-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-1b-m",
+      "away": "bscs-1d-m",
+      "venueId": "tt-1",
+      "day": 1,
+      "start": 875,
+      "end": 885,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m07",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "ai-7-m"
+        },
+        {
+          "team": "bscs-1c-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "ai-7-m",
+      "away": "bscs-1c-m",
+      "venueId": "tt-2",
+      "day": 1,
+      "start": 875,
+      "end": 885,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r1-m03",
       "sportId": "tugofwar",
       "gender": "female",
       "round": 0,
       "rounds": 6,
       "roundName": "Round 1",
-      "index": 5,
+      "index": 2,
       "feeders": [
         {
-          "team": "bscs-1e-f"
+          "team": "bscs-1a-f"
         },
         {
-          "team": "ai-7-f"
+          "team": "se-7b-f"
         }
       ],
       "groupId": "tugofwar-f-qual",
-      "home": "bscs-1e-f",
-      "away": "ai-7-f",
+      "home": "bscs-1a-f",
+      "away": "se-7b-f",
       "venueId": "tugofwar-2",
-      "day": 2,
-      "start": 705,
-      "end": 715,
+      "day": 1,
+      "start": 880,
+      "end": 890,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-cricket-f-q-r1-m04",
-      "sportId": "cricket",
+      "id": "s2-badminton-m-q-r1-m03",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "ai-3a-m"
+        },
+        {
+          "team": "bscs-1a-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "ai-3a-m",
+      "away": "bscs-1a-m",
+      "venueId": "badminton-1",
+      "day": 1,
+      "start": 885,
+      "end": 905,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m04",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "se-7b-m"
+        },
+        {
+          "team": "ai-1b-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "se-7b-m",
+      "away": "ai-1b-m",
+      "venueId": "badminton-2",
+      "day": 1,
+      "start": 885,
+      "end": 905,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m05",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "bscs-3b-m"
+        },
+        {
+          "team": "se-3b-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "bscs-3b-m",
+      "away": "se-3b-m",
+      "venueId": "badminton-1",
+      "day": 1,
+      "start": 910,
+      "end": 930,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m06",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "bscs-7a-m"
+        },
+        {
+          "team": "se-1a-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "bscs-7a-m",
+      "away": "se-1a-m",
+      "venueId": "badminton-2",
+      "day": 1,
+      "start": 910,
+      "end": 930,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r1-m03",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "bscs-5b-m"
+        },
+        {
+          "team": "ai-1a-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-5b-m",
+      "away": "ai-1a-m",
+      "venueId": "tugofwar-1",
+      "day": 1,
+      "start": 915,
+      "end": 925,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r1-m04",
+      "sportId": "tugofwar",
       "gender": "female",
       "round": 0,
       "rounds": 6,
@@ -1333,26 +739,26 @@
       "index": 3,
       "feeders": [
         {
-          "team": "ai-1a-f"
+          "team": "bscs-5a-f"
         },
         {
           "team": "se-7a-f"
         }
       ],
-      "groupId": "cricket-f-qual",
-      "home": "ai-1a-f",
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-5a-f",
       "away": "se-7a-f",
-      "venueId": "cricket-b",
-      "day": 2,
-      "start": 715,
-      "end": 755,
+      "venueId": "tugofwar-2",
+      "day": 1,
+      "start": 925,
+      "end": 935,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r1-m02",
-      "sportId": "tugofwar",
+      "id": "s2-basketball-m-q-r1-m02",
+      "sportId": "basketball",
       "gender": "male",
       "round": 0,
       "rounds": 6,
@@ -1360,19 +766,262 @@
       "index": 1,
       "feeders": [
         {
-          "team": "bscs-5a-m"
+          "team": "ai-7-m"
         },
         {
-          "team": "bscs-3c-m"
+          "team": "bscs-5a-m"
         }
       ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-5a-m",
-      "away": "bscs-3c-m",
-      "venueId": "tugofwar-1",
-      "day": 2,
-      "start": 715,
-      "end": 725,
+      "groupId": "basketball-m-qual",
+      "home": "ai-7-m",
+      "away": "bscs-5a-m",
+      "venueId": "basketball-1",
+      "day": 1,
+      "start": 930,
+      "end": 955,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m07",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "bscs-3c-m"
+        },
+        {
+          "team": "bscs-3a-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "bscs-3c-m",
+      "away": "bscs-3a-m",
+      "venueId": "badminton-1",
+      "day": 1,
+      "start": 935,
+      "end": 955,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m08",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "ai-5-m"
+        },
+        {
+          "team": "bscs-1c-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "ai-5-m",
+      "away": "bscs-1c-m",
+      "venueId": "badminton-2",
+      "day": 1,
+      "start": 935,
+      "end": 955,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m06",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "ai-1b-m"
+        },
+        {
+          "team": "se-1b-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "ai-1b-m",
+      "away": "se-1b-m",
+      "venueId": "cricket-a",
+      "day": 1,
+      "start": 950,
+      "end": 990,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m06",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "ai-3b-m"
+        },
+        {
+          "team": "ai-3a-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "ai-3b-m",
+      "away": "ai-3a-m",
+      "venueId": "tt-1",
+      "day": 1,
+      "start": 950,
+      "end": 960,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m08",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "bscs-1a-m"
+        },
+        {
+          "team": "se-7b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-1a-m",
+      "away": "se-7b-m",
+      "venueId": "tt-2",
+      "day": 1,
+      "start": 950,
+      "end": 960,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m09",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 8,
+      "feeders": [
+        {
+          "team": "CET-m"
+        },
+        {
+          "team": "bscs-1d-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "CET-m",
+      "away": "bscs-1d-m",
+      "venueId": "badminton-1",
+      "day": 1,
+      "start": 960,
+      "end": 980,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-m-q-r1-m12",
+      "sportId": "badminton",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 11,
+      "feeders": [
+        {
+          "team": "se-7a-m"
+        },
+        {
+          "team": "bscs-1b-m"
+        }
+      ],
+      "groupId": "badminton-m-qual",
+      "home": "se-7a-m",
+      "away": "bscs-1b-m",
+      "venueId": "badminton-2",
+      "day": 1,
+      "start": 960,
+      "end": 980,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m02",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "se-3b-m"
+        },
+        {
+          "team": "cet-3b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "se-3b-m",
+      "away": "cet-3b-m",
+      "venueId": "tt-1",
+      "day": 1,
+      "start": 975,
+      "end": 985,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m09",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 8,
+      "feeders": [
+        {
+          "team": "bscs-3b-m"
+        },
+        {
+          "team": "bscs-1e-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-3b-m",
+      "away": "bscs-1e-m",
+      "venueId": "tt-2",
+      "day": 1,
+      "start": 975,
+      "end": 985,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -1382,24 +1031,24 @@
       "sportId": "cricket",
       "gender": "male",
       "round": 0,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 1",
       "index": 3,
       "feeders": [
         {
-          "team": "ai-5-m"
+          "team": "bscs-5a-m"
         },
         {
-          "team": "bscs-3b-m"
+          "team": "bscs-1b-m"
         }
       ],
       "groupId": "cricket-m-qual",
-      "home": "ai-5-m",
-      "away": "bscs-3b-m",
+      "home": "bscs-5a-m",
+      "away": "bscs-1b-m",
       "venueId": "cricket-a",
       "day": 2,
-      "start": 720,
-      "end": 760,
+      "start": 630,
+      "end": 670,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -1425,366 +1074,69 @@
       "away": "ai-3a-m",
       "venueId": "football-1",
       "day": 2,
-      "start": 735,
-      "end": 765,
+      "start": 630,
+      "end": 660,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r1-m02",
-      "sportId": "basketball",
-      "gender": "male",
+      "id": "s2-tugofwar-f-q-r1-m06",
+      "sportId": "tugofwar",
+      "gender": "female",
       "round": 0,
       "rounds": 6,
-      "roundName": "Round 1",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "CET-m"
-        },
-        {
-          "team": "bscs-1a-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "CET-m",
-      "away": "bscs-1a-m",
-      "venueId": "basketball-1",
-      "day": 2,
-      "start": 740,
-      "end": 765,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m05",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "bscs-1c-m"
-        },
-        {
-          "team": "ai-7-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-1c-m",
-      "away": "ai-7-m",
-      "venueId": "cricket-a",
-      "day": 2,
-      "start": 765,
-      "end": 805,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r1-m11",
-      "sportId": "football",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 10,
-      "feeders": [
-        {
-          "team": "bscs-1e-m"
-        },
-        {
-          "team": "se-7b-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "bscs-1e-m",
-      "away": "se-7b-m",
-      "venueId": "football-1",
-      "day": 2,
-      "start": 770,
-      "end": 800,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m06",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
       "roundName": "Round 1",
       "index": 5,
       "feeders": [
         {
-          "team": "bscs-7a-m"
+          "team": "bscs-1b-f"
         },
         {
-          "team": "ai-3b-m"
+          "team": "ai-1b-f"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-7a-m",
-      "away": "ai-3b-m",
-      "venueId": "cricket-a",
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-1b-f",
+      "away": "ai-1b-f",
+      "venueId": "tugofwar-2",
       "day": 2,
-      "start": 810,
-      "end": 850,
+      "start": 630,
+      "end": 640,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r1-m03",
+      "id": "s2-tugofwar-m-q-r1-m07",
       "sportId": "tugofwar",
       "gender": "male",
       "round": 0,
       "rounds": 6,
       "roundName": "Round 1",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-1a-m"
-        },
-        {
-          "team": "se-1b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-1a-m",
-      "away": "se-1b-m",
-      "venueId": "tugofwar-1",
-      "day": 2,
-      "start": 810,
-      "end": 820,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r1-m09",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "bscs-1b-m"
-        },
-        {
-          "team": "CET-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-1b-m",
-      "away": "CET-m",
-      "venueId": "tugofwar-1",
-      "day": 2,
-      "start": 825,
-      "end": 835,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r1-m03",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-3b-m"
-        },
-        {
-          "team": "se-7b-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-3b-m",
-      "away": "se-7b-m",
-      "venueId": "basketball-1",
-      "day": 2,
-      "start": 845,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r1-m07",
-      "sportId": "football",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
       "index": 6,
       "feeders": [
         {
-          "team": "bscs-1c-m"
-        },
-        {
-          "team": "bscs-5b-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "bscs-1c-m",
-      "away": "bscs-5b-m",
-      "venueId": "football-1",
-      "day": 2,
-      "start": 850,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m07",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "bscs-1d-m"
+          "team": "ai-7-m"
         },
         {
           "team": "se-3b-m"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-1d-m",
-      "away": "se-3b-m",
-      "venueId": "cricket-a",
-      "day": 2,
-      "start": 855,
-      "end": 895,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-f-q-r1-m01",
-      "sportId": "badminton",
-      "gender": "female",
-      "round": 0,
-      "rounds": 4,
-      "roundName": "Round 1",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "ai-1b-f"
-        },
-        {
-          "team": "cet-1a-f"
-        }
-      ],
-      "groupId": "badminton-f-qual",
-      "home": "ai-1b-f",
-      "away": "cet-1a-f",
-      "venueId": "badminton-1",
-      "day": 2,
-      "start": 860,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-f-q-r1-m02",
-      "sportId": "badminton",
-      "gender": "female",
-      "round": 0,
-      "rounds": 4,
-      "roundName": "Round 1",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "ai-3b-f"
-        },
-        {
-          "team": "bscs-5a-f"
-        }
-      ],
-      "groupId": "badminton-f-qual",
-      "home": "ai-3b-f",
-      "away": "bscs-5a-f",
-      "venueId": "badminton-2",
-      "day": 2,
-      "start": 860,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-f-q-r1-m04",
-      "sportId": "tabletennis",
-      "gender": "female",
-      "round": 0,
-      "rounds": 3,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "ai-3a-f"
-        },
-        {
-          "team": "se-7b-f"
-        }
-      ],
-      "groupId": "tabletennis-f-qual",
-      "home": "ai-3a-f",
-      "away": "se-7b-f",
-      "venueId": "tt-1",
-      "day": 2,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r1-m04",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "ai-7-m"
-        },
-        {
-          "team": "ai-1b-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
+      "groupId": "tugofwar-m-qual",
       "home": "ai-7-m",
-      "away": "ai-1b-m",
-      "venueId": "basketball-1",
+      "away": "se-3b-m",
+      "venueId": "tugofwar-1",
       "day": 2,
-      "start": 875,
-      "end": 900,
+      "start": 630,
+      "end": 640,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-badminton-f-q-r1-m03",
-      "sportId": "badminton",
+      "id": "s2-cricket-f-q-r1-m03",
+      "sportId": "cricket",
       "gender": "female",
       "round": 0,
       "rounds": 4,
@@ -1792,46 +1144,46 @@
       "index": 2,
       "feeders": [
         {
-          "team": "ai-7-f"
+          "team": "ai-3a-f"
         },
         {
-          "team": "CET-f"
+          "team": "bscs-7a-f"
         }
       ],
-      "groupId": "badminton-f-qual",
-      "home": "ai-7-f",
-      "away": "CET-f",
-      "venueId": "badminton-1",
+      "groupId": "cricket-f-qual",
+      "home": "ai-3a-f",
+      "away": "bscs-7a-f",
+      "venueId": "cricket-b",
       "day": 2,
-      "start": 885,
-      "end": 905,
+      "start": 640,
+      "end": 680,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-badminton-f-q-r1-m04",
-      "sportId": "badminton",
-      "gender": "female",
+      "id": "s2-tugofwar-m-q-r1-m10",
+      "sportId": "tugofwar",
+      "gender": "male",
       "round": 0,
-      "rounds": 4,
+      "rounds": 6,
       "roundName": "Round 1",
-      "index": 3,
+      "index": 9,
       "feeders": [
         {
-          "team": "bscs-7a-f"
+          "team": "cet-3b-m"
         },
         {
-          "team": "bscs-1a-f"
+          "team": "bscs-3b-m"
         }
       ],
-      "groupId": "badminton-f-qual",
-      "home": "bscs-7a-f",
-      "away": "bscs-1a-f",
-      "venueId": "badminton-2",
+      "groupId": "tugofwar-m-qual",
+      "home": "cet-3b-m",
+      "away": "bscs-3b-m",
+      "venueId": "tugofwar-1",
       "day": 2,
-      "start": 885,
-      "end": 905,
+      "start": 645,
+      "end": 655,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -1857,116 +1209,305 @@
       "away": "ai-3b-m",
       "venueId": "football-1",
       "day": 2,
-      "start": 895,
-      "end": 925,
+      "start": 665,
+      "end": 695,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-cricket-m-q-r1-m08",
-      "sportId": "cricket",
-      "gender": "male",
+      "id": "s2-tugofwar-f-q-r1-m05",
+      "sportId": "tugofwar",
+      "gender": "female",
       "round": 0,
-      "rounds": 5,
+      "rounds": 6,
       "roundName": "Round 1",
-      "index": 7,
+      "index": 4,
       "feeders": [
         {
-          "team": "bscs-3c-m"
+          "team": "bscs-1c-f"
         },
         {
-          "team": "cet-3b-m"
+          "team": "se-1b-f"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-3c-m",
-      "away": "cet-3b-m",
-      "venueId": "cricket-a",
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-1c-f",
+      "away": "se-1b-f",
+      "venueId": "tugofwar-2",
       "day": 2,
-      "start": 900,
-      "end": 940,
+      "start": 670,
+      "end": 680,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-badminton-f-q-r1-m05",
-      "sportId": "badminton",
-      "gender": "female",
+      "id": "s2-tugofwar-m-q-r1-m02",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "se-1a-m"
+        },
+        {
+          "team": "bscs-1d-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "se-1a-m",
+      "away": "bscs-1d-m",
+      "venueId": "tugofwar-1",
+      "day": 2,
+      "start": 670,
+      "end": 680,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m05",
+      "sportId": "cricket",
+      "gender": "male",
       "round": 0,
       "rounds": 4,
       "roundName": "Round 1",
       "index": 4,
       "feeders": [
         {
-          "team": "bscs-1e-f"
-        },
-        {
-          "team": "se-3b-f"
-        }
-      ],
-      "groupId": "badminton-f-qual",
-      "home": "bscs-1e-f",
-      "away": "se-3b-f",
-      "venueId": "badminton-1",
-      "day": 2,
-      "start": 910,
-      "end": 930,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-f-q-r1-m06",
-      "sportId": "badminton",
-      "gender": "female",
-      "round": 0,
-      "rounds": 4,
-      "roundName": "Round 1",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-3c-f"
-        },
-        {
-          "team": "se-1b-f"
-        }
-      ],
-      "groupId": "badminton-f-qual",
-      "home": "bscs-3c-f",
-      "away": "se-1b-f",
-      "venueId": "badminton-2",
-      "day": 2,
-      "start": 910,
-      "end": 930,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r1-m06",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 0,
-      "rounds": 6,
-      "roundName": "Round 1",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-1e-m"
+          "team": "bscs-3c-m"
         },
         {
           "team": "se-7b-m"
         }
       ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-1e-m",
+      "groupId": "cricket-m-qual",
+      "home": "bscs-3c-m",
       "away": "se-7b-m",
+      "venueId": "cricket-a",
+      "day": 2,
+      "start": 675,
+      "end": 715,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-f-q-r1-m04",
+      "sportId": "cricket",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "ai-7-f"
+        },
+        {
+          "team": "ai-1b-f"
+        }
+      ],
+      "groupId": "cricket-f-qual",
+      "home": "ai-7-f",
+      "away": "ai-1b-f",
+      "venueId": "cricket-b",
+      "day": 2,
+      "start": 685,
+      "end": 725,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r1-m01",
+      "sportId": "football",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-1a-m"
+        },
+        {
+          "team": "bscs-5a-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "bscs-1a-m",
+      "away": "bscs-5a-m",
+      "venueId": "football-1",
+      "day": 2,
+      "start": 715,
+      "end": 745,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m03",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "bscs-5b-m"
+        },
+        {
+          "team": "ai-3a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-5b-m",
+      "away": "ai-3a-m",
+      "venueId": "cricket-a",
+      "day": 2,
+      "start": 725,
+      "end": 765,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r1-m08",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "se-1b-m"
+        },
+        {
+          "team": "CET-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "se-1b-m",
+      "away": "CET-m",
       "venueId": "tugofwar-1",
       "day": 2,
-      "start": 915,
-      "end": 925,
+      "start": 725,
+      "end": 735,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r1-m01",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "ai-3b-m"
+        },
+        {
+          "team": "bscs-1c-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "ai-3b-m",
+      "away": "bscs-1c-m",
+      "venueId": "tugofwar-1",
+      "day": 2,
+      "start": 740,
+      "end": 750,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r1-m04",
+      "sportId": "football",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-1b-m"
+        },
+        {
+          "team": "se-3b-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "bscs-1b-m",
+      "away": "se-3b-m",
+      "venueId": "football-1",
+      "day": 2,
+      "start": 750,
+      "end": 780,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r1-m05",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "se-7b-m"
+        },
+        {
+          "team": "ai-1b-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "se-7b-m",
+      "away": "ai-1b-m",
+      "venueId": "basketball-1",
+      "day": 2,
+      "start": 770,
+      "end": 795,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m02",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "bscs-7a-m"
+        },
+        {
+          "team": "ai-7-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-7a-m",
+      "away": "ai-7-m",
+      "venueId": "cricket-a",
+      "day": 2,
+      "start": 770,
+      "end": 810,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -1981,73 +1522,235 @@
       "index": 10,
       "feeders": [
         {
-          "team": "bscs-5b-m"
+          "team": "bscs-5a-m"
         },
         {
-          "team": "bscs-1c-m"
+          "team": "bscs-3c-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "bscs-5b-m",
-      "away": "bscs-1c-m",
+      "home": "bscs-5a-m",
+      "away": "bscs-3c-m",
       "venueId": "tugofwar-1",
       "day": 2,
-      "start": 930,
-      "end": 940,
+      "start": 790,
+      "end": 800,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-badminton-f-q-r1-m07",
-      "sportId": "badminton",
-      "gender": "female",
+      "id": "s2-basketball-m-q-r1-m01",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "ai-3a-m"
+        },
+        {
+          "team": "bscs-3b-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "ai-3a-m",
+      "away": "bscs-3b-m",
+      "venueId": "basketball-1",
+      "day": 2,
+      "start": 810,
+      "end": 835,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r1-m07",
+      "sportId": "football",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "bscs-1c-m"
+        },
+        {
+          "team": "bscs-5b-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "bscs-1c-m",
+      "away": "bscs-5b-m",
+      "venueId": "football-1",
+      "day": 2,
+      "start": 810,
+      "end": 840,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m07",
+      "sportId": "cricket",
+      "gender": "male",
       "round": 0,
       "rounds": 4,
       "roundName": "Round 1",
       "index": 6,
       "feeders": [
         {
-          "team": "ai-1a-f"
+          "team": "bscs-1e-m"
         },
         {
-          "team": "ai-3a-f"
+          "team": "se-7a-m"
         }
       ],
-      "groupId": "badminton-f-qual",
-      "home": "ai-1a-f",
-      "away": "ai-3a-f",
-      "venueId": "badminton-1",
+      "groupId": "cricket-m-qual",
+      "home": "bscs-1e-m",
+      "away": "se-7a-m",
+      "venueId": "cricket-a",
       "day": 2,
-      "start": 935,
-      "end": 955,
+      "start": 815,
+      "end": 855,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-badminton-f-q-r1-m08",
+      "id": "s2-football-m-q-r1-m09",
+      "sportId": "football",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 8,
+      "feeders": [
+        {
+          "team": "ai-1b-m"
+        },
+        {
+          "team": "cet-3a-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "ai-1b-m",
+      "away": "cet-3a-m",
+      "venueId": "football-1",
+      "day": 2,
+      "start": 845,
+      "end": 875,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m01",
       "sportId": "badminton",
       "gender": "female",
       "round": 0,
       "rounds": 4,
       "roundName": "Round 1",
-      "index": 7,
+      "index": 0,
       "feeders": [
         {
           "team": "ai-5-f"
         },
         {
-          "team": "bscs-1c-f"
+          "team": "se-1b-f"
         }
       ],
       "groupId": "badminton-f-qual",
       "home": "ai-5-f",
-      "away": "bscs-1c-f",
+      "away": "se-1b-f",
+      "venueId": "badminton-1",
+      "day": 2,
+      "start": 860,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m02",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "se-7b-f"
+        },
+        {
+          "team": "ai-7-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "se-7b-f",
+      "away": "ai-7-f",
       "venueId": "badminton-2",
       "day": 2,
-      "start": 935,
-      "end": 955,
+      "start": 860,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m10",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 9,
+      "feeders": [
+        {
+          "team": "se-1a-m"
+        },
+        {
+          "team": "bscs-3a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "se-1a-m",
+      "away": "bscs-3a-m",
+      "venueId": "cricket-a",
+      "day": 2,
+      "start": 860,
+      "end": 900,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-f-q-r1-m02",
+      "sportId": "tabletennis",
+      "gender": "female",
+      "round": 0,
+      "rounds": 3,
+      "roundName": "Round 1",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "bscs-7a-f"
+        },
+        {
+          "team": "ai-3a-f"
+        }
+      ],
+      "groupId": "tabletennis-f-qual",
+      "home": "bscs-7a-f",
+      "away": "ai-3a-f",
+      "venueId": "tt-1",
+      "day": 2,
+      "start": 860,
+      "end": 870,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -2073,85 +1776,274 @@
       "away": "ai-5-m",
       "venueId": "football-1",
       "day": 2,
-      "start": 940,
-      "end": 970,
+      "start": 880,
+      "end": 910,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-cricket-m-q-r1-m12",
-      "sportId": "cricket",
+      "id": "s2-badminton-f-q-r1-m03",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "se-7a-f"
+        },
+        {
+          "team": "bscs-5a-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "se-7a-f",
+      "away": "bscs-5a-f",
+      "venueId": "badminton-1",
+      "day": 2,
+      "start": 885,
+      "end": 905,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m04",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-1c-f"
+        },
+        {
+          "team": "bscs-1a-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "bscs-1c-f",
+      "away": "bscs-1a-f",
+      "venueId": "badminton-2",
+      "day": 2,
+      "start": 885,
+      "end": 905,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r1-m07",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "se-7a-m"
+        },
+        {
+          "team": "bscs-3c-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "se-7a-m",
+      "away": "bscs-3c-m",
+      "venueId": "basketball-1",
+      "day": 2,
+      "start": 900,
+      "end": 925,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m05",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "bscs-1e-f"
+        },
+        {
+          "team": "ai-1a-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "bscs-1e-f",
+      "away": "ai-1a-f",
+      "venueId": "badminton-1",
+      "day": 2,
+      "start": 910,
+      "end": 930,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m06",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "ai-1b-f"
+        },
+        {
+          "team": "se-1a-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "ai-1b-f",
+      "away": "se-1a-f",
+      "venueId": "badminton-2",
+      "day": 2,
+      "start": 910,
+      "end": 930,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r1-m11",
+      "sportId": "football",
       "gender": "male",
       "round": 0,
       "rounds": 5,
       "roundName": "Round 1",
-      "index": 11,
+      "index": 10,
       "feeders": [
         {
-          "team": "ai-3a-m"
+          "team": "bscs-1e-m"
         },
         {
+          "team": "se-7b-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "bscs-1e-m",
+      "away": "se-7b-m",
+      "venueId": "football-1",
+      "day": 2,
+      "start": 915,
+      "end": 945,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m07",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "se-3b-f"
+        },
+        {
+          "team": "bscs-1b-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "se-3b-f",
+      "away": "bscs-1b-f",
+      "venueId": "badminton-1",
+      "day": 2,
+      "start": 935,
+      "end": 955,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r1-m08",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "ai-3b-f"
+        },
+        {
+          "team": "cet-1a-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "ai-3b-f",
+      "away": "cet-1a-f",
+      "venueId": "badminton-2",
+      "day": 2,
+      "start": 935,
+      "end": 955,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m09",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 8,
+      "feeders": [
+        {
           "team": "bscs-1a-m"
+        },
+        {
+          "team": "cet-3a-m"
         }
       ],
       "groupId": "cricket-m-qual",
-      "home": "ai-3a-m",
-      "away": "bscs-1a-m",
+      "home": "bscs-1a-m",
+      "away": "cet-3a-m",
       "venueId": "cricket-a",
       "day": 2,
-      "start": 945,
-      "end": 985,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r2-m03",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "ai-1b-m"
-        },
-        {
-          "team": "CET-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "ai-1b-m",
-      "away": "CET-m",
-      "venueId": "basketball-1",
-      "day": 2,
       "start": 950,
-      "end": 975,
+      "end": 990,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-tabletennis-f-q-r1-m02",
+      "id": "s2-tabletennis-f-q-r1-m04",
       "sportId": "tabletennis",
       "gender": "female",
       "round": 0,
       "rounds": 3,
       "roundName": "Round 1",
-      "index": 1,
+      "index": 3,
       "feeders": [
         {
-          "team": "ai-7-f"
+          "team": "bscs-5a-f"
         },
         {
-          "team": "bscs-7a-f"
+          "team": "ai-7-f"
         }
       ],
       "groupId": "tabletennis-f-qual",
-      "home": "ai-7-f",
-      "away": "bscs-7a-f",
+      "home": "bscs-5a-f",
+      "away": "ai-7-f",
       "venueId": "tt-1",
       "day": 2,
       "start": 950,
@@ -2161,28 +2053,28 @@
       "provisional": false
     },
     {
-      "id": "s2-tabletennis-f-q-r1-m03",
-      "sportId": "tabletennis",
-      "gender": "female",
+      "id": "s2-basketball-m-q-r1-m06",
+      "sportId": "basketball",
+      "gender": "male",
       "round": 0,
-      "rounds": 3,
+      "rounds": 6,
       "roundName": "Round 1",
-      "index": 2,
+      "index": 5,
       "feeders": [
         {
-          "team": "bscs-1a-f"
+          "team": "bscs-7a-m"
         },
         {
-          "team": "bscs-5a-f"
+          "team": "ai-5-m"
         }
       ],
-      "groupId": "tabletennis-f-qual",
-      "home": "bscs-1a-f",
-      "away": "bscs-5a-f",
-      "venueId": "tt-2",
+      "groupId": "basketball-m-qual",
+      "home": "bscs-7a-m",
+      "away": "ai-5-m",
+      "venueId": "basketball-1",
       "day": 2,
-      "start": 950,
-      "end": 960,
+      "start": 955,
+      "end": 980,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -2197,15 +2089,15 @@
       "index": 8,
       "feeders": [
         {
-          "team": "bscs-1d-f"
+          "team": "ai-3a-f"
         },
         {
-          "team": "se-7b-f"
+          "team": "CET-f"
         }
       ],
       "groupId": "badminton-f-qual",
-      "home": "bscs-1d-f",
-      "away": "se-7b-f",
+      "home": "ai-3a-f",
+      "away": "CET-f",
       "venueId": "badminton-1",
       "day": 2,
       "start": 960,
@@ -2224,15 +2116,15 @@
       "index": 9,
       "feeders": [
         {
-          "team": "bscs-1b-f"
+          "team": "bscs-1d-f"
         },
         {
-          "team": "se-1a-f"
+          "team": "bscs-3c-f"
         }
       ],
       "groupId": "badminton-f-qual",
-      "home": "bscs-1b-f",
-      "away": "se-1a-f",
+      "home": "bscs-1d-f",
+      "away": "bscs-3c-f",
       "venueId": "badminton-2",
       "day": 2,
       "start": 960,
@@ -2242,24 +2134,24 @@
       "provisional": false
     },
     {
-      "id": "s2-tabletennis-f-q-r1-m01",
+      "id": "s2-tabletennis-f-q-r1-m03",
       "sportId": "tabletennis",
       "gender": "female",
       "round": 0,
       "rounds": 3,
       "roundName": "Round 1",
-      "index": 0,
+      "index": 2,
       "feeders": [
         {
           "team": "bscs-1e-f"
         },
         {
-          "team": "ai-3b-f"
+          "team": "se-7b-f"
         }
       ],
       "groupId": "tabletennis-f-qual",
       "home": "bscs-1e-f",
-      "away": "ai-3b-f",
+      "away": "se-7b-f",
       "venueId": "tt-1",
       "day": 2,
       "start": 975,
@@ -2269,51 +2161,24 @@
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r2-m02",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "se-7b-m"
-        },
-        {
-          "team": "bscs-5b-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "se-7b-m",
-      "away": "bscs-5b-m",
-      "venueId": "basketball-1",
-      "day": 3,
-      "start": 630,
-      "end": 655,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r2-m01",
+      "id": "s2-cricket-f-q-r2-m02",
       "sportId": "cricket",
       "gender": "female",
       "round": 1,
-      "rounds": 6,
+      "rounds": 4,
       "roundName": "Round 2",
-      "index": 0,
+      "index": 1,
       "feeders": [
         {
           "team": "bscs-7a-f"
         },
         {
-          "team": "bscs-1a-f"
+          "team": "bscs-5a-f"
         }
       ],
       "groupId": "cricket-f-qual",
       "home": "bscs-7a-f",
-      "away": "bscs-1a-f",
+      "away": "bscs-5a-f",
       "venueId": "cricket-b",
       "day": 3,
       "start": 630,
@@ -2323,135 +2188,27 @@
       "provisional": false
     },
     {
-      "id": "s2-football-m-q-r2-m04",
-      "sportId": "football",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "se-3b-m"
-        },
-        {
-          "team": "CET-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "se-3b-m",
-      "away": "CET-m",
-      "venueId": "football-1",
-      "day": 3,
-      "start": 630,
-      "end": 660,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m01",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "bscs-3c-m"
-        },
-        {
-          "team": "ai-1a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-3c-m",
-      "away": "ai-1a-m",
-      "venueId": "tugofwar-1",
-      "day": 3,
-      "start": 630,
-      "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r1-m13",
+      "id": "s2-cricket-m-q-r1-m11",
       "sportId": "cricket",
       "gender": "male",
       "round": 0,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 1",
-      "index": 12,
+      "index": 10,
       "feeders": [
         {
-          "team": "cet-1a-m"
+          "team": "CET-m"
         },
         {
-          "team": "ai-1b-m"
+          "team": "bscs-3b-m"
         }
       ],
       "groupId": "cricket-m-qual",
-      "home": "cet-1a-m",
-      "away": "ai-1b-m",
+      "home": "CET-m",
+      "away": "bscs-3b-m",
       "venueId": "cricket-a",
       "day": 3,
-      "start": 640,
-      "end": 680,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m03",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-3b-m"
-        },
-        {
-          "team": "bscs-5a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-3b-m",
-      "away": "bscs-5a-m",
-      "venueId": "tugofwar-1",
-      "day": 3,
-      "start": 645,
-      "end": 655,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m07",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "cet-3a-m"
-        },
-        {
-          "team": "bscs-1e-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "cet-3a-m",
-      "away": "bscs-1e-m",
-      "venueId": "tugofwar-1",
-      "day": 3,
-      "start": 660,
+      "start": 630,
       "end": 670,
       "status": "scheduled",
       "winner": null,
@@ -2478,35 +2235,8 @@
       "away": "bscs-1b-m",
       "venueId": "football-1",
       "day": 3,
-      "start": 665,
-      "end": 695,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r2-m03",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "se-7a-f"
-        },
-        {
-          "team": "ai-7-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "se-7a-f",
-      "away": "ai-7-f",
-      "venueId": "cricket-b",
-      "day": 3,
-      "start": 675,
-      "end": 715,
+      "start": 630,
+      "end": 660,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -2521,46 +2251,262 @@
       "index": 1,
       "feeders": [
         {
-          "team": "se-1b-f"
+          "team": "se-7b-f"
         },
         {
-          "team": "se-7b-f"
+          "team": "ai-7-f"
         }
       ],
       "groupId": "tugofwar-f-qual",
-      "home": "se-1b-f",
-      "away": "se-7b-f",
+      "home": "se-7b-f",
+      "away": "ai-7-f",
       "venueId": "tugofwar-2",
       "day": 3,
-      "start": 700,
-      "end": 710,
+      "start": 630,
+      "end": 640,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r2-m06",
+      "id": "s2-basketball-m-q-r2-m05",
       "sportId": "basketball",
       "gender": "male",
       "round": 1,
       "rounds": 6,
       "roundName": "Round 2",
-      "index": 5,
+      "index": 4,
       "feeders": [
         {
           "team": "ai-5-m"
         },
         {
-          "team": "bscs-7a-m"
+          "team": "bscs-5b-m"
         }
       ],
       "groupId": "basketball-m-qual",
       "home": "ai-5-m",
-      "away": "bscs-7a-m",
+      "away": "bscs-5b-m",
+      "venueId": "basketball-1",
+      "day": 3,
+      "start": 655,
+      "end": 680,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r2-m06",
+      "sportId": "football",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "bscs-3a-m"
+        },
+        {
+          "team": "se-1a-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "bscs-3a-m",
+      "away": "se-1a-m",
+      "venueId": "football-1",
+      "day": 3,
+      "start": 665,
+      "end": 695,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m12",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 11,
+      "feeders": [
+        {
+          "team": "cet-1a-m"
+        },
+        {
+          "team": "ai-1a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "cet-1a-m",
+      "away": "ai-1a-m",
+      "venueId": "cricket-a",
+      "day": 3,
+      "start": 675,
+      "end": 715,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r1-m04",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 0,
+      "rounds": 6,
+      "roundName": "Round 1",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-1a-m"
+        },
+        {
+          "team": "se-7a-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-1a-m",
+      "away": "se-7a-m",
+      "venueId": "tugofwar-1",
+      "day": 3,
+      "start": 685,
+      "end": 695,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r2-m01",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-5a-m"
+        },
+        {
+          "team": "ai-3a-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "bscs-5a-m",
+      "away": "ai-3a-m",
       "venueId": "basketball-1",
       "day": 3,
       "start": 715,
       "end": 740,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r2-m04",
+      "sportId": "football",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "se-3b-m"
+        },
+        {
+          "team": "CET-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "se-3b-m",
+      "away": "CET-m",
+      "venueId": "football-1",
+      "day": 3,
+      "start": 715,
+      "end": 745,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r1-m13",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 0,
+      "rounds": 4,
+      "roundName": "Round 1",
+      "index": 12,
+      "feeders": [
+        {
+          "team": "bscs-1c-m"
+        },
+        {
+          "team": "cet-3b-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-1c-m",
+      "away": "cet-3b-m",
+      "venueId": "cricket-a",
+      "day": 3,
+      "start": 720,
+      "end": 760,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r2-m03",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "se-7a-f"
+        },
+        {
+          "team": "bscs-1e-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "se-7a-f",
+      "away": "bscs-1e-f",
+      "venueId": "tugofwar-2",
+      "day": 3,
+      "start": 740,
+      "end": 750,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r2-m01",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-1d-m"
+        },
+        {
+          "team": "ai-3b-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-1d-m",
+      "away": "ai-3b-m",
+      "venueId": "tugofwar-1",
+      "day": 3,
+      "start": 740,
+      "end": 750,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -2586,87 +2532,6 @@
       "away": "bscs-1a-m",
       "venueId": "football-1",
       "day": 3,
-      "start": 715,
-      "end": 745,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r2-m02",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "bscs-5a-f"
-        },
-        {
-          "team": "ai-1b-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "bscs-5a-f",
-      "away": "ai-1b-f",
-      "venueId": "cricket-b",
-      "day": 3,
-      "start": 725,
-      "end": 765,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m01",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "bscs-5b-m"
-        },
-        {
-          "team": "se-1a-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-5b-m",
-      "away": "se-1a-m",
-      "venueId": "cricket-a",
-      "day": 3,
-      "start": 725,
-      "end": 765,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r2-m07",
-      "sportId": "football",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "ai-3b-m"
-        },
-        {
-          "team": "bscs-1c-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "ai-3b-m",
-      "away": "bscs-1c-m",
-      "venueId": "football-1",
-      "day": 3,
       "start": 750,
       "end": 780,
       "status": "scheduled",
@@ -2674,24 +2539,24 @@
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r2-m02",
+      "id": "s2-tugofwar-m-q-r2-m04",
       "sportId": "tugofwar",
       "gender": "male",
       "round": 1,
       "rounds": 6,
       "roundName": "Round 2",
-      "index": 1,
+      "index": 3,
       "feeders": [
         {
-          "team": "se-1b-m"
+          "team": "cet-3a-m"
         },
         {
-          "team": "cet-3b-m"
+          "team": "bscs-5b-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "se-1b-m",
-      "away": "cet-3b-m",
+      "home": "cet-3a-m",
+      "away": "bscs-5b-m",
       "venueId": "tugofwar-1",
       "day": 3,
       "start": 755,
@@ -2701,143 +2566,35 @@
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-f-q-r2-m05",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "ai-7-f"
-        },
-        {
-          "team": "bscs-1b-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "ai-7-f",
-      "away": "bscs-1b-f",
-      "venueId": "tugofwar-2",
-      "day": 3,
-      "start": 760,
-      "end": 770,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r2-m04",
+      "id": "s2-cricket-f-q-r2-m01",
       "sportId": "cricket",
       "gender": "female",
       "round": 1,
-      "rounds": 6,
+      "rounds": 4,
       "roundName": "Round 2",
-      "index": 3,
+      "index": 0,
       "feeders": [
         {
           "team": "se-7b-f"
         },
         {
-          "team": "ai-3a-f"
+          "team": "ai-1a-f"
         }
       ],
       "groupId": "cricket-f-qual",
       "home": "se-7b-f",
-      "away": "ai-3a-f",
+      "away": "ai-1a-f",
       "venueId": "cricket-b",
       "day": 3,
-      "start": 770,
-      "end": 810,
+      "start": 760,
+      "end": 800,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-football-m-q-r2-m11",
+      "id": "s2-football-m-q-r2-m03",
       "sportId": "football",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 10,
-      "feeders": [
-        {
-          "team": "bscs-1e-m"
-        },
-        {
-          "team": "ai-5-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "bscs-1e-m",
-      "away": "ai-5-m",
-      "venueId": "football-1",
-      "day": 3,
-      "start": 785,
-      "end": 815,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m08",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 7,
-      "feeders": [
-        {
-          "team": "CET-m"
-        },
-        {
-          "team": "bscs-7a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "CET-m",
-      "away": "bscs-7a-m",
-      "venueId": "tugofwar-1",
-      "day": 3,
-      "start": 785,
-      "end": 795,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r2-m01",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "bscs-1a-m"
-        },
-        {
-          "team": "se-7a-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-1a-m",
-      "away": "se-7a-m",
-      "venueId": "basketball-1",
-      "day": 3,
-      "start": 790,
-      "end": 815,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m03",
-      "sportId": "cricket",
       "gender": "male",
       "round": 1,
       "rounds": 5,
@@ -2848,16 +2605,70 @@
           "team": "bscs-3b-m"
         },
         {
-          "team": "bscs-5a-m"
+          "team": "ai-7-m"
         }
       ],
-      "groupId": "cricket-m-qual",
+      "groupId": "football-m-qual",
       "home": "bscs-3b-m",
-      "away": "bscs-5a-m",
-      "venueId": "cricket-a",
+      "away": "ai-7-m",
+      "venueId": "football-1",
       "day": 3,
-      "start": 810,
-      "end": 850,
+      "start": 785,
+      "end": 815,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r2-m04",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "ai-1b-m"
+        },
+        {
+          "team": "CET-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "ai-1b-m",
+      "away": "CET-m",
+      "venueId": "basketball-1",
+      "day": 3,
+      "start": 790,
+      "end": 815,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r2-m03",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "se-7a-m"
+        },
+        {
+          "team": "se-1a-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "se-7a-m",
+      "away": "se-1a-m",
+      "venueId": "tugofwar-1",
+      "day": 3,
+      "start": 795,
+      "end": 805,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -2867,24 +2678,105 @@
       "sportId": "cricket",
       "gender": "male",
       "round": 1,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 2",
       "index": 1,
       "feeders": [
         {
-          "team": "se-7b-m"
+          "team": "ai-3a-m"
         },
         {
-          "team": "CET-m"
+          "team": "bscs-1d-m"
         }
       ],
       "groupId": "cricket-m-qual",
-      "home": "se-7b-m",
-      "away": "CET-m",
+      "home": "ai-3a-m",
+      "away": "bscs-1d-m",
       "venueId": "cricket-a",
       "day": 3,
-      "start": 855,
-      "end": 895,
+      "start": 805,
+      "end": 845,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r2-m06",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "bscs-3c-m"
+        },
+        {
+          "team": "se-7b-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "bscs-3c-m",
+      "away": "se-7b-m",
+      "venueId": "basketball-1",
+      "day": 3,
+      "start": 825,
+      "end": 850,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r2-m04",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "se-1b-f"
+        },
+        {
+          "team": "bscs-1a-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "se-1b-f",
+      "away": "bscs-1a-f",
+      "venueId": "tugofwar-2",
+      "day": 3,
+      "start": 825,
+      "end": 835,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m03",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "bscs-1b-m"
+        },
+        {
+          "team": "bscs-7a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-1b-m",
+      "away": "bscs-7a-m",
+      "venueId": "cricket-a",
+      "day": 3,
+      "start": 850,
+      "end": 890,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -2899,15 +2791,15 @@
       "index": 9,
       "feeders": [
         {
-          "team": "bscs-5b-m"
+          "team": "ai-7-m"
         },
         {
-          "team": "cet-3b-m"
+          "team": "bscs-5b-m"
         }
       ],
       "groupId": "badminton-m-qual",
-      "home": "bscs-5b-m",
-      "away": "cet-3b-m",
+      "home": "ai-7-m",
+      "away": "bscs-5b-m",
       "venueId": "badminton-1",
       "day": 3,
       "start": 860,
@@ -2926,15 +2818,15 @@
       "index": 10,
       "feeders": [
         {
-          "team": "bscs-3c-m"
+          "team": "bscs-5a-m"
         },
         {
-          "team": "bscs-1a-m"
+          "team": "cet-3b-m"
         }
       ],
       "groupId": "badminton-m-qual",
-      "home": "bscs-3c-m",
-      "away": "bscs-1a-m",
+      "home": "bscs-5a-m",
+      "away": "cet-3b-m",
       "venueId": "badminton-2",
       "day": 3,
       "start": 860,
@@ -2944,24 +2836,51 @@
       "provisional": false
     },
     {
-      "id": "s2-tabletennis-m-q-r1-m02",
-      "sportId": "tabletennis",
+      "id": "s2-basketball-m-q-r2-m02",
+      "sportId": "basketball",
       "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
       "index": 1,
       "feeders": [
         {
           "team": "bscs-1c-m"
         },
         {
+          "team": "bscs-3b-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "bscs-1c-m",
+      "away": "bscs-3b-m",
+      "venueId": "basketball-1",
+      "day": 3,
+      "start": 860,
+      "end": 885,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r1-m03",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 0,
+      "rounds": 5,
+      "roundName": "Round 1",
+      "index": 2,
+      "feeders": [
+        {
           "team": "ai-1b-m"
+        },
+        {
+          "team": "bscs-3a-m"
         }
       ],
       "groupId": "tabletennis-m-qual",
-      "home": "bscs-1c-m",
-      "away": "ai-1b-m",
+      "home": "ai-1b-m",
+      "away": "bscs-3a-m",
       "venueId": "tt-1",
       "day": 3,
       "start": 860,
@@ -2989,60 +2908,6 @@
       "groupId": "tabletennis-m-qual",
       "home": "se-7a-m",
       "away": "se-1a-m",
-      "venueId": "tt-2",
-      "day": 3,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r2-m06",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-1e-f"
-        },
-        {
-          "team": "ai-3a-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-1e-f",
-      "away": "ai-3a-f",
-      "venueId": "tugofwar-2",
-      "day": 3,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r1-m06",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 0,
-      "rounds": 5,
-      "roundName": "Round 1",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-1b-m"
-        },
-        {
-          "team": "bscs-3a-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-1b-m",
-      "away": "bscs-3a-m",
       "venueId": "tt-1",
       "day": 3,
       "start": 875,
@@ -3052,24 +2917,51 @@
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r2-m04",
+      "id": "s2-tugofwar-m-q-r2-m06",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "se-3b-m"
+        },
+        {
+          "team": "ai-3a-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "se-3b-m",
+      "away": "ai-3a-m",
+      "venueId": "tugofwar-1",
+      "day": 3,
+      "start": 890,
+      "end": 900,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r2-m07",
       "sportId": "basketball",
       "gender": "male",
       "round": 1,
       "rounds": 6,
       "roundName": "Round 2",
-      "index": 3,
+      "index": 6,
       "feeders": [
         {
-          "team": "ai-3a-m"
+          "team": "se-7a-m"
         },
         {
-          "team": "bscs-3b-m"
+          "team": "bscs-7a-m"
         }
       ],
       "groupId": "basketball-m-qual",
-      "home": "ai-3a-m",
-      "away": "bscs-3b-m",
+      "home": "se-7a-m",
+      "away": "bscs-7a-m",
       "venueId": "basketball-1",
       "day": 4,
       "start": 630,
@@ -3079,51 +2971,24 @@
       "provisional": false
     },
     {
-      "id": "s2-cricket-f-q-r2-m05",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "bscs-1c-f"
-        },
-        {
-          "team": "ai-1a-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "bscs-1c-f",
-      "away": "ai-1a-f",
-      "venueId": "cricket-b",
-      "day": 4,
-      "start": 630,
-      "end": 670,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m04",
+      "id": "s2-cricket-m-q-r2-m01",
       "sportId": "cricket",
       "gender": "male",
       "round": 1,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 2",
-      "index": 3,
+      "index": 0,
       "feeders": [
         {
           "team": "ai-7-m"
         },
         {
-          "team": "cet-3a-m"
+          "team": "ai-3b-m"
         }
       ],
       "groupId": "cricket-m-qual",
       "home": "ai-7-m",
-      "away": "cet-3a-m",
+      "away": "ai-3b-m",
       "venueId": "cricket-a",
       "day": 4,
       "start": 630,
@@ -3160,244 +3025,28 @@
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r2-m05",
+      "id": "s2-tugofwar-f-q-r2-m06",
       "sportId": "tugofwar",
-      "gender": "male",
+      "gender": "female",
       "round": 1,
       "rounds": 6,
       "roundName": "Round 2",
-      "index": 4,
+      "index": 5,
       "feeders": [
         {
-          "team": "se-7b-m"
+          "team": "bscs-1b-f"
         },
         {
-          "team": "se-3b-m"
+          "team": "bscs-1c-f"
         }
       ],
-      "groupId": "tugofwar-m-qual",
-      "home": "se-7b-m",
-      "away": "se-3b-m",
-      "venueId": "tugofwar-1",
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-1b-f",
+      "away": "bscs-1c-f",
+      "venueId": "tugofwar-2",
       "day": 4,
       "start": 630,
       "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r2-m06",
-      "sportId": "football",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-3a-m"
-        },
-        {
-          "team": "se-1a-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "bscs-3a-m",
-      "away": "se-1a-m",
-      "venueId": "football-1",
-      "day": 4,
-      "start": 665,
-      "end": 695,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r2-m04",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "bscs-7a-f"
-        },
-        {
-          "team": "se-7a-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-7a-f",
-      "away": "se-7a-f",
-      "venueId": "tugofwar-2",
-      "day": 4,
-      "start": 670,
-      "end": 680,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m05",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "ai-3b-m"
-        },
-        {
-          "team": "ai-5-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "ai-3b-m",
-      "away": "ai-5-m",
-      "venueId": "cricket-a",
-      "day": 4,
-      "start": 675,
-      "end": 715,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r2-m03",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-5a-f"
-        },
-        {
-          "team": "ai-1b-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-5a-f",
-      "away": "ai-1b-f",
-      "venueId": "tugofwar-2",
-      "day": 4,
-      "start": 705,
-      "end": 715,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r2-m03",
-      "sportId": "football",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-3b-m"
-        },
-        {
-          "team": "ai-7-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "bscs-3b-m",
-      "away": "ai-7-m",
-      "venueId": "football-1",
-      "day": 4,
-      "start": 715,
-      "end": 745,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m06",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "se-3b-m"
-        },
-        {
-          "team": "bscs-1c-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "se-3b-m",
-      "away": "bscs-1c-m",
-      "venueId": "cricket-a",
-      "day": 4,
-      "start": 720,
-      "end": 760,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r3-m02",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "bscs-7a-f"
-        },
-        {
-          "team": "se-7a-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "bscs-7a-f",
-      "away": "se-7a-f",
-      "venueId": "cricket-b",
-      "day": 4,
-      "start": 725,
-      "end": 765,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m04",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "se-7a-m"
-        },
-        {
-          "team": "bscs-1a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "se-7a-m",
-      "away": "bscs-1a-m",
-      "venueId": "tugofwar-1",
-      "day": 4,
-      "start": 725,
-      "end": 735,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -3412,19 +3061,316 @@
       "index": 8,
       "feeders": [
         {
-          "team": "bscs-1d-m"
+          "team": "bscs-3b-m"
         },
         {
-          "team": "se-1a-m"
+          "team": "se-1b-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "bscs-1d-m",
-      "away": "se-1a-m",
+      "home": "bscs-3b-m",
+      "away": "se-1b-m",
       "venueId": "tugofwar-1",
       "day": 4,
-      "start": 740,
+      "start": 630,
+      "end": 640,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-f-q-r2-m03",
+      "sportId": "cricket",
+      "gender": "female",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "ai-1b-f"
+        },
+        {
+          "team": "bscs-1a-f"
+        }
+      ],
+      "groupId": "cricket-f-qual",
+      "home": "ai-1b-f",
+      "away": "bscs-1a-f",
+      "venueId": "cricket-b",
+      "day": 4,
+      "start": 640,
+      "end": 680,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m04",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "se-7b-m"
+        },
+        {
+          "team": "bscs-5b-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "se-7b-m",
+      "away": "bscs-5b-m",
+      "venueId": "cricket-a",
+      "day": 4,
+      "start": 675,
+      "end": 715,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-f-q-r2-m04",
+      "sportId": "cricket",
+      "gender": "female",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-1c-f"
+        },
+        {
+          "team": "ai-3a-f"
+        }
+      ],
+      "groupId": "cricket-f-qual",
+      "home": "bscs-1c-f",
+      "away": "ai-3a-f",
+      "venueId": "cricket-b",
+      "day": 4,
+      "start": 685,
+      "end": 725,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r2-m07",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "CET-m"
+        },
+        {
+          "team": "bscs-1b-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "CET-m",
+      "away": "bscs-1b-m",
+      "venueId": "tugofwar-1",
+      "day": 4,
+      "start": 685,
+      "end": 695,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m05",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "se-1b-m"
+        },
+        {
+          "team": "bscs-5a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "se-1b-m",
+      "away": "bscs-5a-m",
+      "venueId": "cricket-a",
+      "day": 4,
+      "start": 720,
+      "end": 760,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r2-m03",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "bscs-1a-m"
+        },
+        {
+          "team": "ai-7-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "bscs-1a-m",
+      "away": "ai-7-m",
+      "venueId": "basketball-1",
+      "day": 4,
+      "start": 725,
       "end": 750,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m06",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "se-7a-m"
+        },
+        {
+          "team": "bscs-3c-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "se-7a-m",
+      "away": "bscs-3c-m",
+      "venueId": "cricket-a",
+      "day": 4,
+      "start": 765,
+      "end": 805,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r2-m07",
+      "sportId": "football",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "ai-3b-m"
+        },
+        {
+          "team": "bscs-1c-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "ai-3b-m",
+      "away": "bscs-1c-m",
+      "venueId": "football-1",
+      "day": 4,
+      "start": 770,
+      "end": 800,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r2-m01",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-7a-f"
+        },
+        {
+          "team": "ai-3a-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-7a-f",
+      "away": "ai-3a-f",
+      "venueId": "tugofwar-2",
+      "day": 4,
+      "start": 770,
+      "end": 780,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r2-m08",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "bscs-1e-m"
+        },
+        {
+          "team": "ai-7-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-1e-m",
+      "away": "ai-7-m",
+      "venueId": "tugofwar-1",
+      "day": 4,
+      "start": 795,
+      "end": 805,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r3-m02",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "bscs-5a-m"
+        },
+        {
+          "team": "bscs-1a-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "bscs-5a-m",
+      "away": "bscs-1a-m",
+      "venueId": "basketball-1",
+      "day": 4,
+      "start": 805,
+      "end": 830,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -3450,35 +3396,8 @@
       "away": "bscs-5b-m",
       "venueId": "football-1",
       "day": 4,
-      "start": 750,
-      "end": 780,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m06",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "ai-3a-m"
-        },
-        {
-          "team": "ai-3b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "ai-3a-m",
-      "away": "ai-3b-m",
-      "venueId": "tugofwar-1",
-      "day": 4,
-      "start": 760,
-      "end": 770,
+      "start": 805,
+      "end": 835,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -3488,24 +3407,132 @@
       "sportId": "cricket",
       "gender": "male",
       "round": 1,
-      "rounds": 5,
+      "rounds": 4,
       "roundName": "Round 2",
       "index": 6,
       "feeders": [
         {
-          "team": "cet-3b-m"
+          "team": "se-3b-m"
         },
         {
-          "team": "bscs-7a-m"
+          "team": "ai-1b-m"
         }
       ],
       "groupId": "cricket-m-qual",
-      "home": "cet-3b-m",
-      "away": "bscs-7a-m",
+      "home": "se-3b-m",
+      "away": "ai-1b-m",
       "venueId": "cricket-a",
       "day": 4,
-      "start": 765,
-      "end": 805,
+      "start": 810,
+      "end": 850,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r2-m10",
+      "sportId": "football",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 9,
+      "feeders": [
+        {
+          "team": "se-7b-m"
+        },
+        {
+          "team": "bscs-1d-m"
+        }
+      ],
+      "groupId": "football-m-qual",
+      "home": "se-7b-m",
+      "away": "bscs-1d-m",
+      "venueId": "football-1",
+      "day": 4,
+      "start": 840,
+      "end": 870,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r2-m02",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 1,
+      "feeders": [
+        {
+          "team": "ai-1a-m"
+        },
+        {
+          "team": "bscs-1c-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "ai-1a-m",
+      "away": "bscs-1c-m",
+      "venueId": "tugofwar-1",
+      "day": 4,
+      "start": 845,
+      "end": 855,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-badminton-f-q-r2-m01",
+      "sportId": "badminton",
+      "gender": "female",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-7a-f"
+        },
+        {
+          "team": "ai-5-f"
+        }
+      ],
+      "groupId": "badminton-f-qual",
+      "home": "bscs-7a-f",
+      "away": "ai-5-f",
+      "venueId": "badminton-1",
+      "day": 4,
+      "start": 860,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-f-q-r1-m01",
+      "sportId": "tabletennis",
+      "gender": "female",
+      "round": 0,
+      "rounds": 3,
+      "roundName": "Round 1",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "ai-3b-f"
+        },
+        {
+          "team": "bscs-1a-f"
+        }
+      ],
+      "groupId": "tabletennis-f-qual",
+      "home": "ai-3b-f",
+      "away": "bscs-1a-f",
+      "venueId": "tt-1",
+      "day": 4,
+      "start": 860,
+      "end": 870,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -3531,116 +3558,35 @@
       "away": "se-7a-m",
       "venueId": "football-1",
       "day": 4,
-      "start": 785,
-      "end": 815,
+      "start": 895,
+      "end": 925,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r2-m05",
+      "id": "s2-basketball-m-q-r3-m01",
       "sportId": "basketball",
       "gender": "male",
-      "round": 1,
+      "round": 2,
       "rounds": 6,
-      "roundName": "Round 2",
-      "index": 4,
+      "roundName": "Round 3",
+      "index": 0,
       "feeders": [
         {
-          "team": "bscs-3c-m"
-        },
-        {
-          "team": "ai-7-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-3c-m",
-      "away": "ai-7-m",
-      "venueId": "basketball-1",
-      "day": 4,
-      "start": 790,
-      "end": 815,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m08",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 7,
-      "feeders": [
-        {
-          "team": "bscs-1e-m"
-        },
-        {
-          "team": "bscs-1d-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-1e-m",
-      "away": "bscs-1d-m",
-      "venueId": "cricket-a",
-      "day": 4,
-      "start": 810,
-      "end": 850,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r2-m07",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "bscs-5a-m"
+          "team": "ai-3a-m"
         },
         {
           "team": "bscs-1c-m"
         }
       ],
       "groupId": "basketball-m-qual",
-      "home": "bscs-5a-m",
+      "home": "ai-3a-m",
       "away": "bscs-1c-m",
       "venueId": "basketball-1",
       "day": 4,
-      "start": 820,
-      "end": 845,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-badminton-f-q-r2-m01",
-      "sportId": "badminton",
-      "gender": "female",
-      "round": 1,
-      "rounds": 4,
-      "roundName": "Round 2",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "se-7a-f"
-        },
-        {
-          "team": "ai-1b-f"
-        }
-      ],
-      "groupId": "badminton-f-qual",
-      "home": "se-7a-f",
-      "away": "ai-1b-f",
-      "venueId": "badminton-1",
-      "day": 4,
-      "start": 860,
-      "end": 880,
+      "start": 900,
+      "end": 925,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -3667,63 +3613,35 @@
       "away": null,
       "venueId": "tt-1",
       "day": 4,
-      "start": 860,
-      "end": 870,
+      "start": 915,
+      "end": 925,
       "status": "scheduled",
       "winner": null,
       "provisional": true
     },
     {
-      "id": "s2-tabletennis-f-sf-m02",
-      "sportId": "tabletennis",
-      "gender": "female",
-      "round": 1,
-      "rounds": 3,
-      "roundName": "Semi-final",
-      "index": 1,
-      "feeders": [
-        {
-          "group": "tabletennis-f-qual",
-          "rank": 2
-        },
-        {
-          "group": "tabletennis-f-qual",
-          "rank": 3
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "tt-1",
-      "day": 4,
-      "start": 875,
-      "end": 885,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-tugofwar-f-q-r2-m01",
+      "id": "s2-tugofwar-m-q-r2-m05",
       "sportId": "tugofwar",
-      "gender": "female",
+      "gender": "male",
       "round": 1,
       "rounds": 6,
       "roundName": "Round 2",
-      "index": 0,
+      "index": 4,
       "feeders": [
         {
-          "team": "bscs-1a-f"
+          "team": "se-7b-m"
         },
         {
-          "team": "bscs-1c-f"
+          "team": "bscs-1a-m"
         }
       ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-1a-f",
-      "away": "bscs-1c-f",
-      "venueId": "tugofwar-2",
+      "groupId": "tugofwar-m-qual",
+      "home": "se-7b-m",
+      "away": "bscs-1a-m",
+      "venueId": "tugofwar-1",
       "day": 4,
-      "start": 890,
-      "end": 900,
+      "start": 915,
+      "end": 925,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -3785,217 +3703,56 @@
       "provisional": true
     },
     {
-      "id": "s2-basketball-m-q-r3-m01",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 0,
+      "id": "s2-tabletennis-f-sf-m02",
+      "sportId": "tabletennis",
+      "gender": "female",
+      "round": 1,
+      "rounds": 3,
+      "roundName": "Semi-final",
+      "index": 1,
       "feeders": [
         {
-          "team": "se-7a-m"
+          "group": "tabletennis-f-qual",
+          "rank": 2
         },
         {
-          "team": "se-7b-m"
+          "group": "tabletennis-f-qual",
+          "rank": 3
         }
       ],
-      "groupId": "basketball-m-qual",
-      "home": "se-7a-m",
-      "away": "se-7b-m",
-      "venueId": "basketball-1",
+      "home": null,
+      "away": null,
+      "venueId": "tt-1",
       "day": 4,
-      "start": 925,
-      "end": 950,
+      "start": 930,
+      "end": 940,
       "status": "scheduled",
       "winner": null,
-      "provisional": false
+      "provisional": true
     },
     {
-      "id": "s2-cricket-f-q-r3-m01",
-      "sportId": "cricket",
+      "id": "s2-tugofwar-f-q-r2-m05",
+      "sportId": "tugofwar",
       "gender": "female",
-      "round": 2,
+      "round": 1,
       "rounds": 6,
-      "roundName": "Round 3",
-      "index": 0,
+      "roundName": "Round 2",
+      "index": 4,
       "feeders": [
         {
-          "team": "bscs-1a-f"
+          "team": "ai-1b-f"
         },
         {
           "team": "bscs-5a-f"
         }
       ],
-      "groupId": "cricket-f-qual",
-      "home": "bscs-1a-f",
-      "away": "bscs-5a-f",
-      "venueId": "cricket-b",
-      "day": 4,
-      "start": 945,
-      "end": 985,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m10",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 9,
-      "feeders": [
-        {
-          "team": "bscs-1c-m"
-        },
-        {
-          "team": "bscs-1b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-1c-m",
-      "away": "bscs-1b-m",
-      "venueId": "tugofwar-1",
-      "day": 4,
-      "start": 945,
-      "end": 955,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r3-m02",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "bscs-1a-m"
-        },
-        {
-          "team": "ai-1b-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-1a-m",
-      "away": "ai-1b-m",
-      "venueId": "basketball-1",
-      "day": 5,
-      "start": 630,
-      "end": 655,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r3-m06",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "bscs-1b-f"
-        },
-        {
-          "team": "ai-3a-f"
-        }
-      ],
       "groupId": "tugofwar-f-qual",
-      "home": "bscs-1b-f",
-      "away": "ai-3a-f",
+      "home": "ai-1b-f",
+      "away": "bscs-5a-f",
       "venueId": "tugofwar-2",
-      "day": 5,
-      "start": 630,
-      "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r2-m11",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 1,
-      "rounds": 6,
-      "roundName": "Round 2",
-      "index": 10,
-      "feeders": [
-        {
-          "team": "bscs-5b-m"
-        },
-        {
-          "team": "ai-7-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-5b-m",
-      "away": "ai-7-m",
-      "venueId": "tugofwar-1",
-      "day": 5,
-      "start": 630,
-      "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m09",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "se-1b-m"
-        },
-        {
-          "team": "bscs-3c-m"
-        }
-      ],
-      "groupId": "cricket-m-qual",
-      "home": "se-1b-m",
-      "away": "bscs-3c-m",
-      "venueId": "cricket-a",
-      "day": 5,
-      "start": 640,
-      "end": 680,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-football-m-q-r2-m10",
-      "sportId": "football",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 9,
-      "feeders": [
-        {
-          "team": "se-7b-m"
-        },
-        {
-          "team": "bscs-1d-m"
-        }
-      ],
-      "groupId": "football-m-qual",
-      "home": "se-7b-m",
-      "away": "bscs-1d-m",
-      "venueId": "football-1",
-      "day": 5,
-      "start": 680,
-      "end": 710,
+      "day": 4,
+      "start": 970,
+      "end": 980,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -4010,96 +3767,177 @@
       "index": 2,
       "feeders": [
         {
-          "team": "bscs-5b-m"
+          "team": "bscs-3b-m"
         },
         {
-          "team": "ai-3a-m"
+          "team": "ai-1b-m"
         }
       ],
       "groupId": "basketball-m-qual",
-      "home": "bscs-5b-m",
-      "away": "ai-3a-m",
+      "home": "bscs-3b-m",
+      "away": "ai-1b-m",
       "venueId": "basketball-1",
       "day": 5,
-      "start": 685,
-      "end": 710,
+      "start": 630,
+      "end": 655,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-cricket-f-q-r3-m04",
+      "id": "s2-cricket-f-q-r2-m05",
       "sportId": "cricket",
+      "gender": "female",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "se-7a-f"
+        },
+        {
+          "team": "ai-7-f"
+        }
+      ],
+      "groupId": "cricket-f-qual",
+      "home": "se-7a-f",
+      "away": "ai-7-f",
+      "venueId": "cricket-b",
+      "day": 5,
+      "start": 630,
+      "end": 670,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m08",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "cet-3a-m"
+        },
+        {
+          "team": "bscs-1e-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "cet-3a-m",
+      "away": "bscs-1e-m",
+      "venueId": "cricket-a",
+      "day": 5,
+      "start": 630,
+      "end": 670,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r3-m01",
+      "sportId": "tugofwar",
       "gender": "female",
       "round": 2,
       "rounds": 6,
       "roundName": "Round 3",
-      "index": 3,
+      "index": 0,
       "feeders": [
         {
-          "team": "ai-7-f"
+          "team": "ai-3a-f"
         },
         {
-          "team": "bscs-1c-f"
+          "team": "se-7b-f"
         }
       ],
-      "groupId": "cricket-f-qual",
-      "home": "ai-7-f",
-      "away": "bscs-1c-f",
-      "venueId": "cricket-b",
+      "groupId": "tugofwar-f-qual",
+      "home": "ai-3a-f",
+      "away": "se-7b-f",
+      "venueId": "tugofwar-2",
       "day": 5,
-      "start": 685,
-      "end": 725,
+      "start": 630,
+      "end": 640,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-cricket-m-q-r2-m10",
-      "sportId": "cricket",
+      "id": "s2-tugofwar-m-q-r2-m10",
+      "sportId": "tugofwar",
       "gender": "male",
       "round": 1,
-      "rounds": 5,
+      "rounds": 6,
       "roundName": "Round 2",
       "index": 9,
       "feeders": [
         {
-          "team": "se-7a-m"
+          "team": "bscs-3c-m"
         },
         {
-          "team": "ai-1a-m"
+          "team": "bscs-7a-m"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "se-7a-m",
-      "away": "ai-1a-m",
-      "venueId": "cricket-a",
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-3c-m",
+      "away": "bscs-7a-m",
+      "venueId": "tugofwar-1",
       "day": 5,
-      "start": 685,
-      "end": 725,
+      "start": 670,
+      "end": 680,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m06",
-      "sportId": "tugofwar",
+      "id": "s2-cricket-m-q-r2-m09",
+      "sportId": "cricket",
       "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 5,
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 8,
       "feeders": [
         {
-          "team": "se-3b-m"
+          "team": "bscs-3a-m"
         },
         {
-          "team": "cet-3a-m"
+          "team": "ai-5-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-3a-m",
+      "away": "ai-5-m",
+      "venueId": "cricket-a",
+      "day": 5,
+      "start": 675,
+      "end": 715,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r2-m11",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 1,
+      "rounds": 6,
+      "roundName": "Round 2",
+      "index": 10,
+      "feeders": [
+        {
+          "team": "bscs-5a-m"
+        },
+        {
+          "team": "cet-3b-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "se-3b-m",
-      "away": "cet-3a-m",
+      "home": "bscs-5a-m",
+      "away": "cet-3b-m",
       "venueId": "tugofwar-1",
       "day": 5,
       "start": 685,
@@ -4109,13 +3947,68 @@
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r3-m04",
+      "id": "s2-cricket-f-sf-m01",
+      "sportId": "cricket",
+      "gender": "female",
+      "round": 2,
+      "rounds": 4,
+      "roundName": "Semi-final",
+      "index": 0,
+      "feeders": [
+        {
+          "group": "cricket-f-qual",
+          "rank": 1
+        },
+        {
+          "group": "cricket-f-qual",
+          "rank": 4
+        }
+      ],
+      "home": null,
+      "away": null,
+      "venueId": "cricket-b",
+      "day": 5,
+      "start": 715,
+      "end": 755,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": true
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m10",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 9,
+      "feeders": [
+        {
+          "team": "bscs-3b-m"
+        },
+        {
+          "team": "bscs-1a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-3b-m",
+      "away": "bscs-1a-m",
+      "venueId": "cricket-a",
+      "day": 5,
+      "start": 720,
+      "end": 760,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r3-m05",
       "sportId": "basketball",
       "gender": "male",
       "round": 2,
       "rounds": 6,
       "roundName": "Round 3",
-      "index": 3,
+      "index": 4,
       "feeders": [
         {
           "team": "CET-m"
@@ -4136,8 +4029,62 @@
       "provisional": false
     },
     {
-      "id": "s2-cricket-m-q-r2-m11",
-      "sportId": "cricket",
+      "id": "s2-tugofwar-f-q-r3-m06",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "bscs-5a-f"
+        },
+        {
+          "team": "bscs-1c-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-5a-f",
+      "away": "bscs-1c-f",
+      "venueId": "tugofwar-2",
+      "day": 5,
+      "start": 740,
+      "end": 750,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r3-m06",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "bscs-5b-m"
+        },
+        {
+          "team": "se-7a-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "bscs-5b-m",
+      "away": "se-7a-m",
+      "venueId": "basketball-1",
+      "day": 5,
+      "start": 755,
+      "end": 780,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-football-m-q-r2-m11",
+      "sportId": "football",
       "gender": "male",
       "round": 1,
       "rounds": 5,
@@ -4145,46 +4092,127 @@
       "index": 10,
       "feeders": [
         {
-          "team": "bscs-1a-m"
+          "team": "bscs-1e-m"
         },
         {
-          "team": "bscs-3a-m"
+          "team": "ai-5-m"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "bscs-1a-m",
-      "away": "bscs-3a-m",
-      "venueId": "cricket-a",
+      "groupId": "football-m-qual",
+      "home": "bscs-1e-m",
+      "away": "ai-5-m",
+      "venueId": "football-1",
       "day": 5,
-      "start": 730,
-      "end": 770,
+      "start": 760,
+      "end": 790,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-q-r3-m05",
+      "id": "s2-cricket-m-q-r2-m11",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 10,
+      "feeders": [
+        {
+          "team": "ai-1a-m"
+        },
+        {
+          "team": "se-1a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "ai-1a-m",
+      "away": "se-1a-m",
+      "venueId": "cricket-a",
+      "day": 5,
+      "start": 765,
+      "end": 805,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r3-m06",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 5,
+      "feeders": [
+        {
+          "team": "bscs-1a-m"
+        },
+        {
+          "team": "CET-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-1a-m",
+      "away": "CET-m",
+      "venueId": "tugofwar-1",
+      "day": 5,
+      "start": 805,
+      "end": 815,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r3-m08",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 7,
+      "feeders": [
+        {
+          "team": "bscs-1b-m"
+        },
+        {
+          "team": "bscs-3b-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-1b-m",
+      "away": "bscs-3b-m",
+      "venueId": "tugofwar-1",
+      "day": 5,
+      "start": 820,
+      "end": 830,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r3-m04",
       "sportId": "basketball",
       "gender": "male",
       "round": 2,
       "rounds": 6,
       "roundName": "Round 3",
-      "index": 4,
+      "index": 3,
       "feeders": [
         {
-          "team": "bscs-3b-m"
+          "team": "ai-7-m"
         },
         {
           "team": "ai-5-m"
         }
       ],
       "groupId": "basketball-m-qual",
-      "home": "bscs-3b-m",
+      "home": "ai-7-m",
       "away": "ai-5-m",
       "venueId": "basketball-1",
       "day": 5,
-      "start": 755,
-      "end": 780,
+      "start": 835,
+      "end": 860,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -4211,116 +4239,116 @@
       "away": null,
       "venueId": "football-1",
       "day": 5,
-      "start": 755,
-      "end": 785,
+      "start": 835,
+      "end": 865,
       "status": "scheduled",
       "winner": null,
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m08",
+      "id": "s2-tugofwar-m-q-r3-m04",
       "sportId": "tugofwar",
       "gender": "male",
       "round": 2,
       "rounds": 6,
       "roundName": "Round 3",
-      "index": 7,
+      "index": 3,
       "feeders": [
         {
-          "team": "bscs-1e-m"
+          "team": "se-1a-m"
         },
         {
-          "team": "bscs-1d-m"
+          "team": "se-7b-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "bscs-1e-m",
-      "away": "bscs-1d-m",
+      "home": "se-1a-m",
+      "away": "se-7b-m",
       "venueId": "tugofwar-1",
       "day": 5,
-      "start": 755,
-      "end": 765,
+      "start": 850,
+      "end": 860,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-cricket-f-q-r3-m05",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "ai-3a-f"
-        },
-        {
-          "team": "ai-1a-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "ai-3a-f",
-      "away": "ai-1a-f",
-      "venueId": "cricket-b",
-      "day": 5,
-      "start": 770,
-      "end": 810,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r3-m01",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "bscs-1c-f"
-        },
-        {
-          "team": "se-1b-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-1c-f",
-      "away": "se-1b-f",
-      "venueId": "tugofwar-2",
-      "day": 5,
-      "start": 770,
-      "end": 780,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-m-q-r2-m12",
-      "sportId": "cricket",
+      "id": "s2-badminton-m-q-r2-m01",
+      "sportId": "badminton",
       "gender": "male",
       "round": 1,
       "rounds": 5,
       "roundName": "Round 2",
-      "index": 11,
+      "index": 0,
       "feeders": [
         {
-          "team": "ai-1b-m"
+          "team": "ai-1a-m"
         },
         {
-          "team": "bscs-1b-m"
+          "team": "se-1b-m"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "ai-1b-m",
-      "away": "bscs-1b-m",
-      "venueId": "cricket-a",
+      "groupId": "badminton-m-qual",
+      "home": "ai-1a-m",
+      "away": "se-1b-m",
+      "venueId": "badminton-1",
       "day": 5,
-      "start": 775,
-      "end": 815,
+      "start": 860,
+      "end": 880,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r2-m01",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-5b-m"
+        },
+        {
+          "team": "bscs-7a-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-5b-m",
+      "away": "bscs-7a-m",
+      "venueId": "tt-1",
+      "day": 5,
+      "start": 860,
+      "end": 870,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r2-m03",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 2,
+      "feeders": [
+        {
+          "team": "bscs-1d-m"
+        },
+        {
+          "team": "se-3b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-1d-m",
+      "away": "se-3b-m",
+      "venueId": "tt-2",
+      "day": 5,
+      "start": 860,
+      "end": 870,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -4347,62 +4375,89 @@
       "away": null,
       "venueId": "football-1",
       "day": 5,
-      "start": 790,
-      "end": 820,
+      "start": 870,
+      "end": 900,
       "status": "scheduled",
       "winner": null,
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m07",
-      "sportId": "tugofwar",
+      "id": "s2-tabletennis-m-q-r2-m02",
+      "sportId": "tabletennis",
       "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 6,
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 1,
       "feeders": [
         {
-          "team": "ai-3b-m"
+          "team": "bscs-3a-m"
         },
         {
-          "team": "CET-m"
+          "team": "bscs-5a-m"
         }
       ],
-      "groupId": "tugofwar-m-qual",
-      "home": "ai-3b-m",
-      "away": "CET-m",
-      "venueId": "tugofwar-1",
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-3a-m",
+      "away": "bscs-5a-m",
+      "venueId": "tt-1",
       "day": 5,
-      "start": 795,
-      "end": 805,
+      "start": 875,
+      "end": 885,
       "status": "scheduled",
       "winner": null,
       "provisional": false
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m05",
-      "sportId": "tugofwar",
+      "id": "s2-tabletennis-m-q-r2-m05",
+      "sportId": "tabletennis",
       "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
       "index": 4,
       "feeders": [
         {
-          "team": "bscs-1a-m"
+          "team": "ai-3a-m"
         },
         {
-          "team": "ai-3a-m"
+          "team": "bscs-1b-m"
         }
       ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-1a-m",
-      "away": "ai-3a-m",
-      "venueId": "tugofwar-1",
+      "groupId": "tabletennis-m-qual",
+      "home": "ai-3a-m",
+      "away": "bscs-1b-m",
+      "venueId": "tt-2",
       "day": 5,
-      "start": 815,
-      "end": 825,
+      "start": 875,
+      "end": 885,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tabletennis-m-q-r2-m04",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "CET-m"
+        },
+        {
+          "team": "ai-1b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "CET-m",
+      "away": "ai-1b-m",
+      "venueId": "tt-1",
+      "day": 5,
+      "start": 890,
+      "end": 900,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -4429,227 +4484,11 @@
       "away": null,
       "venueId": "football-1",
       "day": 5,
-      "start": 825,
-      "end": 855,
+      "start": 905,
+      "end": 935,
       "status": "scheduled",
       "winner": null,
       "provisional": true
-    },
-    {
-      "id": "s2-badminton-m-q-r2-m01",
-      "sportId": "badminton",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "ai-1a-m"
-        },
-        {
-          "team": "se-3b-m"
-        }
-      ],
-      "groupId": "badminton-m-qual",
-      "home": "ai-1a-m",
-      "away": "se-3b-m",
-      "venueId": "badminton-1",
-      "day": 5,
-      "start": 860,
-      "end": 880,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-q-r3-m03",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "ai-1b-f"
-        },
-        {
-          "team": "se-7b-f"
-        }
-      ],
-      "groupId": "cricket-f-qual",
-      "home": "ai-1b-f",
-      "away": "se-7b-f",
-      "venueId": "cricket-b",
-      "day": 5,
-      "start": 860,
-      "end": 900,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r2-m01",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "CET-m"
-        },
-        {
-          "team": "bscs-5a-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "CET-m",
-      "away": "bscs-5a-m",
-      "venueId": "tt-1",
-      "day": 5,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r2-m03",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "bscs-3c-m"
-        },
-        {
-          "team": "bscs-1c-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-3c-m",
-      "away": "bscs-1c-m",
-      "venueId": "tt-2",
-      "day": 5,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r3-m11",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 10,
-      "feeders": [
-        {
-          "team": "bscs-1b-m"
-        },
-        {
-          "team": "ai-7-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-1b-m",
-      "away": "ai-7-m",
-      "venueId": "tugofwar-1",
-      "day": 5,
-      "start": 860,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r2-m02",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "ai-3a-m"
-        },
-        {
-          "team": "cet-3b-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "ai-3a-m",
-      "away": "cet-3b-m",
-      "venueId": "tt-1",
-      "day": 5,
-      "start": 875,
-      "end": 885,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r2-m05",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "bscs-3a-m"
-        },
-        {
-          "team": "ai-3b-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-3a-m",
-      "away": "ai-3b-m",
-      "venueId": "tt-2",
-      "day": 5,
-      "start": 875,
-      "end": 885,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tabletennis-m-q-r2-m04",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 3,
-      "feeders": [
-        {
-          "team": "bscs-1d-m"
-        },
-        {
-          "team": "bscs-1e-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-1d-m",
-      "away": "bscs-1e-m",
-      "venueId": "tt-1",
-      "day": 5,
-      "start": 890,
-      "end": 900,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
     },
     {
       "id": "s2-tabletennis-m-q-r2-m10",
@@ -4664,12 +4503,12 @@
           "team": "se-7a-m"
         },
         {
-          "team": "bscs-7a-m"
+          "team": "bscs-3b-m"
         }
       ],
       "groupId": "tabletennis-m-qual",
       "home": "se-7a-m",
-      "away": "bscs-7a-m",
+      "away": "bscs-3b-m",
       "venueId": "tt-1",
       "day": 5,
       "start": 905,
@@ -4735,28 +4574,55 @@
       "provisional": true
     },
     {
-      "id": "s2-cricket-m-q-r2-m13",
-      "sportId": "cricket",
+      "id": "s2-tugofwar-m-q-r3-m07",
+      "sportId": "tugofwar",
       "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 12,
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 6,
       "feeders": [
         {
-          "team": "cet-1a-m"
+          "team": "ai-3a-m"
         },
         {
-          "team": "ai-3a-m"
+          "team": "bscs-1e-m"
         }
       ],
-      "groupId": "cricket-m-qual",
-      "home": "cet-1a-m",
-      "away": "ai-3a-m",
-      "venueId": "cricket-a",
+      "groupId": "tugofwar-m-qual",
+      "home": "ai-3a-m",
+      "away": "bscs-1e-m",
+      "venueId": "tugofwar-1",
       "day": 5,
       "start": 930,
-      "end": 970,
+      "end": 940,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r3-m10",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 9,
+      "feeders": [
+        {
+          "team": "se-1b-m"
+        },
+        {
+          "team": "bscs-5a-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "se-1b-m",
+      "away": "bscs-5a-m",
+      "venueId": "tugofwar-1",
+      "day": 5,
+      "start": 945,
+      "end": 955,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -4818,48 +4684,21 @@
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m09",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 8,
-      "feeders": [
-        {
-          "team": "bscs-7a-m"
-        },
-        {
-          "team": "bscs-1c-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "bscs-7a-m",
-      "away": "bscs-1c-m",
-      "venueId": "tugofwar-1",
-      "day": 5,
-      "start": 960,
-      "end": 970,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-qf-m01",
+      "id": "s2-cricket-f-sf-m02",
       "sportId": "cricket",
       "gender": "female",
-      "round": 3,
-      "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 0,
+      "round": 2,
+      "rounds": 4,
+      "roundName": "Semi-final",
+      "index": 1,
       "feeders": [
         {
           "group": "cricket-f-qual",
-          "rank": 1
+          "rank": 2
         },
         {
           "group": "cricket-f-qual",
-          "rank": 8
+          "rank": 3
         }
       ],
       "home": null,
@@ -4873,32 +4712,31 @@
       "provisional": true
     },
     {
-      "id": "s2-cricket-m-qf-m01",
+      "id": "s2-cricket-m-q-r2-m12",
       "sportId": "cricket",
       "gender": "male",
-      "round": 2,
-      "rounds": 5,
-      "roundName": "Quarter-final",
-      "index": 0,
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 11,
       "feeders": [
         {
-          "group": "cricket-m-qual",
-          "rank": 1
+          "team": "cet-3b-m"
         },
         {
-          "group": "cricket-m-qual",
-          "rank": 8
+          "team": "CET-m"
         }
       ],
-      "home": null,
-      "away": null,
+      "groupId": "cricket-m-qual",
+      "home": "cet-3b-m",
+      "away": "CET-m",
       "venueId": "cricket-a",
       "day": 6,
       "start": 630,
       "end": 670,
       "status": "scheduled",
       "winner": null,
-      "provisional": true
+      "provisional": false
     },
     {
       "id": "s2-football-m-qf-m04",
@@ -4938,210 +4776,19 @@
       "index": 2,
       "feeders": [
         {
-          "team": "se-7b-f"
+          "team": "ai-7-f"
         },
         {
-          "team": "bscs-7a-f"
+          "team": "se-1b-f"
         }
       ],
       "groupId": "tugofwar-f-qual",
-      "home": "se-7b-f",
-      "away": "bscs-7a-f",
+      "home": "ai-7-f",
+      "away": "se-1b-f",
       "venueId": "tugofwar-2",
       "day": 6,
       "start": 630,
       "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r3-m01",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "ai-1a-m"
-        },
-        {
-          "team": "se-1b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "ai-1a-m",
-      "away": "se-1b-m",
-      "venueId": "tugofwar-1",
-      "day": 6,
-      "start": 630,
-      "end": 640,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-f-q-r3-m05",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 4,
-      "feeders": [
-        {
-          "team": "se-7a-f"
-        },
-        {
-          "team": "bscs-1e-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "se-7a-f",
-      "away": "bscs-1e-f",
-      "venueId": "tugofwar-2",
-      "day": 6,
-      "start": 645,
-      "end": 655,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-q-r3-m06",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 5,
-      "feeders": [
-        {
-          "team": "ai-7-m"
-        },
-        {
-          "team": "bscs-5a-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "ai-7-m",
-      "away": "bscs-5a-m",
-      "venueId": "basketball-1",
-      "day": 6,
-      "start": 655,
-      "end": 680,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-q-r3-m10",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 9,
-      "feeders": [
-        {
-          "team": "se-1a-m"
-        },
-        {
-          "team": "bscs-5b-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "se-1a-m",
-      "away": "bscs-5b-m",
-      "venueId": "tugofwar-1",
-      "day": 6,
-      "start": 670,
-      "end": 680,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-qf-m02",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 3,
-      "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 1,
-      "feeders": [
-        {
-          "group": "cricket-f-qual",
-          "rank": 4
-        },
-        {
-          "group": "cricket-f-qual",
-          "rank": 5
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-b",
-      "day": 6,
-      "start": 675,
-      "end": 715,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-cricket-m-qf-m02",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 2,
-      "rounds": 5,
-      "roundName": "Quarter-final",
-      "index": 1,
-      "feeders": [
-        {
-          "group": "cricket-m-qual",
-          "rank": 4
-        },
-        {
-          "group": "cricket-m-qual",
-          "rank": 5
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-a",
-      "day": 6,
-      "start": 675,
-      "end": 715,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-basketball-m-q-r3-m07",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "bscs-7a-m"
-        },
-        {
-          "team": "bscs-1c-m"
-        }
-      ],
-      "groupId": "basketball-m-qual",
-      "home": "bscs-7a-m",
-      "away": "bscs-1c-m",
-      "venueId": "basketball-1",
-      "day": 6,
-      "start": 685,
-      "end": 710,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -5156,15 +4803,204 @@
       "index": 1,
       "feeders": [
         {
-          "team": "bscs-3c-m"
+          "team": "bscs-1d-m"
         },
         {
-          "team": "bscs-3b-m"
+          "team": "se-7a-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "bscs-3c-m",
-      "away": "bscs-3b-m",
+      "home": "bscs-1d-m",
+      "away": "se-7a-m",
+      "venueId": "tugofwar-1",
+      "day": 6,
+      "start": 630,
+      "end": 640,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r3-m04",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 3,
+      "feeders": [
+        {
+          "team": "bscs-1e-f"
+        },
+        {
+          "team": "ai-1b-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-1e-f",
+      "away": "ai-1b-f",
+      "venueId": "tugofwar-2",
+      "day": 6,
+      "start": 645,
+      "end": 655,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r3-m05",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "bscs-5b-m"
+        },
+        {
+          "team": "se-3b-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-5b-m",
+      "away": "se-3b-m",
+      "venueId": "tugofwar-1",
+      "day": 6,
+      "start": 645,
+      "end": 655,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-f-q-r3-m05",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 4,
+      "feeders": [
+        {
+          "team": "bscs-1a-f"
+        },
+        {
+          "team": "bscs-1b-f"
+        }
+      ],
+      "groupId": "tugofwar-f-qual",
+      "home": "bscs-1a-f",
+      "away": "bscs-1b-f",
+      "venueId": "tugofwar-2",
+      "day": 6,
+      "start": 660,
+      "end": 670,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-basketball-m-q-r3-m07",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "se-7b-m"
+        },
+        {
+          "team": "bscs-7a-m"
+        }
+      ],
+      "groupId": "basketball-m-qual",
+      "home": "se-7b-m",
+      "away": "bscs-7a-m",
+      "venueId": "basketball-1",
+      "day": 6,
+      "start": 670,
+      "end": 695,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-cricket-m-q-r2-m13",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 1,
+      "rounds": 4,
+      "roundName": "Round 2",
+      "index": 12,
+      "feeders": [
+        {
+          "team": "bscs-1c-m"
+        },
+        {
+          "team": "cet-1a-m"
+        }
+      ],
+      "groupId": "cricket-m-qual",
+      "home": "bscs-1c-m",
+      "away": "cet-1a-m",
+      "venueId": "cricket-a",
+      "day": 6,
+      "start": 675,
+      "end": 715,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r3-m01",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "ai-3b-m"
+        },
+        {
+          "team": "ai-1a-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "ai-3b-m",
+      "away": "ai-1a-m",
+      "venueId": "tugofwar-1",
+      "day": 6,
+      "start": 685,
+      "end": 695,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-q-r3-m09",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 2,
+      "rounds": 6,
+      "roundName": "Round 3",
+      "index": 8,
+      "feeders": [
+        {
+          "team": "ai-7-m"
+        },
+        {
+          "team": "bscs-3c-m"
+        }
+      ],
+      "groupId": "tugofwar-m-qual",
+      "home": "ai-7-m",
+      "away": "bscs-3c-m",
       "venueId": "tugofwar-1",
       "day": 6,
       "start": 700,
@@ -5202,114 +5038,32 @@
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m03",
-      "sportId": "tugofwar",
+      "id": "s2-basketball-m-qf-m01",
+      "sportId": "basketball",
       "gender": "male",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 2,
-      "feeders": [
-        {
-          "team": "cet-3b-m"
-        },
-        {
-          "team": "se-7a-m"
-        }
-      ],
-      "groupId": "tugofwar-m-qual",
-      "home": "cet-3b-m",
-      "away": "se-7a-m",
-      "venueId": "tugofwar-1",
-      "day": 6,
-      "start": 715,
-      "end": 725,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-qf-m03",
-      "sportId": "cricket",
-      "gender": "female",
       "round": 3,
       "rounds": 6,
       "roundName": "Quarter-final",
-      "index": 2,
+      "index": 0,
       "feeders": [
         {
-          "group": "cricket-f-qual",
-          "rank": 2
+          "group": "basketball-m-qual",
+          "rank": 1
         },
         {
-          "group": "cricket-f-qual",
-          "rank": 7
+          "group": "basketball-m-qual",
+          "rank": 8
         }
       ],
       "home": null,
       "away": null,
-      "venueId": "cricket-b",
+      "venueId": "basketball-1",
       "day": 6,
-      "start": 720,
-      "end": 760,
+      "start": 740,
+      "end": 765,
       "status": "scheduled",
       "winner": null,
       "provisional": true
-    },
-    {
-      "id": "s2-cricket-m-qf-m03",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 2,
-      "rounds": 5,
-      "roundName": "Quarter-final",
-      "index": 2,
-      "feeders": [
-        {
-          "group": "cricket-m-qual",
-          "rank": 2
-        },
-        {
-          "group": "cricket-m-qual",
-          "rank": 7
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-a",
-      "day": 6,
-      "start": 720,
-      "end": 760,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-tugofwar-f-q-r3-m02",
-      "sportId": "tugofwar",
-      "gender": "female",
-      "round": 2,
-      "rounds": 6,
-      "roundName": "Round 3",
-      "index": 1,
-      "feeders": [
-        {
-          "team": "bscs-1a-f"
-        },
-        {
-          "team": "bscs-5a-f"
-        }
-      ],
-      "groupId": "tugofwar-f-qual",
-      "home": "bscs-1a-f",
-      "away": "bscs-5a-f",
-      "venueId": "tugofwar-2",
-      "day": 6,
-      "start": 725,
-      "end": 735,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
     },
     {
       "id": "s2-football-m-sf-m02",
@@ -5340,24 +5094,24 @@
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-f-q-r3-m04",
+      "id": "s2-tugofwar-f-q-r3-m02",
       "sportId": "tugofwar",
       "gender": "female",
       "round": 2,
       "rounds": 6,
       "roundName": "Round 3",
-      "index": 3,
+      "index": 1,
       "feeders": [
         {
-          "team": "ai-1b-f"
+          "team": "bscs-7a-f"
         },
         {
-          "team": "ai-7-f"
+          "team": "se-7a-f"
         }
       ],
       "groupId": "tugofwar-f-qual",
-      "home": "ai-1b-f",
-      "away": "ai-7-f",
+      "home": "bscs-7a-f",
+      "away": "se-7a-f",
       "venueId": "tugofwar-2",
       "day": 6,
       "start": 740,
@@ -5367,112 +5121,56 @@
       "provisional": false
     },
     {
-      "id": "s2-basketball-m-qf-m01",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 3,
-      "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 0,
-      "feeders": [
-        {
-          "group": "basketball-m-qual",
-          "rank": 1
-        },
-        {
-          "group": "basketball-m-qual",
-          "rank": 8
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "basketball-1",
-      "day": 6,
-      "start": 755,
-      "end": 780,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-cricket-f-qf-m04",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 3,
-      "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 3,
-      "feeders": [
-        {
-          "group": "cricket-f-qual",
-          "rank": 3
-        },
-        {
-          "group": "cricket-f-qual",
-          "rank": 6
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-b",
-      "day": 6,
-      "start": 765,
-      "end": 805,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-cricket-m-qf-m04",
+      "id": "s2-cricket-m-sf-m01",
       "sportId": "cricket",
       "gender": "male",
       "round": 2,
-      "rounds": 5,
-      "roundName": "Quarter-final",
-      "index": 3,
+      "rounds": 4,
+      "roundName": "Semi-final",
+      "index": 0,
       "feeders": [
         {
           "group": "cricket-m-qual",
-          "rank": 3
+          "rank": 1
         },
         {
           "group": "cricket-m-qual",
-          "rank": 6
+          "rank": 4
         }
       ],
       "home": null,
       "away": null,
       "venueId": "cricket-a",
       "day": 6,
-      "start": 765,
-      "end": 805,
+      "start": 760,
+      "end": 800,
       "status": "scheduled",
       "winner": null,
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-m-q-r3-m04",
+      "id": "s2-tugofwar-m-q-r3-m03",
       "sportId": "tugofwar",
       "gender": "male",
       "round": 2,
       "rounds": 6,
       "roundName": "Round 3",
-      "index": 3,
+      "index": 2,
       "feeders": [
         {
-          "team": "bscs-5a-m"
+          "team": "bscs-1c-m"
         },
         {
-          "team": "se-7b-m"
+          "team": "cet-3a-m"
         }
       ],
       "groupId": "tugofwar-m-qual",
-      "home": "bscs-5a-m",
-      "away": "se-7b-m",
+      "home": "bscs-1c-m",
+      "away": "cet-3a-m",
       "venueId": "tugofwar-1",
       "day": 6,
-      "start": 780,
-      "end": 790,
+      "start": 760,
+      "end": 770,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -5499,8 +5197,8 @@
       "away": null,
       "venueId": "basketball-1",
       "day": 6,
-      "start": 785,
-      "end": 810,
+      "start": 770,
+      "end": 795,
       "status": "scheduled",
       "winner": null,
       "provisional": true
@@ -5534,32 +5232,31 @@
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-f-qf-m02",
+      "id": "s2-tugofwar-m-q-r3-m11",
       "sportId": "tugofwar",
-      "gender": "female",
-      "round": 3,
+      "gender": "male",
+      "round": 2,
       "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 1,
+      "roundName": "Round 3",
+      "index": 10,
       "feeders": [
         {
-          "group": "tugofwar-f-qual",
-          "rank": 4
+          "team": "bscs-7a-m"
         },
         {
-          "group": "tugofwar-f-qual",
-          "rank": 5
+          "team": "cet-3b-m"
         }
       ],
-      "home": null,
-      "away": null,
-      "venueId": "tugofwar-2",
+      "groupId": "tugofwar-m-qual",
+      "home": "bscs-7a-m",
+      "away": "cet-3b-m",
+      "venueId": "tugofwar-1",
       "day": 6,
-      "start": 810,
-      "end": 820,
+      "start": 795,
+      "end": 805,
       "status": "scheduled",
       "winner": null,
-      "provisional": true
+      "provisional": false
     },
     {
       "id": "s2-basketball-m-qf-m03",
@@ -5583,8 +5280,64 @@
       "away": null,
       "venueId": "basketball-1",
       "day": 6,
-      "start": 815,
-      "end": 840,
+      "start": 800,
+      "end": 825,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": true
+    },
+    {
+      "id": "s2-cricket-m-sf-m02",
+      "sportId": "cricket",
+      "gender": "male",
+      "round": 2,
+      "rounds": 4,
+      "roundName": "Semi-final",
+      "index": 1,
+      "feeders": [
+        {
+          "group": "cricket-m-qual",
+          "rank": 2
+        },
+        {
+          "group": "cricket-m-qual",
+          "rank": 3
+        }
+      ],
+      "home": null,
+      "away": null,
+      "venueId": "cricket-a",
+      "day": 6,
+      "start": 805,
+      "end": 845,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": true
+    },
+    {
+      "id": "s2-tugofwar-f-qf-m02",
+      "sportId": "tugofwar",
+      "gender": "female",
+      "round": 3,
+      "rounds": 6,
+      "roundName": "Quarter-final",
+      "index": 1,
+      "feeders": [
+        {
+          "group": "tugofwar-f-qual",
+          "rank": 4
+        },
+        {
+          "group": "tugofwar-f-qual",
+          "rank": 5
+        }
+      ],
+      "home": null,
+      "away": null,
+      "venueId": "tugofwar-2",
+      "day": 6,
+      "start": 810,
+      "end": 820,
       "status": "scheduled",
       "winner": null,
       "provisional": true
@@ -5618,29 +5371,29 @@
       "provisional": true
     },
     {
-      "id": "s2-tugofwar-m-qf-m01",
-      "sportId": "tugofwar",
+      "id": "s2-basketball-m-qf-m04",
+      "sportId": "basketball",
       "gender": "male",
       "round": 3,
       "rounds": 6,
       "roundName": "Quarter-final",
-      "index": 0,
+      "index": 3,
       "feeders": [
         {
-          "group": "tugofwar-m-qual",
-          "rank": 1
+          "group": "basketball-m-qual",
+          "rank": 3
         },
         {
-          "group": "tugofwar-m-qual",
-          "rank": 8
+          "group": "basketball-m-qual",
+          "rank": 6
         }
       ],
       "home": null,
       "away": null,
-      "venueId": "tugofwar-1",
+      "venueId": "basketball-1",
       "day": 6,
-      "start": 835,
-      "end": 845,
+      "start": 830,
+      "end": 855,
       "status": "scheduled",
       "winner": null,
       "provisional": true
@@ -5674,105 +5427,21 @@
       "provisional": true
     },
     {
-      "id": "s2-basketball-m-qf-m04",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 3,
-      "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 3,
-      "feeders": [
-        {
-          "group": "basketball-m-qual",
-          "rank": 3
-        },
-        {
-          "group": "basketball-m-qual",
-          "rank": 6
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "basketball-1",
-      "day": 6,
-      "start": 845,
-      "end": 870,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-cricket-f-sf-m01",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 4,
-      "rounds": 6,
-      "roundName": "Semi-final",
-      "index": 0,
-      "feeders": [
-        {
-          "match": "s2-cricket-f-qf-m01",
-          "outcome": "winner"
-        },
-        {
-          "match": "s2-cricket-f-qf-m02",
-          "outcome": "winner"
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-b",
-      "day": 6,
-      "start": 850,
-      "end": 890,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-cricket-m-sf-m01",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 3,
-      "rounds": 5,
-      "roundName": "Semi-final",
-      "index": 0,
-      "feeders": [
-        {
-          "match": "s2-cricket-m-qf-m01",
-          "outcome": "winner"
-        },
-        {
-          "match": "s2-cricket-m-qf-m02",
-          "outcome": "winner"
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-a",
-      "day": 6,
-      "start": 850,
-      "end": 890,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-tugofwar-m-qf-m02",
+      "id": "s2-tugofwar-m-qf-m01",
       "sportId": "tugofwar",
       "gender": "male",
       "round": 3,
       "rounds": 6,
       "roundName": "Quarter-final",
-      "index": 1,
+      "index": 0,
       "feeders": [
         {
           "group": "tugofwar-m-qual",
-          "rank": 4
+          "rank": 1
         },
         {
           "group": "tugofwar-m-qual",
-          "rank": 5
+          "rank": 8
         }
       ],
       "home": null,
@@ -5851,15 +5520,15 @@
       "index": 5,
       "feeders": [
         {
-          "team": "se-3b-m"
+          "team": "bscs-1c-m"
         },
         {
-          "team": "ai-7-m"
+          "team": "bscs-3c-m"
         }
       ],
       "groupId": "tabletennis-m-qual",
-      "home": "se-3b-m",
-      "away": "ai-7-m",
+      "home": "bscs-1c-m",
+      "away": "bscs-3c-m",
       "venueId": "tt-1",
       "day": 6,
       "start": 860,
@@ -5878,19 +5547,74 @@
       "index": 7,
       "feeders": [
         {
-          "team": "bscs-5b-m"
+          "team": "bscs-1e-m"
         },
         {
-          "team": "se-7b-m"
+          "team": "ai-7-m"
         }
       ],
       "groupId": "tabletennis-m-qual",
-      "home": "bscs-5b-m",
-      "away": "se-7b-m",
+      "home": "bscs-1e-m",
+      "away": "ai-7-m",
       "venueId": "tt-2",
       "day": 6,
       "start": 860,
       "end": 870,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
+    },
+    {
+      "id": "s2-tugofwar-m-qf-m02",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 3,
+      "rounds": 6,
+      "roundName": "Quarter-final",
+      "index": 1,
+      "feeders": [
+        {
+          "group": "tugofwar-m-qual",
+          "rank": 4
+        },
+        {
+          "group": "tugofwar-m-qual",
+          "rank": 5
+        }
+      ],
+      "home": null,
+      "away": null,
+      "venueId": "tugofwar-1",
+      "day": 6,
+      "start": 865,
+      "end": 875,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": true
+    },
+    {
+      "id": "s2-tabletennis-m-q-r2-m07",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 1,
+      "rounds": 5,
+      "roundName": "Round 2",
+      "index": 6,
+      "feeders": [
+        {
+          "team": "se-7b-m"
+        },
+        {
+          "team": "ai-3b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "se-7b-m",
+      "away": "ai-3b-m",
+      "venueId": "tt-1",
+      "day": 6,
+      "start": 875,
+      "end": 885,
       "status": "scheduled",
       "winner": null,
       "provisional": false
@@ -5917,61 +5641,6 @@
       "away": null,
       "venueId": "tugofwar-1",
       "day": 6,
-      "start": 865,
-      "end": 875,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-tabletennis-m-q-r2-m07",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 1,
-      "rounds": 5,
-      "roundName": "Round 2",
-      "index": 6,
-      "feeders": [
-        {
-          "team": "bscs-1a-m"
-        },
-        {
-          "team": "bscs-1b-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-1a-m",
-      "away": "bscs-1b-m",
-      "venueId": "tt-1",
-      "day": 6,
-      "start": 875,
-      "end": 885,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-tugofwar-m-qf-m04",
-      "sportId": "tugofwar",
-      "gender": "male",
-      "round": 3,
-      "rounds": 6,
-      "roundName": "Quarter-final",
-      "index": 3,
-      "feeders": [
-        {
-          "group": "tugofwar-m-qual",
-          "rank": 3
-        },
-        {
-          "group": "tugofwar-m-qual",
-          "rank": 6
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "tugofwar-1",
-      "day": 6,
       "start": 880,
       "end": 890,
       "status": "scheduled",
@@ -5991,12 +5660,12 @@
           "team": "se-1a-m"
         },
         {
-          "team": "bscs-3b-m"
+          "team": "bscs-1a-m"
         }
       ],
       "groupId": "tabletennis-m-qual",
       "home": "se-1a-m",
-      "away": "bscs-3b-m",
+      "away": "bscs-1a-m",
       "venueId": "tt-1",
       "day": 6,
       "start": 890,
@@ -6004,62 +5673,6 @@
       "status": "scheduled",
       "winner": null,
       "provisional": false
-    },
-    {
-      "id": "s2-cricket-f-sf-m02",
-      "sportId": "cricket",
-      "gender": "female",
-      "round": 4,
-      "rounds": 6,
-      "roundName": "Semi-final",
-      "index": 1,
-      "feeders": [
-        {
-          "match": "s2-cricket-f-qf-m03",
-          "outcome": "winner"
-        },
-        {
-          "match": "s2-cricket-f-qf-m04",
-          "outcome": "winner"
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-b",
-      "day": 6,
-      "start": 895,
-      "end": 935,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-cricket-m-sf-m02",
-      "sportId": "cricket",
-      "gender": "male",
-      "round": 3,
-      "rounds": 5,
-      "roundName": "Semi-final",
-      "index": 1,
-      "feeders": [
-        {
-          "match": "s2-cricket-m-qf-m03",
-          "outcome": "winner"
-        },
-        {
-          "match": "s2-cricket-m-qf-m04",
-          "outcome": "winner"
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "cricket-a",
-      "day": 6,
-      "start": 895,
-      "end": 935,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
     },
     {
       "id": "s2-tugofwar-f-sf-m01",
@@ -6085,6 +5698,62 @@
       "day": 6,
       "start": 895,
       "end": 905,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": true
+    },
+    {
+      "id": "s2-tugofwar-m-qf-m04",
+      "sportId": "tugofwar",
+      "gender": "male",
+      "round": 3,
+      "rounds": 6,
+      "roundName": "Quarter-final",
+      "index": 3,
+      "feeders": [
+        {
+          "group": "tugofwar-m-qual",
+          "rank": 3
+        },
+        {
+          "group": "tugofwar-m-qual",
+          "rank": 6
+        }
+      ],
+      "home": null,
+      "away": null,
+      "venueId": "tugofwar-1",
+      "day": 6,
+      "start": 895,
+      "end": 905,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": true
+    },
+    {
+      "id": "s2-basketball-m-sf-m01",
+      "sportId": "basketball",
+      "gender": "male",
+      "round": 4,
+      "rounds": 6,
+      "roundName": "Semi-final",
+      "index": 0,
+      "feeders": [
+        {
+          "match": "s2-basketball-m-qf-m01",
+          "outcome": "winner"
+        },
+        {
+          "match": "s2-basketball-m-qf-m02",
+          "outcome": "winner"
+        }
+      ],
+      "home": null,
+      "away": null,
+      "venueId": "basketball-1",
+      "day": 6,
+      "start": 900,
+      "end": 925,
       "status": "scheduled",
       "winner": null,
       "provisional": true
@@ -6118,20 +5787,20 @@
       "provisional": true
     },
     {
-      "id": "s2-basketball-m-sf-m01",
+      "id": "s2-basketball-m-sf-m02",
       "sportId": "basketball",
       "gender": "male",
       "round": 4,
       "rounds": 6,
       "roundName": "Semi-final",
-      "index": 0,
+      "index": 1,
       "feeders": [
         {
-          "match": "s2-basketball-m-qf-m01",
+          "match": "s2-basketball-m-qf-m03",
           "outcome": "winner"
         },
         {
-          "match": "s2-basketball-m-qf-m02",
+          "match": "s2-basketball-m-qf-m04",
           "outcome": "winner"
         }
       ],
@@ -6139,11 +5808,38 @@
       "away": null,
       "venueId": "basketball-1",
       "day": 6,
-      "start": 915,
-      "end": 940,
+      "start": 930,
+      "end": 955,
       "status": "scheduled",
       "winner": null,
       "provisional": true
+    },
+    {
+      "id": "s2-tabletennis-m-q-r3-m01",
+      "sportId": "tabletennis",
+      "gender": "male",
+      "round": 2,
+      "rounds": 5,
+      "roundName": "Round 3",
+      "index": 0,
+      "feeders": [
+        {
+          "team": "bscs-7a-m"
+        },
+        {
+          "team": "cet-3b-m"
+        }
+      ],
+      "groupId": "tabletennis-m-qual",
+      "home": "bscs-7a-m",
+      "away": "cet-3b-m",
+      "venueId": "tt-1",
+      "day": 6,
+      "start": 940,
+      "end": 950,
+      "status": "scheduled",
+      "winner": null,
+      "provisional": false
     },
     {
       "id": "s2-tugofwar-m-sf-m01",
@@ -6167,63 +5863,8 @@
       "away": null,
       "venueId": "tugofwar-1",
       "day": 6,
-      "start": 935,
-      "end": 945,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": true
-    },
-    {
-      "id": "s2-tabletennis-m-q-r3-m01",
-      "sportId": "tabletennis",
-      "gender": "male",
-      "round": 2,
-      "rounds": 5,
-      "roundName": "Round 3",
-      "index": 0,
-      "feeders": [
-        {
-          "team": "bscs-5a-m"
-        },
-        {
-          "team": "ai-1b-m"
-        }
-      ],
-      "groupId": "tabletennis-m-qual",
-      "home": "bscs-5a-m",
-      "away": "ai-1b-m",
-      "venueId": "tt-1",
-      "day": 6,
-      "start": 940,
-      "end": 950,
-      "status": "scheduled",
-      "winner": null,
-      "provisional": false
-    },
-    {
-      "id": "s2-basketball-m-sf-m02",
-      "sportId": "basketball",
-      "gender": "male",
-      "round": 4,
-      "rounds": 6,
-      "roundName": "Semi-final",
-      "index": 1,
-      "feeders": [
-        {
-          "match": "s2-basketball-m-qf-m03",
-          "outcome": "winner"
-        },
-        {
-          "match": "s2-basketball-m-qf-m04",
-          "outcome": "winner"
-        }
-      ],
-      "home": null,
-      "away": null,
-      "venueId": "basketball-1",
-      "day": 6,
-      "start": 945,
-      "end": 970,
+      "start": 950,
+      "end": 960,
       "status": "scheduled",
       "winner": null,
       "provisional": true
@@ -6250,8 +5891,8 @@
       "away": null,
       "venueId": "tugofwar-1",
       "day": 6,
-      "start": 950,
-      "end": 960,
+      "start": 965,
+      "end": 975,
       "status": "scheduled",
       "winner": null,
       "provisional": true
@@ -6344,8 +5985,8 @@
       "id": "s2-cricket-f-gf-m01",
       "sportId": "cricket",
       "gender": "female",
-      "round": 5,
-      "rounds": 6,
+      "round": 3,
+      "rounds": 4,
       "roundName": "Final",
       "index": 0,
       "feeders": [
@@ -6372,8 +6013,8 @@
       "id": "s2-cricket-m-gf-m01",
       "sportId": "cricket",
       "gender": "male",
-      "round": 4,
-      "rounds": 5,
+      "round": 3,
+      "rounds": 4,
       "roundName": "Final",
       "index": 0,
       "feeders": [
