@@ -132,19 +132,23 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        // If the admin changed the dates or daily time windows in the same
+        // save as "Go Live", save those settings first and keep this tournament
+        // in its current non-live state. The old fixtures are no longer valid
+        // for the new calendar, so they must be regenerated before publishing.
+        const publishingWithChangedSchedule =
+          scheduleChanged && result.data.status === "live";
+
         if (
           result.data.status === "live" &&
+          !scheduleChanged &&
           !isScheduleGenerated(getScheduleFingerprint(current))
         ) {
           return NextResponse.json(
-            { error: "Generate and validate the tournament schedule before publishing it live." },
-            { status: 409 }
-          );
-        }
-
-        if (scheduleChanged && result.data.status === "live") {
-          return NextResponse.json(
-            { error: "Save the new tournament days and times, regenerate the schedule, then publish it live." },
+            {
+              error: "This draft has no schedule generated for its saved tournament dates and times. The draft is محفوظ and has not been published. Generate and validate a schedule, then try publishing again.",
+              code: "SCHEDULE_MISSING_OR_OUTDATED",
+            },
             { status: 409 }
           );
         }
@@ -153,7 +157,9 @@ export async function POST(req: NextRequest) {
           ? {
             ...result.data,
             scheduleLaunchAt: "",
-            ...(current.status === "live" ? { status: "upcoming" as const } : {}),
+            ...(current.status === "live" || publishingWithChangedSchedule
+              ? { status: "upcoming" as const }
+              : {}),
           }
           : result.data;
         if (scheduleChanged) {
