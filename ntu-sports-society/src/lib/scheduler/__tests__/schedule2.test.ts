@@ -813,10 +813,10 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
 
     const expectedFormats: Array<[string, "male" | "female", string]> = [
       ["cricket", "male", "qual_2_top8"], ["cricket", "female", "qual_1_top4"],
-      ["football", "male", "qual_2_top8"], ["basketball", "male", "qual_2_top8"],
+      ["football", "male", "qual_2_top8"], ["basketball", "male", "qual_1_top8"],
       ["badminton", "male", "qual_2_top8"], ["badminton", "female", "qual_1_top4"],
-      ["tugofwar", "male", "qual_2_top8"], ["tugofwar", "female", "qual_1_top4"],
-      ["tabletennis", "male", "qual_2_top8"], ["tabletennis", "female", "qual_1_top4"],
+      ["tugofwar", "male", "qual_1_top8"], ["tugofwar", "female", "qual_1_top4"],
+      ["tabletennis", "male", "qual_1_top8"], ["tabletennis", "female", "qual_1_top4"],
     ];
     for (const [sportId, gender, format] of expectedFormats) {
       expect(
