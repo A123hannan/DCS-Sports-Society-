@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { adaptSportScheduleForDays, resizeDayTimingList } from "@/lib/tournament-dates";
 import { getDefaultSportsConfig } from "@/lib/tournament-store";
 import type { Match, Tournament } from "@/lib/types";
-import { generateSchedule2, validateSchedule2 } from "../schedule2";
+import { generateSchedule2, parseSchedule2Input, validateSchedule2 } from "../schedule2";
 
 function makeSchedule2Tournament(
   days: number,
@@ -699,6 +699,73 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(cricket.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
     expect(cricket.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
     expect(cricket.filter((match) => match.roundName === "Final")).toHaveLength(1);
+  });
+
+  it("fits 25 men's badminton teams into two qualification rounds and a Top 8 playoff", () => {
+    const tournament = makeSchedule2Tournament(7, 25, 630, 990);
+    const badminton = tournament.sports.find((sport) => sport.sportId === "badminton")!;
+    tournament.sports = [badminton];
+    badminton.maleEnabled = true;
+    badminton.femaleEnabled = false;
+    badminton.matchDurationMinutes = 20;
+    badminton.bufferMinutes = 5;
+    badminton.genderScheduleMode = "split_days";
+    badminton.genderDayAssignments = { male: [1, 3, 4, 6, 7], female: [2, 5, 7] };
+    badminton.dayTimings = Array.from({ length: 7 }, (_, index) => ({
+      day: index + 1,
+      startMinutes: 860,
+      endMinutes: 990,
+    }));
+    badminton.venues.male = [
+      { id: "badminton-m-1", name: "Men's Court 1" },
+      { id: "badminton-m-2", name: "Men's Court 2" },
+    ];
+    badminton.venues.female = [];
+    badminton.genderDayTimings = {
+      male: Array.from({ length: 7 }, (_, index) => ({
+        day: index + 1,
+        startMinutes: 900,
+        endMinutes: 960,
+      })),
+      female: [],
+    };
+    badminton.classIds = {
+      male: tournament.classes.slice(0, 25),
+      female: [],
+    };
+
+    const parsed = parseSchedule2Input(tournament);
+    const maleDivision = parsed.divisions.find(
+      (division) => division.sport.sportId === "badminton" && division.gender === "male"
+    );
+    expect(maleDivision?.teamIds).toHaveLength(25);
+
+    const result = generateSchedule2(tournament, 20261222);
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+
+    const matches = result.matches.filter(
+      (match) => match.sportId === "badminton" && match.gender === "male"
+    );
+    const summary = result.summary?.divisions.find(
+      (division) => division.sportId === "badminton" && division.gender === "male"
+    );
+    expect(summary?.format).toBe("qual_2_top8");
+    expect(matches).toHaveLength(31);
+    expect(matches.filter((match) => match.roundName === "Round 1")).toHaveLength(12);
+    expect(matches.filter((match) => match.roundName === "Round 2")).toHaveLength(12);
+    expect(matches.some((match) => match.roundName === "Round 3")).toBe(false);
+    expect(matches.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+    expect(matches.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
+    expect(matches.filter((match) => match.roundName === "Final")).toHaveLength(1);
+    expect(new Set(matches.map((match) => match.end - match.start))).toEqual(new Set([10]));
+    expect(new Set(matches.filter((match) => match.roundName === "Round 1").map((match) => match.day))).toEqual(new Set([1]));
+    expect(new Set(matches.filter((match) => match.roundName === "Round 2").map((match) => match.day))).toEqual(new Set([3]));
+    expect(new Set(matches.filter((match) => match.roundName === "Quarter-final").map((match) => match.day))).toEqual(new Set([4]));
+    expect(new Set(matches.filter((match) => match.roundName === "Semi-final").map((match) => match.day))).toEqual(new Set([6]));
+    expect(new Set(matches.filter((match) => match.roundName === "Final").map((match) => match.day))).toEqual(new Set([7]));
+    expect(getMinTeamRest(matches)).toBeGreaterThanOrEqual(45);
+    assertStrictRoundByRound(matches);
   });
 
   it("schedules women's badminton separately with shorter matches and fewer qualification rounds", () => {
