@@ -751,6 +751,11 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(matches.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
     expect(matches.filter((match) => match.roundName === "Final")).toHaveLength(1);
     expect(new Set(matches.map((match) => match.end - match.start))).toEqual(new Set([10]));
+    expect(new Set(matches.filter((match) => match.roundName === "Round 1").map((match) => match.day))).toEqual(new Set([1]));
+    expect(new Set(matches.filter((match) => match.roundName === "Round 2").map((match) => match.day))).toEqual(new Set([3]));
+    expect(new Set(matches.filter((match) => match.roundName === "Quarter-final").map((match) => match.day))).toEqual(new Set([4]));
+    expect(new Set(matches.filter((match) => match.roundName === "Semi-final").map((match) => match.day))).toEqual(new Set([6]));
+    expect(new Set(matches.filter((match) => match.roundName === "Final").map((match) => match.day))).toEqual(new Set([7]));
     expect(getMinTeamRest(matches)).toBeGreaterThanOrEqual(45);
     assertStrictRoundByRound(matches);
   });
