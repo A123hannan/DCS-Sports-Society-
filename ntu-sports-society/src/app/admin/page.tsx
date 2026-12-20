@@ -771,7 +771,7 @@ export default function AdminDashboard() {
       }>(res, "Failed to update tournament");
       if (res.ok && data.ok && data.tournament) {
         setTournament(data.tournament);
-        if (newStatus === "live") {
+        if (newStatus === "live" && !data.scheduleInvalidated) {
           setShowTournamentLaunchModal(false);
         }
         router.refresh();
