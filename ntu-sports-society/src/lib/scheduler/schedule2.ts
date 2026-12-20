@@ -791,9 +791,16 @@ function buildGroupedQualificationRounds(
   // against teams from another group: those results cannot be ranked fairly in
   // either group's standings. The local catch-up round gives every team a
   // comparable number of group matches while keeping all opponents in-group.
-  const roundsByGroup = normalizedGroups.map((group) =>
-    buildQualificationRounds(group, matchesPerTeam)
-  );
+  const roundsByGroup = normalizedGroups.map((group) => {
+    // An odd-sized group cannot give every team an odd number of appearances
+    // using whole matches. Add one qualification round so each team in that
+    // group receives the same number of games.
+    const balancedMatchesPerTeam =
+      group.length % 2 === 1 && matchesPerTeam % 2 === 1
+        ? matchesPerTeam + 1
+        : matchesPerTeam;
+    return buildQualificationRounds(group, balancedMatchesPerTeam);
+  });
   const roundCount = Math.max(0, ...roundsByGroup.map((rounds) => rounds.length));
 
   return Array.from({ length: roundCount }, (_, roundIndex) =>
@@ -868,17 +875,21 @@ function getFormatSpec(
           ? 1
           : 2;
   const topK = format.endsWith("top8") ? 8 : format.endsWith("top4") ? 4 : 2;
-  const groupedStats = groupSizes.map((groupSize, groupIndex) => {
-    const groupTeams = Array.from(
+  const dummyGroups = groupSizes.map((groupSize, groupIndex) =>
+    Array.from(
       { length: groupSize },
       (_, teamIndex) => `group-${groupIndex}-team-${teamIndex}`
-    );
-    const rounds = buildQualificationRounds(groupTeams, mMatches);
-    return {
-      matches: rounds.reduce((total, round) => total + round.length, 0),
-      rounds: rounds.length,
-    };
-  });
+    )
+  );
+  const groupedRounds = dummyGroups.length > 0
+    ? buildGroupedQualificationRounds(dummyGroups.flat(), dummyGroups, mMatches)
+    : [];
+  const groupedStats = groupedRounds.length > 0
+    ? [{
+        matches: groupedRounds.reduce((total, round) => total + round.length, 0),
+        rounds: groupedRounds.length,
+      }]
+    : [];
   const qualMatches = groupedStats.length > 0
     ? groupedStats.reduce((total, group) => total + group.matches, 0)
     : n % 2 === 1
