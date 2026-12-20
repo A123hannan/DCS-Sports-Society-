@@ -3155,8 +3155,8 @@ function solveGenderSchedule2(
     // Greedy placement is seed-sensitive when many sports share classes or
     // narrow venue windows. Explore enough independent draws before reducing
     // a division's format, including on non-seven-day events.
-    const maxAttempts = 16;
-    const minAttemptsBeforeStepDown = 16;
+    const maxAttempts = 64;
+    const minAttemptsBeforeStepDown = 64;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       if (attempt >= minAttemptsBeforeStepDown && !best) break;
