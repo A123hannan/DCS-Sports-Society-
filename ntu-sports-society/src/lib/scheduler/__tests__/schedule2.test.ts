@@ -142,7 +142,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
   });
 
   it("uses fixed preliminary groups when enabled for a sport", () => {
-    const tournament = makeSchedule2Tournament(6, 26, 540, 980);
+    const tournament = makeSchedule2Tournament(6, 28, 540, 980);
     for (const sport of tournament.sports) {
       const enabled = sport.sportId === "football";
       sport.maleEnabled = enabled;
@@ -613,7 +613,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     }
   }, 30000);
   it("keeps four configured football groups isolated and maps quarter-finals exactly", () => {
-    const tournament = makeSchedule2Tournament(6, 28, 540, 980);
+    const tournament = makeSchedule2Tournament(6, 26, 540, 980);
     for (const sport of tournament.sports) {
       sport.maleEnabled = sport.sportId === "football";
       sport.femaleEnabled = false;
