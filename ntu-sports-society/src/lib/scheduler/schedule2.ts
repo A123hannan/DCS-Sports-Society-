@@ -2495,6 +2495,15 @@ function runPlacementAttempt(
   for (const match of orderedMatches) {
     const div = divMap.get(`${match.sportId}:${match.gender}`)!;
     const isFinal = match.round === match.rounds - 1;
+    const isTwoRoundMensBadminton =
+      div.sport.sportId === "badminton" &&
+      div.gender === "male" &&
+      formats.get(div.key) === "qual_2_top8";
+    const mensBadmintonRoundDays = isTwoRoundMensBadminton
+      ? Array.from({ length: parsed.prelimEndDay }, (_, index) => index + 1).filter(
+          (day) => (div.dayCapacity.get(day) ?? 0) > 0
+        )
+      : [];
     const prevRoundBoundary = getPreviousRoundBoundary(match);
     const minDay = isFinal ? parsed.days : Math.max(1, prevRoundBoundary.maxDay);
     const maxDay =
@@ -2514,6 +2523,13 @@ function runPlacementAttempt(
           restFloor >= 45 ? 0 : restFloor >= 40 ? 60_000 : restFloor >= 35 ? 250_000 : 1_000_000;
 
         for (let day = minDay; day <= maxDay; day++) {
+          if (
+            isTwoRoundMensBadminton &&
+            !isFinal &&
+            mensBadmintonRoundDays[match.round] !== day
+          ) {
+            continue;
+          }
           const intervals = div.dayIntervals.get(day) ?? [];
           if (intervals.length === 0) continue;
 
