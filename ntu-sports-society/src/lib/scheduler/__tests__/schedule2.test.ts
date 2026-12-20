@@ -142,7 +142,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
   });
 
   it("uses fixed preliminary groups when enabled for a sport", () => {
-    const tournament = makeSchedule2Tournament(6, 28, 540, 980);
+    const tournament = makeSchedule2Tournament(6, 26, 540, 980);
     for (const sport of tournament.sports) {
       const enabled = sport.sportId === "football";
       sport.maleEnabled = enabled;
@@ -619,8 +619,13 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       sport.femaleEnabled = false;
       if (sport.sportId === "football") {
         sport.usePreliminaryGroups = true;
-        const groups: string[][] = [[], [], [], []];
-        tournament.classes.forEach((classId, index) => groups[index % 4].push(classId));
+        const groupSizes = [6, 7, 7, 6];
+        const groups: string[][] = [];
+        let cursor = 0;
+        for (const size of groupSizes) {
+          groups.push(tournament.classes.slice(cursor, cursor + size));
+          cursor += size;
+        }
         sport.preliminaryGroups = { male: groups };
         sport.venues.male = [
           { id: "football-pitch-a", name: "Pitch A" },
@@ -652,7 +657,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       gamesPerTeam.set(match.home!, (gamesPerTeam.get(match.home!) ?? 0) + 1);
       gamesPerTeam.set(match.away!, (gamesPerTeam.get(match.away!) ?? 0) + 1);
     }
-    expect(gamesPerTeam.size).toBe(28);
+    expect(gamesPerTeam.size).toBe(26);
     expect([...gamesPerTeam.values()].every((count) => count === 2)).toBe(true);
 
     const qfs = football.filter((match) => match.roundName === "Quarter-final")
