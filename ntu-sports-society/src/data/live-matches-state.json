@@ -1,55 +1,6 @@
 {
   "assignments": {},
-  "liveStates": {
-    "s2-cricket-m-q-r1-m01": {
-      "status": "scheduled",
-      "homeScore": 0,
-      "awayScore": 0,
-      "scoreNote": "",
-      "updatedAt": "2026-12-20T17:32:53.848Z",
-      "winner": null
-    }
-  },
-  "scoreHistory": {
-    "s2-cricket-m-q-r1-m01": [
-      {
-        "previousState": {
-          "status": "scheduled",
-          "homeScore": 0,
-          "awayScore": 0,
-          "scoreNote": "",
-          "updatedAt": "2026-12-20T17:32:53.848Z"
-        },
-        "timestamp": "2026-12-20T17:32:53.849Z"
-      }
-    ]
-  },
-  "scoreAudit": [
-    {
-      "matchId": "s2-cricket-m-q-r1-m01",
-      "action": "schedule_edit",
-      "timestamp": "2026-12-20T17:32:49.806Z",
-      "details": "Exchanged se-7b-m with ai-7-m in s2-cricket-m-q-r1-m03. Exchanged the schedule slots of s2-cricket-m-q-r1-m01 and s2-cricket-m-q-r1-m03 to preserve team rest."
-    },
-    {
-      "matchId": "s2-cricket-m-q-r1-m01",
-      "action": "score_update",
-      "timestamp": "2026-12-20T17:32:53.849Z",
-      "before": {
-        "status": "scheduled",
-        "homeScore": 0,
-        "awayScore": 0,
-        "scoreNote": "",
-        "updatedAt": "2026-12-20T17:32:53.848Z"
-      },
-      "after": {
-        "status": "scheduled",
-        "homeScore": 0,
-        "awayScore": 0,
-        "scoreNote": "",
-        "updatedAt": "2026-12-20T17:32:53.848Z",
-        "winner": null
-      }
-    }
-  ]
+  "liveStates": {},
+  "scoreHistory": {},
+  "scoreAudit": []
 }
