@@ -1,0 +1,39 @@
+name: Schedule 2 regression
+
+on:
+  pull_request:
+    paths:
+      - "ntu-sports-society/src/lib/scheduler/**"
+      - "ntu-sports-society/src/lib/tournament-store.ts"
+      - "ntu-sports-society/src/lib/types.ts"
+      - "ntu-sports-society/package.json"
+      - "ntu-sports-society/pnpm-lock.yaml"
+      - ".github/workflows/schedule2-regression.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ntu-sports-society/src/lib/scheduler/**"
+      - "ntu-sports-society/src/lib/tournament-store.ts"
+      - "ntu-sports-society/src/lib/types.ts"
+      - "ntu-sports-society/package.json"
+      - "ntu-sports-society/pnpm-lock.yaml"
+
+jobs:
+  scheduler:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ntu-sports-society
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+          cache-dependency-path: ntu-sports-society/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run src/lib/scheduler/__tests__/schedule2.test.ts
+      - run: pnpm exec tsc --noEmit
