@@ -816,8 +816,8 @@ export default function AdminDashboard() {
     try {
       // Persist the latest calendar and sport divisions before generating.
       // A calendar edit intentionally invalidates the previous fixtures.
-      if (!(await handleSaveTournament())) return;
       if (!(await handleSaveSports())) return;
+      if (!(await handleSaveTournament())) return;
 
       const generateRes = await fetch("/api/admin/schedule/generate", {
         method: "POST",
