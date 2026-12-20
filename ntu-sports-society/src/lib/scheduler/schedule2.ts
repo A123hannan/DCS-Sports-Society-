@@ -800,15 +800,36 @@ function buildGroupedQualificationRounds(
     else normalizedGroups.push(extraTeams);
   }
 
-  // Build each group independently. In particular, do not pair odd-group byes
-  // against teams from another group: those results cannot be ranked fairly in
-  // either group's standings. The local catch-up round gives every team a
-  // comparable number of group matches while keeping all opponents in-group.
   const roundsByGroup = normalizedGroups.map((group) =>
     buildQualificationRounds(group, matchesPerTeam)
   );
-  const roundCount = Math.max(0, ...roundsByGroup.map((rounds) => rounds.length));
+  const allGroupsOdd = normalizedGroups.length >= 4 &&
+    normalizedGroups.every((group) => group.length % 2 === 1);
 
+  // If every configured group is odd, one team in each group would otherwise
+  // sit out every qualification wave. Pair those byes across groups so every
+  // class gets a fixture in each wave. These cross-group fixtures are assigned
+  // to the overall qualification pool (not either group's standings).
+  if (allGroupsOdd) {
+    return Array.from({ length: matchesPerTeam }, (_, roundIndex) => {
+      const round = roundsByGroup.flatMap((groupRounds) => groupRounds[roundIndex] ?? []);
+      const byes = normalizedGroups.map((group, groupIndex) => {
+        const played = new Set(
+          (roundsByGroup[groupIndex][roundIndex] ?? []).flatMap(([a, b]) => [a, b])
+        );
+        return group.find((teamId) => !played.has(teamId));
+      }).filter((teamId): teamId is string => Boolean(teamId));
+
+      for (let index = 0; index + 1 < byes.length; index += 2) {
+        round.push([byes[index], byes[index + 1]]);
+      }
+      return round;
+    }).filter((round) => round.length > 0);
+  }
+
+  // For mixed even/odd groups, preserve independent group standings and the
+  // existing local bye/catch-up behavior.
+  const roundCount = Math.max(0, ...roundsByGroup.map((rounds) => rounds.length));
   return Array.from({ length: roundCount }, (_, roundIndex) =>
     roundsByGroup.flatMap((rounds) => rounds[roundIndex] ?? [])
   ).filter((round) => round.length > 0);
@@ -3122,8 +3143,11 @@ function solveGenderSchedule2(
     // Other tournament lengths retain the existing fast probe behavior.
     let best: PlacementAttemptResult | null = null;
     let lastFailedDivKey: string | undefined;
-    const maxAttempts = parsed.days === 7 ? 8 : 5;
-    const minAttemptsBeforeStepDown = parsed.days === 7 ? 6 : 2;
+    // Greedy placement is seed-sensitive when many sports share classes or
+    // narrow venue windows. Explore enough independent draws before reducing
+    // a division's format, including on non-seven-day events.
+    const maxAttempts = 16;
+    const minAttemptsBeforeStepDown = 16;
 
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       if (attempt >= minAttemptsBeforeStepDown && !best) break;
