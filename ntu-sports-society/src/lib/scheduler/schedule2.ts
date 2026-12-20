@@ -1079,8 +1079,23 @@ function getDivisionFormatLadder(
   if (tournamentDays === 7 && hasFourFootballGroups) {
     return ["qual_2_top8", "qual_1_top8"];
   }
-  if (tournamentDays === 7 && div.teamIds.length >= 8) {
+  if (
+    tournamentDays === 7 &&
+    div.gender === "male" &&
+    div.teamIds.length >= 8 &&
+    (div.sport.sportId === "cricket" || div.sport.sportId === "badminton")
+  ) {
     return ["qual_2_top8", "qual_1_top8", "qual_1_top4"];
+  }
+  if (
+    tournamentDays === 7 &&
+    div.gender === "male" &&
+    div.teamIds.length >= 8
+  ) {
+    // Basketball, Tug of War, and Table Tennis use one preliminary wave
+    // to preserve enough shared class time for the longer cricket/football
+    // formats and the explicitly requested two-round men's badminton draw.
+    return ["qual_1_top8", "qual_1_top4"];
   }
 
   // Retain the established compact women's badminton format outside the
