@@ -2507,6 +2507,13 @@ function runPlacementAttempt(
     avgDailyMinutesByDiv.set(div.key, playableDays > 0 ? totalMin / playableDays : 0);
   }
 
+  // Give matches a seeded tie-break rank. The previous deterministic index order
+  // repeatedly made the same early class choices across placement retries, so
+  // later matches could be stranded even when another ordering was feasible.
+  // A precomputed rank keeps Array.sort's comparator stable and lets each seeded
+  // placement attempt explore a genuinely different within-wave ordering.
+  const matchOrderRank = new Map(allMatches.map((match) => [match.id, rand()]));
+
   // Build ordered queue: non-finals grouped strictly by round (0, 1, 2...), then all Finals
   const orderedMatches: Match[] = [];
   for (let r = 0; r <= maxRoundAcrossAll; r++) {
@@ -2553,7 +2560,9 @@ function runPlacementAttempt(
           return aDiv.prelimCapacity - bDiv.prelimCapacity;
         }
 
-        return a.sportId.localeCompare(b.sportId) || a.gender.localeCompare(b.gender) || a.index - b.index;
+        const divisionOrder = a.sportId.localeCompare(b.sportId) || a.gender.localeCompare(b.gender);
+        if (divisionOrder !== 0) return divisionOrder;
+        return (matchOrderRank.get(a.id) ?? 0) - (matchOrderRank.get(b.id) ?? 0);
       });
     orderedMatches.push(...wave);
   }
