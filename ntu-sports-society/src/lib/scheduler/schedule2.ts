@@ -704,8 +704,10 @@ function buildQualificationRounds(
     const rounds: Array<Array<[string, string]>> = [];
     const byeTeams: string[] = [];
     const played = new Map<string, Set<string>>(teams.map((t) => [t, new Set()]));
+    const balancedMatchesPerTeam =
+      matchesPerTeam % 2 === 1 ? matchesPerTeam + 1 : matchesPerTeam;
 
-    for (let r = 0; r < matchesPerTeam; r++) {
+    for (let r = 0; r < balancedMatchesPerTeam; r++) {
       const pairs: Array<[string, string]> = [];
       for (let i = 0; i < total / 2; i++) {
         const a = slots[i];
@@ -791,16 +793,9 @@ function buildGroupedQualificationRounds(
   // against teams from another group: those results cannot be ranked fairly in
   // either group's standings. The local catch-up round gives every team a
   // comparable number of group matches while keeping all opponents in-group.
-  const roundsByGroup = normalizedGroups.map((group) => {
-    // An odd-sized group cannot give every team an odd number of appearances
-    // using whole matches. Add one qualification round so each team in that
-    // group receives the same number of games.
-    const balancedMatchesPerTeam =
-      group.length % 2 === 1 && matchesPerTeam % 2 === 1
-        ? matchesPerTeam + 1
-        : matchesPerTeam;
-    return buildQualificationRounds(group, balancedMatchesPerTeam);
-  });
+  const roundsByGroup = normalizedGroups.map((group) =>
+    buildQualificationRounds(group, matchesPerTeam)
+  );
   const roundCount = Math.max(0, ...roundsByGroup.map((rounds) => rounds.length));
 
   return Array.from({ length: roundCount }, (_, roundIndex) =>
@@ -884,22 +879,18 @@ function getFormatSpec(
   const groupedRounds = dummyGroups.length > 0
     ? buildGroupedQualificationRounds(dummyGroups.flat(), dummyGroups, mMatches)
     : [];
-  const groupedStats = groupedRounds.length > 0
-    ? [{
-        matches: groupedRounds.reduce((total, round) => total + round.length, 0),
-        rounds: groupedRounds.length,
-      }]
+  const ungroupedRounds = groupSizes.length === 0
+    ? buildQualificationRounds(
+        Array.from({ length: n }, (_, index) => `team-${index}`),
+        mMatches
+      )
     : [];
-  const qualMatches = groupedStats.length > 0
-    ? groupedStats.reduce((total, group) => total + group.matches, 0)
-    : n % 2 === 1
-      ? ((n - 1) / 2) * mMatches + Math.ceil(mMatches / 2)
-      : Math.round((n * mMatches) / 2);
-  const qualRounds = groupedStats.length > 0
-    ? Math.max(...groupedStats.map((group) => group.rounds))
-    : n % 2 === 0
-      ? mMatches
-      : mMatches + 1;
+  const qualMatches = groupSizes.length > 0
+    ? groupedRounds.reduce((total, round) => total + round.length, 0)
+    : ungroupedRounds.reduce((total, round) => total + round.length, 0);
+  const qualRounds = groupSizes.length > 0
+    ? groupedRounds.length
+    : ungroupedRounds.length;
   const playoffMatches = topK === 8 ? 7 : topK === 4 ? 3 : 1;
   const playoffRounds = topK === 8 ? 3 : topK === 4 ? 2 : 1;
 
