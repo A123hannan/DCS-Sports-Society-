@@ -174,19 +174,35 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     const groups = tournament.sports
       .find((sport) => sport.sportId === "football")!
       .preliminaryGroups!.male!;
+    const oddGroupCount = groups.filter((group) => group.length % 2 === 1).length;
+    const maxCrossGroupPerRound = Math.floor(oddGroupCount / 2);
+    const byRound = new Map<number, typeof footballPreliminaries>();
     for (const match of footballPreliminaries) {
-      const homeClass = match.home?.replace(/-m$/, "");
-      const awayClass = match.away?.replace(/-m$/, "");
-      expect(
-        groups.some(
+      const list = byRound.get(match.round) ?? [];
+      list.push(match);
+      byRound.set(match.round, list);
+    }
+    for (const [round, roundMatches] of byRound) {
+      let crossGroupCount = 0;
+      const roundTeams = new Set<string>();
+      for (const match of roundMatches) {
+        if (match.home) roundTeams.add(match.home);
+        if (match.away) roundTeams.add(match.away);
+        const homeClass = match.home?.replace(/-m$/, "");
+        const awayClass = match.away?.replace(/-m$/, "");
+        const sameGroup = groups.some(
           (group) =>
             Boolean(homeClass && group.includes(homeClass)) &&
-            Boolean(awayClass && group.includes(awayClass)) &&
-            group.includes(homeClass!) &&
-            group.includes(awayClass!)
-        ),
-        `${match.id} pairs teams outside one fixed group`
-      ).toBe(true);
+            Boolean(awayClass && group.includes(awayClass))
+        );
+        if (!sameGroup) crossGroupCount++;
+      }
+      expect(crossGroupCount, `Round ${round + 1} cross-group bye fillers`).toBeLessThanOrEqual(
+        maxCrossGroupPerRound
+      );
+      if (tournament.classes.length % 2 === 0) {
+        expect(roundTeams.size, `Round ${round + 1} unique teams`).toBe(tournament.classes.length);
+      }
     }
   });
 

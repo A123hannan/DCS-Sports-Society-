@@ -779,18 +779,109 @@ function buildGroupedQualificationRounds(
     else normalizedGroups.push(extraTeams);
   }
 
-  const perGroupRounds = normalizedGroups.map((group) =>
-    buildQualificationRounds(group, matchesPerTeam).slice(0, matchesPerTeam)
-  );
-  const roundCount = Math.max(...perGroupRounds.map((rounds) => rounds.length), 0);
+  // Generate circle-method slots per group so every round pairs within groups first,
+  // then immediately pairs any leftover teams from odd-sized groups against each other
+  // inside the SAME round so every team plays 1 match per round (no dropped byes).
+  const groupSlots: Array<Array<string | null>> = normalizedGroups.map((group) => {
+    const list: Array<string | null> = [...group];
+    if (list.length % 2 === 1) list.push(null);
+    return list;
+  });
+
+  const played = new Map<string, Set<string>>(teams.map((t) => [t, new Set()]));
   const combined: Array<Array<[string, string]>> = [];
-  for (let roundIndex = 0; roundIndex < roundCount; roundIndex++) {
-    const pairs: Array<[string, string]> = [];
-    for (const groupRounds of perGroupRounds) {
-      pairs.push(...(groupRounds[roundIndex] ?? []));
+  const divisionByes: string[] = [];
+
+  for (let r = 0; r < matchesPerTeam; r++) {
+    const roundPairs: Array<[string, string]> = [];
+    const roundLeftovers: string[] = [];
+
+    for (const slots of groupSlots) {
+      const total = slots.length;
+      for (let i = 0; i < total / 2; i++) {
+        const a = slots[i];
+        const b = slots[total - 1 - i];
+        if (a && b) {
+          roundPairs.push(r % 2 === 0 ? [a, b] : [b, a]);
+          played.get(a)!.add(b);
+          played.get(b)!.add(a);
+        } else if (a || b) {
+          roundLeftovers.push((a ?? b)!);
+        }
+      }
+      // Rotate circle method for next round
+      const fixed = slots[0];
+      const last = slots.pop()!;
+      slots.splice(1, 0, last);
+      slots[0] = fixed;
     }
-    if (pairs.length > 0) combined.push(pairs);
+
+    // Cross-group pair leftovers within the same round so odd-sized groups never leave teams idle
+    const usedLeftovers = new Set<string>();
+    while (roundLeftovers.length >= 2) {
+      const a = roundLeftovers.shift()!;
+      if (usedLeftovers.has(a)) continue;
+      let bIdx = roundLeftovers.findIndex(
+        (cand) => !usedLeftovers.has(cand) && !played.get(a)!.has(cand)
+      );
+      if (bIdx === -1) {
+        bIdx = roundLeftovers.findIndex((cand) => !usedLeftovers.has(cand) && cand !== a);
+      }
+      if (bIdx >= 0) {
+        const b = roundLeftovers.splice(bIdx, 1)[0];
+        roundPairs.push(r % 2 === 0 ? [a, b] : [b, a]);
+        played.get(a)!.add(b);
+        played.get(b)!.add(a);
+        usedLeftovers.add(a);
+        usedLeftovers.add(b);
+      }
+    }
+    if (roundLeftovers.length === 1) {
+      divisionByes.push(roundLeftovers[0]);
+    }
+
+    if (roundPairs.length > 0) combined.push(roundPairs);
   }
+
+  // Only needed when the total division team count itself is odd
+  if (divisionByes.length > 0) {
+    const catchUp: Array<[string, string]> = [];
+    const usedInCatchUp = new Set<string>();
+    const needCatchUp = [...divisionByes];
+    while (needCatchUp.length >= 2) {
+      const a = needCatchUp.shift()!;
+      if (usedInCatchUp.has(a)) continue;
+      let bIdx = needCatchUp.findIndex(
+        (cand) => !usedInCatchUp.has(cand) && !played.get(a)!.has(cand)
+      );
+      if (bIdx === -1) {
+        bIdx = needCatchUp.findIndex((cand) => !usedInCatchUp.has(cand) && cand !== a);
+      }
+      if (bIdx >= 0) {
+        const b = needCatchUp.splice(bIdx, 1)[0];
+        catchUp.push([a, b]);
+        played.get(a)!.add(b);
+        played.get(b)!.add(a);
+        usedInCatchUp.add(a);
+        usedInCatchUp.add(b);
+      }
+    }
+    for (const u of needCatchUp) {
+      if (usedInCatchUp.has(u)) continue;
+      const partner =
+        teams.find((v) => v !== u && !usedInCatchUp.has(v) && !played.get(u)!.has(v)) ??
+        teams.find((v) => v !== u && !usedInCatchUp.has(v));
+      if (partner) {
+        catchUp.push([u, partner]);
+        played.get(u)!.add(partner);
+        played.get(partner)!.add(u);
+        usedInCatchUp.add(u);
+        usedInCatchUp.add(partner);
+      }
+    }
+    if (catchUp.length > 0) combined.push(catchUp);
+  }
+
   return combined;
 }
 

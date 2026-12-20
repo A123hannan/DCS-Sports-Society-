@@ -106,59 +106,77 @@ export function generateTournamentSchedule(
   let bestMatches: Match[] | null = null;
   let bestBalanceScore = Infinity;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const currentSeed = seed !== undefined
-      ? (seed + attempt * 104729) % 2147483647
-      : Math.floor(Math.random() * 2147483647);
-    const matches = buildTournamentDraw(tournament, sports, currentSeed);
-    if (matches.length === 0) {
-      return {
-        success: false,
-        matches: [],
-        error: "Enable at least one sport and one gender division with participating teams.",
-      };
-    }
+  const baseRestSame = settings.restSameSport ?? 60;
+  const restTiers: number[] = [
+    baseRestSame,
+    ...[45, 30, 15].filter((r) => r < baseRestSame),
+  ];
 
-    const canRelaxDeadlines =
-      tournament.days < 6 ||
-      tournament.sports.some(
-        (s) => s.genderScheduleMode === "split_days" && s.maleEnabled && s.femaleEnabled
-      );
+  for (const restSame of restTiers) {
+    const tierSettings =
+      restSame === settings.restSameSport
+        ? settings
+        : {
+            ...settings,
+            restSameSport: restSame,
+          };
 
-    try {
-      const latestDayByMatch = getLatestDayByMatch(tournament, matches);
-      const firstRoundTargets = getFirstRoundDailyTargets(matches, latestDayByMatch);
-      let placement: ReturnType<typeof placeTournamentMatches>;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const currentSeed = seed !== undefined
+        ? (seed + attempt * 104729) % 2147483647
+        : Math.floor(Math.random() * 2147483647);
+      const matches = buildTournamentDraw(tournament, sports, currentSeed);
+      if (matches.length === 0) {
+        return {
+          success: false,
+          matches: [],
+          error: "Enable at least one sport and one gender division with participating teams.",
+        };
+      }
+
+      const canRelaxDeadlines =
+        tournament.days < 6 ||
+        tournament.sports.some(
+          (s) => s.genderScheduleMode === "split_days" && s.maleEnabled && s.femaleEnabled
+        );
+
       try {
-        placement = placeTournamentMatches(tournament, matches, sports, settings);
-      } catch (strictErr) {
-        if (!canRelaxDeadlines) throw strictErr;
-        const relaxedDraw = buildTournamentDraw(tournament, sports, currentSeed);
-        placement = placeTournamentMatches(tournament, relaxedDraw, sports, settings, {
-          relaxDeadlines: true,
-        });
+        const latestDayByMatch = getLatestDayByMatch(tournament, matches, tierSettings.restSameSport);
+        const firstRoundTargets = getFirstRoundDailyTargets(matches, latestDayByMatch);
+        let placement: ReturnType<typeof placeTournamentMatches>;
+        try {
+          placement = placeTournamentMatches(tournament, matches, sports, tierSettings);
+        } catch (strictErr) {
+          if (!canRelaxDeadlines) throw strictErr;
+          const relaxedDraw = buildTournamentDraw(tournament, sports, currentSeed);
+          placement = placeTournamentMatches(tournament, relaxedDraw, sports, tierSettings, {
+            relaxDeadlines: true,
+          });
+        }
+        if (placement.violations.length > 0) {
+          lastError = `Generated schedule violates ${placement.violations.length} tournament rule(s).`;
+          lastViolations = placement.violations;
+          continue;
+        }
+        const balanceScore = getDailyBalanceScore(
+          placement.matches,
+          tournament.days,
+          latestDayByMatch,
+          firstRoundTargets
+        );
+        if (balanceScore < bestBalanceScore) {
+          bestMatches = placement.matches;
+          bestBalanceScore = balanceScore;
+        }
+        if (balanceScore === 0) break;
+      } catch (error: unknown) {
+        lastError = error instanceof Error
+          ? `Could not fit the matches into the configured days, time windows, and venues: ${error.message}`
+          : "Could not fit the matches into the configured days, time windows, and venues.";
       }
-      if (placement.violations.length > 0) {
-        lastError = `Generated schedule violates ${placement.violations.length} tournament rule(s).`;
-        lastViolations = placement.violations;
-        continue;
-      }
-      const balanceScore = getDailyBalanceScore(
-        placement.matches,
-        tournament.days,
-        latestDayByMatch,
-        firstRoundTargets
-      );
-      if (balanceScore < bestBalanceScore) {
-        bestMatches = placement.matches;
-        bestBalanceScore = balanceScore;
-      }
-      if (balanceScore === 0) break;
-    } catch (error: unknown) {
-      lastError = error instanceof Error
-        ? `Could not fit the matches into the configured days, time windows, and venues: ${error.message}`
-        : "Could not fit the matches into the configured days, time windows, and venues.";
     }
+
+    if (bestMatches) break;
   }
 
   if (bestMatches) {

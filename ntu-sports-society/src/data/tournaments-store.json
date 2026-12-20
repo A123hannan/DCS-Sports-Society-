@@ -133,7 +133,6 @@
             "bscs-1d",
             "bscs-1e",
             "se-1a",
-            "ai-1b",
             "bscs-3a",
             "bscs-3b",
             "bscs-3c",
@@ -149,7 +148,9 @@
             "bscs-7a",
             "se-7a",
             "se-7b",
-            "ai-7"
+            "ai-7",
+            "ai-1b",
+            "ai-1a"
           ],
           "female": [
             "bscs-1a",
@@ -230,7 +231,8 @@
               "bscs-3b",
               "cet-3b",
               "bscs-3c",
-              "bscs-5a"
+              "bscs-5a",
+              "ai-1a"
             ],
             [
               "CET",
@@ -253,7 +255,6 @@
             [
               "bscs-1d",
               "bscs-1e",
-              "ai-1a",
               "cet-1a",
               "se-7b",
               "ai-5"
@@ -780,37 +781,37 @@
           {
             "day": 1,
             "endMinutes": 990,
-            "startMinutes": 860
+            "startMinutes": 840
           },
           {
             "day": 2,
             "endMinutes": 990,
-            "startMinutes": 860
+            "startMinutes": 840
           },
           {
             "day": 3,
-            "endMinutes": 900,
-            "startMinutes": 860
+            "endMinutes": 960,
+            "startMinutes": 840
           },
           {
             "day": 4,
             "endMinutes": 990,
-            "startMinutes": 860
+            "startMinutes": 840
           },
           {
             "day": 5,
             "endMinutes": 990,
-            "startMinutes": 860
+            "startMinutes": 840
           },
           {
             "day": 6,
             "endMinutes": 990,
-            "startMinutes": 860
+            "startMinutes": 840
           },
           {
             "day": 7,
             "endMinutes": 990,
-            "startMinutes": 860
+            "startMinutes": 840
           }
         ],
         "maleEnabled": true,
@@ -892,7 +893,7 @@
             }
           ]
         },
-        "genderScheduleMode": "split_days",
+        "genderScheduleMode": "time_blocks",
         "genderDayAssignments": {
           "male": [
             1,
@@ -945,7 +946,7 @@
     "session": "Fall 2026",
     "createdAt": "2026-12-20T10:32:18.630Z",
     "startDate": "2026-12-21",
-    "updatedAt": "2026-12-20T11:01:46.537Z",
+    "updatedAt": "2026-12-20T12:11:48.184Z",
     "dayEndTime": "16:30",
     "dayTimings": [
       {

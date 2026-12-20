@@ -9,7 +9,8 @@ export interface TournamentPlacement {
 
 export function getLatestDayByMatch(
   tournament: Tournament,
-  matches: Match[]
+  matches: Match[],
+  minRestOverride?: number
 ): Map<string, number> {
   const finalDay = tournament.days;
   const lastPreliminaryRound = Math.max(
@@ -17,7 +18,7 @@ export function getLatestDayByMatch(
     ...matches.map((match) => match.rounds - 2)
   );
   const lastPreliminaryDay = Math.max(1, finalDay - 1);
-  const minRest = tournament.restSameSport ?? 60;
+  const minRest = minRestOverride ?? tournament.restSameSport ?? 60;
   const sportMap = new Map(tournament.sports.map((s) => [s.sportId, s]));
   const tournWindowMap = new Map((tournament.dayTimings ?? []).map((t) => [t.day, t]));
 
@@ -170,17 +171,14 @@ export function placeTournamentMatches(
   matches: Match[],
   configuredSports: Sport[],
   settings: Settings,
-  options: { relaxDeadlines?: boolean } = {}
+  _options: { relaxDeadlines?: boolean } = {}
 ): TournamentPlacement {
-  const lastPreliminaryDay = Math.max(1, tournament.days - 1);
-  const latestDayByMatch = options.relaxDeadlines
-    ? new Map(
-        matches.map((match) => [
-          match.id,
-          match.round === match.rounds - 1 ? tournament.days : lastPreliminaryDay,
-        ])
-      )
-    : getLatestDayByMatch(tournament, matches);
+  void _options;
+  const latestDayByMatch = getLatestDayByMatch(
+    tournament,
+    matches,
+    settings.restSameSport
+  );
   const firstRoundTargets = getFirstRoundDailyTargets(matches, latestDayByMatch);
 
   // Pass sports through without overriding startDay — the new placeAll handles

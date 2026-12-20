@@ -521,134 +521,44 @@
       "dayTimings": [
         {
           "day": 1,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 750,
+          "endMinutes": 980
         },
         {
           "day": 2,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 3,
-          "endMinutes": 900,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 900
         },
         {
           "day": 4,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 5,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 6,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 7,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         }
       ],
       "maleEnabled": true,
       "bufferMinutes": 5,
       "femaleEnabled": true,
-      "genderDayTimings": {
-        "male": [
-          {
-            "day": 1,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 2,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 3,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 4,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 5,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 6,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 7,
-            "endMinutes": 960,
-            "startMinutes": 900
-          }
-        ],
-        "female": [
-          {
-            "day": 1,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 2,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 3,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 4,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 5,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 6,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 7,
-            "endMinutes": 900,
-            "startMinutes": 840
-          }
-        ]
-      },
-      "genderScheduleMode": "split_days",
-      "genderDayAssignments": {
-        "male": [
-          1,
-          3,
-          4,
-          6,
-          7
-        ],
-        "female": [
-          2,
-          5,
-          7
-        ]
-      },
+      "genderScheduleMode": "time_blocks",
       "matchDurationMinutes": 20
     },
     {
@@ -855,134 +765,44 @@
       "dayTimings": [
         {
           "day": 1,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 750,
+          "endMinutes": 980
         },
         {
           "day": 2,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 3,
-          "endMinutes": 900,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 900
         },
         {
           "day": 4,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 5,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 6,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         },
         {
           "day": 7,
-          "endMinutes": 990,
-          "startMinutes": 860
+          "startMinutes": 630,
+          "endMinutes": 980
         }
       ],
       "maleEnabled": true,
       "bufferMinutes": 5,
       "femaleEnabled": true,
-      "genderDayTimings": {
-        "male": [
-          {
-            "day": 1,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 2,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 3,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 4,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 5,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 6,
-            "endMinutes": 960,
-            "startMinutes": 900
-          },
-          {
-            "day": 7,
-            "endMinutes": 960,
-            "startMinutes": 900
-          }
-        ],
-        "female": [
-          {
-            "day": 1,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 2,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 3,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 4,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 5,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 6,
-            "endMinutes": 900,
-            "startMinutes": 840
-          },
-          {
-            "day": 7,
-            "endMinutes": 900,
-            "startMinutes": 840
-          }
-        ]
-      },
-      "genderScheduleMode": "split_days",
-      "genderDayAssignments": {
-        "male": [
-          1,
-          3,
-          4,
-          6,
-          7
-        ],
-        "female": [
-          2,
-          5,
-          7
-        ]
-      },
+      "genderScheduleMode": "time_blocks",
       "matchDurationMinutes": 10
     }
   ],
