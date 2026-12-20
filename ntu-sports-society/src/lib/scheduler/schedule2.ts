@@ -3088,12 +3088,15 @@ function solveGenderSchedule2(
   let lastError = "";
 
   for (let step = 0; step <= maxStepDowns; step++) {
-    // Probe with 2 fast attempts first; once a format combo works, polish with 3 more attempts
+    // The seven-day gala gets more placement attempts before reducing a format.
+    // Other tournament lengths retain the existing fast probe behavior.
     let best: PlacementAttemptResult | null = null;
     let lastFailedDivKey: string | undefined;
+    const maxAttempts = parsed.days === 7 ? 8 : 5;
+    const minAttemptsBeforeStepDown = parsed.days === 7 ? 6 : 2;
 
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (attempt >= 2 && !best) break;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      if (attempt >= minAttemptsBeforeStepDown && !best) break;
       const currentSeed =
         seed !== undefined
           ? (seed + attempt * 104729 + step * 7919) % 2147483647
@@ -3173,9 +3176,10 @@ function solveGenderSchedule2(
       const aExtraRounds = aFmt === "qual_4_top8" || aFmt === "qual_3_top8" ? 0 : 1;
       const bExtraRounds = bFmt === "qual_4_top8" || bFmt === "qual_3_top8" ? 0 : 1;
       if (aExtraRounds !== bExtraRounds) return aExtraRounds - bExtraRounds;
-      const aFailed = a.key === lastFailedDivKey ? 0 : 1;
-      const bFailed = b.key === lastFailedDivKey ? 0 : 1;
-      if (aFailed !== bFailed) return aFailed - bFailed;
+      const aFailed = a.key === lastFailedDivKey ? 1 : 0;
+      const bFailed = b.key === lastFailedDivKey ? 1 : 0;
+      if (parsed.days === 7 && aFailed !== bFailed) return aFailed - bFailed;
+      if (parsed.days !== 7 && aFailed !== bFailed) return bFailed - aFailed;
       const aCount = getDivisionFormatSpec(a, aFmt).totalMatches;
       const bCount = getDivisionFormatSpec(b, bFmt).totalMatches;
       if (bCount !== aCount) return bCount - aCount;
