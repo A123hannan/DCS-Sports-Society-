@@ -146,7 +146,7 @@ export async function POST(req: NextRequest) {
         ) {
           return NextResponse.json(
             {
-              error: "This draft has no schedule generated for its saved tournament dates and times. The draft is محفوظ and has not been published. Generate and validate a schedule, then try publishing again.",
+              error: "This draft has no schedule generated for its saved tournament dates and times. The draft has been preserved and has not been published. Generate and validate a schedule, then try publishing again.",
               code: "SCHEDULE_MISSING_OR_OUTDATED",
             },
             { status: 409 }
