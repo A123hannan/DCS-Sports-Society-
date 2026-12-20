@@ -747,6 +747,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(summary?.format).toBe("qual_2_top8");
     expect(matches.filter((match) => match.roundName === "Round 1")).toHaveLength(12);
     expect(matches.filter((match) => match.roundName === "Round 2")).toHaveLength(12);
+    expect(matches.some((match) => match.roundName === "Round 3")).toBe(false);
     expect(matches.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
     expect(matches.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
     expect(matches.filter((match) => match.roundName === "Final")).toHaveLength(1);
