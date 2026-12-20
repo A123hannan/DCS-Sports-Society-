@@ -2149,8 +2149,11 @@ function runPlacementAttempt(
   const latestDayByMatch = new Map<string, number>();
 
   for (const m of allMatches) {
-    const isFinal = !m.isExhibition && m.round >= 0 && m.round === m.rounds - 1;
-    if (isFinal) {
+    const isFinalStage =
+      !m.isExhibition &&
+      m.round >= 0 &&
+      (m.round === m.rounds - 1 || (m.rounds >= 3 && m.round === m.rounds - 2));
+    if (isFinalStage) {
       latestDayByMatch.set(m.id, parsed.days);
       continue;
     }
@@ -2392,11 +2395,11 @@ function runPlacementAttempt(
     avgDailyMinutesByDiv.set(div.key, playableDays > 0 ? totalMin / playableDays : 0);
   }
 
-  // Build ordered queue: non-finals grouped strictly by round (0, 1, 2...), then all Finals
+  // Build ordered queue: preliminary rounds first, then semi-finals and finals on Finals Day.
   const orderedMatches: Match[] = [];
   for (let r = 0; r <= maxRoundAcrossAll; r++) {
     const wave = allMatches
-      .filter((m) => m.round === r && m.round < m.rounds - 1)
+      .filter((m) => m.round === r && !(m.round === m.rounds - 1 || (m.rounds >= 3 && m.round === m.rounds - 2)))
       .sort((a, b) => {
         const aOpen = openingMatchIds.has(a.id) ? 0 : 1;
         const bOpen = openingMatchIds.has(b.id) ? 0 : 1;
@@ -2431,17 +2434,25 @@ function runPlacementAttempt(
     orderedMatches.push(...wave);
   }
   const finalsWave = allMatches
-    .filter((m) => m.round === m.rounds - 1)
-    .sort((a, b) => a.sportId.localeCompare(b.sportId) || a.gender.localeCompare(b.gender));
+    .filter((m) => m.round === m.rounds - 1 || (m.rounds >= 3 && m.round === m.rounds - 2))
+    .sort(
+      (a, b) =>
+        a.round - b.round ||
+        a.sportId.localeCompare(b.sportId) ||
+        a.gender.localeCompare(b.gender) ||
+        a.index - b.index
+    );
   orderedMatches.push(...finalsWave);
 
   for (const match of orderedMatches) {
     const div = divMap.get(`${match.sportId}:${match.gender}`)!;
     const isFinal = match.round === match.rounds - 1;
+    const isFinalStage =
+      isFinal || (match.rounds >= 3 && match.round === match.rounds - 2);
     const prevRoundBoundary = getPreviousRoundBoundary(match);
-    const minDay = isFinal ? parsed.days : Math.max(1, prevRoundBoundary.maxDay);
+    const minDay = isFinalStage ? parsed.days : Math.max(1, prevRoundBoundary.maxDay);
     const maxDay =
-      isFinal || parsed.days <= 5
+      isFinalStage || parsed.days <= 5
         ? parsed.days
         : parsed.prelimEndDay;
     const targetLatestDay = latestDayByMatch.get(match.id) ?? maxDay;
@@ -2468,11 +2479,11 @@ function runPlacementAttempt(
 
           let dayBaseCost = restPenalty;
 
-          if (!isFinal && day > targetLatestDay) {
+          if (!isFinalStage && day > targetLatestDay) {
             dayBaseCost += (day - targetLatestDay) * 2_000_000;
           }
 
-          if (isOpening && !isFinal) {
+          if (isOpening && !isFinalStage) {
             if (day > earlyDeadlineDay) {
               dayBaseCost += 280_000 + (day - earlyDeadlineDay) * 450_000;
             } else if (day > preferredOpeningDay) {
@@ -2486,7 +2497,7 @@ function runPlacementAttempt(
             }
           }
 
-          if (!isFinal) {
+          if (!isFinalStage) {
             // Front-load maximum matches into the first 4 days while respecting per-sport/division daily floors (4-5+ matches/day)
             dayBaseCost += day <= frontLoadDays ? day * 2_200 : day * 3_500 + (day - frontLoadDays) * 14_000;
 
@@ -2537,7 +2548,11 @@ function runPlacementAttempt(
             feederEnd > 0 ? feederEnd + restFloor : 0
           );
 
-          const remPrelimRounds = !isFinal ? Math.max(0, match.rounds - 2 - match.round) : 0;
+          // Semi-finals move to Finals Day, so only rounds before the semi-final
+          // must be reserved inside the preliminary-day window.
+          const remPrelimRounds = !isFinalStage
+            ? Math.max(0, match.rounds - 3 - match.round)
+            : 0;
           let laterAdaptiveRounds = 0;
           if (!isFinal && remPrelimRounds > 0) {
             for (let ld = day + 1; ld <= parsed.prelimEndDay; ld++) {
@@ -2567,7 +2582,7 @@ function runPlacementAttempt(
               const timeBaseCost =
                 dayBaseCost +
                 dayJitter +
-                (start - iv.start) * (isFinal ? 0.5 : 0.25);
+                (start - iv.start) * (isFinalStage ? 0.5 : 0.25);
               if (timeBaseCost >= bestCost) {
                 break;
               }
@@ -2589,7 +2604,7 @@ function runPlacementAttempt(
                 if (check.crossGenderClash) cost += 2_500;
 
                 // On Finals Day, stagger Finals cleanly so different sports don't all clash at the same minute
-                if (isFinal) {
+                if (isFinalStage) {
                   const end = start + div.duration;
                   let concurrentFinals = 0;
                   for (const fm of finalsPlaced) {
@@ -2680,7 +2695,7 @@ function runPlacementAttempt(
       (divDayCount.get(`${div.key}:${chosen.day}`) ?? 0) + 1
     );
     dayCount.set(chosen.day, (dayCount.get(chosen.day) ?? 0) + 1);
-    if (isFinal) {
+    if (isFinalStage) {
       finalsPlaced.push(match);
     }
   }
@@ -2837,11 +2852,13 @@ export function validateSchedule2(
     }
 
     const isFinal = !m.isExhibition && m.round >= 0 && m.round === m.rounds - 1;
+    const isFinalStage =
+      isFinal || (!m.isExhibition && m.rounds >= 3 && m.round === m.rounds - 2);
     if (
       parsed.days >= 2 &&
       (
-        (isFinal && m.day !== parsed.days) ||
-        (parsed.days > 5 && !isFinal && m.day === parsed.days)
+        (isFinalStage && m.day !== parsed.days) ||
+        (parsed.days > 5 && !isFinalStage && m.day === parsed.days)
       )
     ) {
       violations.push({
@@ -2849,7 +2866,9 @@ export function validateSchedule2(
         ids: [m.id],
         message: isFinal
           ? `${m.id} final must be scheduled on Finals Day (Day ${parsed.days}).`
-          : `${m.id} is not a final and cannot be on Finals Day (Day ${parsed.days}).`,
+          : isFinalStage
+            ? `${m.id} semi-final must be scheduled on Finals Day (Day ${parsed.days}).`
+            : `${m.id} is not a final-stage match and cannot be on Finals Day (Day ${parsed.days}).`,
       });
     }
 
