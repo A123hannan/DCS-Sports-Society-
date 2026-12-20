@@ -910,7 +910,7 @@ function getDivisionFormatSpec(
   return getFormatSpec(div.teamIds.length, format, groupSizes);
 }
 
-function getOrderedFormatLadder(n: number, prelimDays = 6, tournamentDays = prelimDays): Schedule2Format[] {
+function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
   if (n === 2) {
     return ["best_of_5", "best_of_3", "single_elimination"];
   }
@@ -1017,7 +1017,7 @@ function getDivisionFormatLadder(
   prelimDays: number,
   tournamentDays: number
 ): Schedule2Format[] {
-  const base = getOrderedFormatLadder(div.teamIds.length, prelimDays, tournamentDays);
+  const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
   const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
   const hasFourFootballGroups =
     div.sport.sportId === "football" &&
@@ -1212,7 +1212,6 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
   const prelimDays = parsed.prelimEndDay;
 
   for (const div of parsed.divisions) {
-    const n = div.teamIds.length;
     const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
     let picked: Schedule2Format = ladder[ladder.length - 1];
 
