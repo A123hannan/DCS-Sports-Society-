@@ -36,4 +36,4 @@ jobs:
           cache-dependency-path: ntu-sports-society/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc --noEmit
-      - run: pnpm exec vitest run src/lib/scheduler/__tests__/schedule2.test.ts -t "clash-free seven-day DCS gala"
+      - run: pnpm exec vitest run src/lib/scheduler/__tests__/schedule2.test.ts
