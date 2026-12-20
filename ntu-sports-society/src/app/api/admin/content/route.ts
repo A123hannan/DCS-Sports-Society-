@@ -96,11 +96,13 @@ export async function POST(req: NextRequest) {
           );
         }
         const current = loadedPortal.tournament;
+        // Compare the canonical schedule fingerprint rather than raw JSON.
+        // Admin form payloads can reorder timing object keys or day entries;
+        // raw JSON comparison would incorrectly invalidate a valid generated draft.
+        const proposedTournament = { ...current, ...result.data };
         const scheduleChanged =
-          (result.data.days !== undefined && result.data.days !== current.days) ||
-          (result.data.startDate !== undefined && result.data.startDate !== current.startDate) ||
-          (result.data.dayTimings !== undefined &&
-            JSON.stringify(result.data.dayTimings) !== JSON.stringify(current.dayTimings));
+          getScheduleFingerprint(proposedTournament) !==
+          getScheduleFingerprint(current);
 
         if (result.data.scheduleLaunchAt || result.data.status === "live") {
           // Publishing must check the latest persisted schedule, not a warm
