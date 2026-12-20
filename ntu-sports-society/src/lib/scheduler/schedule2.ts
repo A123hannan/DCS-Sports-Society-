@@ -800,7 +800,12 @@ function buildGroupedQualificationRounds(
     roundsByGroup.flatMap((rounds) => rounds[roundIndex] ?? [])
   ).filter((round) => round.length > 0);
 }
-function getFormatSpec(n: number, format: Schedule2Format, groupSizes: number[] = []): FormatSpec {
+
+function getFormatSpec(
+  n: number,
+  format: Schedule2Format,
+  groupSizes: number[] = []
+): FormatSpec {
   if (format === "best_of_5") {
     return { format, totalMatches: 5, prelimMatches: 4, totalRounds: 5 };
   }
@@ -1011,25 +1016,30 @@ function getDivisionFormatLadder(
   tournamentDays: number
 ): Schedule2Format[] {
   const base = getOrderedFormatLadder(div.teamIds.length, prelimDays, tournamentDays);
+  const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
+  const hasFourFootballGroups =
+    div.sport.sportId === "football" &&
+    configuredGroups.length === 4 &&
+    div.teamIds.length >= 8;
+
+  if (hasFourFootballGroups) {
+    // Football's four configured groups always send their top two teams to
+    // the Top 8. Never step this division down to a generic Top 4 or knockout.
+    if (prelimDays <= 4) return ["qual_1_top8"];
+    if (prelimDays <= 5) return ["qual_2_top8", "qual_1_top8"];
+    if (prelimDays <= 7) return ["qual_3_top8", "qual_2_top8", "qual_1_top8"];
+    return ["qual_4_top8", "qual_3_top8", "qual_2_top8", "qual_1_top8"];
+  }
+
   if (div.sport.sportId !== "cricket" || tournamentDays < 6 || div.teamIds.length < 8) {
     return base;
   }
 
   // Cricket tournaments lasting six or more days must retain at least two
   // qualification rounds and a Top 8 playoff whenever eight teams are entered.
-  const preferred: Schedule2Format =
-    prelimDays <= 5
-      ? "qual_2_top8"
-      : prelimDays >= 8 && div.teamIds.length >= 10
-        ? "qual_4_top8"
-        : "qual_3_top8";
-  const cricketLadder: Schedule2Format[] =
-    preferred === "qual_4_top8"
-      ? ["qual_4_top8", "qual_3_top8", "qual_2_top8"]
-      : preferred === "qual_3_top8"
-        ? ["qual_3_top8", "qual_2_top8"]
-        : ["qual_2_top8"];
-  return cricketLadder;
+  if (prelimDays <= 5) return ["qual_2_top8"];
+  if (prelimDays <= 7) return ["qual_3_top8", "qual_2_top8"];
+  return ["qual_4_top8", "qual_3_top8", "qual_2_top8"];
 }
 
 function estimateMinPrelimDaysForFormat(
@@ -1273,6 +1283,13 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
       for (const candidate of getUpgradeFormatPool(n)) {
         if (candidate === currFmt) continue;
+        if (
+          div.sport.sportId === "football" &&
+          (div.preliminaryGroups[div.gender] ?? []).length === 4 &&
+          !candidate.endsWith("top8")
+        ) {
+          continue;
+        }
         const spec = getDivisionFormatSpec(div, candidate);
         const gain = spec.prelimMatches - currSpec.prelimMatches;
         if (gain <= 0) continue;
