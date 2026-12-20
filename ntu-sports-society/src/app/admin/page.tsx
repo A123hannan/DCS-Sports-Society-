@@ -2805,20 +2805,14 @@ export default function AdminDashboard() {
                   </button>
                 ) : (
                   <button
-                    disabled={savingTournament || matches.length === 0}
-                    title={
-                      matches.length === 0
-                        ? "Generate a current schedule before publishing the tournament."
-                        : undefined
-                    }
+                    disabled={savingTournament}
+                    title="Launch publishes the currently saved and validated tournament schedule."
                     onClick={() => handleSaveTournament("live")}
                     className="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2 text-center"
                   >
                     <span>🚀</span>
                     <span>
-                      {tournament.scheduleLaunchAt
-                        ? "Reschedule / Cancel Launch"
-                        : "Launch Now"}
+                      "Launch Now"
                     </span>
                   </button>
                 )}
@@ -2937,7 +2931,7 @@ export default function AdminDashboard() {
                   )}
                   <button
                     type="button"
-                    disabled={savingTournament || !scheduledLaunchAt || matches.length === 0}
+                    disabled={savingTournament || !scheduledLaunchAt}
                     onClick={handleScheduleTournamentLaunch}
                     className="min-h-10 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -3257,15 +3251,8 @@ export default function AdminDashboard() {
                   </div>
                   <div className="flex items-center gap-2">
                     <button
-                      disabled={
-                        savingTournament ||
-                        (tournament.status !== "live" && matches.length === 0)
-                      }
-                      title={
-                        matches.length === 0
-                          ? "Generate a current schedule before publishing the tournament."
-                          : undefined
-                      }
+                      disabled={savingTournament}
+                      title="Launch publishes the currently saved and validated tournament schedule."
                       onClick={() =>
                         handleSaveTournament(
                           tournament.status === "live" ? "upcoming" : "live"
