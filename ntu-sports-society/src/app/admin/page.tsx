@@ -812,44 +812,11 @@ export default function AdminDashboard() {
 
   const handleLaunchNow = async () => {
     if (savingTournament || isGeneratingSchedule) return;
-    setIsGeneratingSchedule("schedule2");
-    try {
-      // Persist the latest calendar and sport divisions before generating.
-      // A calendar edit intentionally invalidates the previous fixtures.
-      if (!(await handleSaveSports())) return;
-      if (!(await handleSaveTournament())) return;
 
-      const generateRes = await fetch("/api/admin/schedule/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ strategy: "schedule2" }),
-      });
-      const generated = await readApiJson<{
-        success?: boolean;
-        count?: number;
-        error?: string;
-      }>(generateRes, "Failed to generate the tournament schedule.");
-
-      if (!generateRes.ok || !generated.success || !generated.count) {
-        showAdminNotice(
-          generated.error ||
-            "The schedule could not be generated. Your tournament remains saved as a private draft."
-        );
-        return;
-      }
-
-      // The API verifies the persisted fingerprint and only then changes the
-      // tournament to Live. The existing draft remains intact if this fails.
-      await handleSaveTournament("live");
-    } catch (error) {
-      showAdminNotice(
-        error instanceof Error
-          ? error.message
-          : "Could not generate and publish the tournament schedule."
-      );
-    } finally {
-      setIsGeneratingSchedule(null);
-    }
+    // Launch is intentionally publish-only: the generated draft is already
+    // persisted. The server verifies its saved calendar fingerprint before
+    // changing the tournament status, without regenerating or clearing fixtures.
+    await handleSaveTournament("live");
   };
 
   const handleScheduleTournamentLaunch = async () => {
