@@ -1072,7 +1072,7 @@ function getDivisionFormatLadder(
   prelimDays: number,
   tournamentDays: number
 ): Schedule2Format[] {
-  const base = getOrderedFormatLadder(div.teamIds.length, prelimDays, tournamentDays);
+  const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
 
   // Cricket uses a Top-8 playoff draw whenever at least eight teams enter.
   // Six- and seven-day tournaments retain two qualification rounds before QF/SF/Final.
