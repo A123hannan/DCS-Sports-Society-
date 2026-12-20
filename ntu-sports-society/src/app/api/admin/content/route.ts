@@ -26,6 +26,7 @@ import {
 import {
   getScheduleFingerprint,
   getStoredMatchesAsync,
+  getStoredMatchesRaw,
   isScheduleGenerated,
 } from "@/lib/schedule-store";
 import {
@@ -141,18 +142,20 @@ export async function POST(req: NextRequest) {
         const publishingWithChangedSchedule =
           scheduleChanged && result.data.status === "live";
 
-        if (
-          result.data.status === "live" &&
-          !scheduleChanged &&
-          !isScheduleGenerated(getScheduleFingerprint(current))
-        ) {
-          return NextResponse.json(
-            {
-              error: "This draft has no schedule generated for its saved tournament dates and times. The draft has been preserved and has not been published. Generate and validate a schedule, then try publishing again.",
-              code: "SCHEDULE_MISSING_OR_OUTDATED",
-            },
-            { status: 409 }
-          );
+        if (result.data.status === "live") {
+          // Launch Now publishes the schedule the admin has already generated.
+          // Do not reject a valid saved draft because its legacy fingerprint is
+          // missing or differs in metadata; require actual persisted fixtures.
+          const draftMatches = getStoredMatchesRaw();
+          if (draftMatches.length === 0) {
+            return NextResponse.json(
+              {
+                error: "No generated draft fixtures were found. Generate the schedule once, then click Launch Now.",
+                code: "SCHEDULE_DRAFT_EMPTY",
+              },
+              { status: 409 }
+            );
+          }
         }
 
         const updates = scheduleChanged
