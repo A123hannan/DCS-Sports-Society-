@@ -2480,6 +2480,18 @@ function runPlacementAttempt(
 
         const aDiv = divMap.get(`${a.sportId}:${a.gender}`)!;
         const bDiv = divMap.get(`${b.sportId}:${b.gender}`)!;
+        if (parsed.days === 7) {
+          const sevenDayPriority = (sportId: string) =>
+            sportId === "cricket" ? 0
+              : sportId === "football" ? 1
+                : sportId === "badminton" ? 2
+                  : sportId === "basketball" ? 3
+                    : sportId === "tugofwar" ? 4
+                      : sportId === "tabletennis" ? 5 : 6;
+          const aPriority = sevenDayPriority(a.sportId);
+          const bPriority = sevenDayPriority(b.sportId);
+          if (aPriority !== bPriority) return aPriority - bPriority;
+        }
         // Place narrow time-window divisions (e.g. 2h Badminton/Table Tennis) first so wide-window sports don't block their only slots
         const aNarrow = (avgDailyMinutesByDiv.get(aDiv.key) ?? 999) <= 150 ? 0 : 1;
         const bNarrow = (avgDailyMinutesByDiv.get(bDiv.key) ?? 999) <= 150 ? 0 : 1;
