@@ -917,6 +917,22 @@ function getDivisionFormatSpec(
   format: Schedule2Format
 ): FormatSpec {
   const groupSizes = (div.preliminaryGroups[div.gender] ?? []).map((group) => group.length);
+  if (
+    div.sport.sportId === "badminton" &&
+    div.gender === "female" &&
+    format === "qual_1_top4" &&
+    groupSizes.length === 0
+  ) {
+    // A single preliminary wave: 10 matches for 21 teams, with one bye,
+    // followed by two semi-finals and a final.
+    const qualificationMatches = Math.floor(div.teamIds.length / 2);
+    return {
+      format,
+      totalMatches: qualificationMatches + 3,
+      prelimMatches: qualificationMatches + 2,
+      totalRounds: 3,
+    };
+  }
   return getFormatSpec(div.teamIds.length, format, groupSizes);
 }
 
@@ -1030,11 +1046,10 @@ function getDivisionFormatLadder(
   const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
   const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
 
-  // Badminton women are scheduled independently with shorter match slots.
-  // Prefer one qualification round and Top 8, stepping down only if capacity
-  // still cannot fit that format. Men's badminton keeps the standard ladder.
+  // Women's badminton uses one preliminary wave, then a Top 4 playoff.
+  // This avoids quarter-finals and keeps the division independent from men.
   if (div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
-    return ["qual_1_top8", "qual_1_top4", "single_elimination"];
+    return ["qual_1_top4"];
   }
   const hasFourFootballGroups =
     div.sport.sportId === "football" &&
@@ -1104,10 +1119,19 @@ function estimateMinPrelimDaysForFormat(
     const dummyTeams = dummyGroups.length > 0
       ? dummyGroups.flat()
       : Array.from({ length: n }, (_, i) => String(i));
+    const isSingleWaveWomensBadminton =
+      div.sport.sportId === "badminton" &&
+      div.gender === "female" &&
+      format === "qual_1_top4" &&
+      dummyGroups.length === 0;
     const dummyRounds = dummyGroups.length > 0
       ? buildGroupedQualificationRounds(dummyTeams, dummyGroups, mPerTeam)
       : buildQualificationRounds(dummyTeams, mPerTeam);
-    for (const r of dummyRounds) roundSizes.push(r.length);
+    if (isSingleWaveWomensBadminton) {
+      roundSizes.push(Math.floor(n / 2));
+    } else {
+      for (const r of dummyRounds) roundSizes.push(r.length);
+    }
     if (format.endsWith("top8")) roundSizes.push(4, 2);
     else if (format.endsWith("top4")) roundSizes.push(2);
   } else if (format === "single_elimination") {
@@ -1798,8 +1822,19 @@ function buildQualificationPlayoffDraw(
       }
     });
   }
-  const qualRounds =
-    configuredGroups.length > 0
+  const isSingleWaveWomensBadminton =
+    div.sport.sportId === "badminton" &&
+    div.gender === "female" &&
+    format === "qual_1_top4" &&
+    configuredGroups.length === 0;
+  const qualRounds = isSingleWaveWomensBadminton
+    ? [
+        Array.from(
+          { length: Math.floor(ordered.length / 2) },
+          (_, index): [string, string] => [ordered[index * 2], ordered[index * 2 + 1]]
+        ),
+      ]
+    : configuredGroups.length > 0
       ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
       : buildQualificationRounds(ordered, matchesPerTeam);
   const playoffRoundsCount = topK === 8 ? 3 : topK === 4 ? 2 : 1;
