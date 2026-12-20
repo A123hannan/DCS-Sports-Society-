@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
   resetMatchProgressForLaunch: vi.fn(),
   getScheduleFingerprint: vi.fn(),
   isScheduleGenerated: vi.fn(),
+  getStoredMatchesAsync: vi.fn(async () => []),
 }));
 
 vi.mock("@/lib/tournament-store", () => ({
@@ -222,6 +223,7 @@ describe("/api/admin/tournament CRUD", () => {
 
     expect(response.status).toBe(409);
     expect(data.error).toMatch(/generate and validate/i);
+    expect(mocks.getStoredMatchesAsync).toHaveBeenCalledWith(true);
     expect(mocks.updateTournamentConfig).not.toHaveBeenCalled();
   });
 
