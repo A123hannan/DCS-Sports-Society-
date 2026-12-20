@@ -30,6 +30,7 @@ export interface Schedule2Violation {
   rule:
   | "TEAM_OVERLAP"
   | "TEAM_REST"
+  | "CLASS_REST"
   | "VENUE_OVERLAP"
   | "DAY_WINDOW"
   | "SPORT_WINDOW"
@@ -118,7 +119,7 @@ interface DrawBuildResult {
 }
 
 const DEFAULT_TARGET_REST = 45;
-const ADAPTIVE_REST_TIERS = [45, 40, 35, 30];
+const ADAPTIVE_REST_TIERS = [45];
 const TIME_STEP = 5;
 
 function createRng(seed: number): () => number {
@@ -1045,16 +1046,23 @@ function getDivisionFormatLadder(
 ): Schedule2Format[] {
   const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
   const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
-
-  // Women's badminton uses one preliminary wave, then a Top 4 playoff.
-  // This avoids quarter-finals and keeps the division independent from men.
-  if (div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
-    return ["qual_1_top4"];
-  }
   const hasFourFootballGroups =
     div.sport.sportId === "football" &&
     configuredGroups.length === 4 &&
     div.teamIds.length >= 8;
+
+  // For a seven-day gala, cap the draw to a practical two-round men's
+  // qualification path and a one-round women's path. This protects room for
+  // quarter-finals, semi-finals, and Finals Day across all six sports.
+  if (tournamentDays >= 6 && div.gender === "female" && div.teamIds.length > 4) {
+    return ["qual_1_top4"];
+  }
+  if (tournamentDays >= 6 && hasFourFootballGroups) {
+    return ["qual_2_top8", "qual_1_top8"];
+  }
+  if (tournamentDays >= 6 && div.teamIds.length >= 8) {
+    return ["qual_2_top8", "qual_1_top8", "qual_1_top4"];
+  }
 
   if (hasFourFootballGroups) {
     // Football's four configured groups always send their top two teams to
@@ -1323,8 +1331,9 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
       const deficit = desiredCount - currSpec.prelimMatches;
       let bestUpgrade: { fmt: Schedule2Format; score: number } | null = null;
 
+      const allowedFormats = new Set(getDivisionFormatLadder(div, prelimDays, parsed.days));
       for (const candidate of getUpgradeFormatPool(n)) {
-        if (candidate === currFmt) continue;
+        if (candidate === currFmt || !allowedFormats.has(candidate)) continue;
         if (
           div.sport.sportId === "football" &&
           (div.preliminaryGroups[div.gender] ?? []).length === 4 &&
@@ -2382,9 +2391,9 @@ function runPlacementAttempt(
         const oe = absMin(o.day, o.end);
         const gap = sAbs >= oe ? sAbs - oe : os >= eAbs ? os - eAbs : -1;
         if (gap < effectiveRestFloor) {
-          crossGenderClash = true;
-          break;
+          return { ok: false, minGap: gap, crossGenderClash: true };
         }
+        minGap = Math.min(minGap, gap);
       }
     }
 
@@ -2803,7 +2812,7 @@ export function validateSchedule2(
     return violations;
   }
 
-  const minRestFloor = options.minRestFloor ?? 30;
+  const minRestFloor = options.minRestFloor ?? 45;
   const divMap = new Map(parsed.divisions.map((d) => [d.key, d]));
   const byId = new Map(matches.map((m) => [m.id, m]));
   const groupMatches = new Map<string, Match[]>();
@@ -2956,6 +2965,7 @@ export function validateSchedule2(
   }
 
   const byTeam = new Map<string, Match[]>();
+  const byClass = new Map<string, Match[]>();
   for (const m of matches) {
     if (!m.venueId) continue;
     for (const teamId of [m.home, m.away]) {
@@ -2963,6 +2973,10 @@ export function validateSchedule2(
       const list = byTeam.get(teamId) ?? [];
       list.push(m);
       byTeam.set(teamId, list);
+      const classId = teamId.replace(/-[mf]$/, "");
+      const classList = byClass.get(classId) ?? [];
+      classList.push(m);
+      byClass.set(classId, classList);
     }
   }
   for (const [teamId, list] of byTeam) {
@@ -2984,6 +2998,24 @@ export function validateSchedule2(
           rule: "TEAM_REST",
           ids: [prev.id, curr.id],
           message: `Team ${teamId} has only ${gap}m rest between ${prev.id} and ${curr.id} (min ${minRestFloor}m).`,
+        });
+      }
+    }
+  }
+
+  for (const [classId, list] of byClass) {
+    const sorted = [...list].sort(
+      (a, b) => absMin(a.day, a.start) - absMin(b.day, b.start)
+    );
+    for (let i = 1; i < sorted.length; i++) {
+      const prev = sorted[i - 1];
+      const curr = sorted[i];
+      const gap = absMin(curr.day, curr.start) - absMin(prev.day, prev.end);
+      if (gap < minRestFloor) {
+        violations.push({
+          rule: "CLASS_REST",
+          ids: [prev.id, curr.id],
+          message: `Class ${classId} has only ${gap}m between ${prev.id} and ${curr.id} (min ${minRestFloor}m).`,
         });
       }
     }
@@ -3157,63 +3189,8 @@ export function generateSchedule2(
     }
   }
 
-  const allMatches: Match[] = [];
-  const allDivisions: Schedule2DivisionSummary[] = [];
-  let minRest: number | null = null;
-  let earlyOpeningCount = 0;
-  let totalOpeningCount = 0;
-
-  for (const gender of ["female", "male"] as const) {
-    const genderDivs = parsed.divisions.filter((d) => d.gender === gender);
-    if (genderDivs.length === 0) continue;
-
-    const genderParsed: ParsedSchedule2Input = {
-      ...parsed,
-      divisions: genderDivs,
-    };
-    const genderSeed =
-      seed !== undefined
-        ? (seed + (gender === "male" ? 131071 : 0)) % 2147483647
-        : undefined;
-    const res = solveGenderSchedule2(
-      genderParsed,
-      tournament,
-      gender,
-      genderSeed,
-      [...fixedMatches, ...allMatches]
-    );
-    if (!res.success || !res.summary) {
-      return res;
-    }
-    allMatches.push(...res.matches);
-    allDivisions.push(...res.summary.divisions);
-    if (res.summary.minAchievedRestMinutes !== null) {
-      minRest =
-        minRest === null
-          ? res.summary.minAchievedRestMinutes
-          : Math.min(minRest, res.summary.minAchievedRestMinutes);
-    }
-    earlyOpeningCount += res.summary.openingClassesInEarlyWindow;
-    totalOpeningCount += res.summary.totalOpeningClassSlots;
-  }
-
-  allMatches.sort((a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id));
-
-  return {
-    success: true,
-    matches: allMatches,
-    summary: {
-      days: parsed.days,
-      preliminaryDays: parsed.prelimEndDay,
-      totalMatches: allMatches.length,
-      targetRestMinutes: DEFAULT_TARGET_REST,
-      minAchievedRestMinutes: minRest,
-      openingCoverageRatio:
-        totalOpeningCount > 0 ? earlyOpeningCount / totalOpeningCount : 1,
-      openingClassesInEarlyWindow: earlyOpeningCount,
-      totalOpeningClassSlots: totalOpeningCount,
-      divisions: allDivisions,
-    },
-    violations: [],
-  };
+  // Place every sport and gender in one shared optimization pass. This makes
+  // shared courts/tables and class-level rest constraints visible to the same
+  // solver instead of scheduling women first and men around a partial result.
+  return solveGenderSchedule2(parsed, tournament, "male", seed, fixedMatches);
 }
