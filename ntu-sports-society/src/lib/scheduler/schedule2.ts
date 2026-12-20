@@ -336,6 +336,16 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           }
         }
       }
+      // Women's badminton runs as its own division with a shorter match slot.
+      // This does not change the men's duration, buffer, or capacity.
+      const divisionDuration =
+        sport.sportId === "badminton" && gender === "female"
+          ? Math.min(sport.matchDurationMinutes, 15)
+          : sport.matchDurationMinutes;
+      const divisionBuffer =
+        sport.sportId === "badminton" && gender === "female"
+          ? 0
+          : sport.bufferMinutes;
       const dayIntervals = new Map<number, TimeInterval[]>();
       const dayCapacity = new Map<number, number>();
       const maxRoundsPerDay = new Map<number, number>();
@@ -399,16 +409,16 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
         }
         const free = eff ? subtractBlackouts(eff, day, blackouts) : [];
         const slots =
-          countIntervalSlots(free, sport.matchDurationMinutes, sport.bufferMinutes) *
+          countIntervalSlots(free, divisionDuration, divisionBuffer) *
           venues.length;
         const seqRounds = estimateRoundsInDay(
           free,
-          sport.matchDurationMinutes,
+          divisionDuration,
           DEFAULT_TARGET_REST
         );
         const adaptiveSeqRounds = estimateRoundsInDay(
           free,
-          sport.matchDurationMinutes,
+          divisionDuration,
           ADAPTIVE_REST_TIERS[ADAPTIVE_REST_TIERS.length - 1]
         );
 
@@ -447,8 +457,8 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
         gender,
         teamIds,
         venues,
-        duration: sport.matchDurationMinutes,
-        buffer: sport.bufferMinutes,
+        duration: divisionDuration,
+        buffer: divisionBuffer,
         dayIntervals,
         dayCapacity,
         prelimCapacity,
@@ -1019,6 +1029,13 @@ function getDivisionFormatLadder(
 ): Schedule2Format[] {
   const base = getOrderedFormatLadder(div.teamIds.length, prelimDays);
   const configuredGroups = div.preliminaryGroups[div.gender] ?? [];
+
+  // Badminton women are scheduled independently with shorter match slots.
+  // Prefer one qualification round and Top 8, stepping down only if capacity
+  // still cannot fit that format. Men's badminton keeps the standard ladder.
+  if (div.sport.sportId === "badminton" && div.gender === "female" && div.teamIds.length > 8) {
+    return ["qual_1_top8", "qual_1_top4", "single_elimination"];
+  }
   const hasFourFootballGroups =
     div.sport.sportId === "football" &&
     configuredGroups.length === 4 &&

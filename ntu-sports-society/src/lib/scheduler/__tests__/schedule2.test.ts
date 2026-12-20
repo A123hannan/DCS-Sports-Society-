@@ -701,4 +701,41 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(cricket.filter((match) => match.roundName === "Final")).toHaveLength(1);
   });
 
+  it("schedules women's badminton separately with shorter matches and fewer qualification rounds", () => {
+    const tournament = makeSchedule2Tournament(7, 21, 540, 980);
+    const badminton = tournament.sports.find((sport) => sport.sportId === "badminton")!;
+    badminton.maleEnabled = true;
+    badminton.femaleEnabled = true;
+    badminton.matchDurationMinutes = 20;
+    badminton.bufferMinutes = 5;
+    badminton.venues.male = [
+      { id: "badminton-m-1", name: "Men's Court 1" },
+      { id: "badminton-m-2", name: "Men's Court 2" },
+    ];
+    badminton.venues.female = [
+      { id: "badminton-f-1", name: "Women's Court 1" },
+      { id: "badminton-f-2", name: "Women's Court 2" },
+    ];
+
+    const result = generateSchedule2(tournament, 20261222);
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+
+    const womenMatches = result.matches.filter(
+      (match) => match.sportId === "badminton" && match.gender === "female"
+    );
+    const menMatches = result.matches.filter(
+      (match) => match.sportId === "badminton" && match.gender === "male"
+    );
+    const womenSummary = result.summary?.divisions.find(
+      (division) => division.sportId === "badminton" && division.gender === "female"
+    );
+
+    expect(womenSummary?.format).toBe("qual_1_top8");
+    expect(womenMatches.length).toBeGreaterThan(0);
+    expect(menMatches.length).toBeGreaterThan(0);
+    expect(new Set(womenMatches.map((match) => match.end - match.start))).toEqual(new Set([15]));
+    expect(new Set(menMatches.map((match) => match.end - match.start))).toEqual(new Set([20]));
+  });
+
 });
