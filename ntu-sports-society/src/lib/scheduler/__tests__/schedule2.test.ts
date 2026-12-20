@@ -808,8 +808,22 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     const result = generateSchedule2(tournament, 20261221);
     expect(result.success, result.error).toBe(true);
     expect(result.matches.length).toBeGreaterThan(100);
-    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+    expect(validateSchedule2(result.matches, tournament, { minRestFloor: 45 })).toEqual([]);
+    expect(result.summary?.minAchievedRestMinutes ?? 0).toBeGreaterThanOrEqual(45);
 
+    const expectedFormats: Array<[string, "male" | "female", string]> = [
+      ["cricket", "male", "qual_2_top8"], ["cricket", "female", "qual_1_top4"],
+      ["football", "male", "qual_2_top8"], ["basketball", "male", "qual_2_top8"],
+      ["badminton", "male", "qual_2_top8"], ["badminton", "female", "qual_1_top4"],
+      ["tugofwar", "male", "qual_2_top8"], ["tugofwar", "female", "qual_1_top4"],
+      ["tabletennis", "male", "qual_2_top8"], ["tabletennis", "female", "qual_1_top4"],
+    ];
+    for (const [sportId, gender, format] of expectedFormats) {
+      expect(
+        result.summary?.divisions.find((division) => division.sportId === sportId && division.gender === gender)?.format,
+        `${sportId} ${gender} format`
+      ).toBe(format);
+    }
     const expectedDivisions = [
       ["cricket", "male"], ["cricket", "female"],
       ["football", "male"], ["basketball", "male"],
