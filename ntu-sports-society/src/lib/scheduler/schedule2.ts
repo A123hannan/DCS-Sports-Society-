@@ -2391,9 +2391,13 @@ function runPlacementAttempt(
         const oe = absMin(o.day, o.end);
         const gap = sAbs >= oe ? sAbs - oe : os >= eAbs ? os - eAbs : -1;
         if (gap < effectiveRestFloor) {
-          return { ok: false, minGap: gap, crossGenderClash: true };
+          if (parsed.days === 7) {
+            return { ok: false, minGap: gap, crossGenderClash: true };
+          }
+          crossGenderClash = true;
+        } else {
+          minGap = Math.min(minGap, gap);
         }
-        minGap = Math.min(minGap, gap);
       }
     }
 
@@ -3003,8 +3007,9 @@ export function validateSchedule2(
     }
   }
 
-  for (const [classId, list] of byClass) {
-    const sorted = [...list].sort(
+  if (tournament.days === 7) {
+    for (const [classId, list] of byClass) {
+      const sorted = [...list].sort(
       (a, b) => absMin(a.day, a.start) - absMin(b.day, b.start)
     );
     for (let i = 1; i < sorted.length; i++) {
@@ -3017,6 +3022,7 @@ export function validateSchedule2(
           ids: [prev.id, curr.id],
           message: `Class ${classId} has only ${gap}m between ${prev.id} and ${curr.id} (min ${minRestFloor}m).`,
         });
+      }
       }
     }
   }
@@ -3189,8 +3195,64 @@ export function generateSchedule2(
     }
   }
 
-  // Place every sport and gender in one shared optimization pass. This makes
-  // shared courts/tables and class-level rest constraints visible to the same
-  // solver instead of scheduling women first and men around a partial result.
-  return solveGenderSchedule2(parsed, tournament, "male", seed, fixedMatches);
+  if (parsed.days === 7) {
+    // Seven-day DCS gala: optimize men and women together so shared courts,
+    // tables, and class-level rest are visible to one placement pass.
+    const maleSeed =
+      seed !== undefined ? (seed + 131071) % 2147483647 : undefined;
+    return solveGenderSchedule2(parsed, tournament, "male", maleSeed, fixedMatches);
+  }
+
+  // Preserve the established gender-by-gender flow for other tournament
+  // lengths; the global seven-day constraints are specific to this gala plan.
+  const allMatches: Match[] = [];
+  const allDivisions: Schedule2DivisionSummary[] = [];
+  let minRest: number | null = null;
+  let earlyOpeningCount = 0;
+  let totalOpeningCount = 0;
+
+  for (const gender of ["female", "male"] as const) {
+    const genderDivs = parsed.divisions.filter((division) => division.gender === gender);
+    if (genderDivs.length === 0) continue;
+    const genderParsed: ParsedSchedule2Input = { ...parsed, divisions: genderDivs };
+    const genderSeed =
+      seed !== undefined
+        ? (seed + (gender === "male" ? 131071 : 0)) % 2147483647
+        : undefined;
+    const result = solveGenderSchedule2(
+      genderParsed,
+      tournament,
+      gender,
+      genderSeed,
+      [...fixedMatches, ...allMatches]
+    );
+    if (!result.success || !result.summary) return result;
+    allMatches.push(...result.matches);
+    allDivisions.push(...result.summary.divisions);
+    if (result.summary.minAchievedRestMinutes !== null) {
+      minRest = minRest === null
+        ? result.summary.minAchievedRestMinutes
+        : Math.min(minRest, result.summary.minAchievedRestMinutes);
+    }
+    earlyOpeningCount += result.summary.openingClassesInEarlyWindow;
+    totalOpeningCount += result.summary.totalOpeningClassSlots;
+  }
+
+  allMatches.sort((a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id));
+  return {
+    success: true,
+    matches: allMatches,
+    summary: {
+      days: parsed.days,
+      preliminaryDays: parsed.prelimEndDay,
+      totalMatches: allMatches.length,
+      targetRestMinutes: DEFAULT_TARGET_REST,
+      minAchievedRestMinutes: minRest,
+      openingCoverageRatio: totalOpeningCount > 0 ? earlyOpeningCount / totalOpeningCount : 1,
+      openingClassesInEarlyWindow: earlyOpeningCount,
+      totalOpeningClassSlots: totalOpeningCount,
+      divisions: allDivisions,
+    },
+    violations: [],
+  };
 }
