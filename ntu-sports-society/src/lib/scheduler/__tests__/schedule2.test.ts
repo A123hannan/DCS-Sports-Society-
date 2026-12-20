@@ -721,21 +721,21 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
     expect(result.success, result.error).toBe(true);
     expect(validateSchedule2(result.matches, tournament)).toEqual([]);
 
-    const women'sMatches = result.matches.filter(
+    const womenMatches = result.matches.filter(
       (match) => match.sportId === "badminton" && match.gender === "female"
     );
-    const men'sMatches = result.matches.filter(
+    const menMatches = result.matches.filter(
       (match) => match.sportId === "badminton" && match.gender === "male"
     );
-    const women'sSummary = result.summary?.divisions.find(
+    const womenSummary = result.summary?.divisions.find(
       (division) => division.sportId === "badminton" && division.gender === "female"
     );
 
-    expect(women'sSummary?.format).toBe("qual_1_top8");
-    expect(women'sMatches.length).toBeGreaterThan(0);
-    expect(men'sMatches.length).toBeGreaterThan(0);
-    expect(new Set(women'sMatches.map((match) => match.end - match.start))).toEqual(new Set([15]));
-    expect(new Set(men'sMatches.map((match) => match.end - match.start))).toEqual(new Set([20]));
+    expect(womenSummary?.format).toBe("qual_1_top8");
+    expect(womenMatches.length).toBeGreaterThan(0);
+    expect(menMatches.length).toBeGreaterThan(0);
+    expect(new Set(womenMatches.map((match) => match.end - match.start))).toEqual(new Set([15]));
+    expect(new Set(menMatches.map((match) => match.end - match.start))).toEqual(new Set([20]));
   });
 
 });
