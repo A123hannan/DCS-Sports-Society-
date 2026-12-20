@@ -337,16 +337,16 @@ export function parseSchedule2Input(tournament: Tournament): ParsedSchedule2Inpu
           }
         }
       }
-      // Women's badminton runs as its own division with a shorter match slot.
-      // This does not change the men's duration, buffer, or capacity.
+      // Badminton gets compact slots for the seven-day gala so both gender
+      // divisions can complete their rounds on the two shared courts.
+      const isSevenDayBadminton = sport.sportId === "badminton" && days === 7;
+      const isWomensBadminton = sport.sportId === "badminton" && gender === "female";
       const divisionDuration =
-        sport.sportId === "badminton" && gender === "female"
+        isSevenDayBadminton || isWomensBadminton
           ? Math.min(sport.matchDurationMinutes, 15)
           : sport.matchDurationMinutes;
       const divisionBuffer =
-        sport.sportId === "badminton" && gender === "female"
-          ? 0
-          : sport.bufferMinutes;
+        isSevenDayBadminton || isWomensBadminton ? 0 : sport.bufferMinutes;
       const dayIntervals = new Map<number, TimeInterval[]>();
       const dayCapacity = new Map<number, number>();
       const maxRoundsPerDay = new Map<number, number>();
