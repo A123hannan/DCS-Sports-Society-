@@ -103,7 +103,9 @@ export async function POST(req: NextRequest) {
             JSON.stringify(result.data.dayTimings) !== JSON.stringify(current.dayTimings));
 
         if (result.data.scheduleLaunchAt || result.data.status === "live") {
-          await getStoredMatchesAsync();
+          // Publishing must check the latest persisted schedule, not a warm
+          // in-memory snapshot that may belong to an earlier generation.
+          await getStoredMatchesAsync(true);
         }
 
         if (result.data.scheduleLaunchAt) {
