@@ -965,7 +965,7 @@ function getFormatSpec(n: number, format: Schedule2Format): FormatSpec {
   };
 }
 
-function getOrderedFormatLadder(n: number, prelimDays = 6, tournamentDays = prelimDays): Schedule2Format[] {
+function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
   if (n === 2) {
     return ["best_of_5", "best_of_3", "single_elimination"];
   }
