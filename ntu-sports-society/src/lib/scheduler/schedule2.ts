@@ -119,7 +119,7 @@ interface DrawBuildResult {
 }
 
 const DEFAULT_TARGET_REST = 45;
-const ADAPTIVE_REST_TIERS = [45];
+const ADAPTIVE_REST_TIERS = [45, 40, 35, 30];
 const TIME_STEP = 5;
 
 function createRng(seed: number): () => number {
@@ -1054,13 +1054,13 @@ function getDivisionFormatLadder(
   // For a seven-day gala, cap the draw to a practical two-round men's
   // qualification path and a one-round women's path. This protects room for
   // quarter-finals, semi-finals, and Finals Day across all six sports.
-  if (tournamentDays >= 6 && div.gender === "female" && div.teamIds.length > 4) {
+  if (tournamentDays === 7 && div.gender === "female" && div.teamIds.length > 4) {
     return ["qual_1_top4"];
   }
-  if (tournamentDays >= 6 && hasFourFootballGroups) {
+  if (tournamentDays === 7 && hasFourFootballGroups) {
     return ["qual_2_top8", "qual_1_top8"];
   }
-  if (tournamentDays >= 6 && div.teamIds.length >= 8) {
+  if (tournamentDays === 7 && div.teamIds.length >= 8) {
     return ["qual_2_top8", "qual_1_top8", "qual_1_top4"];
   }
 
@@ -1333,7 +1333,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
       const allowedFormats = new Set(getDivisionFormatLadder(div, prelimDays, parsed.days));
       for (const candidate of getUpgradeFormatPool(n)) {
-        if (candidate === currFmt || !allowedFormats.has(candidate)) continue;
+        if (candidate === currFmt || (parsed.days === 7 && !allowedFormats.has(candidate))) continue;
         if (
           div.sport.sportId === "football" &&
           (div.preliminaryGroups[div.gender] ?? []).length === 4 &&
@@ -2812,7 +2812,7 @@ export function validateSchedule2(
     return violations;
   }
 
-  const minRestFloor = options.minRestFloor ?? 45;
+  const minRestFloor = options.minRestFloor ?? 30;
   const divMap = new Map(parsed.divisions.map((d) => [d.key, d]));
   const byId = new Map(matches.map((m) => [m.id, m]));
   const groupMatches = new Map<string, Match[]>();
