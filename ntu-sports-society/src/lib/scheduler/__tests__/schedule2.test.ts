@@ -731,8 +731,12 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       (division) => division.sportId === "badminton" && division.gender === "female"
     );
 
-    expect(womenSummary?.format).toBe("qual_1_top8");
-    expect(womenMatches.length).toBeGreaterThan(0);
+    expect(womenSummary?.format).toBe("qual_1_top4");
+    expect(womenMatches.filter((match) => match.roundName === "Round 1")).toHaveLength(10);
+    expect(womenMatches.some((match) => match.roundName === "Round 2")).toBe(false);
+    expect(womenMatches.some((match) => match.roundName === "Quarter-final")).toBe(false);
+    expect(womenMatches.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
+    expect(womenMatches.filter((match) => match.roundName === "Final")).toHaveLength(1);
     expect(menMatches.length).toBeGreaterThan(0);
     expect(new Set(womenMatches.map((match) => match.end - match.start))).toEqual(new Set([15]));
     expect(new Set(menMatches.map((match) => match.end - match.start))).toEqual(new Set([20]));
