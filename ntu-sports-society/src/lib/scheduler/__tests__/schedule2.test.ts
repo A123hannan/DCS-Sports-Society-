@@ -745,6 +745,7 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       (division) => division.sportId === "badminton" && division.gender === "male"
     );
     expect(summary?.format).toBe("qual_2_top8");
+    expect(matches).toHaveLength(31);
     expect(matches.filter((match) => match.roundName === "Round 1")).toHaveLength(12);
     expect(matches.filter((match) => match.roundName === "Round 2")).toHaveLength(12);
     expect(matches.some((match) => match.roundName === "Round 3")).toBe(false);
