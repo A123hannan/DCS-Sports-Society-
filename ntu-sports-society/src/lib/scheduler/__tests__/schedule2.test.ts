@@ -612,8 +612,8 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       assertStrictRoundByRound(res.matches);
     }
   }, 30000);
-  it("keeps four configured football groups isolated and maps quarter-finals exactly", () => {
-    const tournament = makeSchedule2Tournament(6, 26, 540, 980);
+  it("keeps four configured football groups isolated, balances odd groups, and maps quarter-finals exactly", () => {
+    const tournament = makeSchedule2Tournament(7, 26, 540, 980);
     for (const sport of tournament.sports) {
       sport.maleEnabled = sport.sportId === "football";
       sport.femaleEnabled = false;
@@ -658,7 +658,10 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       gamesPerTeam.set(match.away!, (gamesPerTeam.get(match.away!) ?? 0) + 1);
     }
     expect(gamesPerTeam.size).toBe(26);
-    expect([...gamesPerTeam.values()].every((count) => count === 2)).toBe(true);
+    for (const group of configuredGroups) {
+      const groupGameCounts = group.map((classId) => gamesPerTeam.get(`${classId}-m`) ?? 0);
+      expect(new Set(groupGameCounts).size).toBe(1);
+    }
 
     const qfs = football.filter((match) => match.roundName === "Quarter-final")
       .sort((a, b) => a.index - b.index);
