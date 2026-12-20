@@ -919,6 +919,21 @@ function getDivisionFormatSpec(
 ): FormatSpec {
   const groupSizes = (div.preliminaryGroups[div.gender] ?? []).map((group) => group.length);
   if (
+    isCompactMensBadmintonDivision(div) &&
+    format === "qual_2_top8" &&
+    groupSizes.length === 0
+  ) {
+    const dummyTeams = Array.from({ length: div.teamIds.length }, (_, index) => `team-${index}`);
+    const qualificationRounds = buildQualificationRounds(dummyTeams, 2).slice(0, 2);
+    const qualificationMatches = qualificationRounds.reduce((sum, round) => sum + round.length, 0);
+    return {
+      format,
+      totalMatches: qualificationMatches + 7,
+      prelimMatches: qualificationMatches + 6,
+      totalRounds: 5,
+    };
+  }
+  if (
     div.sport.sportId === "badminton" &&
     div.gender === "female" &&
     format === "qual_1_top4" &&
@@ -1039,6 +1054,10 @@ function getOrderedFormatLadder(n: number, prelimDays = 6): Schedule2Format[] {
   return list;
 }
 
+function isCompactMensBadmintonDivision(div: DivisionConfig): boolean {
+  return div.sport.sportId === "badminton" && div.gender === "male" && div.teamIds.length === 25;
+}
+
 function getDivisionFormatLadder(
   div: DivisionConfig,
   prelimDays: number,
@@ -1141,8 +1160,14 @@ function estimateMinPrelimDaysForFormat(
     const dummyRounds = dummyGroups.length > 0
       ? buildGroupedQualificationRounds(dummyTeams, dummyGroups, mPerTeam)
       : buildQualificationRounds(dummyTeams, mPerTeam);
+    const isTwoRoundMensBadminton =
+      isCompactMensBadmintonDivision(div) &&
+      format === "qual_2_top8" &&
+      dummyGroups.length === 0;
     if (isSingleWaveWomensBadminton) {
       roundSizes.push(Math.floor(n / 2));
+    } else if (isTwoRoundMensBadminton) {
+      for (const round of dummyRounds.slice(0, 2)) roundSizes.push(round.length);
     } else {
       for (const r of dummyRounds) roundSizes.push(r.length);
     }
@@ -1842,6 +1867,10 @@ function buildQualificationPlayoffDraw(
     div.gender === "female" &&
     format === "qual_1_top4" &&
     configuredGroups.length === 0;
+  const isTwoRoundMensBadminton =
+    isCompactMensBadmintonDivision(div) &&
+    format === "qual_2_top8" &&
+    configuredGroups.length === 0;
   const qualRounds = isSingleWaveWomensBadminton
     ? [
         Array.from(
@@ -1849,9 +1878,11 @@ function buildQualificationPlayoffDraw(
           (_, index): [string, string] => [ordered[index * 2], ordered[index * 2 + 1]]
         ),
       ]
-    : configuredGroups.length > 0
-      ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
-      : buildQualificationRounds(ordered, matchesPerTeam);
+    : isTwoRoundMensBadminton
+      ? buildQualificationRounds(ordered, matchesPerTeam).slice(0, 2)
+      : configuredGroups.length > 0
+        ? buildGroupedQualificationRounds(ordered, configuredGroups, matchesPerTeam)
+        : buildQualificationRounds(ordered, matchesPerTeam);
   const playoffRoundsCount = topK === 8 ? 3 : topK === 4 ? 2 : 1;
   const totalRounds = qualRounds.length + playoffRoundsCount;
 
