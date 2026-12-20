@@ -63,6 +63,7 @@ export const MatchSchema = z.object({
   start: z.number(),
   end: z.number(),
   provisional: z.boolean().default(false),
+  isExhibition: z.boolean().optional(),
   status: z.enum(["scheduled", "live", "finished", "postponed"]).default("scheduled"),
   score: z
     .object({

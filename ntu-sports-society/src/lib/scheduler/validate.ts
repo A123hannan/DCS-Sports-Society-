@@ -32,7 +32,7 @@ export function validateSchedule(
       });
     }
 
-    const isFinal = m.round === m.rounds - 1;
+    const isFinal = !m.isExhibition && m.round >= 0 && m.round === m.rounds - 1;
     if (
       (isFinal && m.day !== config.days) ||
       (config.days > 5 && !isFinal && m.day === config.days)

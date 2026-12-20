@@ -1,5 +1,6 @@
 import type { Match, Tournament } from "../types";
 import { buildTournamentScheduleConfig } from "./tournament-config";
+import { buildCricketMaleExhibitionMatch } from "./exhibition";
 import { buildTournamentDraw } from "./tournament-draw";
 import {
   getFirstRoundDailyTargets,
@@ -100,6 +101,8 @@ export function generateTournamentSchedule(
     return { success: false, matches: [], error: errors.join(" ") };
   }
 
+  const exhibitionMatch = buildCricketMaleExhibitionMatch(tournament);
+  const reservedMatches = exhibitionMatch ? [exhibitionMatch] : [];
   const maxAttempts = 16;
   let lastError = "";
   let lastViolations: ReturnType<typeof placeTournamentMatches>["violations"] = [];
@@ -145,12 +148,15 @@ export function generateTournamentSchedule(
         const firstRoundTargets = getFirstRoundDailyTargets(matches, latestDayByMatch);
         let placement: ReturnType<typeof placeTournamentMatches>;
         try {
-          placement = placeTournamentMatches(tournament, matches, sports, tierSettings);
+          placement = placeTournamentMatches(tournament, matches, sports, tierSettings, {
+            reservedMatches,
+          });
         } catch (strictErr) {
           if (!canRelaxDeadlines) throw strictErr;
           const relaxedDraw = buildTournamentDraw(tournament, sports, currentSeed);
           placement = placeTournamentMatches(tournament, relaxedDraw, sports, tierSettings, {
             relaxDeadlines: true,
+            reservedMatches,
           });
         }
         if (placement.violations.length > 0) {

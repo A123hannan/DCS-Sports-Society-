@@ -2,7 +2,7 @@
 import { useState, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { notifyNavigationStart } from "@/components/layout/NavigationProgress";
 
 function EyeIcon({ show }: { show: boolean }) {
@@ -29,7 +29,6 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
-  const router = useRouter();
   const params = useSearchParams();
   const from = params.get("from") ?? "/";
 
@@ -72,8 +71,7 @@ function LoginForm() {
                   : from;
 
       notifyNavigationStart(target);
-      router.push(target);
-      router.refresh();
+      window.location.assign(target);
     } catch {
       setLoading(false);
       setRedirecting(false);

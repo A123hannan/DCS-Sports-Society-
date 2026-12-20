@@ -80,7 +80,7 @@ export async function GET(req: NextRequest) {
 
     // Filter squads belonging to this class (men and women)
     const allSquads = Object.prototype.hasOwnProperty.call(squadStore, "getAllSquadsAsync")
-      ? await squadStore.getAllSquadsAsync()
+      ? await squadStore.getAllSquadsAsync(true)
       : squadStore.getAllSquads();
     const classSquads = allSquads.filter(
       (s) => s.teamId === `${classId}-m` || s.teamId === `${classId}-f`

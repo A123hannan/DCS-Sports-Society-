@@ -69,7 +69,7 @@
           {
             "day": 1,
             "endMinutes": 990,
-            "startMinutes": 750
+            "startMinutes": 735
           },
           {
             "day": 2,
@@ -78,7 +78,7 @@
           },
           {
             "day": 3,
-            "endMinutes": 900,
+            "endMinutes": 990,
             "startMinutes": 630
           },
           {
@@ -186,7 +186,7 @@
           {
             "day": 1,
             "endMinutes": 990,
-            "startMinutes": 750
+            "startMinutes": 735
           },
           {
             "day": 2,
@@ -195,7 +195,7 @@
           },
           {
             "day": 3,
-            "endMinutes": 900,
+            "endMinutes": 990,
             "startMinutes": 630
           },
           {
@@ -368,7 +368,7 @@
           {
             "day": 1,
             "endMinutes": 990,
-            "startMinutes": 750
+            "startMinutes": 735
           },
           {
             "day": 2,
@@ -377,7 +377,7 @@
           },
           {
             "day": 3,
-            "endMinutes": 900,
+            "endMinutes": 990,
             "startMinutes": 630
           },
           {
@@ -605,13 +605,13 @@
           "male": [
             1,
             3,
-            5,
+            4,
             6,
             7
           ],
           "female": [
             2,
-            4,
+            5,
             7
           ]
         },
@@ -678,7 +678,7 @@
           {
             "day": 1,
             "endMinutes": 990,
-            "startMinutes": 750
+            "startMinutes": 735
           },
           {
             "day": 2,
@@ -687,7 +687,7 @@
           },
           {
             "day": 3,
-            "endMinutes": 900,
+            "endMinutes": 990,
             "startMinutes": 630
           },
           {
@@ -781,37 +781,37 @@
           {
             "day": 1,
             "endMinutes": 990,
-            "startMinutes": 840
+            "startMinutes": 735
           },
           {
             "day": 2,
             "endMinutes": 990,
-            "startMinutes": 840
+            "startMinutes": 630
           },
           {
             "day": 3,
-            "endMinutes": 960,
-            "startMinutes": 840
+            "endMinutes": 990,
+            "startMinutes": 630
           },
           {
             "day": 4,
             "endMinutes": 990,
-            "startMinutes": 840
+            "startMinutes": 630
           },
           {
             "day": 5,
             "endMinutes": 990,
-            "startMinutes": 840
+            "startMinutes": 630
           },
           {
             "day": 6,
             "endMinutes": 990,
-            "startMinutes": 840
+            "startMinutes": 630
           },
           {
             "day": 7,
             "endMinutes": 990,
-            "startMinutes": 840
+            "startMinutes": 630
           }
         ],
         "maleEnabled": true,
@@ -893,18 +893,18 @@
             }
           ]
         },
-        "genderScheduleMode": "time_blocks",
+        "genderScheduleMode": "split_days",
         "genderDayAssignments": {
           "male": [
             1,
             3,
-            5,
+            4,
             6,
             7
           ],
           "female": [
             2,
-            4,
+            5,
             7
           ]
         },
@@ -944,14 +944,14 @@
     "edition": "Department of Computer Science Sports Gala",
     "endDate": "2026-12-29",
     "session": "Fall 2026",
-    "createdAt": "2026-12-20T10:32:18.630Z",
+    "createdAt": "2026-12-20T16:23:03.011Z",
     "startDate": "2026-12-21",
-    "updatedAt": "2026-12-20T12:11:48.184Z",
+    "updatedAt": "2026-12-20T17:26:08.144Z",
     "dayEndTime": "16:30",
     "dayTimings": [
       {
         "day": 1,
-        "startMinutes": 750,
+        "startMinutes": 735,
         "endMinutes": 990
       },
       {
@@ -962,7 +962,7 @@
       {
         "day": 3,
         "startMinutes": 630,
-        "endMinutes": 900
+        "endMinutes": 990
       },
       {
         "day": 4,
@@ -986,7 +986,7 @@
       }
     ],
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
-    "dayStartTime": "12:30",
+    "dayStartTime": "12:15",
     "announcementText": "Tournament details and fixtures will be announced by the society."
   }
 ]

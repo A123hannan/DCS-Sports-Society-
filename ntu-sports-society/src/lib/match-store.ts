@@ -392,6 +392,8 @@ export function getAllEnrichedMatches(
   const store = loadStore();
 
   const teamMap = new Map(teams.map((t) => [t.id, t.name]));
+  teamMap.set("alumni-m", "Alumni");
+  teamMap.set("alumni-f", "Alumni");
   const sportMap = new Map(sports.map((s) => [s.id, s]));
   const venueMap = new Map(venues.map((v) => [v.id, v.name]));
   const matchById = new Map(matches.map((match) => [match.id, match]));
@@ -414,10 +416,11 @@ export function getAllEnrichedMatches(
   const matchLosers = new Map<string, string>();
   const groupMatches = new Map<string, Match[]>();
   for (const m of matches) {
-    if (m.groupId) {
-      const list = groupMatches.get(m.groupId) ?? [];
+    const groupId = !m.isExhibition ? m.groupId : undefined;
+    if (groupId) {
+      const list = groupMatches.get(groupId) ?? [];
       list.push(m);
-      groupMatches.set(m.groupId, list);
+      groupMatches.set(groupId, list);
     }
     const live = tournamentIsLive ? store.liveStates[m.id] : undefined;
     const win = tournamentIsLive ? live?.winner || m.winner : null;

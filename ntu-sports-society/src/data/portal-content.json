@@ -208,12 +208,12 @@
     "endDate": "2026-12-29",
     "session": "Fall 2026",
     "startDate": "2026-12-21",
-    "updatedAt": "2026-12-20T12:11:47.411Z",
+    "updatedAt": "2026-12-20T17:26:06.817Z",
     "dayEndTime": "16:30",
     "dayTimings": [
       {
         "day": 1,
-        "startTime": "12:30",
+        "startTime": "12:15",
         "endTime": "16:30"
       },
       {
@@ -224,7 +224,7 @@
       {
         "day": 3,
         "startTime": "10:30",
-        "endTime": "15:00"
+        "endTime": "16:30"
       },
       {
         "day": 4,
@@ -248,7 +248,7 @@
       }
     ],
     "description": "Cricket, football, basketball, badminton, tug of war and table tennis for all 31 classes. Men's and women's tournaments run separately, with a clash-free schedule.",
-    "dayStartTime": "12:30",
+    "dayStartTime": "12:15",
     "scheduleLaunchAt": "",
     "announcementNotice": "Tournament details and fixtures will be announced by the society."
   },

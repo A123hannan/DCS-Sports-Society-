@@ -54,6 +54,7 @@ export interface Match {
   start: number; // minutes from midnight
   end: number;   // minutes from midnight
   provisional?: boolean;
+  isExhibition?: boolean;
   status: "scheduled" | "live" | "finished" | "postponed";
   score?: { home: number; away: number; note?: string };
   winner: string | null;

@@ -171,9 +171,9 @@ export function placeTournamentMatches(
   matches: Match[],
   configuredSports: Sport[],
   settings: Settings,
-  _options: { relaxDeadlines?: boolean } = {}
+  options: { relaxDeadlines?: boolean; reservedMatches?: Match[] } = {}
 ): TournamentPlacement {
-  void _options;
+  void options.relaxDeadlines;
   const latestDayByMatch = getLatestDayByMatch(
     tournament,
     matches,
@@ -184,14 +184,20 @@ export function placeTournamentMatches(
   // Pass sports through without overriding startDay — the new placeAll handles
   // round sequencing directly by tracking the max day of each completed round.
   const schedule = new Schedule(configuredSports, matches, settings);
+  for (const reserved of options.reservedMatches ?? []) {
+    schedule.reserveExternalMatch(reserved);
+  }
   schedule.placeAll(
     configuredSports.map((sport) => sport.id),
     latestDayByMatch,
     firstRoundTargets
   );
 
-  const violations = validateSchedule(schedule.matches, configuredSports, settings);
-  const sortedMatches = [...schedule.matches].sort(
+  const combined = options.reservedMatches?.length
+    ? [...options.reservedMatches, ...schedule.matches]
+    : schedule.matches;
+  const violations = validateSchedule(combined, configuredSports, settings);
+  const sortedMatches = [...combined].sort(
     (a, b) => a.day - b.day || a.start - b.start || a.id.localeCompare(b.id)
   );
   return { matches: sortedMatches, violations };

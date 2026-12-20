@@ -215,6 +215,15 @@ export function SiteHeader() {
                   <span>Official Console</span>
                 </Link>
               )}
+              {session.role === "class_rep" && (
+                <Link
+                  href="/rep"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs sm:text-sm font-bold text-white transition-opacity hover:opacity-90"
+                >
+                  {isNavigating && pendingPath === "/rep" && <Spinner size="xs" />}
+                  <span>Manage Squads</span>
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}

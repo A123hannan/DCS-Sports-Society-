@@ -95,6 +95,17 @@ export class Schedule {
     this.byClass.set(classId, list);
   }
 
+  reserveExternalMatch(m: Match) {
+    if (!m.venueId) return;
+    this.indexVenue(m);
+    for (const t of [m.home, m.away]) {
+      if (t) {
+        this.indexTeam(t, m);
+        this.indexClass(t.replace(/-[mf]$/, ""), m);
+      }
+    }
+  }
+
   setSlot(m: Match, day: number, start: number, venueId: string) {
     if (m.venueId) {
       this.byVenue.set(
