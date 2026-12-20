@@ -771,7 +771,12 @@ export default function AdminDashboard() {
       }>(res, "Failed to update tournament");
       if (res.ok && data.ok && data.tournament) {
         setTournament(data.tournament);
-        if (newStatus === "live" && !data.scheduleInvalidated) {
+        if (data.scheduleInvalidated) {
+          // The old fixtures no longer match the saved tournament calendar.
+          // Keep the tournament itself, but remove stale fixtures from the UI.
+          setMatches([]);
+        }
+        if (newStatus === "live") {
           setShowTournamentLaunchModal(false);
         }
         router.refresh();
