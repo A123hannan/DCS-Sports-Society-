@@ -2811,9 +2811,7 @@ export default function AdminDashboard() {
                     className="w-full sm:w-auto justify-center px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl text-xs transition-all shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2 text-center"
                   >
                     <span>🚀</span>
-                    <span>
-                      "Launch Now"
-                    </span>
+                    <span>Launch Now</span>
                   </button>
                 )}
 
