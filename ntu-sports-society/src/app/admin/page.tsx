@@ -3490,8 +3490,9 @@ export default function AdminDashboard() {
                                     {sport.name}
                                   </span>
                                   <span className="text-[10px] text-slate-400 block">
-                                    {sport.matchDurationMinutes}m match ·{" "}
-                                    {sport.bufferMinutes}m buffer
+                                    {sport.sportId === "badminton" && tournament.days === 7
+                                      ? "Schedule 2: Men/Women 15m · 0m buffer"
+                                      : `${sport.matchDurationMinutes}m match · ${sport.bufferMinutes}m buffer`}
                                   </span>
                                 </div>
                               </div>
