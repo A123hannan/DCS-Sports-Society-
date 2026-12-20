@@ -1067,6 +1067,21 @@ function getOrderedFormatLadder(n: number, prelimDays = 6, tournamentDays = prel
   return list;
 }
 
+function getDivisionFormatLadder(
+  div: DivisionConfig,
+  prelimDays: number,
+  tournamentDays: number
+): Schedule2Format[] {
+  const base = getOrderedFormatLadder(div.teamIds.length, prelimDays, tournamentDays);
+
+  // Cricket uses a Top-8 playoff draw whenever at least eight teams enter.
+  // Six- and seven-day tournaments retain two qualification rounds before QF/SF/Final.
+  if (div.sport.sportId !== "cricket" || div.teamIds.length < 8) return base;
+  if (tournamentDays >= 6) return ["qual_2_top8"];
+  if (tournamentDays >= 4) return ["qual_1_top8"];
+  return base;
+}
+
 function estimateMinPrelimDaysForFormat(
   div: DivisionConfig,
   format: Schedule2Format,
@@ -1230,7 +1245,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
   for (const div of parsed.divisions) {
     const n = div.teamIds.length;
-    const ladder = getOrderedFormatLadder(n, prelimDays, parsed.days);
+    const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
     let picked: Schedule2Format = ladder[ladder.length - 1];
 
     for (const candidate of ladder) {
@@ -1387,7 +1402,7 @@ function chooseMaxFunFormats(parsed: ParsedSchedule2Input): Map<string, Schedule
 
     for (const div of parsed.divisions) {
       const currFmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays, parsed.days);
+      const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
       const currIdx = ladder.indexOf(currFmt);
       if (currIdx === -1 || currIdx >= ladder.length - 1) continue;
 
@@ -3067,7 +3082,7 @@ function solveGenderSchedule2(
     });
     for (const div of candidates) {
       const fmt = formats.get(div.key)!;
-      const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays, parsed.days);
+      const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
       const idx = ladder.indexOf(fmt);
       if (idx !== -1 && idx < ladder.length - 1) {
         formats.set(div.key, ladder[idx + 1]);
@@ -3099,7 +3114,7 @@ export function generateSchedule2(
 
   const prelimDays = parsed.prelimEndDay;
   for (const div of parsed.divisions) {
-    const ladder = getOrderedFormatLadder(div.teamIds.length, prelimDays, parsed.days);
+    const ladder = getDivisionFormatLadder(div, prelimDays, parsed.days);
     const minFormat = ladder[ladder.length - 1];
     const minSpec = getFormatSpec(div.teamIds.length, minFormat);
     const minPrelimRounds = Math.max(0, minSpec.totalRounds - 1);

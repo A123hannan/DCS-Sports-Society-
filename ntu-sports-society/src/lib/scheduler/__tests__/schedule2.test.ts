@@ -612,4 +612,29 @@ describe("Schedule 2 round-by-round max-fun engine", () => {
       assertStrictRoundByRound(res.matches);
     }
   }, 30000);
+  it("gives an eight-team cricket division two qualification rounds and a Top 8 quarter-final bracket", () => {
+    const tournament = makeSchedule2Tournament(6, 8, 540, 980);
+    for (const sport of tournament.sports) {
+      sport.maleEnabled = sport.sportId === "cricket";
+      sport.femaleEnabled = false;
+      if (sport.sportId === "cricket") {
+        sport.venues.male = [{ id: "cricket-ground", name: "Cricket Ground" }];
+      }
+    }
+
+    const result = generateSchedule2(tournament, 20261221);
+    expect(result.success, result.error).toBe(true);
+    expect(validateSchedule2(result.matches, tournament)).toEqual([]);
+
+    const cricket = result.matches.filter((match) => match.sportId === "cricket");
+    expect(result.summary?.divisions.find((division) => division.sportId === "cricket")?.format)
+      .toBe("qual_2_top8");
+    expect(cricket.filter((match) => match.roundName === "Round 1")).toHaveLength(4);
+    expect(cricket.filter((match) => match.roundName === "Round 2")).toHaveLength(4);
+    expect(cricket.filter((match) => match.roundName === "Quarter-final")).toHaveLength(4);
+    expect(cricket.filter((match) => match.roundName === "Semi-final")).toHaveLength(2);
+    expect(cricket.filter((match) => match.roundName === "Final")).toHaveLength(1);
+    assertStrictRoundByRound(cricket);
+  });
+
 });
